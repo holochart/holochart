@@ -8,7 +8,7 @@ markers, lines, bars and cells are instanced GPU primitives, never one object pe
 2D is a special case of 3D, so a 2D chart can be extruded, tilted and animated with the same
 axes, legends, hover and themes. It covers Plotly's basic, statistical, scientific, financial,
 hierarchical, map and 3D charts, plus an Express API for tabular data. These Plotly trace types are
-missing: <!-- claim:missing-types -->`scatterternary`, `scattersmith`, `carpet`, `scattercarpet`, `contourcarpet` and `quiver`<!-- /claim -->.
+missing: <!-- claim:missing-types -->`scattersmith`, `carpet`, `scattercarpet`, `contourcarpet` and `quiver`<!-- /claim -->.
 
 [Why Holochart][why] compares it with plotly.js, d3, Chart.js and ECharts, says when to use
 something else, and links to a [benchmark against plotly.js and d3](docs/perf/comparison.md).

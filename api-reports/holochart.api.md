@@ -704,6 +704,9 @@ import { ScatterpolarCalc } from '@mk7s/holochart-traces-sci';
 import { ScatterpolarTrace } from '@mk7s/holochart-traces-sci';
 import { ScatterpolarTraceLine } from '@mk7s/holochart-traces-sci';
 import { ScatterStack } from '@mk7s/holochart-traces-basic';
+import { scatterternary } from '@mk7s/holochart-traces-sci';
+import { scatterternaryAttributes } from '@mk7s/holochart-traces-sci';
+import { ScatterternaryTrace } from '@mk7s/holochart-traces-sci';
 import { ScatterTraceErrorX } from '@mk7s/holochart-traces-basic';
 import { ScatterTraceErrorY } from '@mk7s/holochart-traces-basic';
 import { ScatterTraceFillgradient } from '@mk7s/holochart-traces-basic';
@@ -880,6 +883,8 @@ import { TemplatedItemChildren } from '@mk7s/holochart-core';
 import { TemplateModule } from '@mk7s/holochart-runtime';
 import { TemplateOptions } from '@mk7s/holochart-runtime';
 import { TemplateSource } from '@mk7s/holochart-core';
+import { ternaryAttributes } from '@mk7s/holochart-traces-sci';
+import { ternaryComponent } from '@mk7s/holochart-traces-sci';
 import { TextConfig } from '@mk7s/holochart-render';
 import * as themes from '@mk7s/holochart-themes';
 import { ThreeWebGLBackend } from '@mk7s/holochart-render';
@@ -2099,6 +2104,16 @@ export type Layout = {
     polar8?: LayoutPolar;
     polar9?: LayoutPolar;
     [key: `polar${number}`]: unknown;
+    ternary?: LayoutTernary;
+    ternary2?: LayoutTernary;
+    ternary3?: LayoutTernary;
+    ternary4?: LayoutTernary;
+    ternary5?: LayoutTernary;
+    ternary6?: LayoutTernary;
+    ternary7?: LayoutTernary;
+    ternary8?: LayoutTernary;
+    ternary9?: LayoutTernary;
+    [key: `ternary${number}`]: unknown;
     hoverdistance?: number;
     spikedistance?: number;
     clickmode?: 'event' | 'event+select' | 'none' | 'select' | 'select+event';
@@ -3259,6 +3274,269 @@ export interface LayoutSliderTransition {
 }
 
 // @public
+export interface LayoutTernary {
+    aaxis?: LayoutTernaryAaxis;
+    baxis?: LayoutTernaryBaxis;
+    bgcolor?: string;
+    caxis?: LayoutTernaryCaxis;
+    domain?: LayoutPolarDomain;
+    sum?: number;
+    uirevision?: unknown;
+}
+
+// @public
+export interface LayoutTernaryAaxis {
+    color?: string;
+    dtick?: unknown;
+    exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    gridcolor?: string;
+    griddash?: string;
+    gridwidth?: number;
+    hoverformat?: string;
+    labelalias?: unknown;
+    layer?: 'above traces' | 'below traces';
+    linecolor?: string;
+    linewidth?: number;
+    min?: number;
+    minexponent?: number;
+    nticks?: number;
+    separatethousands?: boolean;
+    showexponent?: 'all' | 'first' | 'last' | 'none';
+    showgrid?: boolean;
+    showline?: boolean;
+    showticklabels?: boolean;
+    showtickprefix?: 'all' | 'first' | 'last' | 'none';
+    showticksuffix?: 'all' | 'first' | 'last' | 'none';
+    tick0?: unknown;
+    tickangle?: 'auto' | number;
+    tickcolor?: string;
+    tickfont?: LayoutTernaryAaxisTickfont;
+    tickformat?: string;
+    tickformatstops?: readonly LayoutTernaryAaxisTickformatstop[];
+    ticklabelstep?: number;
+    ticklen?: number;
+    tickmode?: 'array' | 'auto' | 'linear' | 'sync';
+    tickprefix?: string;
+    ticks?: '' | 'inside' | 'outside';
+    ticksuffix?: string;
+    ticktext?: DataArray;
+    tickvals?: DataArray;
+    tickwidth?: number;
+    title?: LayoutTernaryAaxisTitle;
+    uirevision?: unknown;
+}
+
+// @public
+export interface LayoutTernaryAaxisTickfont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @public
+export interface LayoutTernaryAaxisTickformatstop {
+    dtickrange?: readonly unknown[];
+    enabled?: boolean;
+    name?: string;
+    templateitemname?: string;
+    value?: string;
+    visible?: boolean;
+}
+
+// @public
+export interface LayoutTernaryAaxisTitle {
+    font?: LayoutTernaryAaxisTitleFont;
+    text?: string;
+}
+
+// @public
+export interface LayoutTernaryAaxisTitleFont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @public
+export interface LayoutTernaryBaxis {
+    color?: string;
+    dtick?: unknown;
+    exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    gridcolor?: string;
+    griddash?: string;
+    gridwidth?: number;
+    hoverformat?: string;
+    labelalias?: unknown;
+    layer?: 'above traces' | 'below traces';
+    linecolor?: string;
+    linewidth?: number;
+    min?: number;
+    minexponent?: number;
+    nticks?: number;
+    separatethousands?: boolean;
+    showexponent?: 'all' | 'first' | 'last' | 'none';
+    showgrid?: boolean;
+    showline?: boolean;
+    showticklabels?: boolean;
+    showtickprefix?: 'all' | 'first' | 'last' | 'none';
+    showticksuffix?: 'all' | 'first' | 'last' | 'none';
+    tick0?: unknown;
+    tickangle?: 'auto' | number;
+    tickcolor?: string;
+    tickfont?: LayoutTernaryBaxisTickfont;
+    tickformat?: string;
+    tickformatstops?: readonly LayoutTernaryBaxisTickformatstop[];
+    ticklabelstep?: number;
+    ticklen?: number;
+    tickmode?: 'array' | 'auto' | 'linear' | 'sync';
+    tickprefix?: string;
+    ticks?: '' | 'inside' | 'outside';
+    ticksuffix?: string;
+    ticktext?: DataArray;
+    tickvals?: DataArray;
+    tickwidth?: number;
+    title?: LayoutTernaryBaxisTitle;
+    uirevision?: unknown;
+}
+
+// @public
+export interface LayoutTernaryBaxisTickfont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @public
+export interface LayoutTernaryBaxisTickformatstop {
+    dtickrange?: readonly unknown[];
+    enabled?: boolean;
+    name?: string;
+    templateitemname?: string;
+    value?: string;
+    visible?: boolean;
+}
+
+// @public
+export interface LayoutTernaryBaxisTitle {
+    font?: LayoutTernaryBaxisTitleFont;
+    text?: string;
+}
+
+// @public
+export interface LayoutTernaryBaxisTitleFont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @public
+export interface LayoutTernaryCaxis {
+    color?: string;
+    dtick?: unknown;
+    exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    gridcolor?: string;
+    griddash?: string;
+    gridwidth?: number;
+    hoverformat?: string;
+    labelalias?: unknown;
+    layer?: 'above traces' | 'below traces';
+    linecolor?: string;
+    linewidth?: number;
+    min?: number;
+    minexponent?: number;
+    nticks?: number;
+    separatethousands?: boolean;
+    showexponent?: 'all' | 'first' | 'last' | 'none';
+    showgrid?: boolean;
+    showline?: boolean;
+    showticklabels?: boolean;
+    showtickprefix?: 'all' | 'first' | 'last' | 'none';
+    showticksuffix?: 'all' | 'first' | 'last' | 'none';
+    tick0?: unknown;
+    tickangle?: 'auto' | number;
+    tickcolor?: string;
+    tickfont?: LayoutTernaryCaxisTickfont;
+    tickformat?: string;
+    tickformatstops?: readonly LayoutTernaryCaxisTickformatstop[];
+    ticklabelstep?: number;
+    ticklen?: number;
+    tickmode?: 'array' | 'auto' | 'linear' | 'sync';
+    tickprefix?: string;
+    ticks?: '' | 'inside' | 'outside';
+    ticksuffix?: string;
+    ticktext?: DataArray;
+    tickvals?: DataArray;
+    tickwidth?: number;
+    title?: LayoutTernaryCaxisTitle;
+    uirevision?: unknown;
+}
+
+// @public
+export interface LayoutTernaryCaxisTickfont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @public
+export interface LayoutTernaryCaxisTickformatstop {
+    dtickrange?: readonly unknown[];
+    enabled?: boolean;
+    name?: string;
+    templateitemname?: string;
+    value?: string;
+    visible?: boolean;
+}
+
+// @public
+export interface LayoutTernaryCaxisTitle {
+    font?: LayoutTernaryCaxisTitleFont;
+    text?: string;
+}
+
+// @public
+export interface LayoutTernaryCaxisTitleFont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @public
 export interface LayoutTitle {
     automargin?: boolean;
     font?: LayoutTitleFont;
@@ -3817,6 +4095,12 @@ export { ScatterpolarTraceLine }
 
 export { ScatterStack }
 
+export { scatterternary }
+
+export { scatterternaryAttributes }
+
+export { ScatterternaryTrace }
+
 // @public
 export type ScatterTrace = BaseScatterTrace & Omit<ExtrusionAttributes, 'depth'> & {
     depth?: unknown;
@@ -4174,6 +4458,10 @@ export { TemplateOptions }
 
 export { TemplateSource }
 
+export { ternaryAttributes }
+
+export { ternaryComponent }
+
 export { TextConfig }
 
 export { themes }
@@ -4355,6 +4643,8 @@ export interface TraceTypes {
     scattermapbox: ScattermapboxTrace;
     // (undocumented)
     scatterpolar: ScatterpolarTrace;
+    // (undocumented)
+    scatterternary: ScatterternaryTrace;
     // (undocumented)
     splom: SplomTrace;
     // (undocumented)

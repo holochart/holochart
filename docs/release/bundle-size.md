@@ -284,7 +284,7 @@ Sizes are **minified + gzipped**, in decimal kB (1 kB = 1000 bytes, size-limit's
 | `@mk7s/holochart IIFE core (includes three)`               | `dist/holochart.iife.min.js` as shipped, with basic traces, components and themes                        | 550 kB   |
 | `@mk7s/holochart all-in-one IIFE`                          | Standalone script with inline fonts, geo data and workers for offline embedding                          | 2050 kB  |
 | `@mk7s/holochart statistics add-on IIFE`                   | Statistical traces and shared grid and contour algorithms                                                | 68 kB    |
-| `@mk7s/holochart scientific add-on IIFE`                   | Scientific traces, sharing grid and contour code with statistics                                         | 32.5 kB  |
+| `@mk7s/holochart scientific add-on IIFE`                   | Scientific traces, sharing grid and contour code with statistics                                         | 37 kB    |
 | `@mk7s/holochart hierarchy add-on IIFE`                    | Hierarchy traces; Sankey's view stays a companion                                                        | 31.5 kB  |
 | `@mk7s/holochart financial add-on IIFE`                    | Financial traces, with price views and streaming math still on demand                                    | 27 kB    |
 | `@mk7s/holochart Express add-on IIFE`                      | Figure builders and tabular data transforms                                                              | 33.5 kB  |

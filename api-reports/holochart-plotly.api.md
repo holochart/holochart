@@ -78,6 +78,7 @@ import { ScattergeoTrace } from '@mk7s/holochart-traces-geo';
 import { ScattermapboxTrace } from '@mk7s/holochart-traces-map';
 import { ScattermapTrace } from '@mk7s/holochart-traces-map';
 import { ScatterpolarTrace } from '@mk7s/holochart-traces-sci';
+import { ScatterternaryTrace } from '@mk7s/holochart-traces-sci';
 import { SplomTrace } from '@mk7s/holochart-traces-stats';
 import { StreamtubeTrace } from '@mk7s/holochart-traces-3d';
 import { SunburstTrace } from '@mk7s/holochart-traces-hier';
@@ -280,6 +281,16 @@ type Layout = {
     polar8?: LayoutPolar;
     polar9?: LayoutPolar;
     [key: `polar${number}`]: unknown;
+    ternary?: LayoutTernary;
+    ternary2?: LayoutTernary;
+    ternary3?: LayoutTernary;
+    ternary4?: LayoutTernary;
+    ternary5?: LayoutTernary;
+    ternary6?: LayoutTernary;
+    ternary7?: LayoutTernary;
+    ternary8?: LayoutTernary;
+    ternary9?: LayoutTernary;
+    [key: `ternary${number}`]: unknown;
     hoverdistance?: number;
     spikedistance?: number;
     clickmode?: 'event' | 'event+select' | 'none' | 'select' | 'select+event';
@@ -1483,6 +1494,284 @@ interface LayoutSliderTransition {
 }
 
 // @experimental
+interface LayoutTernary {
+    // Warning: (ae-forgotten-export) The symbol "LayoutTernaryAaxis" needs to be exported by the entry point plotly.d.ts
+    aaxis?: LayoutTernaryAaxis;
+    // Warning: (ae-forgotten-export) The symbol "LayoutTernaryBaxis" needs to be exported by the entry point plotly.d.ts
+    baxis?: LayoutTernaryBaxis;
+    bgcolor?: string;
+    // Warning: (ae-forgotten-export) The symbol "LayoutTernaryCaxis" needs to be exported by the entry point plotly.d.ts
+    caxis?: LayoutTernaryCaxis;
+    domain?: LayoutPolarDomain;
+    sum?: number;
+    uirevision?: unknown;
+}
+
+// @experimental
+interface LayoutTernaryAaxis {
+    color?: string;
+    dtick?: unknown;
+    exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    gridcolor?: string;
+    griddash?: string;
+    gridwidth?: number;
+    hoverformat?: string;
+    labelalias?: unknown;
+    layer?: 'above traces' | 'below traces';
+    linecolor?: string;
+    linewidth?: number;
+    min?: number;
+    minexponent?: number;
+    nticks?: number;
+    separatethousands?: boolean;
+    showexponent?: 'all' | 'first' | 'last' | 'none';
+    showgrid?: boolean;
+    showline?: boolean;
+    showticklabels?: boolean;
+    showtickprefix?: 'all' | 'first' | 'last' | 'none';
+    showticksuffix?: 'all' | 'first' | 'last' | 'none';
+    tick0?: unknown;
+    tickangle?: 'auto' | number;
+    tickcolor?: string;
+    // Warning: (ae-forgotten-export) The symbol "LayoutTernaryAaxisTickfont" needs to be exported by the entry point plotly.d.ts
+    tickfont?: LayoutTernaryAaxisTickfont;
+    tickformat?: string;
+    // Warning: (ae-forgotten-export) The symbol "LayoutTernaryAaxisTickformatstop" needs to be exported by the entry point plotly.d.ts
+    tickformatstops?: readonly LayoutTernaryAaxisTickformatstop[];
+    ticklabelstep?: number;
+    ticklen?: number;
+    tickmode?: 'array' | 'auto' | 'linear' | 'sync';
+    tickprefix?: string;
+    ticks?: '' | 'inside' | 'outside';
+    ticksuffix?: string;
+    ticktext?: DataArray;
+    tickvals?: DataArray;
+    tickwidth?: number;
+    // Warning: (ae-forgotten-export) The symbol "LayoutTernaryAaxisTitle" needs to be exported by the entry point plotly.d.ts
+    title?: LayoutTernaryAaxisTitle;
+    uirevision?: unknown;
+}
+
+// @experimental
+interface LayoutTernaryAaxisTickfont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @experimental
+interface LayoutTernaryAaxisTickformatstop {
+    dtickrange?: readonly unknown[];
+    enabled?: boolean;
+    name?: string;
+    templateitemname?: string;
+    value?: string;
+    visible?: boolean;
+}
+
+// @experimental
+interface LayoutTernaryAaxisTitle {
+    // Warning: (ae-forgotten-export) The symbol "LayoutTernaryAaxisTitleFont" needs to be exported by the entry point plotly.d.ts
+    font?: LayoutTernaryAaxisTitleFont;
+    text?: string;
+}
+
+// @experimental
+interface LayoutTernaryAaxisTitleFont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @experimental
+interface LayoutTernaryBaxis {
+    color?: string;
+    dtick?: unknown;
+    exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    gridcolor?: string;
+    griddash?: string;
+    gridwidth?: number;
+    hoverformat?: string;
+    labelalias?: unknown;
+    layer?: 'above traces' | 'below traces';
+    linecolor?: string;
+    linewidth?: number;
+    min?: number;
+    minexponent?: number;
+    nticks?: number;
+    separatethousands?: boolean;
+    showexponent?: 'all' | 'first' | 'last' | 'none';
+    showgrid?: boolean;
+    showline?: boolean;
+    showticklabels?: boolean;
+    showtickprefix?: 'all' | 'first' | 'last' | 'none';
+    showticksuffix?: 'all' | 'first' | 'last' | 'none';
+    tick0?: unknown;
+    tickangle?: 'auto' | number;
+    tickcolor?: string;
+    // Warning: (ae-forgotten-export) The symbol "LayoutTernaryBaxisTickfont" needs to be exported by the entry point plotly.d.ts
+    tickfont?: LayoutTernaryBaxisTickfont;
+    tickformat?: string;
+    // Warning: (ae-forgotten-export) The symbol "LayoutTernaryBaxisTickformatstop" needs to be exported by the entry point plotly.d.ts
+    tickformatstops?: readonly LayoutTernaryBaxisTickformatstop[];
+    ticklabelstep?: number;
+    ticklen?: number;
+    tickmode?: 'array' | 'auto' | 'linear' | 'sync';
+    tickprefix?: string;
+    ticks?: '' | 'inside' | 'outside';
+    ticksuffix?: string;
+    ticktext?: DataArray;
+    tickvals?: DataArray;
+    tickwidth?: number;
+    // Warning: (ae-forgotten-export) The symbol "LayoutTernaryBaxisTitle" needs to be exported by the entry point plotly.d.ts
+    title?: LayoutTernaryBaxisTitle;
+    uirevision?: unknown;
+}
+
+// @experimental
+interface LayoutTernaryBaxisTickfont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @experimental
+interface LayoutTernaryBaxisTickformatstop {
+    dtickrange?: readonly unknown[];
+    enabled?: boolean;
+    name?: string;
+    templateitemname?: string;
+    value?: string;
+    visible?: boolean;
+}
+
+// @experimental
+interface LayoutTernaryBaxisTitle {
+    // Warning: (ae-forgotten-export) The symbol "LayoutTernaryBaxisTitleFont" needs to be exported by the entry point plotly.d.ts
+    font?: LayoutTernaryBaxisTitleFont;
+    text?: string;
+}
+
+// @experimental
+interface LayoutTernaryBaxisTitleFont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @experimental
+interface LayoutTernaryCaxis {
+    color?: string;
+    dtick?: unknown;
+    exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    gridcolor?: string;
+    griddash?: string;
+    gridwidth?: number;
+    hoverformat?: string;
+    labelalias?: unknown;
+    layer?: 'above traces' | 'below traces';
+    linecolor?: string;
+    linewidth?: number;
+    min?: number;
+    minexponent?: number;
+    nticks?: number;
+    separatethousands?: boolean;
+    showexponent?: 'all' | 'first' | 'last' | 'none';
+    showgrid?: boolean;
+    showline?: boolean;
+    showticklabels?: boolean;
+    showtickprefix?: 'all' | 'first' | 'last' | 'none';
+    showticksuffix?: 'all' | 'first' | 'last' | 'none';
+    tick0?: unknown;
+    tickangle?: 'auto' | number;
+    tickcolor?: string;
+    // Warning: (ae-forgotten-export) The symbol "LayoutTernaryCaxisTickfont" needs to be exported by the entry point plotly.d.ts
+    tickfont?: LayoutTernaryCaxisTickfont;
+    tickformat?: string;
+    // Warning: (ae-forgotten-export) The symbol "LayoutTernaryCaxisTickformatstop" needs to be exported by the entry point plotly.d.ts
+    tickformatstops?: readonly LayoutTernaryCaxisTickformatstop[];
+    ticklabelstep?: number;
+    ticklen?: number;
+    tickmode?: 'array' | 'auto' | 'linear' | 'sync';
+    tickprefix?: string;
+    ticks?: '' | 'inside' | 'outside';
+    ticksuffix?: string;
+    ticktext?: DataArray;
+    tickvals?: DataArray;
+    tickwidth?: number;
+    // Warning: (ae-forgotten-export) The symbol "LayoutTernaryCaxisTitle" needs to be exported by the entry point plotly.d.ts
+    title?: LayoutTernaryCaxisTitle;
+    uirevision?: unknown;
+}
+
+// @experimental
+interface LayoutTernaryCaxisTickfont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @experimental
+interface LayoutTernaryCaxisTickformatstop {
+    dtickrange?: readonly unknown[];
+    enabled?: boolean;
+    name?: string;
+    templateitemname?: string;
+    value?: string;
+    visible?: boolean;
+}
+
+// @experimental
+interface LayoutTernaryCaxisTitle {
+    // Warning: (ae-forgotten-export) The symbol "LayoutTernaryCaxisTitleFont" needs to be exported by the entry point plotly.d.ts
+    font?: LayoutTernaryCaxisTitleFont;
+    text?: string;
+}
+
+// @experimental
+interface LayoutTernaryCaxisTitleFont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @experimental
 interface LayoutTitle {
     automargin?: boolean;
     font?: LayoutTitleFont;
@@ -1808,6 +2097,8 @@ interface TraceTypes {
     // (undocumented)
     scatterpolar: ScatterpolarTrace;
     // (undocumented)
+    scatterternary: ScatterternaryTrace;
+    // (undocumented)
     splom: SplomTrace;
     // (undocumented)
     streamtube: StreamtubeTrace;
@@ -1854,6 +2145,7 @@ type WaterfallTrace = BaseWaterfallTrace & ExtrusionAttributes;
 // dist/figure-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutGeo" needs to be exported by the entry point plotly.d.ts
 // dist/figure-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutMap" needs to be exported by the entry point plotly.d.ts
 // dist/figure-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutPolar" needs to be exported by the entry point plotly.d.ts
+// dist/figure-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutTernary" needs to be exported by the entry point plotly.d.ts
 // dist/figure-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutHoverlabel" needs to be exported by the entry point plotly.d.ts
 // dist/figure-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutAnnotation" needs to be exported by the entry point plotly.d.ts
 // dist/figure-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutImage" needs to be exported by the entry point plotly.d.ts

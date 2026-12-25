@@ -496,10 +496,11 @@ Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no
 
 ### CHART-3 — Ternary
 
-**P1 · L · agent** · Was: V2-E4 · 18 charts
+**P1 · S · agent** · Was: V2-E4
 
-`layout.ternary`, `scatterternary` and the Express builders, on the polar subplot's pattern.
-**Done when** Plotly's soil triangle renders with hover and zoom.
+`layout.ternary` and `scatterternary` are done. What is left: the Express builders
+`scatterTernary` and `lineTernary` (`px.scatter_ternary`, `px.line_ternary`), with an example and
+the Express docs.
 
 ### CHART-4 — Scatter attributes
 

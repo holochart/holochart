@@ -147,8 +147,8 @@ removed `holochart-dark` alias.
 The Plotly themes reproduce plotly.py's template values for everything Holochart draws today:
 backgrounds, font colors, colorways, the automatic colorscales (`layout.colorscale`), axis grid,
 line, zero-line and tick styling, colorbars, bar outlines, error bars, annotation and shape
-defaults, and table fills. Their blocks for subplot types that don't exist yet (polar, ternary,
-geo, maps, 3D scenes) and widgets (sliders, update menus) are left out and arrive with those
+defaults, and table fills. Their blocks for subplot types that don't exist yet (geo, maps, 3D
+scenes) and widgets (sliders, update menus) are left out and arrive with those
 features. Holochart's scatter is GPU-drawn like Plotly's `scattergl`, so it takes the colorbar
 defaults plotly.py gives `scattergl`.
 

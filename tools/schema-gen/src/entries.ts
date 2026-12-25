@@ -6,7 +6,7 @@
  *
  * - `packages/holochart/src/generated/entries/<type>.ts`: registers the same module object the
  *   full bundle does (the 2.5D one from `view3d/` where the bundle extends it), the subplot
- *   component its traces are drawn in (`polar`, `scene`), and adds its figure type to
+ *   component its traces are drawn in (`polar`, `ternary`, `scene`), and adds its figure type to
  *   `CoreTraceTypes` (`declare module '@mk7s/holochart/core'`), so `CoreFigure` narrows to the
  *   imported types. It exports nothing: its type (`ScatterTrace`) is `/core`'s, as every figure type.
  * - `packages/holochart/src/generated/entries.json`: the manifest the build (`tsdown.config.ts`),
@@ -42,7 +42,11 @@ const CORE_SUBPATH = '@mk7s/holochart/core';
  * with its trace. Components the full bundle registers from `@mk7s/holochart-components` (axes,
  * legend, …) are `/core`'s.
  */
-const SUBPLOT_COMPONENTS: Readonly<Record<string, string>> = { polar: 'polar', gl3d: 'scene' };
+const SUBPLOT_COMPONENTS: Readonly<Record<string, string>> = {
+  polar: 'polar',
+  ternary: 'ternary',
+  gl3d: 'scene',
+};
 
 /**
  * Trace types whose drawing calls the bar extruder `traces-basic` holds (2.5D `depth`): their

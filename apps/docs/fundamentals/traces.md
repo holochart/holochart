@@ -160,6 +160,7 @@ A trace names the subplot it is drawn in. Which attribute does that depends on t
 | `scatter`, `bar`, `histogram`, `histogram2d`, `histogram2dcontour`, `box`, `violin`, `heatmap`, `image`, `contour`, `ohlc`, `candlestick`, `waterfall`, `funnel` | `xaxis` and `yaxis`                                     | `'x'`, `'y'`        |
 | `scatter3d`, `surface`, `mesh3d`, `cone`, `streamtube`, `isosurface`, `volume`, `bar3d`                                                                          | `scene`                                                 | `'scene'`           |
 | `scatterpolar`, `barpolar`                                                                                                                                       | `subplot`                                               | `'polar'`           |
+| `scatterternary`                                                                                                                                                 | `subplot`                                               | `'ternary'`         |
 | `pie`, `table`, `parcoords`, `parcats`, `funnelarea`, `indicator`, `sunburst`, `treemap`, `icicle`, `sankey`                                                     | `domain`                                                | the whole plot area |
 | `splom`                                                                                                                                                          | `xaxes` and `yaxes`: one x and one y axis per dimension |                     |
 
@@ -269,7 +270,7 @@ Each trace package exports its trace types one by one, and a list of all of them
 | -------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------ |
 | `@mk7s/holochart-traces-basic`   | `scatter`, `bar`, `pie`, `table`                                                                   | `basicTraces`                  |
 | `@mk7s/holochart-traces-stats`   | `histogram`, `histogram2d`, `histogram2dcontour`, `box`, `violin`, `splom`, `parcoords`, `parcats` | `statsTraces`                  |
-| `@mk7s/holochart-traces-sci`     | `heatmap`, `image`, `contour`, `scatterpolar`, `barpolar`                                          | `sciTraces`                    |
+| `@mk7s/holochart-traces-sci`     | `heatmap`, `image`, `contour`, `scatterpolar`, `barpolar`, `scatterternary`                        | `sciTraces`                    |
 | `@mk7s/holochart-traces-finance` | `ohlc`, `candlestick`, `waterfall`, `funnel`, `funnelarea`, `indicator`                            | `financeTraces`                |
 | `@mk7s/holochart-traces-hier`    | `sunburst`, `treemap`, `icicle`, `sankey`                                                          | `hierTraces`                   |
 | `@mk7s/holochart-traces-3d`      | `scatter3d`, `surface`, `mesh3d`, `cone`, `bar3d`, `streamtube`, `isosurface`, `volume`            | `traces3d`                     |
@@ -277,9 +278,9 @@ Each trace package exports its trace types one by one, and a list of all of them
 | `@mk7s/holochart-traces-graph`   | `graph`, `chord`; `graph3d`                                                                        | `tracesGraph`; `tracesGraph3d` |
 
 Four lists hold more than trace types. `traces3d` includes the component that draws 3D scenes
-(`sceneComponent`), `sciTraces` includes the one that draws polar subplots (`polarComponent`),
+(`sceneComponent`), `sciTraces` includes the one that draws polar subplots (`polarComponent`) and ternary ones (`ternaryComponent`),
 and `tracesGeo` the one that draws [maps](/fundamentals/maps) (`geoComponent`). If you register
-3D, polar or geo trace types one by one, register that component too. `tracesGraph3d` is
+3D, polar, ternary or geo trace types one by one, register that component too. `tracesGraph3d` is
 `graph3d` with `sceneComponent`, apart from `tracesGraph` so that 2D graphs do not bring the 3D
 package along.
 

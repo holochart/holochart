@@ -62,6 +62,7 @@ const FAMILIES = [
   'heatmap',
   'image',
   'polar',
+  'ternary',
   'pie',
   'table',
   'stats',

@@ -7,7 +7,7 @@
 const TRACE_PACKAGES: Readonly<Record<string, string>> = {
   basic: 'scatter bar pie table',
   stats: 'histogram histogram2d histogram2dcontour box violin splom parcoords parcats',
-  sci: 'heatmap image contour scatterpolar barpolar',
+  sci: 'heatmap image contour scatterpolar barpolar scatterternary',
   finance: 'ohlc candlestick waterfall funnel funnelarea indicator',
   hier: 'sunburst treemap icicle sankey',
   '3d': 'scatter3d surface mesh3d cone bar3d streamtube isosurface volume',

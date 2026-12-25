@@ -64,7 +64,7 @@ describe('subplot placement registry', () => {
   });
 
   it('makes future families available on registration and captures the placement metadata', () => {
-    for (const type of ['ternary', 'smith', 'map']) {
+    for (const type of ['smith', 'map']) {
       const stop = register({ type, kind: 'container', layoutKey: type, traceKey: 'subplot' });
       const sp = makeSubplots({ rows: 1, cols: 2, specs: [[{ type }, { type }]] });
       stop();

@@ -175,6 +175,12 @@ const FAMILIES: Record<string, Family> = {
       polar2: { domain: { x: [0.54, 1] } },
     },
   }),
+  ternary: (v) => ({
+    data: [
+      { type: 'scatterternary', a: seq(4 + v, (i) => 1 + i), b: [2, 5, 1, 3, 4], fill: 'toself' },
+    ],
+    layout: { margin: SMALL_MARGIN, ternary: { sum: 10 } },
+  }),
   pie: (v) => ({
     data: [
       {
