@@ -8,7 +8,7 @@ import { cleanNumber, isArrayLike, type FullTrace, type Scale } from '@mk7s/holo
 import type { ScatterCalc } from './calc.ts';
 import type { LineShape } from './line-path.ts';
 
-/** Which points are off the low end of a log axis: 1 per point, per axis that has any. */
+/** Which points are off the low end of a log axis: 1 per point, per axis that has any. @internal */
 export interface OffLog {
   readonly x: Uint8Array | undefined;
   readonly y: Uint8Array | undefined;

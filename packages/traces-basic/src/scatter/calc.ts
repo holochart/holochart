@@ -37,7 +37,7 @@ export interface ScatterStack {
   readonly raw: { readonly x: Float64Array; readonly y: Float64Array };
   /** The stacked series the line and fill follow: one vertex per slot of the group (linear). */
   readonly path: { readonly x: Float64Array; readonly y: Float64Array };
-  /** The slots of `path` stacked to zero or less on a log axis: see {@link ScatterCalc.offLog}. */
+  /** The slots of `path` stacked to zero or less on a log axis: see {@link ScatterCalc.offLog}. @internal */
   readonly offLog?: OffLog | undefined;
   /** Per point: its own size after `groupnorm` (calc space), what hover reports. */
   readonly value: Float64Array;
@@ -81,7 +81,10 @@ export interface ScatterCalc {
   readonly markerSize: number | Float32Array;
   /** Autorange padding in px per point (Plotly's `calcMarkerSize`), when markers are drawn. */
   readonly ppad: number | Float64Array | undefined;
-  /** Points of zero or less on a log axis (`off-log.ts`): `NaN` above, but no gap in the line. */
+  /**
+   * Points of zero or less on a log axis (`off-log.ts`): `NaN` above, but no gap in the line.
+   * @internal
+   */
   readonly offLog?: OffLog | undefined;
   errorX: ErrorBarCalc | undefined;
   errorY: ErrorBarCalc | undefined;
