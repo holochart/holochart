@@ -110,7 +110,6 @@ export {
   scatterLegendIcon,
   scatterRenderer,
   scatterSelectPoints,
-  ScissorClip,
   sliceLabels,
   slicePattern,
   sliceText,

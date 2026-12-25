@@ -21,11 +21,22 @@ import {
 } from '@mk7s/holochart-render';
 import {
   colorbarAttributes,
+  coloraxisLayoutSchema,
+  markerColorbar,
   resolveColorMapping,
   rgbaToCss,
+  supplyColoraxisDefaults,
   supplyColorbarDefaults,
 } from '@mk7s/holochart-traces-basic';
 import { getChart, type ComponentPointerEvent } from '@mk7s/holochart-runtime';
+
+/** Layout side of `line.coloraxis`, the same for both traces. */
+export { coloraxisLayoutSchema, supplyColoraxisDefaults };
+
+/** The colorbar of `line`, its own or none when a color axis draws it. */
+export function lineColorbar(trace: FullTrace, ctx: { readonly fullLayout: FullLayout }) {
+  return markerColorbar(trace, ctx.fullLayout, 'line');
+}
 
 // ---- Schema ------------------------------------------------------------------------------------
 

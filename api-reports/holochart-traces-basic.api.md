@@ -35,7 +35,6 @@ import { LegendIconContext } from '@mk7s/holochart-runtime';
 import { LineRetain } from '@mk7s/holochart-render/line-splice';
 import { Locale } from '@mk7s/holochart-core';
 import { MarkerData } from '@mk7s/holochart-render';
-import { Object3D } from 'three';
 import { ObjectNode } from '@mk7s/holochart-core';
 import { PatternFill } from '@mk7s/holochart-render';
 import { PerPoint } from '@mk7s/holochart-core';
@@ -570,18 +569,6 @@ export function calcScatter(trace: FullTrace, ctx: CalcContext): ScatterCalc;
 
 // @internal
 export function castOption(item: unknown, indices: readonly number[]): unknown;
-
-// @public
-interface ClipRect {
-    // (undocumented)
-    readonly height: number;
-    // (undocumented)
-    readonly width: number;
-    // (undocumented)
-    readonly x: number;
-    // (undocumented)
-    readonly y: number;
-}
 
 // @public
 type Coerce = <T = unknown>(path: string, dflt?: unknown) => T;
@@ -1563,17 +1550,6 @@ export interface ScatterTraceUnselectedMarker {
 // @public
 export interface ScatterTraceUnselectedTextfont {
     color?: string;
-}
-
-// @internal
-export class ScissorClip {
-    attach(object: Object3D): void;
-    // Warning: (ae-forgotten-export) The symbol "ClipRect" needs to be exported by the entry point index.d.ts
-    rect: ClipRect | null;
-    size: {
-        width: number;
-        height: number;
-    };
 }
 
 // @experimental

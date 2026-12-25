@@ -1,7 +1,8 @@
 /**
- * Rectangular clipping for table primitives (plan E9.13). Plotly clips a table's scrolling rows to
- * the table and each column's text to the column (SVG clip paths). Domain traces draw into the
- * figure's unclipped overlay viewport, so a table clips its own primitives: each clipped mesh sets
+ * Rectangular clipping for the primitives of domain traces (plan E9.13). Plotly clips a table's
+ * scrolling rows to the table, each column's text to the column and the lines of `parcoords` to its
+ * axes (SVG clip paths). Domain traces draw into the figure's unclipped overlay viewport, so they
+ * clip their own primitives: each clipped mesh sets
  * a GL scissor in `onBeforeRender` (intersected with any scissor already active) and restores the
  * previous one in `onAfterRender`, three's per-object hooks around the draw call.
  *
@@ -14,7 +15,7 @@
  */
 import { Vector4, type Object3D, type WebGLRenderer } from 'three';
 
-/** A clip rect in container px, top-left origin. */
+/** A clip rect in container px, top-left origin. @internal */
 export interface ClipRect {
   readonly x: number;
   readonly y: number;
@@ -77,9 +78,9 @@ export class ScissorClip {
   }
 
   #hook(object: Object3D): void {
-    const flagged = object as Object3D & { __tableClip?: ScissorClip };
-    if (flagged.__tableClip === this) return;
-    flagged.__tableClip = this;
+    const flagged = object as Object3D & { __scissorClip?: ScissorClip };
+    if (flagged.__scissorClip === this) return;
+    flagged.__scissorClip = this;
     const before: Hook = object.onBeforeRender.bind(object);
     const after: Hook = object.onAfterRender.bind(object);
     object.onBeforeRender = (renderer, ...rest) => {

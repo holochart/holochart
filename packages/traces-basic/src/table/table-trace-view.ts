@@ -20,16 +20,18 @@
  * - The scrollbar: a rounded rect right of the table, shown while the pointer moves over the table
  *   or scrolls it and hidden a second later (Plotly).
  *
- * Clipping is a GL scissor per primitive (`clip.ts`), since the overlay viewport is unclipped.
+ * Clipping is a GL scissor per primitive (render's `ScissorClip`), since the overlay viewport is unclipped.
  */
 import { toRGBA } from '@mk7s/holochart-core';
 import {
+  type ClipRect,
   createRectPrimitive,
   createTextPrimitive,
   IDENTITY_TRANSFORM,
   type RectData,
   type RectPrimitive,
   type RGBA,
+  ScissorClip,
   type TextLabel,
   type TextLink,
   type TextPrimitive,
@@ -45,7 +47,6 @@ import {
 } from '@mk7s/holochart-runtime';
 import type { TableCalc } from './calc.ts';
 import { labelLinkAt } from '../shared/rich-text.ts';
-import { ScissorClip, type ClipRect } from './clip.ts';
 import {
   scrollbarState,
   SCROLLBAR_OFFSET,

@@ -23,6 +23,7 @@ import {
   type RectData,
   type RectPrimitive,
   type RGBA,
+  ScissorClip,
   type TextLabel,
   type TextPrimitive,
   type TextRunLines,
@@ -34,7 +35,6 @@ import type {
   TraceUpdatePlan,
   TraceView,
 } from '@mk7s/holochart-runtime';
-import { ScissorClip } from '@mk7s/holochart-traces-basic';
 import type { ParcoordsCalc } from './calc.ts';
 import {
   chartOf,

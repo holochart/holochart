@@ -10,6 +10,7 @@ export {
   reserveWebGLContext,
   type ContextOwner,
 } from './context-budget.ts';
+export { ScissorClip, type ClipRect } from './scissor-clip.ts';
 export {
   dedicatedContextCount,
   MAX_DEDICATED_CONTEXTS,

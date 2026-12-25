@@ -10,17 +10,17 @@
  * the band and path strokes.
  */
 import { accessibleText, type SyncTraceModule } from '@mk7s/holochart-runtime';
-import {
-  coloraxisLayoutSchema,
-  markerColorbar,
-  supplyColoraxisDefaults,
-} from '@mk7s/holochart-traces-basic';
 import { parcatsAttributes } from './attributes.ts';
 import { calcParcats, type ParcatsCalc } from './calc.ts';
 import { supplyParcatsDefaults } from './defaults.ts';
 import { describeParcats } from './describe.ts';
 import { lazyA11y } from '../a11y-loader.ts';
-import { traceRect } from '../shared/parallel.ts';
+import {
+  coloraxisLayoutSchema,
+  lineColorbar,
+  supplyColoraxisDefaults,
+  traceRect,
+} from '../shared/parallel.ts';
 import { DIM_WIDTH, layoutFor } from './layout.ts';
 import { parcatsHoverPoints } from './hover.ts';
 import { parcatsRenderer } from './renderer.ts';
@@ -51,7 +51,7 @@ export const parcats: SyncTraceModule<ParcatsCalc, typeof parcatsAttributes.chil
     accessibleText,
     DIM_WIDTH,
   ),
-  colorbar: (trace, ctx) => markerColorbar(trace, ctx.fullLayout, 'line'),
+  colorbar: lineColorbar,
   describe: describeParcats,
 };
 
