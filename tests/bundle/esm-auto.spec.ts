@@ -62,6 +62,7 @@ const SHARED: Readonly<Record<string, readonly string[]>> = {
   icicle: ['treemap', 'pie'],
   scatter3d: ['scatter'],
   scatterpolar: ['scatter'],
+  scatterternary: ['scatter'],
   splom: ['scatter'],
   sunburst: ['pie'],
   treemap: ['icicle', 'pie'],

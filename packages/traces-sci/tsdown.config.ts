@@ -10,11 +10,13 @@ export default defineConfig(
   libraryConfig({
     types: {
       polar: 'src/polar/component.ts',
+      ternary: 'src/ternary/component.ts',
       barpolar: 'src/barpolar/index.ts',
       contour: 'src/contour/index.ts',
       heatmap: 'src/heatmap/index.ts',
       image: 'src/image/index.ts',
       scatterpolar: 'src/scatterpolar/index.ts',
+      scatterternary: 'src/scatterternary/index.ts',
     },
     development: true,
   }),
