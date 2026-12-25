@@ -2132,6 +2132,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'SPLIT-4 loads hover, clicks, drags and hover labels once the chart is drawn. Measured 190.33 to 174.66 kB; 175 kB is the goal of the story.',
   },
+  {
+    id: 'annotations-view-lazy',
+    from: '3.8 kB',
+    to: '4.7 kB',
+    date: '2026-12-25',
+    cause:
+      'SPLIT-7 moves the arrow geometry, which only annotations use, out of the first download and into this chunk. Measured 3.68 to 4.49 kB here, while /core drops 144.78 to 144.07 kB.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

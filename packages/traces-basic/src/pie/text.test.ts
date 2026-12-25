@@ -18,13 +18,15 @@ import {
   fitOutsideLabels,
   layoutPieText,
   leaderLine,
+  transformOutsideText,
+  type LabelPoint,
+  type PieLabel,
+} from './label-layout.ts';
+import {
   sliceText,
   textBox,
   titleBlockSize,
   transformInsideText,
-  transformOutsideText,
-  type LabelPoint,
-  type PieLabel,
   type SliceShape,
 } from './text.ts';
 

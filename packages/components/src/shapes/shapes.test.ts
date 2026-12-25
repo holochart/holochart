@@ -14,16 +14,10 @@ import {
   type ShapeGeometry,
 } from './geometry.ts';
 import { addHline, addHrect, addVline, addVrect } from './helpers.ts';
-import {
-  accumulateShape,
-  closedPolyline,
-  dragOverride,
-  hitShape,
-  movePath,
-  shapesComponent,
-  shapesOf,
-  shapeStack,
-} from './shapes.ts';
+import { shapesOf } from '../shared/shapes.ts';
+import { accumulateShape, closedPolyline, shapeStack } from './batch.ts';
+import { dragOverride, hitShape, movePath } from './drag.ts';
+import { shapesComponent } from './shapes.ts';
 import type { FullShape } from './schema.ts';
 
 const AREA = { x: 100, y: 50, width: 400, height: 200 };

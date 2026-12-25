@@ -41,28 +41,15 @@ import { TextBatch } from '../shared/batches.ts';
 import { editEnabled, editHandleBox, updateEditControls } from '../shared/editing.ts';
 import type { EditablePosition } from '../shared/edit-controls.ts';
 import { findChart, fireAndForget } from '../shared/host.ts';
+import { setShapeEraser, shapesOf } from '../shared/shapes.ts';
 import { handleLinkPointer } from '../shared/text.ts';
 import { classTransform, LayerHost, type LayerPlacement } from '../shared/layers.ts';
 import { shapeGeometry, type ShapeEnv, type ShapeGeometry } from './geometry.ts';
-import {
-  activeshapeOf,
-  drawnOutline,
-  newshapeOf,
-  outlineShape,
-  previewShape,
-  setShapeEraser,
-} from './draw.ts';
+import { activeshapeOf, drawnOutline, newshapeOf, outlineShape, previewShape } from './outline.ts';
 import type { FullShape } from './schema.ts';
-import {
-  shapesOf,
-  shapeStack,
-  subplotOf,
-  accumulateShape,
-  hitShape,
-  dragOverride,
-  type Group,
-  type Drag,
-} from './shapes.ts';
+import { accumulateShape, shapeStack, type Group } from './batch.ts';
+import { dragOverride, hitShape, type Drag } from './drag.ts';
+import { subplotOf } from './shapes.ts';
 
 const CURSORS: Record<string, string> = { start: 'crosshair', end: 'crosshair', move: 'move' };
 
