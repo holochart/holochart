@@ -24,6 +24,7 @@ import { BoxTrace } from '@mk7s/holochart-traces-stats';
 import { CandlestickTrace } from '@mk7s/holochart-traces-finance';
 import { Chart } from '@mk7s/holochart-runtime';
 import { ChartOptions } from '@mk7s/holochart-runtime';
+import { ChartRegistry } from '@mk7s/holochart-runtime';
 import { ChordTrace } from '@mk7s/holochart-traces-graph';
 import { ChoroplethmapboxTrace } from '@mk7s/holochart-traces-map';
 import { ChoroplethmapTrace } from '@mk7s/holochart-traces-map';
@@ -102,11 +103,20 @@ export const animate: (gd: GraphDivRef, target?: AnimateTarget, options?: Animat
 // @experimental
 export function asGraphDiv(el: HTMLElement): PlotlyHTMLElement;
 
+// Warning: (ae-forgotten-export) The symbol "TraceTypes" needs to be exported by the entry point plotly.d.ts
+// Warning: (ae-forgotten-export) The symbol "TileMap" needs to be exported by the entry point plotly.d.ts
+//
+// @experimental
+export type AutoTrace = Exclude<keyof TraceTypes, TileMap>;
+
 // @experimental
 type BarTrace = BaseBarTrace & ExtrusionAttributes;
 
-// Warning: (ae-forgotten-export) The symbol "TraceTypes" needs to be exported by the entry point plotly.d.ts
+// Warning: (ae-forgotten-export) The symbol "PARTS" needs to be exported by the entry point plotly.d.ts
 //
+// @experimental
+export type CorePart = keyof typeof PARTS;
+
 // @experimental
 type Data = TraceTypes[keyof TraceTypes];
 
@@ -1592,6 +1602,22 @@ export const moveTraces: (gd: GraphDivRef, current: TraceIndices, newIndices?: T
 // @experimental (undocumented)
 export const newPlot: (gd: GraphDivRef, dataOrFigure?: Figure | readonly Data[] | undefined, layout?: Layout | undefined, config?: Config | undefined, options?: ChartOptions | undefined) => Promise<PlotlyHTMLElement>;
 
+// @experimental (undocumented)
+const PARTS: {
+    legend: (registry: ChartRegistry, name: string) => Promise<void>;
+    colorbar: (registry: ChartRegistry, name: string) => Promise<void>;
+    images: (registry: ChartRegistry, name: string) => Promise<void>;
+    shapes: (registry: ChartRegistry, name: string) => Promise<void>;
+    annotations: (registry: ChartRegistry, name: string) => Promise<void>;
+    selections: (registry: ChartRegistry, name: string) => Promise<void>;
+    rangeslider: (registry: ChartRegistry, name: string) => Promise<void>;
+    rangeselector: (registry: ChartRegistry, name: string) => Promise<void>;
+    updatemenus: (registry: ChartRegistry, name: string) => Promise<void>;
+    sliders: (registry: ChartRegistry, name: string) => Promise<void>;
+    themes: (registry: ChartRegistry) => Promise<void>;
+    colors: () => Promise<void>;
+};
+
 // @experimental
 type PieTrace = BasePieTrace & ExtrusionAttributes & {
     tilt?: number;
@@ -1617,6 +1643,7 @@ const Plotly: {
     readonly toImage: typeof toImage;
     readonly downloadImage: typeof downloadImage;
     readonly validate: typeof validate;
+    readonly preload: typeof preload;
     readonly Plots: {
         readonly resize: (gd: GraphDivRef) => Promise<PlotlyHTMLElement>;
     };
@@ -1647,6 +1674,9 @@ export const Plots: {
     readonly resize: (gd: GraphDivRef) => Promise<PlotlyHTMLElement>;
 };
 
+// @experimental
+export function preload(names?: readonly (AutoTrace | CorePart)[]): Promise<void>;
+
 // @experimental (undocumented)
 export const prependTraces: (gd: GraphDivRef, update: Readonly<Record<string, readonly ArrayLike<unknown>[]>>, indices: TraceIndices, maxPoints?: MaxPoints | undefined) => Promise<PlotlyHTMLElement>;
 
@@ -1669,6 +1699,9 @@ export const restyle: (gd: GraphDivRef, update: Readonly<Record<string, unknown>
 type ScatterTrace = BaseScatterTrace & Omit<ExtrusionAttributes, 'depth'> & {
     depth?: unknown;
 };
+
+// @experimental (undocumented)
+type TileMap = `${'choropleth' | 'density' | 'scatter'}map${'' | 'box'}`;
 
 // Warning: (ae-forgotten-export) The symbol "toImage_2" needs to be exported by the entry point plotly.d.ts
 //

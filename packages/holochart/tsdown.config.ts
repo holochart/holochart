@@ -49,6 +49,7 @@ const source = (file: string): string => fileURLToPath(new URL(file, import.meta
 const GLOBAL_MODULES = [
   source('./src/exports-core.ts'),
   source('./src/exports-validate.ts'),
+  source('./src/exports-api.ts'),
   source('./src/exports-basic.ts'),
   source('./src/iife/addon-shared.ts'),
 ];
@@ -196,6 +197,9 @@ const ESM_ENTRIES: Record<string, string> = {
   graph: 'src/graph.ts',
   decisiontree: 'src/decisiontree.ts',
   distributions: 'src/distributions.ts',
+  auto: 'src/auto.ts',
+  'setup/core': 'src/setup/core.ts',
+  'setup/auto': 'src/setup/auto.ts',
   plotly: 'src/plotly.ts',
   validate: 'src/validate.ts',
   [entries.core.dist]: entries.core.source,
@@ -299,7 +303,7 @@ export default defineConfig([
     sourcemap: true,
     dts: DTS_OPTIONS,
     clean: false,
-    deps: { neverBundle: ['@mk7s/holochart', '@mk7s/holochart-runtime'], onlyBundle: false },
+    deps: { neverBundle: ['@mk7s/holochart/auto', '@mk7s/holochart-runtime'], onlyBundle: false },
     plugins: [...productionPlugins(), dtsWithoutInternalMembers(), dtsWithoutMapComment()],
     outputOptions: { chunkFileNames: 'element-[name].js' },
   },

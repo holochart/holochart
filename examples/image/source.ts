@@ -5,8 +5,8 @@ import type { ExampleHandle, ExampleMeta } from '../_lib/types.ts';
  * A picture from a data URI (plan E11.3): `source` holds a base64 PNG (32 × 20 px, with a
  * transparent corner), whose size is read from its header so the axes fit it before it is
  * decoded. Decoded pixels also feed the hover label (`z` as 8-bit RGBA). A scatter trace marks a
- * point of interest on top, in pixel coordinates; as in Plotly, an axis shared with another trace
- * type is not reversed for the image, so `autorange: 'reversed'` keeps row 0 at the top.
+ * point of interest on top, in pixel coordinates; as in Plotly, the image reverses the y axis they
+ * share, so row 0 stays at the top.
  */
 export const meta: ExampleMeta = {
   title: 'Image: picture from a data URI',
@@ -34,7 +34,6 @@ export function run(el: HTMLElement): ExampleHandle {
     ],
     layout: {
       title: { text: 'Sunset (PNG source)' },
-      yaxis: { autorange: 'reversed' },
       showlegend: false,
     },
   });

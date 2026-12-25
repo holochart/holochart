@@ -87,8 +87,10 @@ Plotly.Plots.resize(gd);
 It takes an element or its id, resolves to the element, and gives the element Plotly's `on`,
 `once`, `removeListener` and `removeAllListeners`, and read-only `data`, `layout`, `_fullData`,
 `_fullLayout` and `_context`. It also has `Plotly.validate`, `Plotly.Plots.resize` and
-`Plotly.Fx`. It registers the full bundle, as `import '@mk7s/holochart'` does. What it cannot
-change is the rest of this page: the figure differences, the [missing features](#what-is-missing)
+`Plotly.Fx`. A figure's chart types load when it first uses them, as with
+[`@mk7s/holochart/auto`](./choosing-an-import#load-what-each-figure-uses). `Plotly.validate` answers
+at once, so call `await Plotly.preload()` before it; it throws while code it needs is missing. What
+the object cannot change is the rest of this page: the figure differences, the [missing features](#what-is-missing)
 and the [default look](#default-look). Other private members of the graph div, such as
 `gd._fullLayout._size` set by code, are not there.
 

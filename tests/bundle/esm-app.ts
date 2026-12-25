@@ -23,6 +23,10 @@ export const DECISION_TREE_ENTRY = resolve(ROOT, 'packages/holochart/dist/decisi
 export const DISTRIBUTIONS_ENTRY = resolve(ROOT, 'packages/holochart/dist/distributions.js');
 /** `@mk7s/holochart/core`: the chart API without traces. */
 export const CORE_ENTRY = resolve(ROOT, 'packages/holochart/dist/core.js');
+/** `@mk7s/holochart/auto`: the chart API that loads the trace types a figure uses. */
+export const AUTO_ENTRY = resolve(ROOT, 'packages/holochart/dist/auto.js');
+/** `@mk7s/holochart/plotly`: the `Plotly` object over {@link AUTO_ENTRY}. */
+export const PLOTLY_ENTRY = resolve(ROOT, 'packages/holochart/dist/plotly.js');
 /** `@mk7s/holochart/<type>`: registers one trace type for {@link CORE_ENTRY}. */
 export const typeEntry = (type: string): string =>
   resolve(ROOT, `packages/holochart/dist/traces/${type}.js`);
@@ -41,6 +45,11 @@ export interface OutputChunk {
 interface AppOptions {
   /** The built entry the app imports as `Holochart`: the full bundle by default. */
   entry?: string;
+  /**
+   * The names it imports, so the bundler drops the rest, and any registration `sideEffects` in
+   * package.json misses. By default the app keeps the whole namespace.
+   */
+  names?: readonly string[];
   element?: boolean;
   share?: boolean;
   /** Real gallery entry points mounted by the sharing round-trip tests. */
@@ -79,7 +88,9 @@ export async function bundleAppChunks(
         resolveId: (id: string) => (id === 'app' ? id : null),
         load: (id: string) =>
           id === 'app'
-            ? `import * as Holochart from ${JSON.stringify(options?.entry ?? ENTRY)};\n` +
+            ? (options?.names
+                ? `import { ${options.names.join(', ')} } from ${JSON.stringify(options.entry ?? ENTRY)};\nconst Holochart = { ${options.names.join(', ')} };\n`
+                : `import * as Holochart from ${JSON.stringify(options?.entry ?? ENTRY)};\n`) +
               (options?.share
                 ? `import * as Share from ${JSON.stringify(SHARE_ENTRY)}; window.Holochart = { ...Holochart, ...Share };`
                 : 'window.Holochart = Holochart;') +

@@ -6,8 +6,7 @@
  * Laplace fill), and with `connectgaps: false` the drawing clipped to the data. Pure.
  *
  * Coordinates are linear (log10 on log axes); contour crossings are interpolated between grid
- * points in linear coordinates (Plotly interpolates in calc space, so on log axes its lines between
- * grid points are straight in data units and bend on screen). Periods and range breaks come with
+ * points in linear coordinates, like Plotly's. Periods and range breaks come with
  * the grid: on a break axis the contours are traced in its compressed space (Plotly interpolates
  * crossings in real time and maps them piecewise, so crossings between grid points on either side
  * of a break land elsewhere).
@@ -161,7 +160,18 @@ function finishContourGrid(
   const presence = trace['connectgaps'] === true ? undefined : contourPresenceField(raw);
   const zExtent = extentOf(zFilled);
   if (!Number.isFinite(zExtent[0])) return emptyContourCalc();
-  const field = contourField({ z: zFilled, nx, ny, xc, yc, zExtent, presence }, trace);
+  const field = contourField(
+    {
+      z: zFilled,
+      nx,
+      ny,
+      xc,
+      yc,
+      zExtent,
+      presence,
+    },
+    trace,
+  );
   return finishContourResult(
     grid,
     trace,
@@ -213,5 +223,8 @@ function finishContourResult(
 export function contourExtremes(calc: ContourTraceCalc): TraceExtremes {
   if (calc.nx === 0) return {};
   const b = calc.bounds;
-  return { x: linearExtremes([b.x0, b.x1]), y: linearExtremes([b.y0, b.y1]) };
+  return {
+    x: linearExtremes(calc.x.visible ?? [b.x0, b.x1]),
+    y: linearExtremes(calc.y.visible ?? [b.y0, b.y1]),
+  };
 }

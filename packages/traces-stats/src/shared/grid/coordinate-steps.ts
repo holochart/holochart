@@ -1,7 +1,14 @@
 import { alignPeriod, isArrayLike, type FullTrace } from '@mk7s/holochart-core/worker';
 import type { AxisInfo } from '@mk7s/holochart-runtime';
 import { CALC_CHUNK, sortedFiniteSteps } from '../steps.ts';
-import { startValue, toCalc, toLinear, type BoundOptions, type HeatmapAxisCells } from './calc.ts';
+import {
+  clipLogPoints,
+  startValue,
+  toCalc,
+  toLinear,
+  type BoundOptions,
+  type HeatmapAxisCells,
+} from './calc.ts';
 
 /** Preserve scale-array semantics (including typed inputs and multicategories) in bounded chunks. */
 export function* scaleCoordinatesSteps(
@@ -223,7 +230,7 @@ export function* contourPointsSteps(
     !isArrayLike(v) ||
     v.length <= n
   )
-    return cells;
+    return clipLogPoints(cells);
   const given = new Float64Array(n);
   for (let i = 0; i < n; i++) {
     given[i] = axis.scale.d2l(v[i]);
@@ -232,8 +239,10 @@ export function* contourPointsSteps(
   const out = yield* alignCoordinatesSteps(trace, letter, axis, given),
     values = out ?? given;
   for (let i = 0; i < n; i++) {
-    if (!Number.isFinite(values[i])) return cells;
+    if (axis.type !== 'log' && !Number.isFinite(values[i])) return cells;
     if ((i + 1) % CALC_CHUNK === 0) yield;
   }
-  return out ? { ...cells, centers: out, hoverAt: given } : { ...cells, centers: given };
+  return clipLogPoints(
+    out ? { ...cells, centers: out, hoverAt: given } : { ...cells, centers: given },
+  );
 }

@@ -47,6 +47,10 @@ chart.addEventListener('holochart-click', (event) => {
 });
 ```
 
+The element loads the code of the chart types its figures use, through
+[`@mk7s/holochart/auto`](/getting-started/choosing-an-import#load-what-each-figure-uses). For
+[tile maps](/guides/tile-maps), also import `@mk7s/holochart/map`.
+
 Set the element's display and size in your stylesheet.
 
 ```css

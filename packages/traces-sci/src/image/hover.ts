@@ -15,8 +15,7 @@ import { decodedPixels } from './source.ts';
 
 /**
  * The pixel column and row under linear coordinates `(xl, yl)`, or undefined off the image. Pixels
- * are found where they are drawn: evenly between the linear coordinates of the outer edges (the
- * same as Plotly's `(x − x0) / dx` except on log axes).
+ * are found where they are drawn: Plotly's `(x − x0) / dx` in calc space.
  */
 export function imagePixelAt(
   calc: ImageCalc,
@@ -24,19 +23,25 @@ export function imagePixelAt(
   yl: number,
 ): { i: number; j: number } | undefined {
   if (calc.w === 0 || calc.h === 0) return undefined;
-  const [x0, x1] = calc.xEdges;
-  const [y0, y1] = calc.yEdges;
-  const i = Math.floor(((xl - x0) / (x1 - x0)) * calc.w);
-  const j = Math.floor(((yl - y0) / (y1 - y0)) * calc.h);
+  const i = Math.floor(((calc.xLog ? 10 ** xl : xl) - calc.x0) / calc.dx);
+  const j = Math.floor(((calc.yLog ? 10 ** yl : yl) - calc.y0) / calc.dy);
   if (!(i >= 0 && i < calc.w && j >= 0 && j < calc.h)) return undefined;
+  // The pixel that crosses 0 on a log axis is not drawn.
+  if (calc.xLog && reachesZero(calc.x0, calc.dx, i)) return undefined;
+  if (calc.yLog && reachesZero(calc.y0, calc.dy, j)) return undefined;
   return { i, j };
+}
+
+/** Whether pixel `i` starts or ends at or below 0 (in calc space). */
+function reachesZero(start: number, step: number, i: number): boolean {
+  return start + i * step <= 0 || start + (i + 1) * step <= 0;
 }
 
 /** Linear coordinates of the center of pixel `(i, j)`. */
 export function imagePixelCenter(calc: ImageCalc, i: number, j: number): [number, number] {
-  const [x0, x1] = calc.xEdges;
-  const [y0, y1] = calc.yEdges;
-  return [x0 + ((i + 0.5) * (x1 - x0)) / calc.w, y0 + ((j + 0.5) * (y1 - y0)) / calc.h];
+  const x = calc.x0 + (i + 0.5) * calc.dx;
+  const y = calc.y0 + (j + 0.5) * calc.dy;
+  return [calc.xLog ? Math.log10(x) : x, calc.yLog ? Math.log10(y) : y];
 }
 
 /** The pixel's components: `z[row][column]`, or the decoded source's RGBA. */

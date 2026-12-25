@@ -67,6 +67,38 @@ export interface HeatmapAxisCells {
    */
   readonly hoverAt?: Float64Array;
   readonly type: AxisType;
+  /**
+   * Contours with grid points at or below 0 on a log axis: the extent of the other points, for the
+   * autorange. Those points are far off the axis in `centers`.
+   */
+  readonly visible?: readonly [number, number];
+}
+
+/** How far off a log axis points at or below 0 are, in lengths of the axis (Plotly's `LOG_CLIP`). */
+const LOG_CLIP = 10;
+
+/**
+ * Contour grid points on a log axis: a point at or below 0 has no log10, so it goes far below the
+ * others, as in Plotly, and what is drawn towards it runs off the axis.
+ * @internal
+ */
+export function clipLogPoints(cells: HeatmapAxisCells): HeatmapAxisCells {
+  const { centers, type } = cells;
+  if (type !== 'log' || centers.every(Number.isFinite)) return cells;
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const c of centers) {
+    if (!Number.isFinite(c)) continue;
+    lo = Math.min(lo, c);
+    hi = Math.max(hi, c);
+  }
+  if (lo > hi) return cells;
+  const floor = lo - LOG_CLIP * (hi - lo || 1);
+  return {
+    ...cells,
+    centers: centers.map((c) => (Number.isFinite(c) ? c : floor)),
+    visible: [lo, hi],
+  };
 }
 
 /** heatmap calcdata. @internal */
@@ -792,12 +824,14 @@ export function contourGridPoints(
     !isArrayLike(v) ||
     (v as ArrayLike<unknown>).length <= n
   ) {
-    return cells;
+    return clipLogPoints(cells);
   }
   const values = v as ArrayLike<unknown>;
   const given = new Float64Array(n);
   for (let i = 0; i < n; i++) given[i] = axis.scale.d2l(values[i]);
   const out = alignedCoordinates(trace, letter, axis, given);
-  if (!(out ?? given).every(Number.isFinite)) return cells;
-  return out ? { ...cells, centers: out, hoverAt: given } : { ...cells, centers: given };
+  if (axis.type !== 'log' && !(out ?? given).every(Number.isFinite)) return cells;
+  return clipLogPoints(
+    out ? { ...cells, centers: out, hoverAt: given } : { ...cells, centers: given },
+  );
 }

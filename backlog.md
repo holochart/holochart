@@ -392,8 +392,14 @@ original bytes (Brotli).
 
 **P1 · M · agent** · Was: PL-R6, PL-R7, PL-P2
 
-An `/auto` entry that loads what a figure needs, used by `<holo-chart>`, the Plotly entry and the
-Python widget. Not started anywhere.
+`@mk7s/holochart/auto` loads the trace types a figure uses, and `<holo-chart>` and the Plotly entry go
+through it. What is left:
+
+- The Python widget: one bundle with every 2D family today. Load the families per figure, as its
+  `ADDONS` do for 3D, geo, graph and tile maps.
+- Files per type: a trace package ships one file, so with `/auto` a bar chart also fetches scatter and
+  pie (47 kB gzipped), and a heatmap 136 kB where `/core` with `/heatmap` adds 42 kB. Build the trace
+  packages with a chunk per type.
 
 ### SPLIT-7 — Code that only on-demand chunks use
 
@@ -556,14 +562,11 @@ on parallel plots, `tickformatstops` and `labelalias` on colorbars.
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-25): 611 of 1,144 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-25): 615 of 1,144 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
-- Marks missing: `image` on log axes (`image_axis_type`).
-- Contours on log axes (`contour_log`).
-- An `image` trace doesn't reverse the y axis when a heatmap or scatter shares it
-  (`image_with_heatmap`, `zorder-scatter-image`).
-- Lines and fills to values a log axis can't show (`log_lines_fills`).
+- `scatter` lines and fills to values a log axis can't show (`log_lines_fills`). Plotly puts such a
+  point 10 axis lengths off the axis, so its place depends on the range.
 - 3D: camera distance, tick density, marker sizes and error bars. Only 12% of `scatter3d` match
   (`gl3d_scatter3d-colorscale`, `gl3d_errorbars_xy`, `gl3d_marker_symbols`).
 - Sankey loops are laid out differently (`sankey_circular`, 26% match).

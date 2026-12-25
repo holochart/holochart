@@ -2164,6 +2164,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'SPLIT-2 moved the animation code out of the default script. It measures 7.59 kB gzipped and is fetched with the first transition or animation frame.',
   },
+  {
+    id: 'subpath-auto',
+    from: 'new',
+    to: '172.5 kB',
+    date: '2026-12-25',
+    cause:
+      'SPLIT-5 adds `@mk7s/holochart/auto`, which loads each trace type when a figure uses it. It measures 167.6 kB gzipped before any figure, against 145 kB for `/core`: an app bundler keeps in the first chunk the helpers of the shared packages that the lazy types use.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */
