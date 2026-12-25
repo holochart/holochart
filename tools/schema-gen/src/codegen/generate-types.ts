@@ -271,6 +271,16 @@ function docLines(node: SchemaNode): string[] {
   return paragraphs.flatMap((p, i) => (i === 0 ? p : ['', ...p]));
 }
 
+/** `@example` lines of a container's own type, from its schema `examples`. */
+function exampleLines(node: SchemaNode, name: string): string[] {
+  return (node.examples ?? []).flatMap((value) => {
+    const json = jsonText(value);
+    return json === undefined
+      ? []
+      : ['', '@example', '```ts', `const value: ${name} = ${json};`, '```'];
+  });
+}
+
 function docComment(lines: readonly string[], indent: string): string {
   if (lines.length === 0) return '';
   const body = lines.map((l) => (l === '' ? `${indent} *` : `${indent} * ${escapeComment(l)}`));
@@ -563,7 +573,8 @@ export function createTypeFile(options: GenerateTypesOptions = {}): TypeFile {
       props.push(`${jsdoc}  ${propName(key)}${override.optional ? '?' : ''}: ${override.type};`);
     }
     props.push(...properties(remaining, opts.prefix ?? name, perPoint));
-    const head = docComment(opts.doc ?? (node ? docLines(node) : []), '');
+    const doc = opts.doc ?? (node ? docLines(node) : []);
+    const head = docComment([...doc, ...(node ? exampleLines(node, name) : [])], '');
     const body = `{\n${props.join('\n')}\n}`;
     if (opts.alias === true || parts.length > 0) {
       const all = props.length > 0 || parts.length === 0 ? [...parts, body] : parts;

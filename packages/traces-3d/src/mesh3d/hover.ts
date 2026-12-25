@@ -8,12 +8,13 @@
  * default label doesn't show it).
  *
  * The hover contour (`contour.show`) is the level set, through the mesh, of the intensity (of z
- * without vertex intensity) at the hovered point: {@link isoSegments}.
+ * without vertex intensity) at the hovered point: `isoSegments`.
  */
 import type { FullTrace } from '@mk7s/holochart-core';
 import type { HoverContext, HoverPoint, HoverQuery } from '@mk7s/holochart-runtime';
 import { sceneHoverPoint, sceneHoverText, scenePicks, type ScenePicks } from '../scene/hover.ts';
 import type { Scene3D } from '../scene/scene.ts';
+import { HOVER_CONTOURS, type MeshHit } from '../shared/hover-contour.ts';
 import type { Mesh3dCalc } from './calc.ts';
 import { meshNumberAt, numbersOf } from './colors.ts';
 
@@ -126,12 +127,6 @@ export function nearestVertex(
   return best;
 }
 
-/** What the hover found: a vertex, or a triangle (cell colors). */
-export interface MeshHit {
-  readonly kind: 'vertex' | 'cell';
-  readonly index: number;
-}
-
 /**
  * Values of the level set for the hover contour: the vertex intensity, else the vertex z
  * (gl-mesh3d contours the intensity field, or z without one).
@@ -142,62 +137,6 @@ export function contourField(trace: FullTrace, calc: Mesh3dCalc): Float64Array {
   }
   return calc.z;
 }
-
-/** The level of the hover contour through `hit`. */
-export function contourLevel(field: Float64Array, calc: Mesh3dCalc, hit: MeshHit): number {
-  if (hit.kind === 'vertex') return field[hit.index]!;
-  const t = calc.triangles;
-  let sum = 0;
-  for (let k = 0; k < 3; k++) sum += field[t[hit.index * 3 + k]!]!;
-  return sum / 3;
-}
-
-/**
- * The level set `field = level` through the mesh's triangles, as line segments (linear
- * coordinates, three entries per segment: both ends and a NaN gap).
- */
-export function isoSegments(
-  calc: Mesh3dCalc,
-  field: ArrayLike<number>,
-  level: number,
-): { x: Float64Array; y: Float64Array; z: Float64Array } {
-  const t = calc.triangles;
-  const xs: number[] = [];
-  const ys: number[] = [];
-  const zs: number[] = [];
-  const cross = (a: number, b: number) => {
-    const fa = field[a]! - level;
-    const fb = field[b]! - level;
-    if (!(fa < 0 !== fb < 0)) return false;
-    const s = fa / (fa - fb);
-    xs.push(calc.x[a]! + s * (calc.x[b]! - calc.x[a]!));
-    ys.push(calc.y[a]! + s * (calc.y[b]! - calc.y[a]!));
-    zs.push(calc.z[a]! + s * (calc.z[b]! - calc.z[a]!));
-    return true;
-  };
-  if (Number.isFinite(level)) {
-    for (let k = 0; k + 2 < t.length; k += 3) {
-      const [a, b, c] = [t[k]!, t[k + 1]!, t[k + 2]!];
-      if (![a, b, c].every((v) => Number.isFinite(field[v]))) continue;
-      const before = xs.length;
-      cross(a, b);
-      cross(b, c);
-      cross(c, a);
-      const n = xs.length - before;
-      if (n === 2) {
-        xs.push(NaN);
-        ys.push(NaN);
-        zs.push(NaN);
-      } else {
-        xs.length = ys.length = zs.length = before;
-      }
-    }
-  }
-  return { x: Float64Array.from(xs), y: Float64Array.from(ys), z: Float64Array.from(zs) };
-}
-
-/** Views listening to hover (the hover contour), by calc. */
-export const MESH_HOVER_LISTENERS = new WeakMap<Mesh3dCalc, (hit: MeshHit | null) => void>();
 
 function l2d(scene: Scene3D, axis: 0 | 1 | 2, l: number): unknown {
   return scene.layout.axes[axis].scale.l2d(l);
@@ -210,7 +149,7 @@ export function mesh3dHoverPoints(
   query: HoverQuery,
   ctx: HoverContext,
 ): HoverPoint[] {
-  const notify = MESH_HOVER_LISTENERS.get(calc);
+  const notify = HOVER_CONTOURS.get(calc);
   const pick = scenePicks(trace, query, ctx);
   const first = pick?.hits[0];
   if (!pick || !first || calc.triangles.length === 0) {

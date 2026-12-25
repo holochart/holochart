@@ -12,15 +12,12 @@
  * - **Lighting**: `lighting`, `lightposition` and `material` through the scene's lighting
  *   attributes (`scene/lighting-attributes.ts`), and the scene's light rig when it sets one.
  * - **Hover contour** (`contour.show`): hover (`hover.ts`) tells the view which vertex or triangle
- *   it shows; the view draws the level set through it with a 3D line (render's lazily loaded
- *   `Line3D`, `contour.color`, `contour.width` px), and removes it when hover moves off the mesh.
+ *   it shows, and `HoverContour` draws the level set through it.
  */
 import { isArrayLike, toRGBA } from '@mk7s/holochart-core';
 import {
   createLazyMeshPrimitive,
-  loadLinesMarkers3D,
   type LazyMeshPrimitive,
-  type Line3D,
   type MeshInput,
   type RGBA,
   type Vec3,
@@ -37,15 +34,9 @@ import { sceneOf } from '../scene/layout-defaults.ts';
 import { registerScenePickable, unregisterScenePickable } from '../scene/pick.ts';
 import { acquireScene, type Scene3D } from '../scene/scene.ts';
 import type { Mesh3dCalc } from './calc.ts';
-import { clipContour } from './clip-contour.ts';
 import { cssColors, numbersOf, traceColorMapping } from './colors.ts';
-import {
-  contourField,
-  contourLevel,
-  isoSegments,
-  MESH_HOVER_LISTENERS,
-  type MeshHit,
-} from './hover.ts';
+import { HoverContour } from '../shared/hover-contour.ts';
+import { contourField } from './hover.ts';
 
 type Ctx = TracePlotContext<Mesh3dCalc>;
 
@@ -131,11 +122,10 @@ export class Mesh3dView implements TraceView<Mesh3dCalc> {
   #mesh: LazyMeshPrimitive | null = null;
   #offRig: (() => void) | undefined;
   #calc: Mesh3dCalc | null = null;
-  #contour: Line3D | null = null;
-  #contourLoading = false;
-  #hit: MeshHit | null = null;
-  #field: Float64Array | null = null;
-  #disposed = false;
+  readonly #contour = new HoverContour<Mesh3dCalc>((trace, calc) => ({
+    mesh: calc,
+    field: contourField(trace, calc),
+  }));
 
   constructor(ctx: Ctx) {
     this.#ctx = ctx;
@@ -160,27 +150,20 @@ export class Mesh3dView implements TraceView<Mesh3dCalc> {
     this.#mesh.object.renderOrder = ctx.index;
     this.#mesh.setTransform(scene.transform);
     registerScenePickable(scene, this.#mesh, ctx.index);
-    if (calc !== this.#calc) {
-      if (this.#calc) MESH_HOVER_LISTENERS.delete(this.#calc);
-      this.#calc = calc;
-      this.#field = null;
-      this.#hit = null;
-    }
-    MESH_HOVER_LISTENERS.set(calc, (hit) => this.#hover(hit));
-    this.#updateContour();
+    this.#calc = calc;
+    this.#contour.update(ctx, scene);
     ctx.invalidate();
   }
 
   handlePointer(event: ComponentPointerEvent): boolean {
-    if (event.type === 'leave') this.#hover(null);
+    if (event.type === 'leave') this.#contour.hover(null);
     return false;
   }
 
   dispose(): void {
-    this.#disposed = true;
     this.#offRig?.();
     if (this.#scene && this.#mesh) unregisterScenePickable(this.#scene, this.#mesh);
-    if (this.#calc) MESH_HOVER_LISTENERS.delete(this.#calc);
+    this.#contour.dispose();
   }
 
   // -------------------------------------------------------------------------------------------
@@ -194,10 +177,7 @@ export class Mesh3dView implements TraceView<Mesh3dCalc> {
       ctx.remove(this.#mesh);
       this.#mesh = null;
     }
-    if (this.#contour) {
-      ctx.remove(this.#contour);
-      this.#contour = null;
-    }
+    this.#contour.clear(ctx);
   }
 
   #meshData(calc: Mesh3dCalc): MeshInput {
@@ -217,74 +197,5 @@ export class Mesh3dView implements TraceView<Mesh3dCalc> {
       shading: trace['flatshading'] === true ? 'flat' : 'smooth',
       ...sceneMeshLighting(trace, () => this.#ctx.invalidate()),
     };
-  }
-
-  #contourStyle(): { color: RGBA; width: number } | null {
-    const c = this.#ctx.trace['contour'] as Record<string, unknown> | undefined;
-    if (!c || c['show'] !== true) return null;
-    const color = (typeof c['color'] === 'string' ? toRGBA(c['color']) : null) ?? [0, 0, 0, 1];
-    const width = Number(c['width']);
-    return { color: [color[0], color[1], color[2], 1], width: width > 0 ? width : 2 };
-  }
-
-  #hover(hit: MeshHit | null): void {
-    const prev = this.#hit;
-    if (prev === hit || (prev && hit && prev.kind === hit.kind && prev.index === hit.index)) {
-      return;
-    }
-    this.#hit = hit;
-    if (this.#contourStyle()) {
-      this.#updateContour();
-      this.#ctx.invalidate();
-    }
-  }
-
-  /** Draw (or clear) the hover contour through the hovered point. */
-  #updateContour(): void {
-    const style = this.#contourStyle();
-    const scene = this.#scene;
-    const calc = this.#calc;
-    if (!style || !scene || !calc) {
-      this.#contour?.update({ x: [], y: [], z: [] });
-      return;
-    }
-    if (!this.#contour) {
-      if (!this.#contourLoading) this.#loadContour();
-      return;
-    }
-    const hit = this.#hit;
-    let line: { x: ArrayLike<number>; y: ArrayLike<number>; z: ArrayLike<number> } = {
-      x: [],
-      y: [],
-      z: [],
-    };
-    if (hit) {
-      this.#field ??= contourField(this.#ctx.trace, calc);
-      line = clipContour(
-        isoSegments(calc, this.#field, contourLevel(this.#field, calc, hit)),
-        sceneClip(scene.layout),
-      );
-    }
-    this.#contour.update({ ...line, color: style.color, width: style.width });
-    this.#contour.setTransform(scene.transform);
-    this.#contour.object.renderOrder = this.#ctx.index;
-  }
-
-  #loadContour(): void {
-    this.#contourLoading = true;
-    void loadLinesMarkers3D().then((m) => {
-      this.#contourLoading = false;
-      const scene = this.#scene;
-      if (this.#disposed || this.#contour || !scene) return;
-      const line = m.createLine3D(this.#ctx.primitives, { x: [], y: [], z: [] });
-      // Over the triangles it lies on (a slight depth bias instead of z-fighting).
-      line.material.polygonOffset = true;
-      line.material.polygonOffsetFactor = -2;
-      line.material.polygonOffsetUnits = -2;
-      this.#contour = line;
-      this.#ctx.add(line, scene.viewport);
-      this.#updateContour();
-      this.#ctx.invalidate();
-    });
   }
 }

@@ -7,7 +7,7 @@ import { press, tabIntoChart } from './keyboard-helpers.ts';
  * `isosurface` hover on `_dev/interaction-isosurface` (plan E14.8, E20.4), after plotly.js
  * `isosurface/convert.js` and `gl3d/scene.js`: the scene's GPU pick finds the surface under the
  * pointer, hover snaps to the nearest grid point and the label shows its `x`, `y`, `z`, then
- * `value: …` and its `text`; `hovertemplate` gets `%{value}`; events carry the grid point's index
+ * `value: …` and its `text`; `contour.show` draws the line of equal value; `hovertemplate` gets `%{value}`; events carry the grid point's index
  * in the columns (`pointNumber`) and its `value`.
  *
  * The example: 800×400 px, `value = z` on a 5³ grid (0–4 on each axis, x fastest) with its
@@ -86,6 +86,51 @@ test('hover follows the pointer across the surface', async ({ page }) => {
   await page.mouse.move(5, 5);
   await expect(labels(page)).toHaveCount(0);
 });
+
+/** Instances drawn by trace 0's contour line (0 without one). */
+const contourSegments = (page: Page): Promise<number> =>
+  page.evaluate(() => {
+    const { chart } = (window as unknown as { __interaction: { chart: Chart } }).__interaction;
+    const line = chart
+      .getTraceObjects(0)
+      .find((o) => (o as { material?: { name?: string } }).material?.name === 'holochart:line3d');
+    return (
+      (line as { geometry?: { instanceCount?: number } } | undefined)?.geometry?.instanceCount ?? 0
+    );
+  });
+
+for (const type of ['isosurface', 'volume'] as const) {
+  test(`contour.show draws the line of equal value on a hovered ${type} slice`, async ({
+    page,
+  }) => {
+    // The slice x = 2, in the example's place of the plane; seen from the side.
+    await page.evaluate(async (t) => {
+      const { chart } = (window as unknown as { __interaction: { chart: Chart } }).__interaction;
+      const { isomin: _min, isomax: _max, ...trace } = chart.data[0] as Record<string, unknown>;
+      await chart.react({
+        data: [
+          {
+            ...trace,
+            type: t,
+            surface: { show: false },
+            slices: { x: { show: true, locations: [2] } },
+            contour: { show: true, color: '#fff', width: 3 },
+          },
+        ] as unknown as Chart['data'],
+        layout: { ...chart.layout, scene: { camera: { eye: { x: 2, y: 0.3, z: 0.3 } } } },
+      });
+    }, type);
+    expect(await contourSegments(page)).toBe(0);
+    const at = await aim(page, 0, [2, 1.1, 3.05]);
+    await page.mouse.move(at.x, at.y);
+    await expect(labels(page).first()).toContainText('value: 3');
+    // The line z = 3, across the slice's four cells.
+    await expect.poll(() => contourSegments(page)).toBeGreaterThanOrEqual(4);
+    await page.mouse.move(5, 5);
+    await expect(labels(page)).toHaveCount(0);
+    await expect.poll(() => contourSegments(page)).toBe(0);
+  });
+}
 
 test('hovertemplate reads the value', async ({ page }) => {
   const at = await aim(page, 1, [2, 2, 2]);

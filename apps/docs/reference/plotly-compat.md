@@ -41,7 +41,7 @@ Compared with **plotly.js 4.1.1**.
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
 | Trace types                             | 0          | 41      | 6       | 47    |
-| Attributes of the 41 shared trace types | 5138 (82%) | 142     | 999     | 6279  |
+| Attributes of the 41 shared trace types | 5144 (82%) | 142     | 993     | 6279  |
 | Top-level layout keys                   | 61         | 12      | 15      | 88    |
 | Layout attributes                       | 1352 (80%) | 14      | 334     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
@@ -76,7 +76,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `icicle`             | Partial | 140 (74%) | 13      | 36      | [Attributes](/reference/icicle)                                              |
 | `image`              | Partial | 41 (77%)  | 0       | 12      | [Attributes](/reference/image)                                               |
 | `indicator`          | Partial | 106 (83%) | 1       | 20      | [Attributes](/reference/indicator)                                           |
-| `isosurface`         | Partial | 143 (87%) | 1       | 21      | [Attributes](/reference/isosurface)                                          |
+| `isosurface`         | Partial | 146 (88%) | 1       | 18      | [Attributes](/reference/isosurface)                                          |
 | `mesh3d`             | Partial | 131 (86%) | 1       | 21      | [Attributes](/reference/mesh3d)                                              |
 | `ohlc`               | Partial | 54 (81%)  | 0       | 13      | [Attributes](/reference/ohlc)                                                |
 | `parcats`            | Partial | 114 (85%) | 1       | 19      | [Attributes](/reference/parcats)                                             |
@@ -101,7 +101,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `table`              | Partial | 58 (75%)  | 0       | 19      | [Attributes](/reference/table)                                               |
 | `treemap`            | Partial | 146 (75%) | 13      | 36      | [Attributes](/reference/treemap)                                             |
 | `violin`             | Partial | 78 (83%)  | 0       | 16      | [Attributes](/reference/violin)                                              |
-| `volume`             | Partial | 144 (87%) | 1       | 21      | [Attributes](/reference/volume)                                              |
+| `volume`             | Partial | 147 (89%) | 1       | 18      | [Attributes](/reference/volume)                                              |
 | `waterfall`          | Partial | 80 (69%)  | 9       | 27      | [Attributes](/reference/waterfall)                                           |
 
 The numbers count attributes of the Plotly trace type.
@@ -232,13 +232,6 @@ Partial:
 - `gauge.axis.exponentformat`: without `'SI extended'`
 
 Missing: `delta.font.lineposition`, `delta.font.shadow`, `delta.font.textcase`, `delta.font.variant`, `gauge.axis.tickfont.lineposition`, `gauge.axis.tickfont.shadow`, `gauge.axis.tickfont.textcase`, `gauge.axis.tickfont.variant`, `number.font.lineposition`, `number.font.shadow`, `number.font.textcase`, `number.font.variant`, `title.font.lineposition`, `title.font.shadow`, `title.font.textcase`, `title.font.variant`
-
-</details>
-
-<details>
-<summary><code>isosurface</code>: 3 missing</summary>
-
-Missing: `contour.*` (3)
 
 </details>
 
@@ -429,13 +422,6 @@ Missing: `pathbar.textfont.lineposition`, `pathbar.textfont.shadow`, `pathbar.te
 <summary><code>violin</code>: 4 missing</summary>
 
 Missing: `selected.marker.size`, `unselected.marker.size`, `xhoverformat`, `yhoverformat`
-
-</details>
-
-<details>
-<summary><code>volume</code>: 3 missing</summary>
-
-Missing: `contour.*` (3)
 
 </details>
 
@@ -939,7 +925,7 @@ The main deviations of each trace type, with a link to its full migration notes.
 - **`surface`**: The grid is drawn as given; Plotly resamples small grids for smoother shading. Contour levels don't follow the camera. Hover reports `pointNumber` as `[row, column]`. Notes: [surface](/charts/3d/surface#plotly-migration-notes).
 - **`mesh3d`, `cone`**: Cone sizes and `alphahull` scale by the trace's own data span, not by the span of every trace in the scene. A mesh's `contour.width` is honored. Notes: [mesh3d](/charts/3d/mesh3d#plotly-migration-notes), [cone](/charts/3d/cone#plotly-migration-notes).
 - **`streamtube`**: Tubes are integrated with Runge–Kutta (RK4) steps instead of Euler steps, so curved flow is followed accurately. Colors use each sample's own norm. Notes: [streamtube](/charts/3d/streamtube#plotly-migration-notes).
-- **`isosurface`, `volume`**: The triangles are Plotly's. Hover snaps to the nearest grid point. No `contour`. Notes: [isosurface](/charts/3d/isosurface#plotly-migration-notes), [volume](/charts/3d/volume#plotly-migration-notes).
+- **`isosurface`, `volume`**: The triangles are Plotly's. Hover snaps to the nearest grid point. Notes: [isosurface](/charts/3d/isosurface#plotly-migration-notes), [volume](/charts/3d/volume#plotly-migration-notes).
 
 [Express](/express/#differences-from-plotly-express) lists the differences from `plotly.express`.
 

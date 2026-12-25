@@ -446,6 +446,7 @@ import { IsosurfaceTraceCaps } from '@mk7s/holochart-traces-3d';
 import { IsosurfaceTraceCapsX } from '@mk7s/holochart-traces-3d';
 import { IsosurfaceTraceCapsY } from '@mk7s/holochart-traces-3d';
 import { IsosurfaceTraceCapsZ } from '@mk7s/holochart-traces-3d';
+import { IsosurfaceTraceContour } from '@mk7s/holochart-traces-3d';
 import { IsosurfaceTraceLighting } from '@mk7s/holochart-traces-3d';
 import { IsosurfaceTraceLightposition } from '@mk7s/holochart-traces-3d';
 import { IsosurfaceTraceSlices } from '@mk7s/holochart-traces-3d';
@@ -966,6 +967,7 @@ import { VolumeTraceCaps } from '@mk7s/holochart-traces-3d';
 import { VolumeTraceCapsX } from '@mk7s/holochart-traces-3d';
 import { VolumeTraceCapsY } from '@mk7s/holochart-traces-3d';
 import { VolumeTraceCapsZ } from '@mk7s/holochart-traces-3d';
+import { VolumeTraceContour } from '@mk7s/holochart-traces-3d';
 import { VolumeTraceLighting } from '@mk7s/holochart-traces-3d';
 import { VolumeTraceLightposition } from '@mk7s/holochart-traces-3d';
 import { VolumeTraceRaymarch } from '@mk7s/holochart-traces-3d';
@@ -1932,6 +1934,8 @@ export { IsosurfaceTraceCapsX }
 export { IsosurfaceTraceCapsY }
 
 export { IsosurfaceTraceCapsZ }
+
+export { IsosurfaceTraceContour }
 
 export { IsosurfaceTraceLighting }
 
@@ -4496,6 +4500,8 @@ export { VolumeTraceCapsX }
 export { VolumeTraceCapsY }
 
 export { VolumeTraceCapsZ }
+
+export { VolumeTraceContour }
 
 export { VolumeTraceLighting }
 

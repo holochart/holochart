@@ -230,6 +230,15 @@ describe('generateTypes JSDoc', () => {
     expect(src).toContain('  /**\n   * Margins.\n   */\n  margin?: LayoutMargin;');
   });
 
+  it('writes the examples of a container on its interface only', () => {
+    const line = attr.object({ width: attr.number() }, { examples: [{ width: 3 }] });
+    const code = generateTypes(attr.object({ line }), 'T');
+    expect(code).toContain(
+      [' * @example', ' * ```ts', ' * const value: TLine = {"width":3};', ' * ```'].join('\n'),
+    );
+    expect(code.match(/@example/g)).toHaveLength(1);
+  });
+
   it('omits JSDoc for undocumented attributes', () => {
     const src = generateTypes(attr.object({ n: attr.number() }), 'T');
     expect(src).toContain('export type T = {\n  n?: number;\n};');
