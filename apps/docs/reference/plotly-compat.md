@@ -12,7 +12,7 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 - **95.0%** draw with every trace type they use. The other 66 also draw, without the traces of a
   type Holochart doesn't have.
 - **83.6%** draw with nothing in the figure reported as unknown or invalid.
-- **55.4%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
+- **55.6%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -777,13 +777,13 @@ area a few pixels larger or a different 3D camera distance moves every mark.
 
 The same run compared 1,156 mocks. It leaves out the 66 with unsupported trace types and 86
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 91.9%. By a strict pixel count, 504 of the 1,156 (43.6%) differ in at most 2% of all
+score is 92.0%. By a strict pixel count, 505 of the 1,156 (43.7%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1156 |          641 |  55.4% |        91.9% |
+| All mocks            |  1308 |     1156 |          643 |  55.6% |        92.0% |
 | `bar`                |   145 |      145 |           73 |  50.3% |        90.5% |
 | `barpolar`           |    11 |       11 |            6 |  54.5% |        90.5% |
 | `box`                |    41 |       41 |           20 |  48.8% |        89.3% |
@@ -812,7 +812,7 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `pie`                |    51 |       49 |           33 |  67.3% |        91.8% |
 | `quiver`             |     8 |        0 |            0 |      – |            – |
 | `sankey`             |    35 |       35 |            9 |  25.7% |        46.8% |
-| `scatter`            |   388 |      379 |          170 |  44.9% |        88.0% |
+| `scatter`            |   388 |      379 |          172 |  45.4% |        88.3% |
 | `scatter3d`          |    51 |       50 |            6 |  12.0% |        68.1% |
 | `scattercarpet`      |     8 |        0 |            0 |      – |            – |
 | `scattergeo`         |    46 |        1 |            0 |   0.0% |        87.8% |
@@ -939,7 +939,7 @@ here.
 
 The main deviations of each trace type, with a link to its full migration notes.
 
-- **`scatter`**: `scattergl` is `scatter`. `line.simplify` decimates per pixel column and re-runs on zoom. A `'tonext…'` fill keeps the trace order instead of moving the trace down. No `marker.gradient`, `marker.angleref`, `marker.standoff`, `line.backoff` or `scattermode: 'group'`. Notes: [scatter](/charts/basic/scatter#plotly-migration-notes), [lines](/charts/basic/line#plotly-migration-notes), [areas](/charts/basic/area#plotly-migration-notes).
+- **`scatter`**: `scattergl` is `scatter`, so on a log axis its line runs on toward a value of zero or less, where Plotly's `scattergl` leaves a gap. A spline leaves a gap there too. `line.simplify` decimates per pixel column and re-runs on zoom. A `'tonext…'` fill keeps the trace order instead of moving the trace down. No `marker.gradient`, `marker.angleref`, `marker.standoff`, `line.backoff` or `scattermode: 'group'`. Notes: [scatter](/charts/basic/scatter#plotly-migration-notes), [lines](/charts/basic/line#plotly-migration-notes), [areas](/charts/basic/area#plotly-migration-notes).
 - **`bar`**: No `marker.pattern.path`. Default pattern colors are computed when drawing, so they are not in `fullData` (see [patterns](/customization/markers-patterns#differences-from-plotly)). Notes: [bar](/charts/basic/bar#plotly-migration-notes).
 - **`pie`**: Hiding a slice re-flows the others without a transition. Outside labels don't push the margins. Notes: [pie](/charts/basic/pie#plotly-migration-notes).
 - **`table`**: Rows are virtualized. Cells of a wrapped row share one baseline. `columnorder` in `fullData` is normalized to display ranks. Notes: [table](/charts/basic/table#plotly-migration-notes).

@@ -226,10 +226,15 @@ function stackGroup(
     const placed = pos.map((p, i) => (Number.isFinite(pointTop[i]) ? p : NaN));
     calc.x = vertical ? placed : pointTop;
     calc.y = vertical ? pointTop : placed;
+    const off =
+      valueAxis.type === 'log' && out.top.some((c) => c <= 0)
+        ? Uint8Array.from(out.top, (c) => (c <= 0 ? 1 : 0))
+        : undefined;
     const slotIndex = out.index.map((i, j) => (out.gap[j] ? -1 : i));
     calc.stack = {
       raw,
       path: vertical ? { x: out.pos, y: top } : { x: top, y: out.pos },
+      offLog: off && { x: vertical ? undefined : off, y: vertical ? off : undefined },
       value: out.pointValue,
       slotIndex,
       orientation: opts.orientation,

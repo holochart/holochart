@@ -25,6 +25,7 @@ import {
   type ErrorBarCalc,
 } from '../shared/error-bars/index.ts';
 import { hasMarkers, hasText, isBubble } from './defaults.ts';
+import { offLog, type OffLog } from './off-log.ts';
 
 /**
  * A stacked trace's cross-trace calc (E9.4), written by `crossTraceCalc`: the `x` / `y` of the
@@ -36,6 +37,8 @@ export interface ScatterStack {
   readonly raw: { readonly x: Float64Array; readonly y: Float64Array };
   /** The stacked series the line and fill follow: one vertex per slot of the group (linear). */
   readonly path: { readonly x: Float64Array; readonly y: Float64Array };
+  /** The slots of `path` stacked to zero or less on a log axis: see {@link ScatterCalc.offLog}. @internal */
+  readonly offLog?: OffLog | undefined;
   /** Per point: its own size after `groupnorm` (calc space), what hover reports. */
   readonly value: Float64Array;
   /** The point behind each slot of `path`, or -1 for gaps (no marker, no autorange padding). */
@@ -78,6 +81,11 @@ export interface ScatterCalc {
   readonly markerSize: number | Float32Array;
   /** Autorange padding in px per point (Plotly's `calcMarkerSize`), when markers are drawn. */
   readonly ppad: number | Float64Array | undefined;
+  /**
+   * Points of zero or less on a log axis (`off-log.ts`): `NaN` above, but no gap in the line.
+   * @internal
+   */
+  readonly offLog?: OffLog | undefined;
   errorX: ErrorBarCalc | undefined;
   errorY: ErrorBarCalc | undefined;
   /**
@@ -305,6 +313,7 @@ export function calcScatter(trace: FullTrace, ctx: CalcContext): ScatterCalc {
     length,
     markerSize: markerDiameters(trace, length),
     ppad: markerPadding(trace, length),
+    offLog: offLog(trace, x, y, { x: ctx.xaxis?.scale, y: ctx.yaxis?.scale }),
     errorX: calcErrorBars(trace, 'x', x, ctx.xaxis?.type),
     errorY: calcErrorBars(trace, 'y', y, ctx.yaxis?.type),
   };

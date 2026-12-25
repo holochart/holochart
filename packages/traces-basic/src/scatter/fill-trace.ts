@@ -14,6 +14,7 @@ import { buildFill, fillContains, fillLabelPosition, type FillGeometry } from '.
 import { fillMode } from './fill-mode.ts';
 
 import { buildLinePath, needsRebuild, type LineShape } from './line-path.ts';
+import { logFloor, pathSeries } from './off-log.ts';
 import { traceOpacity } from './style.ts';
 
 /** |px per linear unit| of the transform the fill was built for (splines depend on it). */
@@ -57,30 +58,19 @@ function drawnPath(
   calc: ScatterCalc,
   o: PathOptions,
   scales: FillScales,
+  closed: boolean,
 ): { x: Float64Array; y: Float64Array } {
-  const s = drawnSeries(calc);
+  const s = pathSeries(calc, isSpline(o) ? 'spline' : o.shape, o.connectgaps, closed);
   const path = buildLinePath(s.x, s.y, { ...o, ...scales, simplify: false });
   return { x: path.x, y: path.y };
 }
 
 /**
  * Linear coordinate of the `tozero*` baseline. Zero on linear, date (the epoch) and category
- * (the first category) axes. A log axis has no zero: Plotly clips it to far below the visible
- * range; here it is a fixed depth below the data, so zooming never moves it (it only needs to
- * stay out of view).
+ * (the first category) axes. A log axis has no zero: the baseline is out of view below the data.
  */
 function zeroOf(axis: AxisInfo | undefined, values: ArrayLike<number>): number {
-  if (axis?.type !== 'log') return 0;
-  let lo = Infinity;
-  let hi = -Infinity;
-  for (let i = 0; i < values.length; i++) {
-    const v = values[i] as number;
-    if (!Number.isFinite(v)) continue;
-    if (v < lo) lo = v;
-    if (v > hi) hi = v;
-  }
-  if (!Number.isFinite(lo)) return 0;
-  return lo - Math.max(30, 10 * (hi - lo));
+  return axis?.type === 'log' ? logFloor(values) : 0;
 }
 
 interface Memo {
@@ -123,14 +113,14 @@ export function traceFill(
   }
   let geometry: FillGeometry | undefined;
   if (mode !== 'none' && calc.length > 0) {
-    const path = drawnPath(calc, own, scales);
-    const previous = link && prevOpts ? drawnPath(link.calc, prevOpts, scales) : undefined;
+    const path = drawnPath(calc, own, scales, mode === 'toself');
+    const previous = link && prevOpts ? drawnPath(link.calc, prevOpts, scales, false) : undefined;
     geometry = buildFill({
       mode,
       path,
       previous,
-      zeroX: zeroOf(axes.x, path.x),
-      zeroY: zeroOf(axes.y, path.y),
+      zeroX: zeroOf(axes.x, series.x),
+      zeroY: zeroOf(axes.y, series.y),
     });
   }
   const fill: TraceFill = {
