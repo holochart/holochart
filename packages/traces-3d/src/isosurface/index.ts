@@ -16,10 +16,10 @@ import { useIsoWorker } from './preference.ts';
  * | `grid`       | grid validation (Plotly's `processGrid`), axis values, index helpers     |
  * | `extract`    | Plotly's `generateIsoMeshes`: surfaces, space frame, caps, slices, fill  |
  * | `calc`       | linear columns, the grid, the value range, the mesh                      |
- * | `plot`       | the mesh view (render's mesh primitive)                                  |
+ * | `plot`       | the mesh view (render's mesh primitive), the hover contour               |
  * | `hover`      | nearest grid point, `value: …` line                                      |
  *
- * Deferred: `contour` (Plotly's hover iso-line), calendars.
+ * Deferred: calendars.
  */
 import type { TraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';

@@ -12,6 +12,7 @@ import { attr } from '@mk7s/holochart-core';
 import { colorscaleAttributes } from '@mk7s/holochart-traces-basic';
 import { sceneIdAttribute } from '../scene/layout-attributes.ts';
 import { sceneLightingAttributes, sceneMaterialAttributes } from '../scene/lighting-attributes.ts';
+import { hoverContourAttribute } from '../shared/hover-contour-attributes.ts';
 
 function coordinate(letter: 'x' | 'y' | 'z') {
   return attr.dataArray({
@@ -106,28 +107,8 @@ export const mesh3dAttributes = /* @__PURE__ */ (() =>
         description:
           'Flat shading: one normal per triangle (faceted look) instead of normals interpolated across triangles.',
       }),
-      contour: attr.object(
-        {
-          show: attr.boolean({
-            dflt: false,
-            editType: 'calc',
-            description:
-              'While hovering, draw the contour line through the hovered point: the level set of `intensity` (of z without intensity) at its value, as Plotly.',
-          }),
-          color: attr.color({
-            dflt: '#444',
-            editType: 'calc',
-            description: 'Color of the hover contour.',
-          }),
-          width: attr.number({
-            min: 1,
-            max: 16,
-            dflt: 2,
-            editType: 'calc',
-            description: 'Width of the hover contour, px (Plotly draws 1 px whatever the width).',
-          }),
-        },
-        { editType: 'calc', description: 'The contour drawn through the hovered point.' },
+      contour: hoverContourAttribute(
+        'the level set of `intensity` (of z without intensity) at its value, as Plotly',
       ),
       ...sceneLightingAttributes('mesh3d'),
       ...sceneMaterialAttributes,

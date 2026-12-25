@@ -9,6 +9,7 @@
 import { isArrayLike, type FullTrace, type TraceDefaultsContext } from '@mk7s/holochart-core';
 import { supplyColorscaleDefaults } from '@mk7s/holochart-traces-basic';
 import { supplySceneLightingDefaults } from '../scene/lighting-attributes.ts';
+import { supplyHoverContourDefaults } from '../shared/hover-contour-attributes.ts';
 
 /** Coerce equal-length arrays at `keys`; false unless all are arrays of one length. */
 function arrays(ctx: TraceDefaultsContext, keys: readonly string[]): boolean {
@@ -39,10 +40,7 @@ export function supplyMesh3dDefaults(
   ctx.coerce('flatshading');
   ctx.coerce('alphahull');
   ctx.coerce('delaunayaxis');
-  if (ctx.coerce<boolean>('contour.show')) {
-    ctx.coerce('contour.color');
-    ctx.coerce('contour.width');
-  }
+  supplyHoverContourDefaults(ctx);
   if ('intensity' in traceIn && isArrayLike(ctx.coerce('intensity'))) {
     ctx.coerce('intensitymode');
     supplyColorscaleDefaults(traceIn, ctx.coerce, '', { inTrace: true, showscale: true });

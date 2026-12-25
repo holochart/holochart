@@ -1573,7 +1573,6 @@
   "packages/traces-3d/src/generated/traces.ts#IsosurfaceTraceSpaceframe",
   "packages/traces-3d/src/generated/traces.ts#IsosurfaceTraceSurface",
   "packages/traces-3d/src/generated/traces.ts#Mesh3dTrace",
-  "packages/traces-3d/src/generated/traces.ts#Mesh3dTraceContour",
   "packages/traces-3d/src/generated/traces.ts#Mesh3dTraceLighting",
   "packages/traces-3d/src/generated/traces.ts#Mesh3dTraceLightposition",
   "packages/traces-3d/src/generated/traces.ts#Scatter3dTrace",

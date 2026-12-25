@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { sceneComponent } from '../scene/component.ts';
 import { calcMesh3d, explicitTriangles, roundIndices } from './calc.ts';
 import { traceColorbar } from './colors.ts';
-import { cellColored, contourLevel, isoSegments, meshHoverColor } from './hover.ts';
+import { contourLevel } from '../shared/hover-contour.ts';
+import { isoSegments } from '../shared/level-set.ts';
+import { cellColored, meshHoverColor } from './hover.ts';
 import { derivedTriangles } from './triangulate.ts';
 import { mesh3d } from './index.ts';
 import { meshColors, meshPositions } from './plot.ts';
@@ -238,12 +240,15 @@ describe('mesh3d hover contour', () => {
       k: [2],
     });
     const seg = isoSegments(calc, calc.z, 1);
-    // One segment (two ends and a gap), from the middle of edge 1–2 to the middle of edge 2–0.
-    expect([...seg.x]).toEqual([0.5, 0, NaN]);
+    // One segment (two ends and a gap), from the middle of edge 2–0 to the middle of edge 1–2.
+    expect([...seg.x]).toEqual([0, 0.5, NaN]);
     expect([...seg.y]).toEqual([0.5, 0.5, NaN]);
     expect([...seg.z]).toEqual([1, 1, NaN]);
     expect(isoSegments(calc, calc.z, 5).x).toHaveLength(0);
-    expect(contourLevel(calc.z, calc, { kind: 'vertex', index: 2 })).toBe(2);
-    expect(contourLevel(calc.z, calc, { kind: 'cell', index: 0 })).toBeCloseTo(2 / 3, 12);
+    expect(contourLevel({ mesh: calc, field: calc.z }, { kind: 'vertex', index: 2 })).toBe(2);
+    expect(contourLevel({ mesh: calc, field: calc.z }, { kind: 'cell', index: 0 })).toBeCloseTo(
+      2 / 3,
+      12,
+    );
   });
 });

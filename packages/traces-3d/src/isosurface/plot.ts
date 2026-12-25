@@ -11,13 +11,21 @@
  *   `opacityscale` ({@link isoOpacityscaleAlpha}); translucent meshes sort their triangles.
  * - **Clipping**: fragments outside the scene's axis ranges are discarded, as in Plotly.
  * - **Lighting**: `lighting`, `lightposition`, `material` and the scene's light rig.
+ * - **Hover contour** (`contour.show`): the value of the hovered vertex on the caps, slices and
+ *   space frame ({@link HoverContour}). An isosurface has one value, up to Plotly's 1e-9 offset in `extract.ts`: hovering it
+ *   draws its outline on them.
  */
 import {
   createLazyMeshPrimitive,
   type LazyMeshPrimitive,
   type MeshInput,
 } from '@mk7s/holochart-render';
-import type { TracePlotContext, TraceUpdatePlan, TraceView } from '@mk7s/holochart-runtime';
+import type {
+  ComponentPointerEvent,
+  TracePlotContext,
+  TraceUpdatePlan,
+  TraceView,
+} from '@mk7s/holochart-runtime';
 import { opacityscaleTable } from '../surface/primitive.ts';
 import { sceneClip } from '../surface/hover.ts';
 import { sceneMeshLighting } from '../scene/lighting-attributes.ts';
@@ -25,6 +33,7 @@ import { sceneOf } from '../scene/layout-defaults.ts';
 import { registerScenePickable, unregisterScenePickable } from '../scene/pick.ts';
 import { acquireScene, type Scene3D } from '../scene/scene.ts';
 import { traceColorMapping } from '../mesh3d/colors.ts';
+import { HoverContour } from '../shared/hover-contour.ts';
 import type { IsoCalc } from './calc.ts';
 
 type Ctx = TracePlotContext<IsoCalc>;
@@ -109,6 +118,11 @@ export class IsoMeshView implements TraceView<IsoCalc> {
   #offRig: (() => void) | undefined;
   #calc: IsoCalc | null = null;
   #shading: unknown;
+  readonly #contour = new HoverContour<IsoCalc>((_trace, { mesh, grid }) => ({
+    mesh: mesh!,
+    field: mesh!.value,
+    tolerance: (grid.valueMax - grid.valueMin) * 1e-6,
+  }));
 
   constructor(ctx: Ctx) {
     this.#ctx = ctx;
@@ -141,11 +155,18 @@ export class IsoMeshView implements TraceView<IsoCalc> {
     this.#mesh.object.renderOrder = ctx.index;
     this.#mesh.setTransform(scene.transform);
     registerScenePickable(scene, this.#mesh, ctx.index);
+    this.#contour.update(ctx, scene);
     ctx.invalidate();
+  }
+
+  handlePointer(event: ComponentPointerEvent): boolean {
+    if (event.type === 'leave') this.#contour.hover(null);
+    return false;
   }
 
   dispose(): void {
     this.#offRig?.();
+    this.#contour.dispose();
     if (this.#scene && this.#mesh) unregisterScenePickable(this.#scene, this.#mesh);
   }
 
@@ -153,6 +174,7 @@ export class IsoMeshView implements TraceView<IsoCalc> {
   detach(ctx: Ctx): void {
     this.#offRig?.();
     this.#offRig = undefined;
+    this.#contour.clear(ctx);
     if (this.#mesh) {
       if (this.#scene) unregisterScenePickable(this.#scene, this.#mesh);
       ctx.remove(this.#mesh);

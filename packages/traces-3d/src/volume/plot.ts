@@ -5,7 +5,12 @@
  * `opacityscale`, clipped to the scene's axis ranges; its CPU hover reads the same spec
  * (`raymarch-hover.ts`).
  */
-import type { TracePlotContext, TraceUpdatePlan, TraceView } from '@mk7s/holochart-runtime';
+import type {
+  ComponentPointerEvent,
+  TracePlotContext,
+  TraceUpdatePlan,
+  TraceView,
+} from '@mk7s/holochart-runtime';
 import { sceneOf } from '../scene/layout-defaults.ts';
 import { acquireScene, type Scene3D } from '../scene/scene.ts';
 import { sceneClip } from '../surface/hover.ts';
@@ -88,6 +93,10 @@ export class VolumeView implements TraceView<IsoCalc> {
     this.#volume.object.renderOrder = ctx.index;
     this.#volume.setTransform(scene.transform);
     ctx.invalidate();
+  }
+
+  handlePointer(event: ComponentPointerEvent): boolean {
+    return this.#mesh?.handlePointer(event) ?? false;
   }
 
   dispose(): void {

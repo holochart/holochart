@@ -8,6 +8,7 @@
 import { isArrayLike, type FullTrace, type TraceDefaultsContext } from '@mk7s/holochart-core';
 import { supplyColorscaleDefaults } from '@mk7s/holochart-traces-basic';
 import { supplySceneLightingDefaults } from '../scene/lighting-attributes.ts';
+import { supplyHoverContourDefaults } from '../shared/hover-contour-attributes.ts';
 
 const given = (v: unknown): v is number => typeof v === 'number';
 
@@ -49,6 +50,7 @@ export function supplyIsoDefaults(
   ctx.coerce('text');
   supplySceneLightingDefaults(ctx);
   ctx.coerce('flatshading');
+  supplyHoverContourDefaults(ctx);
   supplyColorscaleDefaults(traceIn, ctx.coerce, '', { inTrace: true, showscale: true });
   // Shown in the legend only on request (Plotly's `showlegend` default for these traces).
   if (traceIn['showlegend'] !== true) traceOut['showlegend'] = false;

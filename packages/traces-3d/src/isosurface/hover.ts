@@ -17,6 +17,7 @@ import { mapColor, rgbaToCss } from '@mk7s/holochart-traces-basic';
 import { sceneHoverPoint, sceneHoverText, scenePicks, type ScenePicks } from '../scene/hover.ts';
 import type { Scene3D } from '../scene/scene.ts';
 import { traceColorMapping } from '../mesh3d/colors.ts';
+import { HOVER_CONTOURS } from '../shared/hover-contour.ts';
 import type { IsoCalc } from './calc.ts';
 import { gridCoordinate, gridIndex, nearestGridIndex } from './grid.ts';
 
@@ -116,6 +117,26 @@ function vertexOnScreen(scene: Scene3D, calc: IsoCalc, v: number) {
   return scene.project(w[0], w[1], w[2]);
 }
 
+/** The mesh vertex under the pointer: the picked one, or the picked triangle's nearest. -1: none. */
+function hoveredVertex(calc: IsoCalc, pick: ScenePicks | undefined, query: HoverQuery): number {
+  const mesh = calc.mesh!;
+  const first = pick?.hits[0];
+  if (!pick || !first) return -1;
+  let v = first.pointIndex;
+  if (first.kind === 'triangle') {
+    const t = first.pointIndex;
+    if (!(t >= 0 && t * 3 + 2 < mesh.triangles.length)) return -1;
+    let best = Infinity;
+    for (let c = 0; c < 3; c++) {
+      const u = mesh.triangles[t * 3 + c]!;
+      const s = vertexOnScreen(pick.scene, calc, u);
+      const d = Math.hypot(s.x - (query.cx ?? 0), s.y - (query.cy ?? 0));
+      if (d < best) [best, v] = [d, u];
+    }
+  }
+  return v >= 0 && v < mesh.count ? v : -1;
+}
+
 /** The `hoverPoints` of `isosurface` and stacked `volume` meshes. */
 export function isoHoverPoints(
   calc: IsoCalc,
@@ -126,22 +147,9 @@ export function isoHoverPoints(
   const mesh = calc.mesh;
   if (!mesh || mesh.triangles.length === 0) return [];
   const pick = scenePicks(trace, query, ctx);
-  const first = pick?.hits[0];
-  if (!pick || !first) return [];
-  let v = first.pointIndex;
-  if (first.kind === 'triangle') {
-    // Of the picked triangle's corners, the one nearest to the pointer.
-    const t = first.pointIndex;
-    if (!(t >= 0 && t * 3 + 2 < mesh.triangles.length)) return [];
-    let best = Infinity;
-    for (let c = 0; c < 3; c++) {
-      const u = mesh.triangles[t * 3 + c]!;
-      const s = vertexOnScreen(pick.scene, calc, u);
-      const d = Math.hypot(s.x - (query.cx ?? 0), s.y - (query.cy ?? 0));
-      if (d < best) [best, v] = [d, u];
-    }
-  }
-  if (!(v >= 0 && v < mesh.count)) return [];
+  const v = hoveredVertex(calc, pick, query);
+  HOVER_CONTOURS.get(calc)?.(v < 0 ? null : { kind: 'vertex', index: v });
+  if (!pick || v < 0) return [];
   const point = isoGridHoverPoint(pick, trace, calc, ctx, [mesh.x[v]!, mesh.y[v]!, mesh.z[v]!]);
   return point ? [point] : [];
 }
