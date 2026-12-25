@@ -11,7 +11,7 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 
 - **95.0%** draw with every trace type they use. The other 66 also draw, without the traces of a
   type Holochart doesn't have.
-- **83.8%** draw with nothing in the figure reported as unknown or invalid.
+- **83.9%** draw with nothing in the figure reported as unknown or invalid.
 - **55.4%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
@@ -50,7 +50,7 @@ Compared with **plotly.js 4.1.1**.
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
 | Trace types                             | 0          | 42      | 5       | 47    |
-| Attributes of the 42 shared trace types | 5312 (82%) | 146     | 1002    | 6460  |
+| Attributes of the 42 shared trace types | 5314 (82%) | 146     | 1000    | 6460  |
 | Top-level layout keys                   | 63         | 13      | 12      | 88    |
 | Layout attributes                       | 1535 (90%) | 17      | 148     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
@@ -719,8 +719,8 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 
 - Reached the first frame without a render or uncaught browser error: **1308/1308 (100.0%)**.
 - Reached the first frame with every trace type registered: **1242/1308 (95.0%)**.
-- Reached the first frame without validation diagnostics: **1096/1308 (83.8%)**.
-- Reached the first frame with diagnostics and all trace types registered: 146.
+- Reached the first frame without validation diagnostics: **1097/1308 (83.9%)**.
+- Reached the first frame with diagnostics and all trace types registered: 145.
 - Reached the first frame with an unsupported trace type: 66.
 - Render or uncaught browser error: 0.
 
@@ -768,7 +768,7 @@ area a few pixels larger or a different 3D camera distance moves every mark.
 
 The same run compared 1,156 mocks. It leaves out the 66 with unsupported trace types and 86
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 91.9%. By a strict pixel count, 504 of the 1,156 (43.6%) differ in at most 2% of all
+score is 91.9%. By a strict pixel count, 505 of the 1,156 (43.7%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
