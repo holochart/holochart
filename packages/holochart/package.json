@@ -310,6 +310,12 @@
       "import": "./dist/traces/scatterpolar.js",
       "default": "./dist/traces/scatterpolar.js"
     },
+    "./scatterternary": {
+      "source": "./src/generated/entries/scatterternary.ts",
+      "types": "./dist/traces/scatterternary.d.ts",
+      "import": "./dist/traces/scatterternary.js",
+      "default": "./dist/traces/scatterternary.js"
+    },
     "./splom": {
       "source": "./src/generated/entries/splom.ts",
       "types": "./dist/traces/splom.d.ts",
@@ -628,6 +634,11 @@
         "types": "./dist/traces/scatterpolar.d.ts",
         "import": "./dist/traces/scatterpolar.js",
         "default": "./dist/traces/scatterpolar.js"
+      },
+      "./scatterternary": {
+        "types": "./dist/traces/scatterternary.d.ts",
+        "import": "./dist/traces/scatterternary.js",
+        "default": "./dist/traces/scatterternary.js"
       },
       "./splom": {
         "types": "./dist/traces/splom.d.ts",

@@ -61,7 +61,6 @@ export interface HolochartSchema {
  * cannot say why a type is absent.
  */
 const MISSING_TRACE_NOTES: Readonly<Record<string, string>> = {
-  scatterternary: 'No ternary subplots (`layout.ternary`).',
   scattersmith: 'No Smith charts (`layout.smith`).',
   carpet: 'No carpet axes.',
   scattercarpet: 'No carpet axes.',

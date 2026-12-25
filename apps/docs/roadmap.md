@@ -32,7 +32,7 @@ Maps and network graphs are in packages of their own that the full bundle leaves
 that draws neither pays nothing for them.
 
 Holochart draws with WebGL 2 only. It has no
-<!-- claim:missing-charts-or -->ternary, Smith, carpet or quiver charts<!-- /claim --> yet.
+<!-- claim:missing-charts-or -->Smith, carpet or quiver charts<!-- /claim --> yet.
 
 ## What comes next
 
@@ -44,7 +44,7 @@ in order. In short:
   audit with people who use screen readers.
 - **Make it smaller and faster:** smaller scripts and imports, and quicker first draws.
 - **A stable plugin API** that third-party chart types can rely on.
-- **Closer to Plotly:** ternary and quiver charts, and the attributes its own test charts need.
+- **Closer to Plotly:** quiver charts, and the attributes its own test charts need.
 
 There are no plans for React, Vue, Svelte or Angular wrappers for now; `<holo-chart>` works in any
 framework that renders HTML.

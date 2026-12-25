@@ -262,14 +262,11 @@ describe('makeSubplots: validation', () => {
     expect(() => makeSubplots(options)).toThrow(message);
   });
 
-  it.each(['ternary', 'map', 'mapbox', 'smith', 'bogus'])(
-    'requires a registration for %s',
-    (type) => {
-      expect(() => makeSubplots({ specs: [[{ type }]] })).toThrow(
-        `unregistered subplot type '${type}'`,
-      );
-    },
-  );
+  it.each(['map', 'mapbox', 'smith', 'bogus'])('requires a registration for %s', (type) => {
+    expect(() => makeSubplots({ specs: [[{ type }]] })).toThrow(
+      `unregistered subplot type '${type}'`,
+    );
+  });
 
   it('rejects overlapping spans', () => {
     expect(() =>

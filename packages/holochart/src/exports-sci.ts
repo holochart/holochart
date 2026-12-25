@@ -12,7 +12,11 @@ export {
   PolarSubplot,
   scatterpolar,
   scatterpolarAttributes,
+  scatterternary,
+  scatterternaryAttributes,
   sciTraces,
+  ternaryAttributes,
+  ternaryComponent,
 } from '@mk7s/holochart-traces-sci';
 export type {
   BarpolarTrace,
@@ -31,5 +35,6 @@ export type {
   ScatterpolarCalc,
   ScatterpolarTrace,
   ScatterpolarTraceLine,
+  ScatterternaryTrace,
   TracesSci,
 } from '@mk7s/holochart-traces-sci';

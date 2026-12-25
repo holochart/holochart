@@ -2,10 +2,10 @@
  * Plotly's templates (plotly.py `plotly.io.templates`): `plotly`, `plotly_white`, `plotly_dark`,
  * `simple_white`, `ggplot2`, `seaborn`, `presentation`, `xgridoff`, `ygridoff`, `gridon` and
  * `none`, with plotly.py's values for everything Holochart draws: backgrounds, fonts, colorways,
- * automatic colorscales, axis grid/line/zero-line/tick styling (cartesian and polar), colorbars,
+ * automatic colorscales, axis grid/line/zero-line/tick styling (cartesian, polar and ternary), colorbars,
  * bar outlines, error bars, annotation/shape defaults and table fills.
  *
- * Blocks for subplot types Holochart does not have yet (ternary, geo, mapbox, 3D scenes)
+ * Blocks for subplot types Holochart does not have yet (geo, mapbox, 3D scenes)
  * and widgets (sliders, update menus) are left out; they join these templates with their E-stories.
  * Trace types that are not registered simply ignore their template entries.
  */
@@ -42,6 +42,8 @@ interface FamilyOptions {
   layout?: TemplateLayout;
   /** Polar grid color, when not the cartesian one (`plotly_dark`). */
   polarGrid?: string;
+  /** Ternary grid and line colors, when not the polar ones (`plotly_white`). */
+  ternaryAxis?: Record<string, unknown>;
   /** Extra per-type trace defaults, merged over the family's. */
   data?: TemplateData;
   /** `title.x`: 0.05 unless given; `null` leaves it unset (ggplot2 and seaborn set none). */
@@ -65,6 +67,7 @@ function family(o: FamilyOptions): Template {
     Object.entries(o.axis).filter(([k]) => !/^(title|zero)/.test(k)),
   );
   if (o.polarGrid) polarAxis['gridcolor'] = o.polarGrid;
+  const ternaryAxis = { ...polarAxis, ...o.ternaryAxis };
   return {
     layout: {
       annotationdefaults: o.annotation ?? { arrowcolor: o.ink, arrowhead: 0, arrowwidth: 1 },
@@ -80,6 +83,7 @@ function family(o: FamilyOptions): Template {
       ...(o.titleX === null ? {} : { title: { x: o.titleX ?? 0.05 } }),
       ...bothAxes({ automargin: true, autotypenumbers: 'strict', ...o.axis }),
       polar: { bgcolor: o.plot, angularaxis: polarAxis, radialaxis: polarAxis },
+      ternary: { bgcolor: o.plot, aaxis: ternaryAxis, baxis: ternaryAxis, caxis: ternaryAxis },
       ...o.layout,
     },
     data: {
@@ -138,6 +142,7 @@ export const plotly_white: Template = /* @__PURE__ */ family({
     zerolinecolor: '#EBF0F8',
     zerolinewidth: 2,
   },
+  ternaryAxis: { gridcolor: '#DFE8F3', linecolor: '#A2B1C6' },
   colorway: PLOTLY_COLORWAY,
   colorscale: { sequential: PLASMA, diverging: PIYG },
   colorbar: { outlinewidth: 0, ticks: '' },

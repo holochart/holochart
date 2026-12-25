@@ -1,6 +1,8 @@
 # @mk7s/holochart-traces-sci
 
-Scientific trace types: heatmap, contour, image, and the polar subplot with scatterpolar and barpolar.
+Scientific trace types: heatmap, contour, image, the polar subplot with scatterpolar and
+barpolar, and the ternary subplot with scatterternary (which shares `src/polar/planar.ts` and the
+scatterpolar view).
 
 The general rules are in the [root AGENTS.md](../../AGENTS.md); the trace module contract is in
 [ARCHITECTURE.md § Trace module contract](../../ARCHITECTURE.md#trace-module-contract).
@@ -8,7 +10,7 @@ The general rules are in the [root AGENTS.md](../../AGENTS.md); the trace module
 ## Tests
 
 - Unit: `pnpm test packages/traces-sci` (colocated `*.test.ts`).
-- Visual: `pnpm test:visual -g 'heatmap|contour|image|polar'` over the examples of the families you changed.
+- Visual: `pnpm test:visual -g 'heatmap|contour|image|polar|ternary'` over the examples of the families you changed.
 - Interaction (hover, selection, drag): `pnpm test:interaction`.
 
 ## Rules

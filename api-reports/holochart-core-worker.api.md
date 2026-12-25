@@ -1035,7 +1035,7 @@ interface TraceAxisHints {
 }
 
 // @experimental
-type TraceCategory = 'cartesian' | 'domain' | 'errorBarsOK' | 'geo' | 'gl3d' | 'noOpacity' | 'polar' | 'showLegend' | 'symbols' | (string & {});
+type TraceCategory = 'cartesian' | 'domain' | 'errorBarsOK' | 'geo' | 'gl3d' | 'noOpacity' | 'polar' | 'showLegend' | 'symbols' | 'ternary' | (string & {});
 
 // @experimental
 interface TraceDefaultsContext {
