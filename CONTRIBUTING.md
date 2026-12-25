@@ -1,6 +1,6 @@
 # Contributing to Holochart
 
-Thanks for helping build Holochart. The project is in alpha (`0.1.0-alpha.0` is on npm; see the
+Thanks for helping build Holochart. The project is in alpha (`0.1.0-alpha.2` is on npm; see the
 [roadmap](https://mk7s.dev/holochart/roadmap)), so tooling and conventions are still settling. When this document and the code disagree, the code
 wins; please fix the document in the same PR.
 

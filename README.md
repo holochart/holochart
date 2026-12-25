@@ -20,7 +20,7 @@ something else, and links to a [benchmark against plotly.js and d3](docs/perf/co
   <img src="apps/docs/public/gallery/thumbs/view3d/interactive.webp" alt="Stacked bars extruded in a tilted 2.5D view" width="49%">
 </p>
 
-> **Status: alpha.** `0.1.0-alpha.0` is on npm. APIs can change between 0.x releases (see the
+> **Status: alpha.** `0.1.0-alpha.2` is on npm. APIs can change between 0.x releases (see the
 > [versioning policy](docs/release/versioning.md)).
 
 ## Install
@@ -80,9 +80,9 @@ so pages without 3D charts don't download it:
 
 ```html
 <div id="chart" style="width: 640px; height: 400px"></div>
-<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.2/dist/holochart.iife.min.js"></script>
 <!-- Optional: 3D scenes and traces. Same version, after the main script. -->
-<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart-3d.iife.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.2/dist/holochart-3d.iife.min.js"></script>
 <script>
   Holochart.newPlot(document.getElementById('chart'), [
     {

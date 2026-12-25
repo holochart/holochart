@@ -12,7 +12,7 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 - **95.0%** draw with every trace type they use. The other 66 also draw, without the traces of a
   type Holochart doesn't have.
 - **83.8%** draw with nothing in the figure reported as unknown or invalid.
-- **53.8%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
+- **55.4%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -88,8 +88,8 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `isosurface`         | Partial | 146 (88%) | 1       | 18      | [Attributes](/reference/isosurface)                                          |
 | `mesh3d`             | Partial | 131 (86%) | 1       | 21      | [Attributes](/reference/mesh3d)                                              |
 | `ohlc`               | Partial | 54 (81%)  | 0       | 13      | [Attributes](/reference/ohlc)                                                |
-| `parcats`            | Partial | 114 (85%) | 1       | 19      | [Attributes](/reference/parcats)                                             |
-| `parcoords`          | Partial | 123 (85%) | 1       | 20      | [Attributes](/reference/parcoords)                                           |
+| `parcats`            | Partial | 115 (86%) | 1       | 18      | [Attributes](/reference/parcats)                                             |
+| `parcoords`          | Partial | 124 (86%) | 1       | 19      | [Attributes](/reference/parcoords)                                           |
 | `pie`                | Partial | 65 (59%)  | 15      | 31      | [Attributes](/reference/pie)                                                 |
 | `quiver`             | Missing |           |         |         |                                                                              |
 | `sankey`             | Partial | 87 (74%)  | 0       | 30      | [Attributes](/reference/sankey)                                              |
@@ -252,24 +252,24 @@ Missing: `zcalendar`
 </details>
 
 <details>
-<summary><code>parcats</code>: 1 partial, 14 missing</summary>
+<summary><code>parcats</code>: 1 partial, 13 missing</summary>
 
 Partial:
 
 - `line.colorbar.exponentformat`: without `'SI extended'`
 
-Missing: `labelfont.lineposition`, `labelfont.textcase`, `labelfont.variant`, `line.coloraxis`, `line.colorbar.labelalias`, `line.colorbar.tickformatstops.*` (5), `line.hovertemplatefallback`, `tickfont.lineposition`, `tickfont.textcase`, `tickfont.variant`
+Missing: `labelfont.lineposition`, `labelfont.textcase`, `labelfont.variant`, `line.colorbar.labelalias`, `line.colorbar.tickformatstops.*` (5), `line.hovertemplatefallback`, `tickfont.lineposition`, `tickfont.textcase`, `tickfont.variant`
 
 </details>
 
 <details>
-<summary><code>parcoords</code>: 1 partial, 16 missing</summary>
+<summary><code>parcoords</code>: 1 partial, 15 missing</summary>
 
 Partial:
 
 - `line.colorbar.exponentformat`: without `'SI extended'`
 
-Missing: `labelfont.lineposition`, `labelfont.textcase`, `labelfont.variant`, `line.coloraxis`, `line.colorbar.labelalias`, `line.colorbar.tickformatstops.*` (5), `rangefont.lineposition`, `rangefont.textcase`, `rangefont.variant`, `tickfont.lineposition`, `tickfont.textcase`, `tickfont.variant`
+Missing: `labelfont.lineposition`, `labelfont.textcase`, `labelfont.variant`, `line.colorbar.labelalias`, `line.colorbar.tickformatstops.*` (5), `rangefont.lineposition`, `rangefont.textcase`, `rangefont.variant`, `tickfont.lineposition`, `tickfont.textcase`, `tickfont.variant`
 
 </details>
 
@@ -768,13 +768,13 @@ area a few pixels larger or a different 3D camera distance moves every mark.
 
 The same run compared 1,156 mocks. It leaves out the 66 with unsupported trace types and 86
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 91.5%. By a strict pixel count, 483 of the 1,156 (41.8%) differ in at most 2% of all
+score is 91.9%. By a strict pixel count, 504 of the 1,156 (43.6%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1156 |          622 |  53.8% |        91.5% |
+| All mocks            |  1308 |     1156 |          641 |  55.4% |        91.9% |
 | `bar`                |   145 |      145 |           73 |  50.3% |        90.5% |
 | `barpolar`           |    11 |       11 |            6 |  54.5% |        90.5% |
 | `box`                |    41 |       41 |           20 |  48.8% |        89.3% |
@@ -787,38 +787,38 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `contourcarpet`      |    35 |        0 |            0 |      – |            – |
 | `densitymap`         |     5 |        0 |            0 |      – |            – |
 | `funnel`             |    34 |       33 |           17 |  51.5% |        91.8% |
-| `funnelarea`         |    19 |       19 |           14 |  73.7% |        93.0% |
+| `funnelarea`         |    19 |       19 |           17 |  89.5% |        97.4% |
 | `heatmap`            |    70 |       69 |           53 |  76.8% |        95.0% |
 | `histogram`          |    37 |       37 |           27 |  73.0% |        96.5% |
 | `histogram2d`        |    10 |       10 |            8 |  80.0% |        95.4% |
 | `histogram2dcontour` |     9 |        9 |            6 |  66.7% |        93.8% |
-| `icicle`             |    15 |       15 |           15 | 100.0% |        99.3% |
+| `icicle`             |    15 |       15 |           15 | 100.0% |        99.6% |
 | `image`              |    15 |       15 |           14 |  93.3% |        98.7% |
-| `indicator`          |    12 |       12 |            3 |  25.0% |        67.0% |
+| `indicator`          |    12 |       12 |            9 |  75.0% |        96.7% |
 | `isosurface`         |    19 |       19 |           15 |  78.9% |        94.9% |
 | `mesh3d`             |    23 |       23 |           10 |  43.5% |        87.4% |
 | `ohlc`               |     8 |        8 |            3 |  37.5% |        77.5% |
 | `parcats`            |    14 |       14 |           13 |  92.9% |        95.7% |
-| `parcoords`          |    18 |       18 |            5 |  27.8% |        85.0% |
+| `parcoords`          |    18 |       18 |            8 |  44.4% |        89.3% |
 | `pie`                |    51 |       49 |           33 |  67.3% |        91.8% |
 | `quiver`             |     8 |        0 |            0 |      – |            – |
 | `sankey`             |    35 |       35 |            9 |  25.7% |        46.8% |
-| `scatter`            |   388 |      379 |          168 |  44.3% |        87.7% |
+| `scatter`            |   388 |      379 |          170 |  44.9% |        88.0% |
 | `scatter3d`          |    51 |       50 |            6 |  12.0% |        68.1% |
 | `scattercarpet`      |     8 |        0 |            0 |      – |            – |
 | `scattergeo`         |    46 |        1 |            0 |   0.0% |        87.8% |
-| `scattergl`          |    75 |       74 |           42 |  56.8% |        93.0% |
+| `scattergl`          |    75 |       74 |           42 |  56.8% |        93.2% |
 | `scattermap`         |    27 |        1 |            1 | 100.0% |        98.8% |
 | `scatterpolar`       |    27 |       22 |           16 |  72.7% |        97.3% |
 | `scatterpolargl`     |     5 |        5 |            3 |  60.0% |        97.8% |
 | `scattersmith`       |    11 |        0 |            0 |      – |            – |
 | `scatterternary`     |    19 |       12 |            7 |  58.3% |        95.9% |
-| `splom`              |    19 |       19 |            1 |   5.3% |        78.4% |
+| `splom`              |    19 |       19 |            6 |  31.6% |        88.5% |
 | `streamtube`         |    13 |       13 |            4 |  30.8% |        84.0% |
-| `sunburst`           |    26 |       26 |           26 | 100.0% |        98.4% |
+| `sunburst`           |    26 |       26 |           26 | 100.0% |        99.8% |
 | `surface`            |    40 |       39 |           12 |  30.8% |        84.0% |
 | `table`              |     5 |        4 |            1 |  25.0% |        82.1% |
-| `treemap`            |    28 |       28 |           26 |  92.9% |        99.3% |
+| `treemap`            |    28 |       28 |           26 |  92.9% |        99.8% |
 | `violin`             |    25 |       25 |           16 |  64.0% |        97.4% |
 | `volume`             |     8 |        8 |            6 |  75.0% |        95.3% |
 | `waterfall`          |    36 |       35 |           18 |  51.4% |        90.4% |
@@ -876,6 +876,8 @@ here.
   [Default look](/getting-started/from-plotly#default-look).
 - Default colorscales come from the template too: a figure that relied on Plotly's default
   `RdBu` or Viridis gets the template's scale unless it sets `colorscale`.
+- Margins shrink to leave a plot area of at least 64 px, also those the figure sets. Plotly keeps the
+  figure's own margins, however little room they leave, and limits only automatic ones.
 
 ### Layout and interaction
 
@@ -936,7 +938,7 @@ The main deviations of each trace type, with a link to its full migration notes.
 - **`histogram2d`**: A click point's `pointNumber` is a flat cell index, not `[row, col]`. Notes: [histogram2d](/charts/statistical/histogram2d#plotly-migration-notes).
 - **`box`, `violin`**: No `xperiod` / `yperiod`. Violin scale groups are shared within a subplot, not across the figure, and the outline is not spline-smoothed. Notes: [box](/charts/statistical/box#plotly-migration-notes), [violin](/charts/statistical/violin#plotly-migration-notes).
 - **`splom`**: Default hover labels read `label: value` for both dimensions; Plotly shows `(x, y)`. Notes: [splom](/charts/statistical/splom#plotly-migration-notes).
-- **`parcoords`**: Unselected lines are drawn in the same pass as selected ones. Lines are 1 px wide. No `line.coloraxis`. Notes: [parcoords](/charts/statistical/parallel-coordinates#plotly-migration-notes).
+- **`parcoords`**: Unselected lines are drawn in the same pass as selected ones. Lines are 1 px wide; Plotly's are one device pixel, so they look fainter on high-density screens and in exports. Notes: [parcoords](/charts/statistical/parallel-coordinates#plotly-migration-notes).
 - **`parcats`**: A trace-level `hovertemplate` also applies to paths. Clicking a category band emits no `click`. Notes: [parcats](/charts/statistical/parallel-categories#plotly-migration-notes).
 - **`heatmap`, `image`**: `zsmooth: 'fast'` is bilinear filtering on the GPU. Heatmap grids over 4096 × 4096 cells are not drawn. Notes: [heatmap](/charts/scientific/heatmap#plotly-migration-notes), [image](/charts/scientific/image#plotly-migration-notes).
 - **`contour`, `histogram2dcontour`**: A value exactly on a level counts as above it (Plotly: below). Contour smoothing runs in grid space, so smoothed lines differ slightly. Notes: [contour](/charts/scientific/contour#plotly-migration-notes), [histogram2dcontour](/charts/statistical/histogram2d-contour#plotly-migration-notes).

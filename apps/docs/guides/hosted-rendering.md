@@ -80,7 +80,7 @@ curl http://localhost:5193/holochart/api/shares \
     "expiresInSeconds": 86400,
     "payload": {
       "v": 1,
-      "holochart": "0.1.0-alpha.0",
+      "holochart": "0.1.0-alpha.2",
       "figure": { "data": [{ "type": "bar", "y": [1, 2, 3] }] }
     }
   }'

@@ -776,7 +776,7 @@ export const coloraxisLayoutSchema = {
 } as const satisfies Children;
 
 /** Containers (relative to a trace) whose colors may reference a color axis. */
-const AXIS_CONTAINERS = ['marker', 'marker.line'] as const;
+const AXIS_CONTAINERS = ['marker', 'marker.line', 'line'] as const;
 
 function containerAt(trace: Readonly<Record<string, unknown>>, path: string): unknown {
   let v: unknown = trace;

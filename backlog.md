@@ -11,14 +11,13 @@ recorded runs and were not measured again. Live hosted services were not checked
 
 ## Where things stand
 
-- **Nothing since the first alpha has shipped.** npm has `0.1.0-alpha.0`. This branch is 289 commits
-  and about 255,000 added lines ahead of `main`, written mostly by unattended agents between
-  2026-12-07 and 2026-12-14. Nobody has reviewed it, and its CI is red.
+- **The second alpha is out.** npm has had `0.1.0-alpha.2`, all 19 packages, since 2026-12-25. PyPI has
+  nothing yet (REL-4).
 - **Much of the planned work is built:** async calc, scale and subplot registries, SVG, PDF and
   PowerPoint export, headless rendering, the CLI and MCP server, `<holo-chart>`, tile maps, editable
   charts, linked charts, the Python bridge, sharing code and themes.
-- **What is missing is mostly proof and release work:** review, a green CI, real devices, screen
-  reader users, published packages, and benchmarks from an idle machine.
+- **What is missing is mostly proof and release work:** real devices, screen reader users, a Python
+  release, and benchmarks from an idle machine.
 - **Unfinished split work waits on GitHub** as `wip/performance-split` and `wip/track-r` (SPLIT). See [LAND-1](#land-1--leftover-worktrees-outside-git).
 
 ## How to use this file
@@ -286,16 +285,18 @@ ID; events reach Python once per click; a view closed during its first draw is r
 Check and claim `holochart` on npm, and `holochart` and `holochart-py` on PyPI. Nothing in the
 repository shows they are claimed, and availability was not checked.
 
-### REL-3 — Publish the next alpha to npm
+### REL-3 — After the npm alpha: tags, trusted publishing, CDN checks
 
-**P0 · S · owner, after LAND and REVIEW-1 to 4** · Was: V2-A4, BW-46
+**P0 · S · owner, then agent** · Was: V2-A4, BW-46
 
-Publish from `main`. Three names have never been published and need a first publish with the token:
-`@mk7s/holochart-export`, `-mcp` and `-traces-map`. Check that the version PR (#56) regenerates with
-all 19 packages. Then set up npm trusted publishing: bind each package, set
-`NPM_TRUSTED_PUBLISHING=true`, release once, revoke `NPM_TOKEN`. Then check from the public CDN:
-a choropleth, the copied `<holo-chart>` snippet, and StackBlitz for the 20 examples that wait for
-this release.
+`0.1.0-alpha.2` is on npm, and a clean install of it drew 2D, 3D and map charts. What is left:
+
+- **Owner:** point `latest` at the newest alpha. `npm install @mk7s/holochart` without a version still
+  gives `0.1.0-alpha.0` ([Dist-tags in pre mode](docs/release/releasing.md#dist-tags-in-pre-mode)).
+- **Owner:** set up npm trusted publishing: bind each package, set `NPM_TRUSTED_PUBLISHING=true`, release
+  once, revoke `NPM_TOKEN`.
+- Check from the public CDN: a choropleth, the copied `<holo-chart>` snippet, and StackBlitz for the
+  20 examples that waited for this release.
 
 ### REL-4 — Publish the Python package to PyPI
 
@@ -468,6 +469,10 @@ Public `dataToWorld` and `worldToData` (`chart.addObject` already places objects
 coordinates, so ask first who needs the numbers), and `repairFigure` from the main package, next to
 the `@mk7s/holochart/validate` entry.
 
+`validate()` from the main package reports interaction attributes in a template, such as
+`layout.template.layout.hoverlabel`, as unknown until the page has made its first chart: only then
+does `ensureFx` register them. The corpus status of `domain_ref_axis_types` depends on it.
+
 ---
 
 ## Epic FRAME: framework wrappers
@@ -534,7 +539,7 @@ on parallel plots, `tickformatstops` and `labelalias` on colorbars.
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-25): 615 of 1,144 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-25): 641 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
 - `scatter` lines and fills to values a log axis can't show (`log_lines_fills`). Plotly puts such a
@@ -542,7 +547,9 @@ and no warning. Compare one with `--mock <id> --compare`. Worst first:
 - 3D: camera distance, tick density, marker sizes and error bars. Only 12% of `scatter3d` match
   (`gl3d_scatter3d-colorscale`, `gl3d_errorbars_xy`, `gl3d_marker_symbols`).
 - Sankey loops are laid out differently (`sankey_circular`, 26% match).
-- `splom` (5%), `indicator` (25%) and `parcoords` (28%) are low throughout: find out why.
+- Axis titles without a `standoff` sit 10 px from the tick labels. Plotly's sit at a fixed distance
+  from the axis, about 10 px further out on an x axis. Of the charts with such a title 42% match, of
+  the others 59%. **Owner decides:** the change moves the titles of every chart.
 - Automargin for titles and range sliders (`automargin-title-paper-multiline-bottom`,
   `automargin-rangeslider-and-sidepush`), and for colorbars, where Plotly keeps more room
   (`marker_colorscale_template`).

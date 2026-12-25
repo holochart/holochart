@@ -180,7 +180,7 @@
     "y1": 1,
     "opacity": 1,
     "line": {
-     "color": "rgb(68, 68, 68)",
+     "color": "rgb(0, 0, 0)",
      "width": 2,
      "dash": "solid"
     },
