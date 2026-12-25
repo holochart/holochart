@@ -127,7 +127,8 @@ export function drawLabels(
     return;
   }
   const letter = mode.startsWith('y') ? 'y' : 'x';
-  const axis = letter === 'x' ? sp.xaxis : sp.yaxis;
+  // The common label is the closest point's, in its trace's `xhoverformat` (Plotly).
+  const axis = letter === 'x' ? winner.entry.ctx.xaxis : winner.entry.ctx.yaxis;
   const value = letter === 'x' ? points[winner.k]?.x : points[winner.k]?.y;
   if (unified) {
     specs.sort((a, b) => a.traceIndex - b.traceIndex);

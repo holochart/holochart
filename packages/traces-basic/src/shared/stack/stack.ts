@@ -209,9 +209,9 @@ function valid(input: StackInput, i: number): boolean {
 }
 
 /** Offset slot (index, count) of each input, or `undefined` for a centered, ungrouped bar. */
-function offsetSlots(
-  inputs: readonly StackInput[],
-  options: StackOptions,
+export function offsetSlots(
+  inputs: readonly Pick<StackInput, 'key' | 'offsetgroup' | 'alignmentgroup'>[],
+  options: Pick<StackOptions, 'mode' | 'offsetGroups'>,
   overlap: boolean,
 ): ({ index: number; count: number } | undefined)[] {
   const { mode } = options;
@@ -233,7 +233,7 @@ function offsetSlots(
     }
     return list;
   };
-  const slotKey = (input: StackInput): string =>
+  const slotKey = (input: (typeof inputs)[number]): string =>
     (input.offsetgroup ?? '') !== ''
       ? (input.offsetgroup as string)
       : mode === 'group'

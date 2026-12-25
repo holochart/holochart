@@ -15,6 +15,7 @@ import {
   type FullTrace,
 } from '@mk7s/holochart-core';
 import type { AxisInfo, TraceDescription, TraceInsight, TraceModule } from '../contracts.ts';
+import { traceAxis } from '../fx/coordinate-frame.ts';
 import { a11yParts } from './lazy.ts';
 import { countText, formatAxisValue, listText, accessibleText, traceNameText } from './text.ts';
 
@@ -272,8 +273,8 @@ export function describeTrace(
         calc: calc as never,
         index,
         fullLayout: input.fullLayout,
-        xaxis: axisOf(input, trace['xaxis']),
-        yaxis: axisOf(input, trace['yaxis']),
+        xaxis: traceAxis(axisOf(input, trace['xaxis']), trace),
+        yaxis: traceAxis(axisOf(input, trace['yaxis']), trace),
         maxRows: input.maxRows ?? MAX_TABLE_ROWS,
       }) ?? undefined
     );

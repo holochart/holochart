@@ -351,6 +351,10 @@ export function supplyScatterDefaults(
   traceOut['_length'] = length;
   coercePeriods(ctx);
   const stack = coerceStack(traceIn, traceOut, ctx);
+  // Used by `scattermode: 'group'`; a stack group keeps its own orientation.
+  if (!stack) ctx.coerce('orientation');
+  ctx.coerce('offsetgroup');
+  ctx.coerce('alignmentgroup');
   const mode = ctx.coerce<string>(
     'mode',
     !stack && length < MARKERS_DEFAULT_MAX ? 'lines+markers' : 'lines',

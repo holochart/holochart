@@ -3,9 +3,9 @@
  * dimensions, which halves and the diagonal are drawn, the axes of each dimension, text, and the
  * scatter marker styles (with colorscale and colorbar) and selected / unselected styles.
  *
- * Deferred: `xhoverformat` / `yhoverformat` (the axes' `hoverformat` applies), `marker.gradient`.
+ * Deferred: `marker.gradient`.
  */
-import { attr, scales } from '@mk7s/holochart-core';
+import { attr, cartesianTraceAttributes, scales } from '@mk7s/holochart-core';
 import { scatterAttributes } from '@mk7s/holochart-traces-basic';
 
 const scatterMarker = scatterAttributes.children.marker.children;
@@ -87,6 +87,8 @@ export const splomAttributes = /* @__PURE__ */ (() =>
         editType: 'calc',
         description: 'Text per sample, shown in hover labels.',
       }),
+      xhoverformat: cartesianTraceAttributes.xhoverformat,
+      yhoverformat: cartesianTraceAttributes.yhoverformat,
       diagonal: attr.object(
         {
           visible: attr.boolean({

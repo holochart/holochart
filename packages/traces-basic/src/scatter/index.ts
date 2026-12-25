@@ -5,7 +5,8 @@
  */
 import type { SyncTraceModule, TraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema, supplyColoraxisDefaults } from '../shared/colorscale.ts';
-import { scatterAttributes } from './attributes.ts';
+import { supplyAlignmentGroups } from '../shared/alignment.ts';
+import { scatterAttributes, scatterLayoutAttributes } from './attributes.ts';
 import { calcScatter, scatterCategoryValues, type ScatterCalc } from './calc.ts';
 import {
   appendScatter,
@@ -15,6 +16,7 @@ import {
 import { scatterColorbar } from './colorbar.ts';
 import { scatterCrossTraceCalc } from './cross-trace.ts';
 import { supplyScatterDefaults } from './defaults.ts';
+import { groupsPoints } from './group.ts';
 import { selectDensityBins } from './density-loader.ts';
 import { scatterHoverPoints, scatterLegendIcon, scatterSelectPoints } from './interaction.ts';
 import { prepareScatterInteraction } from './preparation.ts';
@@ -29,7 +31,10 @@ export const scatter: Omit<
   type: 'scatter',
   categories: ['cartesian', 'symbols', 'showLegend', 'errorBarsOK'],
   schema: scatterAttributes,
-  layoutSchema: coloraxisLayoutSchema,
+  layoutSchema: /* @__PURE__ */ (() => ({
+    ...scatterLayoutAttributes,
+    ...coloraxisLayoutSchema,
+  }))(),
   meta: {
     description:
       'Markers, lines (linear, spline, steps), text labels, filled and stacked areas and bubbles at x/y positions, with error bars and colorscales; every part is one GPU draw call regardless of the point count.',
@@ -53,7 +58,10 @@ export const scatter: Omit<
     'marker.line.width',
   ],
   supplyDefaults: supplyScatterDefaults,
-  supplyLayoutDefaults: supplyColoraxisDefaults,
+  supplyLayoutDefaults(layoutIn, layoutOut, ctx) {
+    supplyColoraxisDefaults(layoutIn, layoutOut, ctx);
+    if (groupsPoints(layoutOut)) supplyAlignmentGroups(layoutOut, ctx.fullData);
+  },
   calc: calcScatter,
   prepareInteraction: prepareScatterInteraction,
   extremes: scatterExtremesCached,
@@ -71,6 +79,6 @@ export const scatter: Omit<
 };
 
 export { scatterAttributes, SCATTER_SYMBOLS, LINE_SHAPES, FILL_MODES } from './attributes.ts';
-export type { ScatterCalc, ScatterLink, ScatterStack } from './calc.ts';
+export type { ScatterCalc, ScatterGroup, ScatterLink, ScatterStack } from './calc.ts';
 export { markerStyle } from './plot.ts';
 export { bubbleSizeref, type BubbleSizerefOptions } from './bubble.ts';

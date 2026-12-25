@@ -939,8 +939,6 @@ readonly autobiny: AttrSpec<boolean, boolean | undefined>;
 readonly bingroup: AttrSpec<string, string>;
 readonly xbingroup: AttrSpec<string, string>;
 readonly ybingroup: AttrSpec<string, string>;
-readonly xhoverformat: AttrSpec<string, string>;
-readonly yhoverformat: AttrSpec<string, string>;
 readonly zhoverformat: AttrSpec<string, string>;
 }>;
 
@@ -1127,8 +1125,6 @@ readonly autobiny: AttrSpec<boolean, boolean | undefined>;
 readonly bingroup: AttrSpec<string, string>;
 readonly xbingroup: AttrSpec<string, string>;
 readonly ybingroup: AttrSpec<string, string>;
-readonly xhoverformat: AttrSpec<string, string>;
-readonly yhoverformat: AttrSpec<string, string>;
 readonly zhoverformat: AttrSpec<string, string>;
 }>;
 
@@ -1153,8 +1149,6 @@ export type Histogram2dcontourTrace = CommonTraceAttributes & CartesianTraceAttr
     bingroup?: string;
     xbingroup?: string;
     ybingroup?: string;
-    xhoverformat?: string;
-    yhoverformat?: string;
     zhoverformat?: string;
     autocontour?: boolean;
     ncontours?: number;
@@ -1249,8 +1243,6 @@ export type Histogram2dTrace = CommonTraceAttributes & CartesianTraceAttributes 
     bingroup?: string;
     xbingroup?: string;
     ybingroup?: string;
-    xhoverformat?: string;
-    yhoverformat?: string;
     zhoverformat?: string;
     xgap?: number;
     ygap?: number;
@@ -2160,6 +2152,8 @@ readonly matches: AttrSpec<boolean, boolean>;
 }>;
 } & TemplatedItemChildren>;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly xhoverformat: AttrSpec<string, string>;
+readonly yhoverformat: AttrSpec<string, string>;
 readonly diagonal: ObjectNode<    {
 readonly visible: AttrSpec<boolean, boolean>;
 }>;
@@ -2228,7 +2222,7 @@ export interface SplomCalc {
 }
 
 // @public
-export type SplomTrace = CommonTraceAttributes & {
+export type SplomTrace = CommonTraceAttributes & Omit<CartesianTraceAttributes, 'xaxis' | 'yaxis'> & {
     type: 'splom';
     dimensions?: readonly SplomTraceDimension[];
     text?: PerPoint<number | string>;

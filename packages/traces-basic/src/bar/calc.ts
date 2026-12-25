@@ -43,7 +43,7 @@ import {
   errorBarExtremeValues,
   type ErrorBarCalc,
 } from '../shared/error-bars/index.ts';
-import { alignmentKey, BAR_ALIGNMENT_KEY, positionAxisId } from './defaults.ts';
+import { offsetGroupsOf, positionAxisId } from '../shared/alignment.ts';
 import { outsideTextPadding } from './text.ts';
 
 /** Bar calcdata. Index-aligned typed arrays, one entry per bar. @experimental */
@@ -206,7 +206,6 @@ export function stackOptions(
   orientation: string,
   sizeType: AxisType | undefined,
 ): StackOptions {
-  const groups = fullLayout[BAR_ALIGNMENT_KEY] as Record<string, string[]> | undefined;
   const num = (v: unknown, dflt: number): number => (typeof v === 'number' ? v : dflt);
   return {
     mode: (fullLayout['barmode'] as BarMode | undefined) ?? 'group',
@@ -214,8 +213,7 @@ export function stackOptions(
     groupgap: num(fullLayout['bargroupgap'], 0),
     norm: (fullLayout['barnorm'] as BarNorm | undefined) ?? '',
     sizeLog: sizeType === 'log',
-    offsetGroups: (alignmentgroup) =>
-      groups?.[alignmentKey(positionAxis, orientation, alignmentgroup)],
+    offsetGroups: offsetGroupsOf(fullLayout, positionAxis, orientation),
   };
 }
 

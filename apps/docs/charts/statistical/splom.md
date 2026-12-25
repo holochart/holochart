@@ -195,5 +195,4 @@ See the [splom attribute reference](/reference/splom), and the
   - A dimension is converted through its x axis (else its y axis). When you give its x and y axes
     different types, the y axis reads the x axis' values, as in Plotly.
   - The `selected` event's points carry `pointNumber` but not the cell's `x` / `y` values.
-- Not supported yet: `xhoverformat` / `yhoverformat` (the axes' `hoverformat` applies),
-  `marker.gradient`.
+- Not supported yet: `marker.gradient`.

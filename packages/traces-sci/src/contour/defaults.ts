@@ -18,8 +18,6 @@ export function supplyContourTraceDefaults(
     traceOut.visible = false;
     return;
   }
-  ctx.coerce('xhoverformat');
-  ctx.coerce('yhoverformat');
   ctx.coerce('text');
   ctx.coerce('hovertext');
   ctx.coerce('hoverongaps');

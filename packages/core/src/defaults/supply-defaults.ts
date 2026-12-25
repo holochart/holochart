@@ -183,6 +183,8 @@ function supplyTrace(
   if (mod.categories.includes('cartesian')) {
     ctx.coerce('xaxis');
     ctx.coerce('yaxis');
+    ctx.coerce('xhoverformat');
+    ctx.coerce('yhoverformat');
   }
   if (mod.categories.includes('domain')) supplyDomainDefaults(out, ctx, fullLayout);
   if (visible !== false) mod.supplyDefaults(traceIn, out, ctx);

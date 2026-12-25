@@ -27125,6 +27125,41 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "scatter/grouped",
+      "title": "Scatter: grouped points",
+      "description": "Mean and spread of three treatments per week, side by side with scattermode group and scattergap.",
+      "tags": ["scatter", "group", "category", "error-bars"],
+      "category": "scatter",
+      "traceTypes": ["scatter"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/scatter/grouped.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter"],
+      "contentKind": "chart",
+      "features": ["category", "error-bars", "group"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/scatter/grouped.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/scatter/grouped.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "scatter/hexbin",
       "title": "Scatter: one million points in hexagonal bins",
       "description": "A million seeded points with `marker.aggregate: 'hexbin'`: GPU hexagonal binning that re-bins as you zoom and pan.",

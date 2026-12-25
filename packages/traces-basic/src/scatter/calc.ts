@@ -47,6 +47,20 @@ export interface ScatterStack {
 }
 
 /**
+ * A trace moved to its slot by `scattermode: 'group'`, written by `crossTraceCalc`: the `x` or `y` of
+ * the calc then hold the moved positions.
+ * @experimental
+ */
+export interface ScatterGroup {
+  /** The coordinates calc produced, before moving (so a rerun groups from scratch). */
+  readonly raw: { readonly x: Float64Array; readonly y: Float64Array };
+  /** `'v'` moves the points along x. */
+  readonly orientation: 'v' | 'h';
+  /** From the first to the last slot of the subplot's grouped traces, for the autorange. */
+  readonly range: readonly [number, number];
+}
+
+/**
  * A trace's place among the scatter traces of its subplot (E9.4), set by `crossTraceCalc`.
  * @experimental
  */
@@ -101,6 +115,8 @@ export interface ScatterCalc {
     | undefined;
   /** Stacking (E9.4), set by `crossTraceCalc` for traces in a `stackgroup`. */
   stack?: ScatterStack | undefined;
+  /** Grouping, set by `crossTraceCalc` with `scattermode: 'group'`. */
+  group?: ScatterGroup | undefined;
   /** Fill linking (E9.4), set by `crossTraceCalc`. */
   link?: ScatterLink | undefined;
 }
@@ -345,13 +361,14 @@ export function scatterCategoryValues(
   axis: 'x' | 'y',
   ctx: CalcContext,
 ): CategorySamples {
-  const other = axis === 'x' ? calc.y : calc.x;
+  const { x, y } = calc.group?.raw ?? calc;
+  const other = axis === 'x' ? y : x;
   const otherAxis = axis === 'x' ? ctx.yaxis : ctx.xaxis;
   const value =
     otherAxis?.type === 'log' || otherAxis?.scale.definition
       ? other.map((l) => Number(otherAxis.scale.l2d(l)))
       : other;
-  return { index: axis === 'x' ? calc.x : calc.y, value };
+  return { index: axis === 'x' ? x : y, value };
 }
 
 /**
@@ -365,17 +382,30 @@ export function scatterExtremes(
   trace: FullTrace,
   ctx: CalcContext,
 ): TraceExtremes {
-  const opts = linearExtremeOptions(calc, trace, ctx);
+  const opts = calc.group && !calc.stack ? undefined : linearExtremeOptions(calc, trace, ctx);
   const out: { x?: AxisExtremes; y?: AxisExtremes } = {};
   // Stacked traces span their whole stacked series (Plotly), gaps without marker padding.
   const series = drawnSeries(calc);
+  const extremes = (letter: 'x' | 'y', axis: AxisInfo): AxisExtremes =>
+    opts ? linearExtremes(axis, series[letter], opts[letter]) : groupExtremes(calc, letter, axis);
   if (ctx.xaxis) {
-    out.x = withErrorBars(linearExtremes(ctx.xaxis, series.x, opts.x), ctx.xaxis, calc.errorX);
+    out.x = withErrorBars(extremes('x', ctx.xaxis), ctx.xaxis, calc.errorX);
   }
   if (ctx.yaxis) {
-    out.y = withErrorBars(linearExtremes(ctx.yaxis, series.y, opts.y), ctx.yaxis, calc.errorY);
+    out.y = withErrorBars(extremes('y', ctx.yaxis), ctx.yaxis, calc.errorY);
   }
   return out;
+}
+
+/**
+ * Extremes of a grouped trace, which Plotly gives like a bar's: the whole slots around the
+ * positions, and the values with zero.
+ */
+function groupExtremes(calc: ScatterCalc, letter: 'x' | 'y', axis: AxisInfo): AxisExtremes {
+  const { raw, orientation, range } = calc.group as ScatterGroup;
+  return (orientation === 'v') === (letter === 'x')
+    ? linearExtremes(axis, range, {})
+    : linearExtremes(axis, raw[letter], { padded: true, tozero: axis.type === 'linear' });
 }
 
 /**

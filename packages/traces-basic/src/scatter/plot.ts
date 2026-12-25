@@ -214,9 +214,11 @@ export function pointTemplateContext(
   labelers: { x?: ((l: number) => string | undefined) | undefined; y?: typeof labelers.x },
 ): TemplateContext {
   const labels: Record<string, string | undefined> = {};
+  // A grouped point shows its own position, not the one it is drawn at (Plotly).
+  const own = calc.group?.raw ?? calc;
   // Formatting axis labels is not free: only when the template uses the bare variable.
-  if (labelers.x && /%\{\s*x\s*\}/.test(template)) labels['x'] = labelers.x(calc.x[i]!);
-  if (labelers.y && /%\{\s*y\s*\}/.test(template)) labels['y'] = labelers.y(calc.y[i]!);
+  if (labelers.x && /%\{\s*x\s*\}/.test(template)) labels['x'] = labelers.x(own.x[i]!);
+  if (labelers.y && /%\{\s*y\s*\}/.test(template)) labels['y'] = labelers.y(own.y[i]!);
   return {
     labels,
     values: {
