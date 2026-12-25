@@ -12,7 +12,7 @@ in JSON or TypeScript, a `createChart` call, or a Plotly figure to move to Holoc
 
 ## Key facts
 
-- Install: `npm install @mk7s/holochart@0.1.0-alpha.0 three@0.186.0` (`three` is a peer
+- Install: `npm install @mk7s/holochart@0.1.0-alpha.2 three@0.187.0` (`three` is a peer
   dependency; the packages are ESM-only). A script-tag build is on jsDelivr.
 - Draw: `createChart(element, { data, layout, config })` returns a `Chart`. Update it with
   `chart.react(figure)`, `chart.restyle(...)`, `chart.relayout(...)`, `chart.extendTraces(...)`;

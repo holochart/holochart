@@ -11,14 +11,13 @@ recorded runs and were not measured again. Live hosted services were not checked
 
 ## Where things stand
 
-- **Nothing since the first alpha has shipped.** npm has `0.1.0-alpha.0`. This branch is 289 commits
-  and about 255,000 added lines ahead of `main`, written mostly by unattended agents between
-  2026-12-07 and 2026-12-14. Nobody has reviewed it, and its CI is red.
+- **The second alpha is out.** npm has had `0.1.0-alpha.2`, all 19 packages, since 2026-12-25. PyPI has
+  nothing yet (REL-4).
 - **Much of the planned work is built:** async calc, scale and subplot registries, SVG, PDF and
   PowerPoint export, headless rendering, the CLI and MCP server, `<holo-chart>`, tile maps, editable
   charts, linked charts, the Python bridge, sharing code and themes.
-- **What is missing is mostly proof and release work:** review, a green CI, real devices, screen
-  reader users, published packages, and benchmarks from an idle machine.
+- **What is missing is mostly proof and release work:** real devices, screen reader users, a Python
+  release, and benchmarks from an idle machine.
 - **Unfinished split work waits on GitHub** as `wip/performance-split` and `wip/track-r` (SPLIT). See [LAND-1](#land-1--leftover-worktrees-outside-git).
 
 ## How to use this file
@@ -286,16 +285,18 @@ ID; events reach Python once per click; a view closed during its first draw is r
 Check and claim `holochart` on npm, and `holochart` and `holochart-py` on PyPI. Nothing in the
 repository shows they are claimed, and availability was not checked.
 
-### REL-3 — Publish the next alpha to npm
+### REL-3 — After the npm alpha: tags, trusted publishing, CDN checks
 
-**P0 · S · owner, after LAND and REVIEW-1 to 4** · Was: V2-A4, BW-46
+**P0 · S · owner, then agent** · Was: V2-A4, BW-46
 
-Publish from `main`. Three names have never been published and need a first publish with the token:
-`@mk7s/holochart-export`, `-mcp` and `-traces-map`. Check that the version PR (#56) regenerates with
-all 19 packages. Then set up npm trusted publishing: bind each package, set
-`NPM_TRUSTED_PUBLISHING=true`, release once, revoke `NPM_TOKEN`. Then check from the public CDN:
-a choropleth, the copied `<holo-chart>` snippet, and StackBlitz for the 20 examples that wait for
-this release.
+`0.1.0-alpha.2` is on npm, and a clean install of it drew 2D, 3D and map charts. What is left:
+
+- **Owner:** point `latest` at the newest alpha. `npm install @mk7s/holochart` without a version still
+  gives `0.1.0-alpha.0` ([Dist-tags in pre mode](docs/release/releasing.md#dist-tags-in-pre-mode)).
+- **Owner:** set up npm trusted publishing: bind each package, set `NPM_TRUSTED_PUBLISHING=true`, release
+  once, revoke `NPM_TOKEN`.
+- Check from the public CDN: a choropleth, the copied `<holo-chart>` snippet, and StackBlitz for the
+  20 examples that waited for this release.
 
 ### REL-4 — Publish the Python package to PyPI
 

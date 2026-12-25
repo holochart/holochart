@@ -98,8 +98,8 @@ registers the scene and every 3D trace into `window.Holochart` using the main sc
 Load both from the CDN, at the same exact version:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart-3d.iife.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.2/dist/holochart.iife.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.2/dist/holochart-3d.iife.min.js"></script>
 ```
 
 See [Use a script tag](/getting-started/installation#use-a-script-tag) for a complete page. To

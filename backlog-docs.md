@@ -12,7 +12,7 @@ that commit. The live site was only checked for its home page and `llms.txt`.
 - **The live site is behind `main`.** Its home page loads, but `llms.txt` doesn't. The docs deploy is
   skipped on every push until the owner switches it on (REL-7).
 - **The docs on `main` are ahead of npm.** They describe `main`, while the install command gives
-  readers `0.1.0-alpha.0`. Every page now says so, and marks the features that version lacks.
+  readers the last release. Pages say so while they differ, and mark the features that version lacks.
 - **The structure is sound.** 200 pages: 194 complete, 5 draft, 1 stub. Page lint and every hard quality
   gate pass: no dead internal links, every attribute described, and all 469 checked snippets
   compile.

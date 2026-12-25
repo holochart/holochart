@@ -180,8 +180,8 @@ locale in `dist/scripts/`, like plotly.js's `plotly-locale-de.js`: load it after
 version:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart-locales@0.1.0-alpha.0/dist/scripts/holochart-locale-de.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.2/dist/holochart.iife.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart-locales@0.1.0-alpha.2/dist/scripts/holochart-locale-de.js"></script>
 <script>
   Holochart.createChart(document.getElementById('chart'), {
     data: [{ y: [1.5, 2.25, 1.75] }],
@@ -200,7 +200,7 @@ To serve the scripts from your own origin, first follow
 install the locales package and copy its scripts into the same `preview` directory:
 
 ```sh
-npm install @mk7s/holochart-locales@0.1.0-alpha.0
+npm install @mk7s/holochart-locales@0.1.0-alpha.2
 cp -R node_modules/@mk7s/holochart-locales/dist/scripts preview/
 ```
 

@@ -10,14 +10,14 @@ In an app with a bundler, start with `@mk7s/holochart`. When the download size m
 core and the chart types you draw, or let `@mk7s/holochart/auto` load the types your figures use.
 They all have the same chart functions and draw the same charts.
 
-| You want                                             | Import                                                       |
-| ---------------------------------------------------- | ------------------------------------------------------------ |
-| Everything, with nothing to think about              | `@mk7s/holochart` (or `@mk7s/holochart/all`, the same entry) |
-| A smaller download, for the types you name           | `@mk7s/holochart/core` and `@mk7s/holochart/<type>`          |
-| A smaller download, for figures you don't know ahead | `@mk7s/holochart/auto`                                       |
-| Existing Plotly.js code to keep working              | [`@mk7s/holochart/plotly`](/getting-started/from-plotly)     |
-| To pick single components and themes, too            | [The partial packages](#going-further-with-partial-packages) |
-| No bundler: a page with a `<script>` tag             | [The script-tag build](/getting-started/html)                |
+| You want                                             | Import                                                          |
+| ---------------------------------------------------- | --------------------------------------------------------------- |
+| Everything, with nothing to think about              | `@mk7s/holochart` (or `@mk7s/holochart/all`, the same entry)    |
+| A smaller download, for the types you name           | `@mk7s/holochart/core` and `@mk7s/holochart/<type>`             |
+| A smaller download, for figures you don't know ahead | `@mk7s/holochart/auto` <Since inline version="0.1.0-alpha.3" /> |
+| Existing Plotly.js code to keep working              | [`@mk7s/holochart/plotly`](/getting-started/from-plotly)        |
+| To pick single components and themes, too            | [The partial packages](#going-further-with-partial-packages)    |
+| No bundler: a page with a `<script>` tag             | [The script-tag build](/getting-started/html)                   |
 
 ## The full bundle
 
@@ -122,6 +122,8 @@ Neither the full bundle nor the core has these. Add them to either one with thei
 `@mk7s/holochart/decisiontree` and `@mk7s/holochart/distributions`.
 
 ## Load what each figure uses
+
+<Since version="0.1.0-alpha.3" />
 
 `@mk7s/holochart/auto` is the core, and it loads the chart types too:
 

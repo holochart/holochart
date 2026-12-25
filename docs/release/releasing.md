@@ -250,8 +250,9 @@ dist-tag is `latest`. Together with npm's rule that a new package's first versio
 `latest`:
 
 - `0.1.0-alpha.0` is published with `--tag alpha`, and npm also points `latest` at it.
-- `0.1.0-alpha.1` and later alphas are published to `latest`, which keeps `latest` on the newest
-  alpha, not a stale one. `alpha` stays at `0.1.0-alpha.0` unless moved by hand.
+- Later alphas also go to `alpha`, because the `0.0.0-stage` placeholder counts as a prerelease of
+  another tag. `latest` stays where it was: after `0.1.0-alpha.2` it was still `0.1.0-alpha.0` for the
+  16 older packages, and `0.1.0-alpha.2` for the three published for the first time.
 - From the first stable release on, `latest` only points at stable versions, and prereleases go
   to their tag (the policy in [versioning.md](versioning.md#before-10)).
 

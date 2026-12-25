@@ -19,10 +19,10 @@ Install the runtime, the components and the trace packages your charts use. A pa
 the chart types it draws:
 
 ```sh
-npm install @mk7s/holochart-runtime@0.1.0-alpha.0 \
-  @mk7s/holochart-components@0.1.0-alpha.0 \
-  @mk7s/holochart-traces-basic@0.1.0-alpha.0 \
-  three@0.186.0
+npm install @mk7s/holochart-runtime@0.1.0-alpha.2 \
+  @mk7s/holochart-components@0.1.0-alpha.2 \
+  @mk7s/holochart-traces-basic@0.1.0-alpha.2 \
+  three@0.187.0
 # pnpm and yarn: the same packages with `pnpm add` or `yarn add`
 ```
 
@@ -52,9 +52,9 @@ nothing to register. It suits prototypes, tutorials and apps that draw figures t
 advance:
 
 ```sh
-npm install @mk7s/holochart@0.1.0-alpha.0 three@0.186.0
-# or: pnpm add @mk7s/holochart@0.1.0-alpha.0 three@0.186.0
-# or: yarn add @mk7s/holochart@0.1.0-alpha.0 three@0.186.0
+npm install @mk7s/holochart@0.1.0-alpha.2 three@0.187.0
+# or: pnpm add @mk7s/holochart@0.1.0-alpha.2 three@0.187.0
+# or: yarn add @mk7s/holochart@0.1.0-alpha.2 three@0.187.0
 ```
 
 ```ts
@@ -70,14 +70,14 @@ the full bundle.
 
 ### What each choice downloads
 
-JavaScript loaded before the first chart, in `0.1.0-alpha.0`, minified and gzipped with esbuild.
+JavaScript loaded before the first chart, in `0.1.0-alpha.2`, minified and gzipped with esbuild.
 three.js is counted separately because your app may already load it. Fonts and rarely used
 features load later, when a chart needs them.
 
 | Import                    | Holochart | With three.js |
 | ------------------------- | --------: | ------------: |
-| The partial example above |    242 kB |        379 kB |
-| The full bundle           |    513 kB |        650 kB |
+| The partial example above |    241 kB |        381 kB |
+| The full bundle           |    484 kB |        624 kB |
 
 ### Bundler notes
 
@@ -314,7 +314,7 @@ For plain HTML, load the classic build from a CDN. Pin the exact version: a rang
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Holochart from a script tag</title>
   <div id="chart" style="width: 100%; height: 400px"></div>
-  <script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.2/dist/holochart.iife.min.js"></script>
   <script>
     const chart = Holochart.createChart(document.getElementById('chart'), {
       data: [{ type: 'scatter', x: [1, 2, 3], y: [4, 1, 7] }],
@@ -334,7 +334,7 @@ needed. For
 chart code, from the same version. The all-in-one script already includes it.
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart-3d.iife.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.2/dist/holochart-3d.iife.min.js"></script>
 ```
 
 The script-tag build bundles its own three.js; use the npm packages with a bundler when your
@@ -349,8 +349,7 @@ Maps and network graphs work too, each from its own files next to the core scrip
 | Tile maps such as `scattermap` and `choroplethmap` | Nothing: the core loads `holochart-map.iife.min.js`, and MapLibre from `maplibre/` |
 | `scattergeo` and `choropleth`                      | `holochart-geo.iife.min.js` after the core                                         |
 
-The on-demand graph and tile-map scripts are newer than `0.1.0-alpha.0`. The all-in-one script
-includes the geographic maps, but not network graphs or tile maps.
+The all-in-one script includes the geographic maps, but not network graphs or tile maps.
 
 ### Host the scripts yourself
 
