@@ -1,5 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
+import { scriptAssetBasePlugin } from './scripts/build/script-asset-base.ts';
 import { isTextEngineError } from './tests/setup/troika-errors.ts';
 
 const NINETY = { lines: 90, functions: 90, branches: 90, statements: 90 };
@@ -43,6 +44,8 @@ if (missingFloors.length)
 const tracePackages = sourcePackages.filter((name) => name.startsWith('traces-'));
 
 export default defineConfig({
+  // The classic script's loaders import a module that only its build makes.
+  plugins: [scriptAssetBasePlugin()],
   resolve: {
     // Resolve workspace packages to their TypeScript sources (see package.json "source" export condition).
     conditions: ['source'],

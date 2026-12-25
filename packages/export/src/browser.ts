@@ -30,7 +30,10 @@ const RASTER = 'holochart-raster.iife.min.js';
 const SELECTION = 'holochart-selection.iife.min.js';
 const COLORBAR = 'holochart-colorbar.iife.min.js';
 const LEGEND = 'holochart-legend.iife.min.js';
-const OBJECTS = 'holochart-objects.iife.min.js';
+/** Companions the main script looks for on the page before it fetches them. */
+const FEATURES = ['objects', 'controls', 'density', 'animation'].map(
+  (name) => `holochart-${name}.iife.min.js`,
+);
 /** Chart families the main script loads on demand (SPLIT-2); statistics before scientific. */
 const FAMILIES = ['stats', 'sci', 'hier', 'finance'].map((name) => `holochart-${name}.iife.min.js`);
 
@@ -64,7 +67,7 @@ export async function browserBundleSource(): Promise<{ source: string; version: 
     selection,
     colorbar,
     legend,
-    objects,
+    features,
     presentation,
     manifest,
     ...families
@@ -80,7 +83,7 @@ export async function browserBundleSource(): Promise<{ source: string; version: 
     readOptional(SELECTION),
     readOptional(COLORBAR),
     readOptional(LEGEND),
-    readOptional(OBJECTS),
+    Promise.all(FEATURES.map(readOptional)),
     readOptional(PRESENTATION),
     readFile(join(dir, '..', 'package.json'), 'utf8'),
     ...FAMILIES.map(readOptional),
@@ -111,7 +114,7 @@ export async function browserBundleSource(): Promise<{ source: string; version: 
     ? `\n;${presentation}\n;Holochart.__iife.providePresentation(HolochartPresentation);`
     : '';
   return {
-    source: `${main}${families.map((family) => (family ? `\n;${family}` : '')).join('')}\n;${addon}\n;${geo}\n;${a11y}\n;Holochart.__iife.provideA11yFeatures(HolochartA11y);${keyboardSource}${tableSource}${sankeySource}${rasterSource}${selectionSource}${colorbarSource}${legendSource}${presentationSource}\n;${objects}`,
+    source: `${main}${families.map((family) => (family ? `\n;${family}` : '')).join('')}\n;${addon}\n;${geo}\n;${a11y}\n;Holochart.__iife.provideA11yFeatures(HolochartA11y);${keyboardSource}${tableSource}${sankeySource}${rasterSource}${selectionSource}${colorbarSource}${legendSource}${presentationSource}\n;${features.join('\n;')}`,
     version,
   };
 }

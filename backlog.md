@@ -384,14 +384,9 @@ whose baseline may only shrink) and the per-trace modules. SPLIT-2 made `holocha
 core script with the basic traces (538.5 kB gzipped, from 708.6 kB): it loads the statistics,
 scientific, hierarchy and financial families and Express on demand, `Holochart.preload()` starts
 them early, and `holochart-all.iife.min.js` has everything in one file. Network graphs, `graph3d` and
-tile maps are on-demand scripts too, with MapLibre in `dist/maplibre/`.
-
-### SPLIT-2 — The rest of the small default script
-
-**P1 · M · agent** · Was: PL-B1, V2-G4
-
-A line chart loads one script of 73% of the original bytes, with no font request; **done when** it is
-at most 70% (SPLIT-6 and SPLIT-7 should cover part of the gap).
+tile maps are on-demand scripts too, with MapLibre in `dist/maplibre/`, and so are the menus, sliders
+and range controls, marker density and animation: a line chart loads one script of 69% of the
+original bytes (Brotli).
 
 ### SPLIT-5 — Automatic loading
 
@@ -710,7 +705,7 @@ Anything not listed was found done in the code or is under "Not planned". See al
 | V2-D3, D4, D5                     | SHARE-2, done, CHART-11                    |
 | V2-E1 to E19                      | CHART                                      |
 | V2-F2, F5, F7                     | PERF-5, PROOF-4, INTL                      |
-| V2-G2, G4                         | FRAME, SPLIT-2                             |
+| V2-G2, G4                         | FRAME, done                                |
 | V2-H1, H3, H4                     | REL-4, done, PROOF-5 and PY-2              |
 | V2-I1, I2, I3, I5                 | REL-3, DOCS-2, API-1 and FRAME-1, REL-7    |
 | V3-W1, W2, W3                     | PROOF-2, done, done                        |

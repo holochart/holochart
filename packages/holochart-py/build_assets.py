@@ -121,8 +121,6 @@ def build_assets(package: Path) -> None:
 
     # Keep the IIFE's `var Holochart` and the add-on in the same local scope. No eval,
     # script injection, CDN, or window.Holochart collision with other notebook outputs.
-    # The object placement loader looks for its companion on the page: point it at this scope.
-    scripts[0] = scripts[0].replace("globalThis.HolochartObjects", "HolochartObjects")
     families = ""
     # Chart families the core script loads on demand (SPLIT-2); statistics before scientific.
     for family in ("stats", "sci", "hier", "finance", "express"):
@@ -145,6 +143,12 @@ def build_assets(package: Path) -> None:
         if entry.is_file():
             offline_extras += "\n" + _script(entry) + (
                 f"\nHolochart.__iife.{hook}({global_name});\n"
+            )
+    for feature in ("objects", "controls", "density", "animation"):
+        entry = dist / f"holochart-{feature}.iife.min.js"
+        if entry.is_file():
+            offline_extras += "\n" + _script(entry) + (
+                f'\nHolochart.__iife.provideFeature("{feature}", Holochart{feature.capitalize()});\n'
             )
     source = (
         f"// Generated from @mk7s/holochart {metadata['version']}. See THIRD_PARTY_NOTICES.md.\n"
@@ -169,8 +173,6 @@ def build_assets(package: Path) -> None:
         + families
         + "\n})(Object.assign(Object.create(globalThis), { Holochart }));\n"
         + offline_extras
-        + "\n"
-        + _script(dist / "holochart-objects.iife.min.js")
         + f"\nHolochart.render.configureText({{ defaultFontFaces: {json.dumps(fonts)} }});\n"
         + "return Holochart;\n})();\n"
         + (ROOT / "frontend/theme.js").read_text(encoding="utf-8")
