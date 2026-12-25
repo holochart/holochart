@@ -278,7 +278,8 @@ The docs keep installing the previous version until you do this, after every rel
 2. In `apps/docs/.vitepress/release-state.ts`, set `npm.version`, `threeInstallTarget` and the date
    and result of that test. This is the only place to type a version.
 3. Run `pnpm --filter @mk7s/holochart-docs gen:release`. It fills the version into the install
-   commands and CDN links of the docs, the README, the agent skill and its plugin.
+   commands, CDN links and container commands of the docs, the README, the agent skill and its
+   plugin.
 4. Test the published container, which this command pulls:
    `node deploy/render/smoke-container.mjs ghcr.io/holochart/holochart-render:<version>`.
 5. Open a pull request with the result.

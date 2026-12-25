@@ -7,9 +7,10 @@
  *   node scripts/gen-versions.ts --registry  # fail when npm has a newer version than release-state
  *
  * A pin is an exact version in an install command or a CDN URL (`@mk7s/holochart-core@1.2.3`,
- * `three@0.1.2`), in a share payload (`"holochart": "1.2.3"`), in the agent plugin's
- * manifest, or in the phrase "`1.2.3` is on npm". Versions in other text, such as a measurement,
- * are left alone. To keep a pin, put `<!-- keep-version -->` in the same paragraph.
+ * `three@0.1.2`), in the render container's image name, in a share payload
+ * (`"holochart": "1.2.3"`), in the agent plugin's manifest, or in the phrase "`1.2.3` is on npm".
+ * Versions in other text, such as a measurement, are left alone. To keep a pin,
+ * put `<!-- keep-version -->` in the same paragraph.
  */
 import { readdirSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -50,6 +51,10 @@ const EXACT = String.raw`\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?`;
 const PINS: readonly { pattern: RegExp; version: keyof PinnedVersions }[] = [
   {
     pattern: new RegExp(`(?<=@mk7s/holochart(?:-[a-z0-9-]+)?@)${EXACT}`, 'g'),
+    version: 'holochart',
+  },
+  {
+    pattern: new RegExp(`(?<=ghcr\\.io/holochart/holochart-render:)${EXACT}`, 'g'),
     version: 'holochart',
   },
   { pattern: new RegExp(`(?<="holochart": ")${EXACT}(?=")`, 'g'), version: 'holochart' },
