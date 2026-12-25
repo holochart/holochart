@@ -535,11 +535,9 @@ on parallel plots, `tickformatstops` and `labelalias` on colorbars.
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-25): 641 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-25): 643 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
-- `scatter` lines and fills to values a log axis can't show (`log_lines_fills`). Plotly puts such a
-  point 10 axis lengths off the axis, so its place depends on the range.
 - 3D: camera distance, tick density, marker sizes and error bars. Only 12% of `scatter3d` match
   (`gl3d_scatter3d-colorscale`, `gl3d_errorbars_xy`, `gl3d_marker_symbols`).
 - Sankey loops are laid out differently (`sankey_circular`, 26% match).

@@ -191,7 +191,8 @@ A value that cannot be placed on its axis is a missing value. On a linear axis t
 date axis it is anything that is not one of the [date values](#dates) above, and on a category
 axis `null`, `undefined` and `''`.
 
-On a log axis, zero and negative values are missing too, and the console gets a warning:
+On a log axis, zero and negative values can't be placed either, and the console gets a warning.
+A `scatter` line has no gap there: it runs off the low end of the axis toward such a value.
 
 ```text
 [holochart] Non-positive values cannot be shown on a log axis and were left out.
