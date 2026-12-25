@@ -1501,7 +1501,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     // PL-B1: the classic core with three.js, basic traces, components and themes.
     id: 'iife',
     name: '@mk7s/holochart IIFE core (includes three)',
-    limit: '556 kB',
+    limit: '543.5 kB',
     file: 'packages/holochart/dist/holochart.iife.min.js',
   },
   {
@@ -1668,6 +1668,24 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     name: '@mk7s/holochart data-anchored objects companion IIFE (on demand)',
     limit: '5 kB',
     file: 'packages/holochart/dist/holochart-objects.iife.min.js',
+  },
+  {
+    id: 'iife-controls',
+    name: '@mk7s/holochart menu, slider and range control companion IIFE (on demand)',
+    limit: '19.25 kB',
+    file: 'packages/holochart/dist/holochart-controls.iife.min.js',
+  },
+  {
+    id: 'iife-density',
+    name: '@mk7s/holochart marker density companion IIFE (on demand)',
+    limit: '11 kB',
+    file: 'packages/holochart/dist/holochart-density.iife.min.js',
+  },
+  {
+    id: 'iife-animation',
+    name: '@mk7s/holochart animation companion IIFE (on demand)',
+    limit: '8 kB',
+    file: 'packages/holochart/dist/holochart-animation.iife.min.js',
   },
   {
     id: 'iife-svg-export',

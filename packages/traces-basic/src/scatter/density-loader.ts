@@ -17,6 +17,8 @@ import type {
 import type { ScatterCalc } from './calc.ts';
 import type { AggregateMode, DensityController, DensityPrimitive } from './density.ts';
 import { hasMarkers } from './defaults.ts';
+import { DENSITY_PAGE_THRESHOLD } from './density-limits.ts';
+import { spatialForHover } from './spatial.ts';
 import { markerOf } from './style.ts';
 
 type DensityModule = typeof import('./density.ts');
@@ -31,9 +33,6 @@ export function aggregateMode(trace: FullTrace): AggregateMode {
     : false;
 }
 
-/** Above this many packed xy pairs (128 MiB), aggregated scatter uses bounded GPU buffers. */
-export const DENSITY_PAGE_THRESHOLD = 16 * 1024 * 1024;
-
 /** The overview has no point-level index at this scale, even when configured to use a worker. */
 export function usesPagedDensity(trace: FullTrace, length: number): boolean {
   return (
@@ -47,7 +46,7 @@ export function hoverDensity(
   query: HoverQuery,
   ctx: HoverContext,
 ): HoverPoint | null | undefined {
-  return densityModule?.densityHover(calc, query, ctx);
+  return densityModule?.densityHover(calc, query, ctx, spatialForHover);
 }
 
 export function selectDensityBins(

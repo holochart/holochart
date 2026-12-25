@@ -9,11 +9,25 @@ const status = /[\\/]components[\\/]src[\\/]modebar[\\/]plot-export-status-loade
 const selection = /[\\/]components[\\/]src[\\/]selections[\\/]loader\.ts$/;
 const overlayView = /[\\/]components[\\/]src[\\/](colorbar|legend)[\\/]loader\.ts$/;
 const overlayLoaders = { colorbar: 'loadColorbarView', legend: 'loadLegendView' } as const;
-const objects = /[\\/]runtime[\\/]src[\\/]pipeline[\\/]objects\.ts$/;
+/** Modules whose one dynamic import reads a companion script, by the end of their path. */
+const COMPANIONS: Readonly<Record<string, readonly [specifier: string, name: string]>> = {
+  'runtime/src/pipeline/objects.ts': ['./objects-place.ts', 'objects'],
+  'components/src/updatemenus/updatemenus.ts': ['./view.ts', 'controls'],
+  'components/src/sliders/sliders.ts': ['./view.ts', 'controls'],
+  'components/src/rangeslider/rangeslider.ts': ['./view.ts', 'controls'],
+  'components/src/rangeselector/component.ts': ['./rangeselector.ts', 'controls'],
+  'traces-basic/src/scatter/density-loader.ts': ['./density.ts', 'density'],
+  'runtime/src/pipeline/animation.ts': ['../anim/animation.ts', 'animation'],
+};
+const companionImport =
+  /[\\/](runtime[\\/]src[\\/]pipeline[\\/](?:objects|animation)|components[\\/]src[\\/](?:updatemenus[\\/]updatemenus|sliders[\\/]sliders|rangeslider[\\/]rangeslider|rangeselector[\\/]component)|traces-basic[\\/]src[\\/]scatter[\\/]density-loader)\.ts$/;
 const helper = fileURLToPath(
   new URL('../../packages/holochart/src/iife/companion.ts', import.meta.url),
 );
 const fromHelper = JSON.stringify(helper);
+const featureLoader = JSON.stringify(
+  fileURLToPath(new URL('../../packages/holochart/src/iife/feature-loader.ts', import.meta.url)),
+);
 const exportLoader = 'holochart:load-classic-raster';
 
 const inlineView = /[\\/]components[\\/]src[\\/](annotations|modebar)[\\/]renderer\.ts$/;
@@ -42,16 +56,18 @@ export function classicFeatureLoaderPlugin(traceLoader?: string) {
   return {
     name: 'holochart:classic-feature-loader',
     transform: {
-      filter: { id: objects },
-      handler(code: string) {
-        const placement = /(?<!typeof )import\('\.\/objects-place\.ts'\)/g;
-        if ([...code.matchAll(placement)].length !== 1)
-          throw new Error('Expected one object placement import for the classic companion.');
+      filter: { id: companionImport },
+      handler(code: string, id: string) {
+        const module = companionImport.exec(id)?.[1]?.replaceAll('\\', '/');
+        const [specifier, name] = COMPANIONS[`${module}.ts`]!;
+        const call = `import('${specifier}')`;
+        // The dynamic import, not the `typeof import(…)` type of the module.
+        const parts = code.split(new RegExp(`(?<!typeof )${call.replace(/[().]/g, '\\$&')}`));
+        if (parts.length !== 2) throw new Error(`Expected one ${call} in ${id}.`);
+        // Padded to the same length: the sourcemap stays right.
         return {
-          code: `${code.replace(placement, (call) => '__hcLoadObjects()'.padEnd(call.length))}
-            import { companion as __hcCompanion } from ${fromHelper};
-            const __hcObjects = __hcCompanion('objects', 'HolochartObjects');
-            const __hcLoadObjects = async () => globalThis.HolochartObjects ?? __hcObjects.load();`,
+          code: `${parts.join(`__hc('${name}')`.padEnd(call.length))}
+            import { loadFeature as __hc } from ${featureLoader};`,
           map: null,
         };
       },

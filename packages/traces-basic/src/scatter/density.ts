@@ -93,7 +93,7 @@ import {
 import type { ScatterCalc } from './calc.ts';
 import { resolveColorscale } from '../shared/colorscale.ts';
 import { markerOf, traceOpacity } from './style.ts';
-import { DENSITY_PAGE_THRESHOLD } from './density-loader.ts';
+import { DENSITY_PAGE_THRESHOLD } from './density-limits.ts';
 import { DensityPages } from './density-pages.ts';
 import { createDensityReader, type DensityCount, type DensityRead } from './density-reader.ts';
 import {
@@ -101,7 +101,7 @@ import {
   densitySelectionQueries,
   pagedSelectionEvents,
 } from './density-selection.ts';
-import { spatialForHover } from './spatial.ts';
+import type { spatialForHover } from './spatial.ts';
 
 type SelectionBin = NonNullable<SelectionEventData['bins']>[number];
 
@@ -1121,6 +1121,8 @@ export function densityHover(
   calc: ScatterCalc,
   query: HoverQuery,
   ctx: HoverContext,
+  /** The index the point hover uses too (it holds state, so this code doesn't import it). */
+  indexOf: typeof spatialForHover,
 ): HoverPoint | null | undefined {
   const view = PIXEL_VIEWS.get(calc);
   if (!view || query.mode !== 'closest') return undefined;
@@ -1158,7 +1160,7 @@ export function densityHover(
       fields: { count, countLimited: limited },
     };
   }
-  const spatial = spatialForHover(calc);
+  const spatial = indexOf(calc);
   if (!spatial) return null;
   // Keep click-selection below the argument limit even if a bin has many coincident points.
   const limit = 32_768;

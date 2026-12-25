@@ -9,6 +9,7 @@
  * Shared bases such as `Material` and `Object3D` keep their identity across the scripts.
  */
 export {
+  AddEquation,
   AdditiveBlending,
   AlwaysStencilFunc,
   BackSide,
@@ -45,6 +46,7 @@ export {
   Material,
   MathUtils,
   Matrix4,
+  MaxEquation,
   Mesh,
   MeshBasicMaterial,
   MeshDepthMaterial,

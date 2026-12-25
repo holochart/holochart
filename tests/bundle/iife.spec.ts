@@ -8,6 +8,7 @@ import {
   mapSources,
   ORIGIN,
   requireBuilt,
+  DIST_PATH,
   SCRIPT_PATH,
   servePage,
 } from './iife-page.ts';
@@ -244,11 +245,13 @@ test('IIFE draws text with the shipped default font, loading only the faces it u
   expect(errors).toEqual([]);
 });
 
-test('IIFE draws the controls whose views load on first use (inlined)', async ({ page }) => {
+test('IIFE draws the controls whose views load on first use from one companion', async ({
+  page,
+}) => {
   const { errors, requests } = await servePage(page);
   await page.goto(`${ORIGIN}/`);
   // Update menus and sliders (plan E21.6): their views are behind a dynamic import() that the
-  // single-file build inlines, so they draw by `chart.ready` without fetching anything.
+  // script build turns into one companion script, so they draw by `chart.ready` (SPLIT-2).
   const dom = await page.evaluate(async () => {
     /* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped global from the IIFE */
     const hc = (window as any).Holochart;
@@ -285,8 +288,11 @@ test('IIFE draws the controls whose views load on first use (inlined)', async ({
   expect(dom.sliders).toBe(1);
   expect(dom.order.indexOf('hc-menus')).toBeLessThan(dom.order.indexOf('hc-sliders'));
   expect(dom.order.indexOf('hc-sliders')).toBeLessThan(dom.order.indexOf('hc-modebar'));
-  // Nothing but the script and the font faces the text uses.
+  // Nothing but the script, the companion and the font faces the text uses.
   expect(requests.filter((url) => !url.startsWith(`${ORIGIN}/`))).toEqual([]);
-  expect(requests.filter((url) => url.endsWith('.js'))).toEqual([`${ORIGIN}${SCRIPT_PATH}`]);
+  expect(requests.filter((url) => url.endsWith('.js'))).toEqual([
+    `${ORIGIN}${SCRIPT_PATH}`,
+    `${ORIGIN}${DIST_PATH}holochart-controls.iife.min.js`,
+  ]);
   expect(errors).toEqual([]);
 });

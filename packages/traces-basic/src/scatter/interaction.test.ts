@@ -6,7 +6,7 @@ import {
   type HoverQuery,
 } from '@mk7s/holochart-runtime';
 import { describe, expect, it } from 'vitest';
-import { DENSITY_PAGE_THRESHOLD } from './density-loader.ts';
+import { DENSITY_PAGE_THRESHOLD } from './density-limits.ts';
 import { scatter, type ScatterCalc } from './index.ts';
 import { scatterSelectPoints } from './interaction.ts';
 import { prepareScatterInteraction } from './preparation.ts';
