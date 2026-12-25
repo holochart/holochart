@@ -18,7 +18,10 @@ ADDON_TRACES: dict[str, tuple[str, ...]] = {
         "histogram", "histogram2d", "histogram2dcontour", "box", "violin", "splom", "parcoords",
         "parcats",
     ),
-    "sci": ("heatmap", "image", "contour", "scatterpolar", "scatterpolargl", "barpolar"),
+    "sci": (
+        "heatmap", "image", "contour", "scatterpolar", "scatterpolargl", "barpolar",
+        "scatterternary",
+    ),
     "hier": ("sunburst", "treemap", "icicle", "sankey"),
     "finance": ("ohlc", "candlestick", "waterfall", "funnel", "funnelarea", "indicator"),
     "3d": (
@@ -36,7 +39,7 @@ ADDON_TRACES: dict[str, tuple[str, ...]] = {
 # its code, the library reports them as unknown.
 ADDON_LAYOUT: dict[str, tuple[str, ...]] = {
     "stats": ("boxgap", "boxgroupgap", "boxmode", "violingap", "violingroupgap", "violinmode"),
-    "sci": ("polar",),
+    "sci": ("polar", "ternary"),
     "hier": (
         "extendiciclecolors", "extendsunburstcolors", "extendtreemapcolors", "iciclecolorway",
         "sunburstcolorway", "treemapcolorway",

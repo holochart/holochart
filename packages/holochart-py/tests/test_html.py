@@ -157,6 +157,7 @@ def test_the_addons_for_layout_attributes_and_depth():
             assert addons_for_update("relayout", {f"{key}.x": 1}) == expected
     assert needed_addons({"layout": {"scene2": {}}}) == {"3d"}
     assert needed_addons({"frames": [{"layout": {"polar": {}}}]}) == {"stats", "sci"}
+    assert needed_addons({"layout": {"ternary2": {}}}) == {"stats", "sci"}
     assert needed_addons({"layout": {"scene": None}}) == set()
     assert needed_addons({"data": [{"type": "bar", "depth": "60%"}]}) == {"3d"}
     assert needed_addons({"data": [{"type": "bar", "depth": 0}]}) == set()
