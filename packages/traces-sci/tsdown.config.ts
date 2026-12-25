@@ -6,4 +6,16 @@ import { libraryConfig } from '../../scripts/build/tsdown-preset.ts';
  * stripped; `dist/index.development.js` keeps them (`development` export condition, ADR-020).
  * See scripts/build/tsdown-preset.ts.
  */
-export default defineConfig(libraryConfig({ development: true }));
+export default defineConfig(
+  libraryConfig({
+    types: {
+      polar: 'src/polar/component.ts',
+      barpolar: 'src/barpolar/index.ts',
+      contour: 'src/contour/index.ts',
+      heatmap: 'src/heatmap/index.ts',
+      image: 'src/image/index.ts',
+      scatterpolar: 'src/scatterpolar/index.ts',
+    },
+    development: true,
+  }),
+);

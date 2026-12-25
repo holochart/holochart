@@ -150,31 +150,31 @@ import { preload } from '@mk7s/holochart/auto';
 await preload(['heatmap', 'colorbar']); // or preload() for everything
 ```
 
-When you know your chart types, naming them with the core downloads less: chart types of one family
-share a file, and `auto` fetches that file whole.
+When you know your chart types, naming them with the core downloads a little less: an app's bundler
+can then drop the shared helpers they don't use.
 
 [`@mk7s/holochart/plotly`](/getting-started/from-plotly#or-change-only-the-import) and the
 [`<holo-chart>` element](/guides/frameworks#web-component) load chart types this way.
 
 ## What each one downloads
 
-JavaScript for the first chart, minified and gzipped, measured on 2026-12-24. three.js comes on top
+JavaScript for the first chart, minified and gzipped, measured on 2026-12-25. three.js comes on top
 and is the same for all of them.
 
 | Import               | Size   |
 | -------------------- | ------ |
 | `@mk7s/holochart`    | 503 kB |
 | `core` alone         | 145 kB |
-| `core` + `pie`       | 160 kB |
+| `core` + `pie`       | 158 kB |
+| `core` + `heatmap`   | 162 kB |
+| `core` + `treemap`   | 162 kB |
 | `core` + `bar`       | 164 kB |
-| `core` + `treemap`   | 175 kB |
-| `core` + `scatter`   | 175 kB |
-| `core` + `scatter3d` | 194 kB |
-| `core` + `heatmap`   | 203 kB |
+| `core` + `scatter`   | 174 kB |
+| `core` + `scatter3d` | 188 kB |
 
-With `auto`, measured on 2026-12-25, the page downloads 168 kB before any figure. A first `scatter`,
-`bar` or `pie` chart brings that to 215 kB, a `treemap` to 205 kB, a `surface` to 285 kB and a
-`heatmap` to 303 kB.
+With `auto`, the page downloads 169 kB before any figure. A first `pie` chart brings that to 179 kB,
+a `bar` chart to 186 kB, a `heatmap` to 192 kB, a `scatter` chart to 193 kB and a `surface` to
+208 kB.
 
 Types share code, so a second type usually adds less than its row suggests. Parts that most charts
 don't need, such as image export, load later on demand in every setup. The code for hover, clicks,

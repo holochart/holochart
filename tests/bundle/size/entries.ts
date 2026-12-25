@@ -454,7 +454,7 @@ export function lazyPartOf(moduleId: string): string | undefined {
   )
     return 'stats-native-calc';
   if (
-    /[\\/]traces-stats[\\/](?:dist[\\/]contour-view-[\w-]+\.js|src[\\/]shared[\\/](?:contour[\\/]plot|contour-(?:labels|clip))\.ts)$/.test(
+    /[\\/]traces-stats[\\/](?:dist[\\/](?:contour-view|level-text)-[\w-]+\.js|src[\\/]shared[\\/](?:contour[\\/]plot|contour-(?:labels|clip)|contour[\\/]level-text)\.ts)$/.test(
       moduleId,
     )
   )

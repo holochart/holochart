@@ -87,7 +87,7 @@ const CORE_WORKER_SHARED_MODULE = /[\\/]core[\\/](?:dist[\\/]worker\.js|src[\\/]
 
 /** Shared empty-grid and aggregation helpers, charged to the lazy binning code that uses them. */
 const STATS_BIN_DATA_MODULE =
-  /[\\/]traces-stats[\\/](?:dist[\\/]bin-data-[\w-]+\.js|src[\\/]shared[\\/]binned-grid[\\/]bin-data\.ts)$/;
+  /[\\/]traces-stats[\\/](?:dist[\\/](?:bin-data|bins)-[\w-]+\.js|src[\\/]shared[\\/](?:binned-grid[\\/]bin-data|bins)\.ts)$/;
 
 /** Render's shared chunk of precision, material and uniform helpers. */
 const RENDER_SHARED_MODULE = /[\\/]render[\\/]dist[\\/]common-[\w-]+\.js$/;

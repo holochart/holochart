@@ -27,6 +27,13 @@ export interface LibraryConfigOptions {
    * each would ship four times: in both builds, and again in each one's sourcemap.
    */
   dataModules?: RegExp;
+  /**
+   * Entry modules besides `src/index.ts`, by output name: one per trace type (SPLIT-5). They aren't
+   * exported from the package. Rolldown keeps code that only some entries use out of the others'
+   * chunks, so `dist/index.js` re-exports from a chunk per type, and an app's bundler, which
+   * follows the re-export, can put each type in a chunk of its own.
+   */
+  types?: Readonly<Record<string, string>>;
 }
 
 /** True unless `HOLOCHART_KEEP_DESCRIPTIONS` is set: whether production builds strip descriptions. */
@@ -131,6 +138,7 @@ export function dtsWithoutMapComment() {
 
 /** The slice of an output chunk the plugins below read (rolldown is not resolvable from here). */
 interface OutputChunk {
+  name?: string;
   type: string;
   fileName: string;
   code?: string;
@@ -174,13 +182,32 @@ export function dataChunks(dataModules: RegExp, otherChunks: string) {
 }
 
 /**
+ * Drops the entry files of {@link LibraryConfigOptions.types}. They only re-export from the chunks
+ * that hold the code, which `index.js` imports too, and the package doesn't export them.
+ */
+function withoutTypeFacades(types: Readonly<Record<string, string>>) {
+  return {
+    name: 'holochart:without-type-facades',
+    generateBundle(_options: unknown, bundle: Record<string, OutputChunk>): void {
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== 'chunk' || !/^[\w-]+(?:\.development)?\.js$/.test(chunk.fileName))
+          continue;
+        if (!Object.hasOwn(types, chunk.name ?? '') || chunk.moduleIds?.length !== 0) continue;
+        delete bundle[`${chunk.fileName}.map`];
+        delete bundle[chunk.fileName];
+      }
+    },
+  };
+}
+
+/**
  * tsdown configs for one library package: ESM + one bundled `index.d.ts`. `dependencies` and
  * `peerDependencies` (e.g. `three`, ADR-003) are external automatically; declarations come from
  * tsc via rolldown-plugin-dts (they never contained descriptions).
  */
 export function libraryConfig(options: LibraryConfigOptions = {}): Record<string, unknown>[] {
   const base = {
-    entry: ['src/index.ts'],
+    entry: { index: 'src/index.ts', ...options.types },
     format: 'esm',
     platform: 'neutral',
     target: 'es2022',
@@ -188,16 +215,18 @@ export function libraryConfig(options: LibraryConfigOptions = {}): Record<string
   };
   const data = (otherChunks: string) =>
     options.dataModules ? dataChunks(options.dataModules, otherChunks) : undefined;
+  const facades = options.types ? [withoutTypeFacades(options.types)] : [];
   const productionData = data('[name]-[hash].js');
   const production = {
     ...base,
-    dts: DTS_OPTIONS,
+    dts: options.types ? { ...DTS_OPTIONS, entry: ['src/index.ts'] } : DTS_OPTIONS,
     clean: true,
     plugins: [
       ...productionPlugins(),
       dtsWithoutInternalMembers(),
       dtsWithoutMapComment(),
       ...(productionData ? [productionData.plugin(true)] : []),
+      ...facades,
     ],
     ...(productionData ? { outputOptions: { chunkFileNames: productionData.chunkFileNames } } : {}),
   };
@@ -215,7 +244,7 @@ export function libraryConfig(options: LibraryConfigOptions = {}): Record<string
         entryFileNames: '[name].development.js',
         chunkFileNames: developmentData?.chunkFileNames ?? DEVELOPMENT_CHUNKS,
       },
-      ...(developmentData ? { plugins: [developmentData.plugin(false)] } : {}),
+      plugins: [...(developmentData ? [developmentData.plugin(false)] : []), ...facades],
     },
   ];
 }

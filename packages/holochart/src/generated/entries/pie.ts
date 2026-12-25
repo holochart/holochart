@@ -13,7 +13,7 @@
  * The full bundle registers the same module, so importing both is a no-op.
  */
 import { register } from '@mk7s/holochart-runtime';
-import { extrudedPie } from '../../view3d/core.ts';
+import { extrudedPie } from '../../view3d/pie.ts';
 // The module augmented below: in the program wherever this entry is (an augmentation adds none).
 import type {} from '../../core.ts';
 import type { TraceTypes } from '../figure.ts';

@@ -7,7 +7,15 @@ import { libraryConfig } from '../../scripts/build/tsdown-preset.ts';
  * See scripts/build/tsdown-preset.ts.
  */
 export default defineConfig(
-  libraryConfig({ development: true }).map((config) => ({
+  libraryConfig({
+    types: {
+      icicle: 'src/icicle/index.ts',
+      sankey: 'src/sankey/index.ts',
+      sunburst: 'src/sunburst/index.ts',
+      treemap: 'src/treemap/index.ts',
+    },
+    development: true,
+  }).map((config) => ({
     ...config,
     outputOptions: {
       ...(config.outputOptions as Record<string, unknown> | undefined),

@@ -388,19 +388,6 @@ tile maps are on-demand scripts too, with MapLibre in `dist/maplibre/`, and so a
 and range controls, marker density and animation: a line chart loads one script of 69% of the
 original bytes (Brotli).
 
-### SPLIT-5 — Automatic loading
-
-**P1 · M · agent** · Was: PL-R6, PL-R7, PL-P2
-
-`@mk7s/holochart/auto` loads the trace types a figure uses, and `<holo-chart>` and the Plotly entry go
-through it. What is left:
-
-- The Python widget: one bundle with every 2D family today. Load the families per figure, as its
-  `ADDONS` do for 3D, geo, graph and tile maps.
-- Files per type: a trace package ships one file, so with `/auto` a bar chart also fetches scatter and
-  pie (47 kB gzipped), and a heatmap 136 kB where `/core` with `/heatmap` adds 42 kB. Build the trace
-  packages with a chunk per type.
-
 ### SPLIT-7 — Code that only on-demand chunks use
 
 **P2 · S · agent**

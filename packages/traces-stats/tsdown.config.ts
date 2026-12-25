@@ -54,21 +54,27 @@ function standalone(declarations = true) {
 }
 
 export default defineConfig([
-  ...libraryConfig({ development: true }).map((config) => ({
+  ...libraryConfig({
+    types: {
+      'contour-gaps': 'src/shared/contour/gaps.ts',
+      'contour-grid': 'src/shared/contour/grid.ts',
+      box: 'src/box/index.ts',
+      beeswarm: 'src/beeswarm/index.ts',
+      histogram: 'src/histogram/index.ts',
+      histogram2d: 'src/histogram2d/index.ts',
+      histogram2dcontour: 'src/histogram2dcontour/index.ts',
+      horizon: 'src/horizon/index.ts',
+      parcats: 'src/parcats/index.ts',
+      parcoords: 'src/parcoords/index.ts',
+      ridgeline: 'src/ridgeline/index.ts',
+      splom: 'src/splom/index.ts',
+      violin: 'src/violin/index.ts',
+    },
+    development: true,
+  }).map((config) => ({
     ...config,
     outputOptions: {
       ...(config.outputOptions as Record<string, unknown> | undefined),
-      codeSplitting: {
-        groups: [
-          // The family barrel must re-export this trace from a small, independent chunk.
-          // Otherwise application bundlers inherit the barrel's unrelated initial imports.
-          {
-            name: 'histogram2d-module',
-            // The declaration plugin also presents virtual .d.ts modules to this build.
-            test: /[\\/]src[\\/]histogram2d[\\/](?!.*\.d\.ts$).+\.ts$/,
-          },
-        ],
-      },
       chunkFileNames: (chunk: { facadeModuleId: string | null }) => {
         const family = /[\\/](contour|parcoords|parcats)[\\/]plot\.ts$/.exec(
           chunk.facadeModuleId ?? '',
