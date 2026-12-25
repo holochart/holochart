@@ -67,6 +67,7 @@ import {
   type LinePathOptions,
   type LineShape,
 } from './line-path.ts';
+import { pathSeries } from './off-log.ts';
 import type { LinePathStream } from './line-stream.ts';
 import { aggregateMode, MarkerDensity } from './density-loader.ts';
 import { lineStyle, markerStyle, traceOpacity } from './style.ts';
@@ -130,6 +131,7 @@ function wantsLod(ctx: TracePlotContext<ScatterCalc>): boolean {
     line.shape !== 'spline' &&
     (line.dash === undefined || line.dash === 'solid') &&
     ctx.calc.stack === undefined &&
+    !ctx.calc.offLog &&
     ctx.xaxis !== undefined
   );
 }
@@ -820,8 +822,8 @@ class ScatterView implements TraceView<ScatterCalc> {
         : buildLinePath(path.x, path.y, { ...opts, simplify: false, connectgaps: false });
     }
     this.#lodWindow = undefined;
-    const series = drawnSeries(ctx.calc);
     const opts = (this.#pathOptions = lineOptions(ctx.trace, ctx.transform));
+    const series = pathSeries(ctx.calc, opts.shape, opts.connectgaps);
     const path = buildLinePath(series.x, series.y, opts);
     this.#noteLineScales(opts, path.decimated);
     return { x: path.x, y: path.y };

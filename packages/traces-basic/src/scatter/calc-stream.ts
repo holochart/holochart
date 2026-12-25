@@ -33,6 +33,7 @@ import {
   writeMarkerPadding,
   type ScatterCalc,
 } from './calc.ts';
+import { offLog } from './off-log.ts';
 import { LinePathStream } from './line-stream.ts';
 import { windowChange } from './stream-window.ts';
 
@@ -133,6 +134,8 @@ export function calcScatterAppend(
     return undefined;
   }
   if (!ctx.xaxis || !ctx.yaxis) return undefined;
+  // The line goes through more vertices than points there.
+  if (previous.offLog) return undefined;
   if (trace['xperiod'] !== undefined || trace['yperiod'] !== undefined) return undefined;
   if (isTwoLevel(trace['x']) || isTwoLevel(trace['y'])) return undefined;
   if (!alignedArrays(trace, append)) return undefined;
@@ -196,6 +199,8 @@ export function calcScatterAppend(
   for (const [a, b] of added) {
     writeCoordinates(trace, 'x', xs, next.x.subarray(head + a, head + b), a, b);
     writeCoordinates(trace, 'y', ys, next.y.subarray(head + a, head + b), a, b);
+    const span = (v: Float64Array): Float64Array => v.subarray(head + a, head + b);
+    if (offLog(trace, span(next.x), span(next.y), { x: xs, y: ys }, a)) return undefined;
     if (next.size) writeMarkerDiameters(trace, next.size.subarray(head + a, head + b), a, b);
     if (next.ppad) writeMarkerPadding(trace, next.ppad.subarray(head + a, head + b), a, b);
   }

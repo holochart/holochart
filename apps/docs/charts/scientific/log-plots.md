@@ -49,8 +49,9 @@ savings on a log y axis, where a constant growth rate is a straight line:
 ## Data format
 
 - Give **plain values** (`y: [1, 10, 100]`), not their logarithms: the axis takes the log.
-- Values that are zero or negative have no logarithm. They are left out of the drawing (the line
-  breaks there, as for missing values) and out of the autorange.
+- Values that are zero or negative have no logarithm. They get no marker and
+  are left out of the autorange. A `scatter` line runs off the low end of the axis toward them, as
+  in Plotly; for a missing value it breaks, and so does a spline for either.
 - **`range` is in exponents** on a log axis, as in Plotly: `range: [0, 3]` shows 1 to 1,000.
   `autorange: 'reversed'` and `autorangeoptions` work as on linear axes.
 - Traces never need to know about the axis type: switching `type` between `'linear'` and `'log'`
