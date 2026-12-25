@@ -324,11 +324,12 @@ for (const def of MARKER_SYMBOLS) {
 
 /**
  * Resolve a Plotly symbol (name like `'diamond-open-dot'`, numeric code, or numeric string) to its
- * numeric code. Unknown symbols resolve to 0 (`circle`), like Plotly's fallback. Registered custom
+ * numeric code. Unknown symbols (and `null` in an array) resolve to 0 (`circle`), like Plotly's fallback. Registered custom
  * symbols ({@link symbols}) and `text:` glyphs resolve to internal codes of 1000 and up
  * (`custom.ts`).
  */
-export function resolveSymbol(symbol: number | string): number {
+export function resolveSymbol(symbol: number | string | null): number {
+  if (symbol === null) return 0;
   if (typeof symbol === 'number') return normalizeCode(symbol);
   const byName = BY_NAME.get(symbol.trim().toLowerCase());
   if (byName !== undefined) return byName;

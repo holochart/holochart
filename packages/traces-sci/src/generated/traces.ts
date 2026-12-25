@@ -1011,18 +1011,6 @@ export type ScatterpolarTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & {
    */
   marker?: ScatterTraceMarker;
   /**
-   * Clip markers and text to the subplot outline. Lines and fills are always clipped; unclipped markers outside the radial range or sector are hidden, as in Plotly.
-   *
-   * @defaultValue `false`
-   */
-  cliponaxis?: boolean;
-  /**
-   * `toself` closes the line (each run between gaps) into a filled shape (radar charts); `tonext` fills the ring between this trace and the previous scatterpolar trace on the subplot (one should enclose the other), and acts like `toself` for the first trace.
-   *
-   * @defaultValue `"none"`
-   */
-  fill?: 'none' | 'toself' | 'tonext';
-  /**
    * Fill color. Default: the line color (else the marker color, else the colorway color) at half opacity.
    */
   fillcolor?: string;
@@ -1038,6 +1026,18 @@ export type ScatterpolarTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & {
    * Style of unselected points while a selection is active (box/lasso select, `selectedpoints`).
    */
   unselected?: ScatterTraceUnselected;
+  /**
+   * Clip markers and text to the subplot outline. Lines and fills are always clipped; unclipped markers outside the radial range or sector are hidden, as in Plotly.
+   *
+   * @defaultValue `false`
+   */
+  cliponaxis?: boolean;
+  /**
+   * `toself` closes the line (each run between gaps) into a filled shape (radar charts); `tonext` fills the ring between this trace and the previous scatterpolar trace on the subplot (one should enclose the other), and acts like `toself` for the first trace.
+   *
+   * @defaultValue `"none"`
+   */
+  fill?: 'none' | 'toself' | 'tonext';
 };
 
 /**

@@ -54,11 +54,11 @@ export interface PolarScene {
   readonly above: AxisLayer;
 }
 
-function num(v: unknown, fallback: number): number {
+export function num(v: unknown, fallback: number): number {
   return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
 }
 
-function color(v: unknown, fallback: RGBAColor = [0, 0, 0, 0]): RGBAColor {
+export function color(v: unknown, fallback: RGBAColor = [0, 0, 0, 0]): RGBAColor {
   return (typeof v === 'string' ? toRGBA(v) : null) ?? fallback;
 }
 
@@ -82,7 +82,7 @@ export function textFont(f: unknown, fallbackSize = 12): TextFont {
   return font;
 }
 
-function label(
+export function label(
   text: string,
   x: number,
   y: number,
@@ -107,7 +107,7 @@ function label(
   };
 }
 
-function strokes(c: unknown, width: unknown, dash: unknown): Strokes {
+export function strokes(c: unknown, width: unknown, dash: unknown): Strokes {
   return {
     x: [],
     y: [],
@@ -117,7 +117,7 @@ function strokes(c: unknown, width: unknown, dash: unknown): Strokes {
   };
 }
 
-function segment(s: Strokes, x0: number, y0: number, x1: number, y1: number): void {
+export function segment(s: Strokes, x0: number, y0: number, x1: number, y1: number): void {
   if (s.x.length > 0) {
     s.x.push(NaN);
     s.y.push(NaN);

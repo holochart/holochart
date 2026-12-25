@@ -16,13 +16,25 @@ export interface ScatterpolarCalc extends PolarCalc {
   readonly ppad: ScatterCalc['ppad'];
 }
 
+/** The marker sizes of points at `x`, `y`, as scatter's calc resolves them (`sizeref`, `sizemode`, …). */
+export function planarMarkers(
+  trace: FullTrace,
+  ctx: CalcContext,
+  x: Float64Array,
+  y: Float64Array,
+): Pick<ScatterCalc, 'markerSize' | 'ppad'> {
+  const { markerSize, ppad } = scatter.calc!({ ...trace, x, y, _length: x.length } as FullTrace, {
+    fullLayout: ctx.fullLayout,
+    index: ctx.index,
+    xaxis: undefined,
+    yaxis: undefined,
+  });
+  return { markerSize, ppad };
+}
+
 export function calcScatterpolar(trace: FullTrace, ctx: CalcContext): ScatterpolarCalc {
   const coords = polarCoordinates(trace, ctx.fullLayout);
-  // Scatter's calc resolves marker sizes (`sizeref`, `sizemode`, …) and their autorange padding.
-  const base = scatter.calc!(
-    { ...trace, x: coords.r, y: coords.theta, _length: coords.length } as FullTrace,
-    { fullLayout: ctx.fullLayout, index: ctx.index, xaxis: undefined, yaxis: undefined },
-  );
+  const base = planarMarkers(trace, ctx, coords.r, coords.theta);
   const proxy = createScale({ type: 'linear', range: coords.radialScale.range });
   const extremes = findExtremes(
     proxy,
@@ -33,7 +45,6 @@ export function calcScatterpolar(trace: FullTrace, ctx: CalcContext): Scatterpol
     coords,
     extremes,
     subplot: undefined,
-    markerSize: base.markerSize,
-    ppad: base.ppad,
+    ...base,
   };
 }

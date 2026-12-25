@@ -10,7 +10,7 @@ import { buildLinePath } from '@mk7s/holochart-traces-basic';
 import type { FullTrace } from '@mk7s/holochart-core';
 import { regionRings, signedArea } from './geometry.ts';
 import type { PolarPositions } from './positions.ts';
-import type { PolarSubplot } from './subplot.ts';
+import type { PlanarSubplot } from './planar.ts';
 
 /** The drawn path of a trace's line (or fill outline) in geometric px, NaN-separated runs. */
 export function linePath(
@@ -44,12 +44,14 @@ function runs(x: ArrayLike<number>, y: ArrayLike<number>): [number, number][] {
   return out;
 }
 
+type FillSubplot = Pick<PlanarSubplot, 'region' | 'tester' | 'version'>;
+
 const REGION_CACHE = new WeakMap<
-  PolarSubplot,
+  object,
   { version: number; rings: ReturnType<typeof regionRings> }
 >();
 
-function regionOf(subplot: PolarSubplot): ReturnType<typeof regionRings> {
+function regionOf(subplot: FillSubplot): ReturnType<typeof regionRings> {
   const hit = REGION_CACHE.get(subplot);
   if (hit && hit.version === subplot.version) return hit.rings;
   const rings = regionRings(subplot.region);
@@ -104,7 +106,7 @@ class Builder {
 export function polarFillGeometry(
   trace: FullTrace,
   path: { x: Float64Array; y: Float64Array },
-  subplot: PolarSubplot,
+  subplot: FillSubplot,
   previous?: { x: Float64Array; y: Float64Array },
   clipToRegion = true,
 ): FillGeometryInput | undefined {
