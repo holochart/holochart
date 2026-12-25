@@ -135,10 +135,10 @@ segments between grid crossings.
 
 ### Constraint regions
 
-`contours.type: 'constraint'` shades where the binned values satisfy `contours.operation`
+`contours.type: 'constraint'` shades where the binned values break `contours.operation`
 (`'='`, `'<'`, `'<='`, `'>'`, `'>='`, or an interval such as `'[]'` with `value: [lower, upper]`)
 and `contours.value`, in `fillcolor`, with the boundary as a 2 px line, like the
-[contour plot's constraints](/charts/scientific/contour#constraint-contours). Here it outlines
+[contour plot's constraints](/charts/scientific/contour#constraint-contours). Here `operation: '<'` shades
 where the density is above 0.5% of the samples per bin, over the samples themselves. Plotly's
 `histogram2dcontour` ignores `contours.type`; Holochart supports it.
 

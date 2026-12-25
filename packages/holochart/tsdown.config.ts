@@ -9,6 +9,7 @@ import {
   classicFamilyGlobals,
   iife2DPlugin,
   iife3DAddonPlugin,
+  iifeCompanionPlugin,
   iifeGeoAddonPlugin,
   iifePresentationPlugin,
   iifeFamilyAddonPlugin,
@@ -204,6 +205,17 @@ const ESM_ENTRIES: Record<string, string> = {
   [entries.core.dist]: entries.core.source,
   ...Object.fromEntries(entries.types.map((t) => [`traces/${t.type}`, t.source])),
 };
+
+/** Features the main script fetches the first time a figure uses one (`classic-feature-loader.ts`). */
+const COMPANIONS = [
+  {
+    name: 'controls',
+    folder: 'components',
+    entry: '../../scripts/build/iife-controls-entry.ts',
+  },
+  { name: 'density', folder: 'traces-basic', entry: '../traces-basic/src/scatter/density.ts' },
+  { name: 'animation', folder: 'runtime', entry: '../runtime/src/anim/animation.ts' },
+] as const;
 
 /**
  * ESM and classic deliveries (ADR-015):
@@ -486,6 +498,35 @@ export default defineConfig([
     inputOptions: SOURCE_CONDITIONS,
     plugins: [...productionPlugins()],
   },
+  ...COMPANIONS.map(({ name, folder, entry }) => {
+    const file = `holochart-${name}.iife.min.js`;
+    return {
+      entry: { [`holochart-${name}`]: entry },
+      format: 'iife' as const,
+      globalName: `Holochart${name[0]!.toUpperCase()}${name.slice(1)}`,
+      platform: 'browser' as const,
+      target: 'es2022',
+      minify: true,
+      dts: false,
+      clean: false,
+      outputOptions: {
+        entryFileNames: '[name].iife.min.js',
+        globals: ADDON_GLOBALS,
+        banner: addonBanner(file),
+      },
+      deps: { alwaysBundle: [/.*/], onlyBundle: false as const },
+      inputOptions: SOURCE_CONDITIONS,
+      plugins: [
+        ...productionPlugins(),
+        iifeCompanionPlugin(name, folder, {
+          threeModule: source('./src/iife/three.ts'),
+          entry: source(`./${entry}`),
+          globalModules: GLOBAL_MODULES,
+        }),
+        classicCompressPlugin(file, { sourcemap: false }),
+      ],
+    };
+  }),
   {
     entry: { 'holochart-svg-export': '../runtime/src/export/svg.ts' },
     format: 'esm',

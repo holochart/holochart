@@ -2133,6 +2133,38 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'SPLIT-4 loads hover, clicks, drags and hover labels once the chart is drawn. Measured 190.33 to 174.66 kB; 175 kB is the goal of the story.',
   },
   {
+    id: 'iife',
+    from: '556 kB',
+    to: '543.5 kB',
+    date: '2026-12-25',
+    cause:
+      'SPLIT-2 moved the menu, slider and range control views, marker density and animation out of the default script. Measured 554.42 to 527.30 kB minified plus level-9 gzip. The limit keeps 3% of working room.',
+  },
+  {
+    id: 'iife-controls',
+    from: 'new',
+    to: '19.25 kB',
+    date: '2026-12-25',
+    cause:
+      'SPLIT-2 moved the update menu, slider, range slider and range selector views out of the default script. They measure 18.52 kB gzipped in one file, fetched with the first such control.',
+  },
+  {
+    id: 'iife-density',
+    from: 'new',
+    to: '11 kB',
+    date: '2026-12-25',
+    cause:
+      'SPLIT-2 moved the marker density code out of the default script. It measures 10.47 kB gzipped and is fetched with the first trace that aggregates its markers.',
+  },
+  {
+    id: 'iife-animation',
+    from: 'new',
+    to: '8 kB',
+    date: '2026-12-25',
+    cause:
+      'SPLIT-2 moved the animation code out of the default script. It measures 7.59 kB gzipped and is fetched with the first transition or animation frame.',
+  },
+  {
     id: 'subpath-auto',
     from: 'new',
     to: '172.5 kB',

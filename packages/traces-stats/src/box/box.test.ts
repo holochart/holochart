@@ -46,6 +46,29 @@ function calcAll(data: unknown[], layout: Record<string, unknown>, x: AxisInfo, 
 
 const SAMPLE = [-10, 1, 2, 3, 4, 5, 6, 7, 8, 30];
 
+describe('box samples on a multicategory axis', () => {
+  it('reads two-row samples as [group, item] pairs, one value per pair', () => {
+    const multicategories: [string, string][] = [
+      ['A', 'x'],
+      ['A', 'y'],
+      ['B', 'x'],
+      ['B', 'y'],
+    ];
+    const pairs = [...multicategories, ['B', 'y'] as [string, string]];
+    const scale = createScale({ type: 'multicategory', range: [-0.5, 3.5], multicategories });
+    const x = { id: 'x', scale, type: 'multicategory', letter: 'x', full: {} } as never;
+    const { traces, calcs } = calcAll(
+      [{ x: [pairs.map(([g]) => g), pairs.map(([, i]) => i)] }],
+      {},
+      x,
+      axis('y', 'category', ['trace 0']),
+    );
+    expect(traces[0]).toMatchObject({ orientation: 'h', _length: 5 });
+    const { stats } = calcs[0]!;
+    expect([stats.min[0], stats.med[0], stats.max[0]]).toEqual([0, 2, 3]);
+  });
+});
+
 describe('box defaults', () => {
   it('infers the orientation and places sample boxes at their names on a category axis', () => {
     const { fullData, fullLayout } = defaults([

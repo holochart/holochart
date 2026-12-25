@@ -195,7 +195,7 @@ export interface BarpolarTraceMarker {
 }
 
 /**
- * Contour plot: level lines of a grid of values (uneven grids allowed), drawn as filled bands, a smooth heatmap or lines, with level labels along the lines, or constraint contours shading where the values satisfy an inequality.
+ * Contour plot: level lines of a grid of values (uneven grids allowed), drawn as filled bands, a smooth heatmap or lines, with level labels along the lines, or constraint contours shading where the values break an inequality.
  */
 export type ContourTrace = Omit<CommonTraceAttributes, 'hovertext'> &
   CartesianTraceAttributes & {
@@ -416,7 +416,7 @@ export type ContourTrace = Omit<CommonTraceAttributes, 'hovertext'> &
  */
 export interface ContourTraceContours {
   /**
-   * `'levels'`: lines (and fills) at every level. `'constraint'`: the boundary of the region where `z` satisfies `operation` and `value`, with the region shaded in `fillcolor` for inequalities.
+   * `'levels'`: lines (and fills) at every level. `'constraint'`: the boundary of the region where `z` satisfies `operation` and `value`, with the area outside that region shaded in `fillcolor` for inequalities, as in Plotly.
    *
    * @defaultValue `"levels"`
    */
@@ -464,7 +464,7 @@ export interface ContourTraceContours {
    */
   labelformat?: string;
   /**
-   * Constraint contours: `'='` draws the line where `z` equals `value`; `'<'` / `'<='` and `'>'` / `'>='` shade where `z` is below or above `value`; `'[]'`, `'()'`, `'[)'`, `'(]'` shade inside the interval `value`, `'][', ')(', '](', ')['` outside it. Open and closed ends draw the same.
+   * Constraint contours: `'='` draws the line where `z` equals `value`; `'<'` / `'<='` and `'>'` / `'>='` keep where `z` is below or above `value` clear and shade the rest; `'[]'`, `'()'`, `'[)'`, `'(]'` keep the interval `value` clear, `'][', ')(', '](', ')['` what is outside it. Open and closed ends draw the same.
    *
    * @defaultValue `"="`
    */
@@ -1011,18 +1011,6 @@ export type ScatterpolarTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & {
    */
   marker?: ScatterTraceMarker;
   /**
-   * Clip markers and text to the subplot outline. Lines and fills are always clipped; unclipped markers outside the radial range or sector are hidden, as in Plotly.
-   *
-   * @defaultValue `false`
-   */
-  cliponaxis?: boolean;
-  /**
-   * `toself` closes the line (each run between gaps) into a filled shape (radar charts); `tonext` fills the ring between this trace and the previous scatterpolar trace on the subplot (one should enclose the other), and acts like `toself` for the first trace.
-   *
-   * @defaultValue `"none"`
-   */
-  fill?: 'none' | 'toself' | 'tonext';
-  /**
    * Fill color. Default: the line color (else the marker color, else the colorway color) at half opacity.
    */
   fillcolor?: string;
@@ -1038,6 +1026,18 @@ export type ScatterpolarTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & {
    * Style of unselected points while a selection is active (box/lasso select, `selectedpoints`).
    */
   unselected?: ScatterTraceUnselected;
+  /**
+   * Clip markers and text to the subplot outline. Lines and fills are always clipped; unclipped markers outside the radial range or sector are hidden, as in Plotly.
+   *
+   * @defaultValue `false`
+   */
+  cliponaxis?: boolean;
+  /**
+   * `toself` closes the line (each run between gaps) into a filled shape (radar charts); `tonext` fills the ring between this trace and the previous scatterpolar trace on the subplot (one should enclose the other), and acts like `toself` for the first trace.
+   *
+   * @defaultValue `"none"`
+   */
+  fill?: 'none' | 'toself' | 'tonext';
 };
 
 /**

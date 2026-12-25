@@ -168,12 +168,17 @@ describe('parcats defaults', () => {
     expect(trace._length).toBe(4);
   });
 
-  it('caps the length at a numeric line.color and turns its colorscale on', () => {
-    const { trace } = build({ ...BASIC, line: { color: [1, 2, 3], colorscale: 'Viridis' } });
-    expect(trace._length).toBe(3);
+  it('repeats a short numeric line.color and turns its colorscale on', () => {
+    const { trace, calc } = build({ ...BASIC, line: { color: [1, 2, 3], colorscale: 'Viridis' } });
+    expect(trace._length).toBe(4);
+    const colorOf = (i: number) => calc.paths.find((p) => p.valueInds.includes(i))?.rawColor;
+    expect([0, 1, 2, 3].map(colorOf)).toEqual([1, 2, 3, 1]);
     expect(trace['line']).toMatchObject({ cauto: true, autocolorscale: false });
     const auto = build({ ...BASIC, line: { color: [1, 2, 3] } }).trace;
     expect((auto['line'] as Record<string, unknown>)['autocolorscale']).toBe(true);
+    const template = { data: { parcats: [{ line: { colorscale: 'Viridis' } }] } };
+    const themed = build({ ...BASIC, line: { color: [1, 2, 3] } }, { template }).trace;
+    expect(themed['line']).toMatchObject({ autocolorscale: false, colorscale: 'Viridis' });
     expect(parcats.colorbar!(trace, { fullLayout: build(BASIC).fullLayout })).toBeNull();
   });
 });

@@ -3,16 +3,17 @@
  * `convert_to_constraints.js` and the constraint branch of `close_boundaries.js`). Pure.
  *
  * `contours.type: 'constraint'` draws the boundary of `{z op value}` and, for inequalities, shades
- * the region where the constraint holds (the "feasible" region). Plotly's operations reduce to
- * five (open and closed ends draw the same):
+ * the region where the constraint does NOT hold, as Plotly does: with several constraints, the
+ * feasible region is what stays clear. Plotly's operations reduce to five (open and closed ends
+ * draw the same):
  *
  * | operation                    | reduced | levels       | shaded region                 |
  * | ---------------------------- | ------- | ------------ | ----------------------------- |
  * | `=`                          | `=`     | `[v]`        | none (the line only)          |
- * | `<`, `<=`                    | `<`     | `[v]`        | `z < v`                       |
- * | `>`, `>=`                    | `>`     | `[v]`        | `z ≥ v`                       |
- * | `[]`, `()`, `[)`, `(]`       | `[]`    | `[lo, hi]`   | `lo ≤ z < hi`                 |
- * | `][`, `)(`, `](`, `)[`       | `][`    | `[lo, hi]`   | `z < lo` or `z ≥ hi`          |
+ * | `<`, `<=`                    | `<`     | `[v]`        | `z ≥ v`                       |
+ * | `>`, `>=`                    | `>`     | `[v]`        | `z < v`                       |
+ * | `[]`, `()`, `[)`, `(]`       | `[]`    | `[lo, hi]`   | `z < lo` or `z ≥ hi`          |
+ * | `][`, `)(`, `](`, `)[`       | `][`    | `[lo, hi]`   | `lo ≤ z < hi`                 |
  *
  * {@link constraintRegion} composes the shaded region from the `{z ≥ level}` regions of
  * `contour-fill.ts` (rings for the NONZERO rule, winding 0 or 1): a complement is the grid
@@ -171,13 +172,13 @@ export function constraintRegion(
   switch (CONSTRAINT_REDUCTION[op]) {
     case '=':
       return undefined;
-    case '>':
-      return r0;
     case '<':
+      return r0;
+    case '>':
       return concatRegions([rect, reverseRegion(r0)]);
-    case '[]':
-      return r1 ? concatRegions([r0, reverseRegion(r1)]) : r0;
     case '][':
+      return r1 ? concatRegions([r0, reverseRegion(r1)]) : r0;
+    case '[]':
       return concatRegions(r1 ? [rect, reverseRegion(r0), r1] : [rect, reverseRegion(r0)]);
   }
 }

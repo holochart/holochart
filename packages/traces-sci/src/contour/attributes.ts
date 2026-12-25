@@ -139,6 +139,6 @@ export const contourAttributes = /* @__PURE__ */ (() =>
     },
     {
       description:
-        'Contour plot: level lines of a grid of values (uneven grids allowed), drawn as filled bands, a smooth heatmap or lines, with level labels along the lines, or constraint contours shading where the values satisfy an inequality.',
+        'Contour plot: level lines of a grid of values (uneven grids allowed), drawn as filled bands, a smooth heatmap or lines, with level labels along the lines, or constraint contours shading where the values break an inequality.',
     },
   ))();

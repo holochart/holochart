@@ -69,6 +69,11 @@ describe('resolveTextLabel', () => {
     expect(r.visible).toBe(true);
   });
 
+  it('keeps an empty first line without a line break at the start, which has no font', () => {
+    expect(resolve({ text: '\nLabel' }).layout.text).toBe(' \nLabel');
+    expect(resolve({ text: 'A\nLabel' }).layout.text).toBe('A\nLabel');
+  });
+
   it('lets labels override the shared style field by field', () => {
     const r = resolve(
       { font: { size: 20 }, anchorX: 'right', color: [1, 0, 0, 1] },

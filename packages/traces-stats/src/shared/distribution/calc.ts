@@ -15,6 +15,7 @@ import {
   cleanNumber,
   findExtremes,
   isArrayLike,
+  isTwoLevel,
   type AxisExtremes,
   type AxisType,
   type CategorySamples,
@@ -139,6 +140,11 @@ export function pointsMode(trace: FullTrace): PointsMode {
   return v === 'all' || v === 'outliers' || v === 'suspectedoutliers' ? v : false;
 }
 
+/** Entry `i` of a data array: a `[group, item]` pair for two-row multicategory data. */
+function entryAt(values: ArrayLike<unknown>, i: number): unknown {
+  return isTwoLevel(values) ? [values[0][i], values[1][i]] : values[i];
+}
+
 function num(v: unknown, dflt: number): number {
   return typeof v === 'number' && Number.isFinite(v) ? v : dflt;
 }
@@ -188,12 +194,12 @@ function positionsOf(
     return out.fill(p);
   }
   if (isArrayLike(values)) {
-    if (scale)
+    if (scale && !isTwoLevel(values))
       return scale.d2lArray(
         values.length > length ? Array.prototype.slice.call(values, 0, length) : values,
         out,
       );
-    for (let i = 0; i < length; i++) out[i] = cleanNumber(values[i]);
+    for (let i = 0; i < length; i++) out[i] = d2l(entryAt(values, i));
     return out;
   }
   // Precomputed boxes without positions: `x0 + i·dx`.
@@ -509,7 +515,7 @@ export function calcBoxSamples(trace: FullTrace, ctx: CalcContext, kind: BoxKind
     const raw = trace[valLetter];
     const values = new Float64Array(length).fill(NaN);
     if (isArrayLike(raw)) {
-      for (let i = 0; i < length && i < raw.length; i++) values[i] = valueToCalc(va?.scale, raw[i]);
+      for (let i = 0; i < length; i++) values[i] = valueToCalc(va?.scale, entryAt(raw, i));
     }
     core = sampleCalc(trace, length, posRaw, values, method, mode);
   }
