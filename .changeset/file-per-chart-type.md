@@ -11,4 +11,4 @@
 
 The trace packages ship a file per chart type, so an app downloads less. With
 `@mk7s/holochart/auto`, a bar chart no longer brings scatter and pie, and a heatmap page went from
-303 to 192 kB gzipped. `@mk7s/holochart/core` with `@mk7s/holochart/heatmap` went from 203 to 162 kB.
+303 to 191 kB gzipped. `@mk7s/holochart/core` with `@mk7s/holochart/heatmap` went from 203 to 161 kB.

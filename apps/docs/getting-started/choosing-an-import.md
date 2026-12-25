@@ -164,16 +164,16 @@ and is the same for all of them.
 | Import               | Size   |
 | -------------------- | ------ |
 | `@mk7s/holochart`    | 503 kB |
-| `core` alone         | 145 kB |
-| `core` + `pie`       | 158 kB |
-| `core` + `heatmap`   | 162 kB |
+| `core` alone         | 144 kB |
+| `core` + `pie`       | 155 kB |
+| `core` + `heatmap`   | 161 kB |
 | `core` + `treemap`   | 162 kB |
-| `core` + `bar`       | 164 kB |
-| `core` + `scatter`   | 174 kB |
+| `core` + `bar`       | 163 kB |
+| `core` + `scatter`   | 173 kB |
 | `core` + `scatter3d` | 188 kB |
 
-With `auto`, the page downloads 169 kB before any figure. A first `pie` chart brings that to 179 kB,
-a `bar` chart to 186 kB, a `heatmap` to 192 kB, a `scatter` chart to 193 kB and a `surface` to
+With `auto`, the page downloads 168 kB before any figure. A first `pie` chart brings that to 176 kB,
+a `bar` chart to 186 kB, a `heatmap` to 191 kB, a `scatter` chart to 192 kB and a `surface` to
 208 kB.
 
 Types share code, so a second type usually adds less than its row suggests. Parts that most charts
