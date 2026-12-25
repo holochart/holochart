@@ -461,6 +461,7 @@ export interface CellGridAxis {
     readonly hoverAt?: Float64Array;
     // (undocumented)
     readonly type: AxisType;
+    readonly visible?: readonly [number, number];
 }
 
 // @internal
