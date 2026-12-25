@@ -1,5 +1,45 @@
 # @mk7s/holochart-runtime
 
+## 0.1.0-alpha.2
+
+### Minor Changes
+
+- 933fad8: Draw plain Latin labels with a small built-in font (11 kB), so a chart no longer downloads the full regular face (52 kB compressed for the script-tag build) before its first label. Bold, italic and text with other characters load their font on demand: a chart on screen draws first and redraws when the font arrives, so `chart.ready` no longer waits for those faces. Image export still does.
+
+  The built-in font needs no `blob:` or `data:` source in `font-src` or `connect-src` of a Content Security Policy any more, and the script-tag build fetches each font file once.
+
+  A label whose font cannot be loaded no longer keeps the other labels of its trace from being drawn.
+
+- a63f603: Charts load the code for hover, clicks, zoom, pan and selection once they are drawn, so the first
+  download is about 16 kB smaller (gzipped). `chart.ready` doesn't wait for it. Pointer events and
+  `chart.hover()` calls that come earlier are kept and handled in order when it arrives; `chart.hover()`
+  right after `chart.ready` can therefore show its label a moment later.
+- 5e6c4fb: Sankey diagrams take `direction: 'reversed'`, `node.sort` and `link.sort` (`'input'` keeps your
+  order), `node.hoverlabel` and `link.hoverlabel`, and a `hovertemplate` per node or link. Trace
+  modules can set `hoverlabel` on a `HoverPoint` to style the label of one kind of element.
+
+### Patch Changes
+
+- 7d7cf21: A quick click on a point no longer swallows its hover: when the press came before the frame that would have shown the hover label, the label and the `hover` event were lost until the pointer moved again.
+- e8ce81a: Network graphs and tile maps work from a script tag. `holochart.iife.min.js` loads
+  `holochart-graph.iife.min.js` for `graph`, `chord` and `decisiontree`, `holochart-graph3d.iife.min.js`
+  for `graph3d` (after `holochart-3d.iife.min.js`) and `holochart-map.iife.min.js` for the tile-map
+  traces when a figure needs them, or early with `Holochart.preload(['graph'])`. MapLibre, its worker
+  and its stylesheet ship in `dist/maplibre/`, so self-hosted copies need the whole `dist` directory.
+
+  Image exports from the script-tag build draw painters marked `underlay` behind the figure, as the
+  ES modules do.
+
+- Updated dependencies [e33d9b7]
+- Updated dependencies [60c0e3c]
+- Updated dependencies [933fad8]
+- Updated dependencies [5d7a011]
+- Updated dependencies [cbabab6]
+- Updated dependencies [db99c5c]
+- Updated dependencies [2687c2e]
+  - @mk7s/holochart-render@0.1.0-alpha.2
+  - @mk7s/holochart-core@0.1.0-alpha.2
+
 ## 0.1.0-alpha.1
 
 ### Minor Changes

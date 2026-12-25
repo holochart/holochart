@@ -74,7 +74,7 @@ export const parcatsAttributes = /* @__PURE__ */ (() =>
             arrayOk: true,
             editType: 'calc',
             description:
-              'Path color: one CSS color, or one number per sample mapped through `line.colorscale` (samples of different colors form separate paths). Default: the trace color.',
+              'Path color: one CSS color, or one number per sample mapped through `line.colorscale` (samples of different colors form separate paths; a shorter array repeats). Default: the trace color.',
           }),
           ...lineColorscaleAttributes('one per sample'),
           shape: attr.enumerated({

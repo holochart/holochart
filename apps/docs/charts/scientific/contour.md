@@ -117,15 +117,15 @@ labels mark ten levels of two interfering waves on a coarse 31 × 21 grid.
 
 ### Constraint contours
 
-`contours.type: 'constraint'` draws the boundary where the values meet a constraint and shades
-the region where it holds. `contours.operation` is the comparison (`'='`, `'<'`, `'<='`, `'>'`,
+`contours.type: 'constraint'` draws the boundary where the values meet a constraint and, as in
+Plotly, shades the area where it does **not** hold. `contours.operation` is the comparison (`'='`, `'<'`, `'<='`, `'>'`,
 `'>='`) and `contours.value` the value. The shading is `fillcolor` (default: the line color, or
 the trace's color, at half opacity) and the boundary a 2 px line. Several constraint traces over
-the objective's level lines show a feasible region, where all the shadings overlap:
+the objective's level lines show a feasible region, the part that no shading covers:
 
 <ExampleLink id="contour/constraint" />
 
-Interval operations shade inside (`'[]'`, `'()'`, `'[)'`, `'(]'`) or outside (`'][', ')(', '](',
+Interval operations shade outside (`'[]'`, `'()'`, `'[)'`, `'(]'`) or inside (`'][', ')(', '](',
 ')['`) a `value: [lower, upper]`; open and closed ends draw the same. `'='` draws the single level
 as a line and shades nothing. Constraint contours have no colorbar, and appear in the legend.
 

@@ -1,12 +1,12 @@
-/** Box and lasso selection of visible scatterpolar markers in geometric pixels. */
+/** Box and lasso selection of visible `scatterpolar` and `scatterternary` markers in geometric pixels. */
 import type { FullTrace } from '@mk7s/holochart-core';
 import type { HoverContext, SelectionQuery } from '@mk7s/holochart-runtime';
 import { scatter } from '@mk7s/holochart-traces-basic';
-import type { ScatterpolarCalc } from './calc.ts';
+import type { PlanarScatterCalc } from '../polar/planar.ts';
 import { innerCalc } from './plot.ts';
 
 export function scatterpolarSelectPoints(
-  calc: ScatterpolarCalc,
+  calc: PlanarScatterCalc,
   trace: FullTrace,
   query: SelectionQuery,
   ctx: HoverContext,

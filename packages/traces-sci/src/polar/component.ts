@@ -24,7 +24,7 @@ import { polarCoordinateFrame } from './coordinate-frame.ts';
  * The component ships with the polar traces (registered by the `@mk7s/holochart-traces-sci`
  * modules' bundle, `sciTraces`), so charts without polar traces don't carry it.
  */
-import { getIn, toRGBA, type FullLayout } from '@mk7s/holochart-core';
+import { getIn, toRGBA, type FullLayout, type RGBAColor } from '@mk7s/holochart-core';
 import {
   createArcPrimitive,
   createLazyFillPrimitive,
@@ -32,6 +32,7 @@ import {
   LinePrimitive,
   type ArcPrimitive,
   type DataTransform,
+  type FillGeometryInput,
   type LazyFillPrimitive,
   type TextLabel,
   type TextPrimitive,
@@ -60,6 +61,7 @@ import {
 import { isPolarTrace, polarSubplotIds, subplotOf } from './layout-defaults.ts';
 import { POLAR_ORDER } from './order.ts';
 import { PolarSubplot } from './subplot.ts';
+import { subplotTransform } from './transform.ts';
 
 /** plotly.js polar `constants`: the radial drag handles and the angular drag band (px). */
 const RADIAL_BOX = 50;
@@ -97,7 +99,7 @@ class LayerPrimitives {
 }
 
 /** Primitives of one subplot. */
-class SubplotPrimitives {
+export class SubplotPrimitives {
   arc: ArcPrimitive | undefined;
   fill: LazyFillPrimitive | undefined;
   readonly grid: LinePrimitive[] = [];
@@ -105,7 +107,7 @@ class SubplotPrimitives {
   readonly above = new LayerPrimitives();
 }
 
-function syncLines(
+export function syncLines(
   ctx: ComponentDrawContext,
   list: LinePrimitive[],
   strokes: readonly Strokes[],
@@ -132,7 +134,7 @@ function syncLines(
   });
 }
 
-function syncLayer(
+export function syncLayer(
   ctx: ComponentDrawContext,
   prims: LayerPrimitives,
   layer: AxisLayer,
@@ -171,6 +173,97 @@ function dropLayer(ctx: ComponentDrawContext, prims: LayerPrimitives): void {
   prims.lines.length = 0;
   if (prims.text) ctx.remove(prims.text);
   prims.text = undefined;
+}
+
+/** Remove everything drawn for a subplot. */
+export function dropSubplot(ctx: ComponentDrawContext, prims: SubplotPrimitives): void {
+  if (prims.arc) ctx.remove(prims.arc);
+  if (prims.fill) ctx.remove(prims.fill);
+  for (const p of prims.grid) ctx.remove(p);
+  prims.grid.length = 0;
+  dropLayer(ctx, prims.below);
+  dropLayer(ctx, prims.above);
+}
+
+/** Create or update a polygon fill in geometric px. */
+export function syncFill(
+  ctx: ComponentDrawContext,
+  fill: LazyFillPrimitive | undefined,
+  shape: Omit<FillGeometryInput, 'x' | 'y'> & {
+    readonly x: readonly number[];
+    readonly y: readonly number[];
+    readonly color: RGBAColor;
+  },
+  transform: DataTransform,
+  order: number,
+): LazyFillPrimitive {
+  const data = { ...shape, x: Float64Array.from(shape.x), y: Float64Array.from(shape.y) };
+  if (fill) fill.update(data);
+  else ctx.add((fill = createLazyFillPrimitive(ctx.primitives, data)));
+  fill.setTransform(transform);
+  fill.object.renderOrder = order;
+  return fill;
+}
+
+/** Shade a subplot around a zoom box: `parts` are the subplot's outline, then the box's rings. */
+export function syncZoombox(
+  ctx: ComponentDrawContext,
+  fill: LazyFillPrimitive | undefined,
+  sp: Pick<PolarSubplot, 'cx' | 'cy' | 'layout'>,
+  parts: readonly { x: number[]; y: number[]; rings: number[] }[],
+): LazyFillPrimitive {
+  const x: number[] = [];
+  const y: number[] = [];
+  const rings: number[] = [];
+  for (const p of parts) {
+    for (const start of p.rings) rings.push(x.length + start);
+    x.push(...p.x);
+    y.push(...p.y);
+  }
+  const shade: RGBAColor = luminance(sp.layout['bgcolor']) > 0.2 ? [0, 0, 0, 0.4] : [1, 1, 1, 0.3];
+  return syncFill(
+    ctx,
+    fill,
+    { x, y, rings, polygons: [0], fillRule: 'evenodd', color: shade },
+    subplotTransform(sp, ctx.overlay.size.height),
+    POLAR_ORDER.zoombox,
+  );
+}
+
+/**
+ * Follow the pointer of a press through its window, leaving the gesture to the chart (clicks on
+ * points still emit `click`). `end` gets whether the press was released (not cancelled). Returns
+ * what cancels the gesture.
+ */
+export function followPointer(
+  event: ComponentPointerEvent,
+  onMove: (x: number, y: number) => void,
+  onEnd: (released: boolean) => void,
+): (() => void) | undefined {
+  const native = event.native as PointerEvent | undefined;
+  // The chart's own window: it may be an iframe's or a popup's, not the script's.
+  const view =
+    native?.view ?? (native?.target as Node | null | undefined)?.ownerDocument?.defaultView;
+  if (!native || !view) return undefined;
+  const offX = native.clientX - event.x;
+  const offY = native.clientY - event.y;
+  const { pointerId } = native;
+  const finish = (released: boolean): void => {
+    view.removeEventListener('pointermove', move);
+    view.removeEventListener('pointerup', end);
+    view.removeEventListener('pointercancel', end);
+    onEnd(released);
+  };
+  const move = (e: PointerEvent): void => {
+    if (e.pointerId === pointerId) onMove(e.clientX - offX, e.clientY - offY);
+  };
+  const end = (e: PointerEvent): void => {
+    if (e.pointerId === pointerId) finish(e.type === 'pointerup');
+  };
+  view.addEventListener('pointermove', move);
+  view.addEventListener('pointerup', end);
+  view.addEventListener('pointercancel', end);
+  return () => finish(false);
 }
 
 /** Luminance (0–1) of a CSS color, for the zoom box shade (tinycolor's `getLuminance`). */
@@ -247,7 +340,7 @@ class PolarView implements ComponentView {
     for (const id of ids) next.set(id, resolveSubplot(ctx, id));
     for (const [id, prims] of this.#prims) {
       if (next.has(id)) continue;
-      this.#drop(ctx, prims);
+      dropSubplot(ctx, prims);
       this.#prims.delete(id);
     }
     this.#subplots = next;
@@ -273,12 +366,7 @@ class PolarView implements ComponentView {
     const polar = (ctx.fullLayout[id] ?? {}) as Container;
     let prims = this.#prims.get(id);
     if (!prims) this.#prims.set(id, (prims = new SubplotPrimitives()));
-    const transform: DataTransform = {
-      scaleX: 1,
-      scaleY: 1,
-      offsetX: sp.cx,
-      offsetY: ctx.overlay.size.height - sp.cy,
-    };
+    const transform = subplotTransform(sp, ctx.overlay.size.height);
     const scene = buildPolarScene(sp, polar);
     const bgcolor = scene.background?.color ?? [0, 0, 0, 0];
     // Background: an exact arc for circular grids, the polygon fill for `gridshape: 'linear'`.
@@ -305,31 +393,11 @@ class PolarView implements ComponentView {
       if (prims.arc) ctx.remove(prims.arc);
       prims.arc = undefined;
       const b = scene.background;
-      const data = {
-        x: Float64Array.from(b.x),
-        y: Float64Array.from(b.y),
-        rings: b.rings,
-        color: bgcolor,
-      };
-      if (!prims.fill) {
-        prims.fill = createLazyFillPrimitive(ctx.primitives, data);
-        ctx.add(prims.fill);
-      } else prims.fill.update(data);
-      prims.fill.setTransform(transform);
-      prims.fill.object.renderOrder = POLAR_ORDER.background;
+      prims.fill = syncFill(ctx, prims.fill, b, transform, POLAR_ORDER.background);
     }
     syncLines(ctx, prims.grid, scene.grid, transform, POLAR_ORDER.grid);
     syncLayer(ctx, prims.below, scene.below, transform, POLAR_ORDER.axesBelow);
     syncLayer(ctx, prims.above, scene.above, transform, POLAR_ORDER.axesAbove);
-  }
-
-  #drop(ctx: ComponentDrawContext, prims: SubplotPrimitives): void {
-    if (prims.arc) ctx.remove(prims.arc);
-    if (prims.fill) ctx.remove(prims.fill);
-    for (const p of prims.grid) ctx.remove(p);
-    prims.grid.length = 0;
-    dropLayer(ctx, prims.below);
-    dropLayer(ctx, prims.above);
   }
 
   /** Redraw one subplot's axes after its view changed (drag previews). */
@@ -559,109 +627,50 @@ class PolarView implements ComponentView {
   // ---- Zoom box ---------------------------------------------------------------------------------
 
   #startZoom(sp: PolarSubplot, event: ComponentPointerEvent): void {
-    const native = event.native as PointerEvent | undefined;
-    // The chart's own window: it may be an iframe's or a popup's, not the script's.
-    const view =
-      native?.view ?? (native?.target as Node | null | undefined)?.ownerDocument?.defaultView;
-    if (!native || !view) return;
     this.#zoomEnd?.();
-    const offX = native.clientX - event.x;
-    const offY = native.clientY - event.y;
-    const pointerId = native.pointerId;
-    const [gx0, gy0] = sp.toGeometric(event.x, event.y);
-    const a0 = Math.atan2(gy0, gx0);
-    const radiusAt = (gx: number, gy: number): number =>
-      Math.hypot(gx, gy) / polygonScale(Math.atan2(gy, gx), sp.vangles);
-    const rr0Start = radiusAt(gx0, gy0);
-    let r0: number | null = null;
-    let r1: number | null = null;
-    const newRange = (): [unknown, unknown] | undefined => {
-      if (r0 === null || r1 === null) return undefined;
-      const scale = sp.radialScale;
-      return [scale.l2r(sp.px2r(r0)), scale.l2r(sp.px2r(r1))];
+    const radiusAt = (x: number, y: number): number => {
+      const [gx, gy] = sp.toGeometric(x, y);
+      return Math.hypot(gx, gy) / polygonScale(Math.atan2(gy, gx), sp.vangles);
     };
-    const move = (e: PointerEvent): void => {
-      if (e.pointerId !== pointerId) return;
-      const [gx, gy] = sp.toGeometric(e.clientX - offX, e.clientY - offY);
-      const ring = zoomRing(rr0Start, radiusAt(gx, gy), sp.radius, sp.innerRadius);
-      r0 = ring ? ring[0] : null;
-      r1 = ring ? ring[1] : null;
-      this.#drawZoombox(sp, r0, r1, a0);
-      const range = newRange();
-      if (range) this.#ctx.chart?.emit('relayouting', { [`${sp.id}.radialaxis.range`]: range });
+    const start = radiusAt(event.x, event.y);
+    let ring: readonly [number, number] | null | undefined;
+    const update = (): Record<string, unknown> | undefined => {
+      if (!ring) return undefined;
+      const range = ring.map((r) => sp.radialScale.l2r(sp.px2r(r)));
+      return { [`${sp.id}.radialaxis.range`]: range };
     };
-    const end = (e: PointerEvent): void => {
-      if (e.pointerId !== pointerId) return;
-      finish();
-      const range = newRange();
-      if (range) {
-        this.#ctx.chart
-          ?.relayout({ [`${sp.id}.radialaxis.range`]: range }, { gui: true })
-          .catch(() => undefined);
-      }
-    };
-    const finish = (): void => {
-      view.removeEventListener('pointermove', move);
-      view.removeEventListener('pointerup', end);
-      view.removeEventListener('pointercancel', cancel);
-      this.#zoomEnd = undefined;
-      this.#drawZoombox(sp, null, null, a0);
-    };
-    const cancel = (e: PointerEvent): void => {
-      if (e.pointerId === pointerId) finish();
-    };
-    view.addEventListener('pointermove', move);
-    view.addEventListener('pointerup', end);
-    view.addEventListener('pointercancel', cancel);
-    this.#zoomEnd = finish;
+    this.#zoomEnd = followPointer(
+      event,
+      (x, y) => {
+        ring = zoomRing(start, radiusAt(x, y), sp.radius, sp.innerRadius);
+        this.#drawZoombox(sp, ring);
+        const range = update();
+        if (range) this.#ctx.chart?.emit('relayouting', range);
+      },
+      (released) => {
+        this.#zoomEnd = undefined;
+        this.#drawZoombox(sp, null);
+        const range = released && update();
+        if (range) this.#ctx.chart?.relayout(range, { gui: true }).catch(() => undefined);
+      },
+    );
   }
 
-  /** Shade the subplot outside the ring `[r0, r1]` (nothing when `null`). */
-  #drawZoombox(sp: PolarSubplot, r0: number | null, r1: number | null, _a0: number): void {
+  /** Shade the subplot outside `ring` (nothing when there is none). */
+  #drawZoombox(sp: PolarSubplot, ring: readonly [number, number] | null | undefined): void {
     const ctx = this.#ctx;
-    if (r0 === null || r1 === null) {
+    if (ring) {
+      const { region } = sp;
+      const [r0, r1] = ring;
+      this.#zoombox = syncZoombox(ctx, this.#zoombox, sp, [
+        regionRings(region),
+        regionRings({ ...region, r0: 0, r1 }),
+        ...(r0 > 0 ? [regionRings({ ...region, r0: 0, r1: r0 })] : []),
+      ]);
+    } else {
       if (this.#zoombox) ctx.remove(this.#zoombox);
       this.#zoombox = undefined;
-      ctx.invalidate();
-      return;
     }
-    const region = sp.region;
-    const parts = [
-      regionRings(region),
-      regionRings({ ...region, r0: 0, r1 }),
-      ...(r0 > 0 ? [regionRings({ ...region, r0: 0, r1: r0 })] : []),
-    ];
-    const x: number[] = [];
-    const y: number[] = [];
-    const rings: number[] = [];
-    for (const p of parts) {
-      for (let k = 0; k < p.rings.length; k++) {
-        rings.push(x.length + (p.rings[k] as number));
-      }
-      x.push(...p.x);
-      y.push(...p.y);
-    }
-    const shade =
-      luminance(sp.layout['bgcolor']) > 0.2 ? ([0, 0, 0, 0.4] as const) : ([1, 1, 1, 0.3] as const);
-    const data = {
-      x: Float64Array.from(x),
-      y: Float64Array.from(y),
-      rings,
-      polygons: [0],
-      fillRule: 'evenodd' as const,
-      color: [...shade] as [number, number, number, number],
-    };
-    if (!this.#zoombox) {
-      this.#zoombox = createLazyFillPrimitive(ctx.primitives, data);
-      ctx.add(this.#zoombox);
-    } else this.#zoombox.update(data);
-    this.#zoombox.setTransform({
-      scaleX: 1,
-      scaleY: 1,
-      offsetX: sp.cx,
-      offsetY: ctx.overlay.size.height - sp.cy,
-    });
-    this.#zoombox.object.renderOrder = POLAR_ORDER.zoombox;
     ctx.invalidate();
   }
 

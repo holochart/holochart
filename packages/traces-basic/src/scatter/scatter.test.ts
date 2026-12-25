@@ -158,6 +158,25 @@ describe('scatter defaults', () => {
     });
   });
 
+  it('takes the colorscale of the template before the automatic one', () => {
+    const marker = (markerIn: Record<string, unknown>, templateMarker: Record<string, unknown>) =>
+      supplyDefaults(
+        {
+          data: [{ type: 'scatter', y: [1, 2], marker: { color: [1, 2], ...markerIn } }],
+          layout: { template: { data: { scatter: [{ marker: templateMarker }] } } },
+        },
+        registry.core,
+      ).fullData[0]!['marker'];
+    expect(marker({}, { colorscale: 'Viridis' })).toMatchObject({
+      autocolorscale: false,
+      colorscale: 'Viridis',
+    });
+    expect(marker({ autocolorscale: true }, { colorscale: 'Viridis' })).toMatchObject({
+      autocolorscale: true,
+    });
+    expect(marker({}, {})).toMatchObject({ autocolorscale: true });
+  });
+
   it('coerces colorscale attributes only for numeric colors', () => {
     const [plain, numeric, fixed, named] = defaults([
       { y: [1, 2], mode: 'markers', marker: { color: ['red', 'blue'] } },

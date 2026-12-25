@@ -1876,7 +1876,7 @@ export interface Histogram2dcontourTraceYbins {
  */
 export interface Histogram2dcontourTraceContours {
   /**
-   * `'levels'`: lines (and fills) at every level. `'constraint'`: the boundary of the region where `z` satisfies `operation` and `value`, with the region shaded in `fillcolor` for inequalities.
+   * `'levels'`: lines (and fills) at every level. `'constraint'`: the boundary of the region where `z` satisfies `operation` and `value`, with the area outside that region shaded in `fillcolor` for inequalities, as in Plotly.
    *
    * @defaultValue `"levels"`
    */
@@ -1924,7 +1924,7 @@ export interface Histogram2dcontourTraceContours {
    */
   labelformat?: string;
   /**
-   * Constraint contours: `'='` draws the line where `z` equals `value`; `'<'` / `'<='` and `'>'` / `'>='` shade where `z` is below or above `value`; `'[]'`, `'()'`, `'[)'`, `'(]'` shade inside the interval `value`, `'][', ')(', '](', ')['` outside it. Open and closed ends draw the same.
+   * Constraint contours: `'='` draws the line where `z` equals `value`; `'<'` / `'<='` and `'>'` / `'>='` keep where `z` is below or above `value` clear and shade the rest; `'[]'`, `'()'`, `'[)'`, `'(]'` keep the interval `value` clear, `'][', ')(', '](', ')['` what is outside it. Open and closed ends draw the same.
    *
    * @defaultValue `"="`
    */
@@ -2238,7 +2238,7 @@ export interface ParcatsTraceDimension {
  */
 export interface ParcatsTraceLine {
   /**
-   * Path color: one CSS color, or one number per sample mapped through `line.colorscale` (samples of different colors form separate paths). Default: the trace color.
+   * Path color: one CSS color, or one number per sample mapped through `line.colorscale` (samples of different colors form separate paths; a shorter array repeats). Default: the trace color.
    */
   color?: PerPointColor;
   /**

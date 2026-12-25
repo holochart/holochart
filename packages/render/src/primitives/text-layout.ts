@@ -372,6 +372,10 @@ export function resolveTextLabel(
     else if (overflow === 'wrap') wrap = true;
   }
 
+  // No font has a glyph for a line break, and troika takes the previous character's font for it: at
+  // the start of a text it would wait for a fallback font from a CDN. A space keeps the empty line.
+  if (text[0] === '\n') text = ` ${text}`;
+
   const layout: TroikaLayoutProps = {
     text,
     font: resolveFont(font.family, font.weight, font.style, text) ?? null,

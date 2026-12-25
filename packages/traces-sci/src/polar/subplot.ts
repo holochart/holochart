@@ -50,6 +50,8 @@ import {
   type PolarRegion,
   type RegionTester,
 } from './geometry.ts';
+import type { PolarCoordinates } from './coordinates.ts';
+import { ViewListeners, type PlanarSubplot } from './planar.ts';
 
 type Container = Record<string, unknown>;
 
@@ -157,7 +159,7 @@ export function angularConvertOf(polar: Container | undefined): AngularConvert {
 }
 
 /** A polar subplot laid out (see the module comment). @experimental */
-export class PolarSubplot {
+export class PolarSubplot implements PlanarSubplot<PolarCoordinates> {
   readonly id: string;
   /** The subplot's defaulted layout container (`fullLayout.polarN`) of the build. */
   readonly layout: Container;
@@ -191,7 +193,7 @@ export class PolarSubplot {
   #m = 1;
   #vangles: number[] | null = null;
   #tester: RegionTester | undefined;
-  #listeners = new Set<() => void>();
+  readonly #listeners = new ViewListeners();
   #radialTicks: { version: number; ticks: PolarTick[] } | undefined;
   #angularTicks: { version: number; ticks: PolarTick[] } | undefined;
   #hover: { r?: (l: number) => string; t?: (v: number) => string } = {};
@@ -332,6 +334,16 @@ export class PolarSubplot {
     return this.angular.type === 'category' ? this.c2g(t) : this.c2g(deg2rad(t));
   }
 
+  /** Geometric px of every point (NaN where it can't be placed). */
+  place({ r, theta }: PolarCoordinates, x: Float64Array, y: Float64Array): void {
+    for (let i = 0; i < x.length; i++) {
+      const rp = this.r2px(r[i]!);
+      const g = this.c2g(theta[i]!);
+      x[i] = rp * Math.cos(g);
+      y[i] = rp * Math.sin(g);
+    }
+  }
+
   /** Whether a point in geometric px is inside the subplot's region. */
   inside(x: number, y: number): boolean {
     return this.tester.inside(x, y);
@@ -353,13 +365,12 @@ export class PolarSubplot {
     this.radialScale.setRange(this.#rl[0], this.#rl[1]);
     this.version++;
     this.#update();
-    for (const fn of [...this.#listeners]) fn();
+    this.#listeners.notify();
   }
 
   /** Call `fn` after every {@link setView}; returns the unsubscribe function. */
   onChange(fn: () => void): () => void {
-    this.#listeners.add(fn);
-    return () => this.#listeners.delete(fn);
+    return this.#listeners.add(fn);
   }
 
   #update(): void {

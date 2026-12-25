@@ -1,5 +1,26 @@
 # @mk7s/holochart-traces-map
 
+## 0.1.0-alpha.2
+
+### Patch Changes
+
+- 4d4f443: Name the source repository in the package, which npm needs to accept it.
+- Updated dependencies [e33d9b7]
+- Updated dependencies [60c0e3c]
+- Updated dependencies [933fad8]
+- Updated dependencies [5d7a011]
+- Updated dependencies [7d7cf21]
+- Updated dependencies [a63f603]
+- Updated dependencies [cbabab6]
+- Updated dependencies [db99c5c]
+- Updated dependencies [5e6c4fb]
+- Updated dependencies [e8ce81a]
+- Updated dependencies [2687c2e]
+  - @mk7s/holochart-render@0.1.0-alpha.2
+  - @mk7s/holochart-traces-basic@0.1.0-alpha.2
+  - @mk7s/holochart-runtime@0.1.0-alpha.2
+  - @mk7s/holochart-core@0.1.0-alpha.2
+
 ## 0.1.0-alpha.1
 
 ### Minor Changes

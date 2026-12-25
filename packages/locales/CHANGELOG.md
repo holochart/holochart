@@ -1,5 +1,11 @@
 # @mk7s/holochart-locales
 
+## 0.1.0-alpha.2
+
+### Patch Changes
+
+- @mk7s/holochart-core@0.1.0-alpha.2
+
 ## 0.1.0-alpha.1
 
 ### Patch Changes

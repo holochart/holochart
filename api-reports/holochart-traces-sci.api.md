@@ -686,6 +686,32 @@ export type ImageTrace = Omit<CommonTraceAttributes, 'hoverinfo' | 'hovertemplat
     zorder?: number;
 };
 
+// @public
+interface PlanarSubplot<K extends {
+    readonly length: number;
+} = {
+    readonly length: number;
+}> {
+    readonly cx: number;
+    // (undocumented)
+    readonly cy: number;
+    // (undocumented)
+    readonly id: string;
+    // (undocumented)
+    inside(x: number, y: number): boolean;
+    onChange(fn: () => void): () => void;
+    place(coords: K, x: Float64Array, y: Float64Array): void;
+    // Warning: (ae-forgotten-export) The symbol "PolarRegion" needs to be exported by the entry point index.d.ts
+    //
+    // (undocumented)
+    readonly region: PolarRegion;
+    // Warning: (ae-forgotten-export) The symbol "RegionTester" needs to be exported by the entry point index.d.ts
+    //
+    // (undocumented)
+    readonly tester: RegionTester;
+    readonly version: number;
+}
+
 // @experimental
 export const polarAttributes: ObjectNode<    {
 readonly uirevision: AttrSpec<unknown, unknown>;
@@ -793,8 +819,10 @@ interface PolarRegion {
     readonly vangles: null | readonly number[];
 }
 
+// Warning: (ae-forgotten-export) The symbol "PlanarSubplot" needs to be exported by the entry point index.d.ts
+//
 // @experimental
-export class PolarSubplot {
+export class PolarSubplot implements PlanarSubplot<PolarCoordinates> {
     // Warning: (ae-forgotten-export) The symbol "PolarSubplotInput" needs to be exported by the entry point index.d.ts
     constructor(input: PolarSubplotInput);
     get angle(): number;
@@ -825,6 +853,7 @@ export class PolarSubplot {
     // Warning: (ae-forgotten-export) The symbol "Container" needs to be exported by the entry point index.d.ts
     readonly layout: Container;
     onChange(fn: () => void): () => void;
+    place(input: PolarCoordinates, x: Float64Array, y: Float64Array): void;
     // Warning: (ae-forgotten-export) The symbol "PolarPlacement" needs to be exported by the entry point index.d.ts
     //
     // (undocumented)
@@ -841,7 +870,6 @@ export class PolarSubplot {
     radialTicks(): readonly PolarTick[];
     // (undocumented)
     readonly radius: number;
-    // Warning: (ae-forgotten-export) The symbol "PolarRegion" needs to be exported by the entry point index.d.ts
     get region(): PolarRegion;
     get rl(): readonly [number, number];
     rLabel(l: number): string;
@@ -855,8 +883,6 @@ export class PolarSubplot {
         angle?: number;
     }): void;
     t2g(t: number): number;
-    // Warning: (ae-forgotten-export) The symbol "RegionTester" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
     get tester(): RegionTester;
     thetaLabel(c: number): string;
@@ -900,6 +926,9 @@ export const scatterpolar: SyncTraceModule<ScatterpolarCalc, typeof scatterpolar
 
 // @experimental (undocumented)
 export const scatterpolarAttributes: ObjectNode<    {
+readonly cliponaxis: AttrSpec<boolean, boolean>;
+readonly fill: EnumeratedAttrSpec<readonly ["none", "toself", "tonext"], false, true, false>;
+readonly hoverinfo: FlaglistAttrSpec<readonly ["r", "theta", "text", "name"], readonly ["all", "none", "skip"], true, false>;
 readonly mode: FlaglistAttrSpec<readonly ["lines", "markers", "text"], readonly ["none"], false, false>;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
 readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
@@ -956,11 +985,8 @@ readonly colorbar: colorbarAttributes;
 readonly coloraxis: AttrSpec<string, string | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 }>;
-readonly cliponaxis: AttrSpec<boolean, boolean>;
-readonly fill: EnumeratedAttrSpec<readonly ["none", "toself", "tonext"], false, true, false>;
 readonly fillcolor: AttrSpec<string, string | undefined>;
 readonly hoveron: FlaglistAttrSpec<readonly ["points", "fills"], [], false, false>;
-readonly hoverinfo: FlaglistAttrSpec<readonly ["r", "theta", "text", "name"], readonly ["all", "none", "skip"], true, false>;
 readonly selected: ObjectNode<    {
 readonly marker: ObjectNode<    {
 readonly opacity: AttrSpec<number, number | undefined>;
@@ -1018,12 +1044,12 @@ export type ScatterpolarTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & {
     line?: ScatterpolarTraceLine;
     connectgaps?: boolean;
     marker?: ScatterTraceMarker;
-    cliponaxis?: boolean;
-    fill?: 'none' | 'tonext' | 'toself';
     fillcolor?: string;
     hoveron?: 'fills' | 'fills+points' | 'points' | 'points+fills';
     selected?: ScatterTraceSelected;
     unselected?: ScatterTraceUnselected;
+    cliponaxis?: boolean;
+    fill?: 'none' | 'tonext' | 'toself';
 };
 
 // @public

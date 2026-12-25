@@ -1,5 +1,85 @@
 # @mk7s/holochart
 
+## 0.1.0-alpha.2
+
+### Minor Changes
+
+- 9f870ff: Fill gaps in axes and annotations. `tickmode: 'sync'` now aligns the ticks of an overlaying axis
+  with the axis it overlays. `tickson: 'boundaries'` puts category ticks and grid lines between the
+  categories, and `labelalias` replaces tick and hover labels (also on polar, 3D scene and gauge
+  axes). Annotations with `hovertext` show a hover label, styled by `hoverlabel`. `unhover` events
+  carry the points that were hovered, and `clicktoshow` only reacts to points on the annotation's own
+  axes.
+- e152daf: Import only the chart types you use: `@mk7s/holochart/core` has the chart functions, axes, titles and
+  modebar without any trace, and `@mk7s/holochart/<type>` (`/scatter`, `/bar`, `/pie`, one per built-in
+  type) registers a type for it. The core's other components, the themes and the named color scales
+  load when a figure uses them; `preload` fetches them ahead. `/core` with `/scatter` downloads 175 kB
+  gzipped without three.js, where the full bundle downloads 503 kB. The figure types of `/core` narrow
+  to the types imported. `validate` and `plotSchema` for the core are in `@mk7s/holochart/validate`.
+  `@mk7s/holochart/all` is another name for the full bundle.
+- 933fad8: Draw plain Latin labels with a small built-in font (11 kB), so a chart no longer downloads the full regular face (52 kB compressed for the script-tag build) before its first label. Bold, italic and text with other characters load their font on demand: a chart on screen draws first and redraws when the font arrives, so `chart.ready` no longer waits for those faces. Image export still does.
+
+  The built-in font needs no `blob:` or `data:` source in `font-src` or `connect-src` of a Content Security Policy any more, and the script-tag build fetches each font file once.
+
+  A label whose font cannot be loaded no longer keeps the other labels of its trace from being drawn.
+
+- a63f603: Charts load the code for hover, clicks, zoom, pan and selection once they are drawn, so the first
+  download is about 16 kB smaller (gzipped). `chart.ready` doesn't wait for it. Pointer events and
+  `chart.hover()` calls that come earlier are kept and handled in order when it arrives; `chart.hover()`
+  right after `chart.ready` can therefore show its label a moment later.
+- 360616e: `isosurface` and `volume` have Plotly's `contour`: while hovering, a line of equal value through the
+  point, on the caps, slices and space frame.
+- fb15500: Load the modebar toolbar and annotation drawing on demand in the ESM packages, which takes about
+  10 kB gzipped off the full bundle's first download. A figure's annotations are drawn by `chart.ready`
+  as before. The toolbar that shows on hover (the default) is now added right after the first frame,
+  and `chart.ready` doesn't wait for it; with `displayModeBar: true` it does. The script-tag builds
+  still contain both. `@mk7s/holochart-components` no longer exports the `@internal` modebar and
+  annotation-geometry helpers.
+- 5e6c4fb: Sankey diagrams take `direction: 'reversed'`, `node.sort` and `link.sort` (`'input'` keeps your
+  order), `node.hoverlabel` and `link.hoverlabel`, and a `hovertemplate` per node or link. Trace
+  modules can set `hoverlabel` on a `HoverPoint` to style the label of one kind of element.
+- e8ce81a: Network graphs and tile maps work from a script tag. `holochart.iife.min.js` loads
+  `holochart-graph.iife.min.js` for `graph`, `chord` and `decisiontree`, `holochart-graph3d.iife.min.js`
+  for `graph3d` (after `holochart-3d.iife.min.js`) and `holochart-map.iife.min.js` for the tile-map
+  traces when a figure needs them, or early with `Holochart.preload(['graph'])`. MapLibre, its worker
+  and its stylesheet ship in `dist/maplibre/`, so self-hosted copies need the whole `dist` directory.
+
+  Image exports from the script-tag build draw painters marked `underlay` behind the figure, as the
+  ES modules do.
+
+### Patch Changes
+
+- e33d9b7: Smaller downloads: the bundles no longer contain the comments and indentation of their shaders (2.4 kB
+  less gzipped in `holochart.iife.min.js`).
+- Updated dependencies [e33d9b7]
+- Updated dependencies [60c0e3c]
+- Updated dependencies [933fad8]
+- Updated dependencies [5d7a011]
+- Updated dependencies [7d7cf21]
+- Updated dependencies [a63f603]
+- Updated dependencies [4d4f443]
+- Updated dependencies [fb15500]
+- Updated dependencies [cbabab6]
+- Updated dependencies [db99c5c]
+- Updated dependencies [5e6c4fb]
+- Updated dependencies [e8ce81a]
+- Updated dependencies [2687c2e]
+  - @mk7s/holochart-render@0.1.0-alpha.2
+  - @mk7s/holochart-traces-basic@0.1.0-alpha.2
+  - @mk7s/holochart-runtime@0.1.0-alpha.2
+  - @mk7s/holochart-traces-geo@0.1.0-alpha.2
+  - @mk7s/holochart-traces-map@0.1.0-alpha.2
+  - @mk7s/holochart-components@0.1.0-alpha.2
+  - @mk7s/holochart-traces-finance@0.1.0-alpha.2
+  - @mk7s/holochart-traces-hier@0.1.0-alpha.2
+  - @mk7s/holochart-traces-3d@0.1.0-alpha.2
+  - @mk7s/holochart-traces-graph@0.1.0-alpha.2
+  - @mk7s/holochart-traces-sci@0.1.0-alpha.2
+  - @mk7s/holochart-traces-stats@0.1.0-alpha.2
+  - @mk7s/holochart-express@0.1.0-alpha.2
+  - @mk7s/holochart-core@0.1.0-alpha.2
+  - @mk7s/holochart-themes@0.1.0-alpha.2
+
 ## 0.1.0-alpha.1
 
 ### Minor Changes

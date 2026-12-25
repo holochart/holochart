@@ -5,8 +5,8 @@ import type { ExampleHandle, ExampleMeta } from '../_lib/types.ts';
  * Constraint contours (plan E11.2), as in an optimization problem: the objective's level lines
  * (`coloring: 'none'`, labelled) under two constraints drawn with `contours.type: 'constraint'` —
  * `x² + y² >= 1` (outside the unit circle, `operation: '>='`) and `x + y <= 2.2`
- * (`operation: '<='`), each shading where it holds in a half-transparent `fillcolor` with a 2 px
- * boundary line. The feasible region is where both shadings overlap.
+ * (`operation: '<='`), each shading where it does not hold in a half-transparent `fillcolor` with
+ * a 2 px boundary line. The feasible region is the part that stays clear.
  */
 export const meta: ExampleMeta = {
   title: 'Contour: constraint contours',

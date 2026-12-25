@@ -29,7 +29,7 @@ export function contourAttributes() {
           dflt: 'levels',
           editType: 'calc',
           description:
-            "`'levels'`: lines (and fills) at every level. `'constraint'`: the boundary of the region where `z` satisfies `operation` and `value`, with the region shaded in `fillcolor` for inequalities.",
+            "`'levels'`: lines (and fills) at every level. `'constraint'`: the boundary of the region where `z` satisfies `operation` and `value`, with the area outside that region shaded in `fillcolor` for inequalities, as in Plotly.",
         }),
         start: attr.number({
           editType: 'calc',
@@ -76,7 +76,7 @@ export function contourAttributes() {
           dflt: '=',
           editType: 'calc',
           description:
-            "Constraint contours: `'='` draws the line where `z` equals `value`; `'<'` / `'<='` and `'>'` / `'>='` shade where `z` is below or above `value`; `'[]'`, `'()'`, `'[)'`, `'(]'` shade inside the interval `value`, `'][', ')(', '](', ')['` outside it. Open and closed ends draw the same.",
+            "Constraint contours: `'='` draws the line where `z` equals `value`; `'<'` / `'<='` and `'>'` / `'>='` keep where `z` is below or above `value` clear and shade the rest; `'[]'`, `'()'`, `'[)'`, `'(]'` keep the interval `value` clear, `'][', ')(', '](', ')['` what is outside it. Open and closed ends draw the same.",
         }),
         value: attr.any({
           dflt: 0,

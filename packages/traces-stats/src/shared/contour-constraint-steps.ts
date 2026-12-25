@@ -71,13 +71,13 @@ export function* constraintRegionSteps(
   switch (CONSTRAINT_REDUCTION[op]) {
     case '=':
       return undefined;
-    case '>':
-      return r0;
     case '<':
+      return r0;
+    case '>':
       return yield* concatRegionsSteps([rect, yield* reverseRegionSteps(r0)]);
-    case '[]':
-      return r1 ? yield* concatRegionsSteps([r0, yield* reverseRegionSteps(r1)]) : r0;
     case '][':
+      return r1 ? yield* concatRegionsSteps([r0, yield* reverseRegionSteps(r1)]) : r0;
+    case '[]':
       return yield* concatRegionsSteps(
         r1 ? [rect, yield* reverseRegionSteps(r0), r1] : [rect, yield* reverseRegionSteps(r0)],
       );
