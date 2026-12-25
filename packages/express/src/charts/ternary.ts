@@ -19,7 +19,14 @@ import type {
 } from '../options.ts';
 import { buildSubplotLine, buildSubplotScatter } from './polar.ts';
 
-/** Options every ternary function takes. */
+/**
+ * Options every ternary function takes.
+ *
+ * @example
+ * ```ts
+ * const columns: TernaryOptions = { a: 'clay', b: 'sand', c: 'silt', color: 'texture' };
+ * ```
+ */
 export interface TernaryOptions
   extends CommonOptions, DiscreteColorOptions, HoverOptions, AnimationFrameOptions, SymbolOptions {
   /** Column of the component at the top corner. */
@@ -32,7 +39,14 @@ export interface TernaryOptions
   readonly text?: ColumnRef;
 }
 
-/** Options of {@link scatterTernary}: px.scatter_ternary's arguments in camelCase. */
+/**
+ * Options of {@link scatterTernary}: px.scatter_ternary's arguments in camelCase.
+ *
+ * @example
+ * ```ts
+ * const options: ScatterTernaryOptions = { a: 'clay', b: 'sand', c: 'silt', size: 'depth' };
+ * ```
+ */
 export interface ScatterTernaryOptions extends TernaryOptions, ContinuousColorOptions {
   /** Column of marker sizes (area-proportional, the largest `sizeMax` px across). */
   readonly size?: ColumnRef;
@@ -42,7 +56,14 @@ export interface ScatterTernaryOptions extends TernaryOptions, ContinuousColorOp
   readonly opacity?: number;
 }
 
-/** Options of {@link lineTernary}: px.line_ternary's arguments in camelCase. */
+/**
+ * Options of {@link lineTernary}: px.line_ternary's arguments in camelCase.
+ *
+ * @example
+ * ```ts
+ * const options: LineTernaryOptions = { a: 'SiO2', b: 'MgO', c: 'FeO', markers: true };
+ * ```
+ */
 export interface LineTernaryOptions extends TernaryOptions, LineDashOptions {
   /** Column splitting lines within a color group. */
   readonly lineGroup?: ColumnRef;
