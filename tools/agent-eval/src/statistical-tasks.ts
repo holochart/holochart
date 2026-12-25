@@ -118,7 +118,7 @@ export const STATISTICAL_TASKS: readonly EvalTask[] = [
     id: 'histogram2dcontour-pickup-hotspots',
     family: 'heatmap',
     request:
-      'Make a density contour map of pickups. Show the region where a one-unit bin contains at least ten percent of the pickups.',
+      'Make a density contour map of pickups. Shade the region where a one-unit bin contains at least ten percent of the pickups.',
     dataset: positions,
     type: 'histogram2dcontour',
     columns: { x: 'east', y: 'north' },
@@ -126,7 +126,7 @@ export const STATISTICAL_TASKS: readonly EvalTask[] = [
       histnorm: 'percent',
       xbins: { size: 1 },
       ybins: { size: 1 },
-      contours: { type: 'constraint', operation: '>=', value: 10 },
+      contours: { type: 'constraint', operation: '<', value: 10 },
     },
   }),
   traceFixture({
@@ -296,7 +296,7 @@ export const STATISTICAL_TASKS: readonly EvalTask[] = [
     id: 'contour-air-quality-below-threshold',
     family: 'heatmap',
     request:
-      'Draw a contour constraint showing locations with air quality index at or below 0.4. Use east and north as the coordinates and grid rows south to north.',
+      'Draw a contour constraint that keeps locations with air quality index at or below 0.4 clear and shades the rest. Use east and north as the coordinates and grid rows south to north.',
     dataset: sensorGrid,
     type: 'contour',
     columns: gridColumns,

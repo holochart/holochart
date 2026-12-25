@@ -312,7 +312,10 @@ entries are reported but not gated.
 
 Since M6 the script-tag build is **split** (ADR-015), and since SPLIT-2 `holochart.iife.min.js`
 carries only the basic traces: it loads the other 2D trace families a figure needs from next to
-itself (`holochart-stats`, `-sci`, `-hier` and `-finance.iife.min.js`), and
+itself (`holochart-stats`, `-sci`, `-hier` and `-finance.iife.min.js`). Three features load the same
+way the first time a figure uses one: menus, sliders and range controls (`holochart-controls`),
+marker density (`-density`) and animation (`-animation`). A line chart loads that one script, 429.9 kB
+with Brotli (69.4% of the 619.7 kB before SPLIT-2), and
 `holochart-all.iife.min.js` has everything in one file. Pages with 3D charts add
 `holochart-3d.iife.min.js` after it. The add-on carries the 3D package, render's 3D primitives and
 the native Three.js light and mesh material constructors. It uses the main script's Three.js
@@ -400,7 +403,8 @@ which [`.size-limit.ts`](../../.size-limit.ts) reads. The bundle smoke tests
 (`esm-fonts.spec.ts`), the fill chunk (`esm-fill.spec.ts`: not requested without fills, drawn when
 `chart.ready` resolves), the controls' chunks (`esm-controls.spec.ts`: none requested by a figure
 without controls, only the used component's chunks otherwise, drawn and in DOM order when
-`chart.ready` resolves), and the IIFE's inlined engine, fill code and controls (`iife.spec.ts`).
+`chart.ready` resolves), the IIFE's inlined engine and fill code (`iife.spec.ts`), and the
+IIFE's companions for controls, marker density and animation (`iife-features.spec.ts`).
 
 ## Budget policy
 
@@ -459,8 +463,8 @@ font rows measure core + scatter's, the controls row basic's), and `bundle.ts` f
 has no such chunks. The report adds per-entry **Lazy**, **Fill**, **Controls**, **Animation** and
 **Fonts** columns (gzip level 9, like size-limit; Controls sums the components' chunks, Fonts the
 faces). The IIFE is
-measured as built: it is a single file, so the build inlines the text engine, the fill code and
-the controls' views (as modules initialized on first use) and its lazy columns read "inlined".
+measured as built: the build inlines the text engine and the fill code (as modules initialized on
+first use), so its lazy columns read "inlined". Its companions have their own rows.
 
 Until an entry's named exports exist (for example `scatter` before the scatter trace lands), that
 entry measures the whole package instead and the report adds a footnote.

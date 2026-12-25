@@ -25,6 +25,7 @@ import {
   type FullLayout,
   type FullTrace,
   type LayoutDefaultsContext,
+  type ObjectNode,
 } from '@mk7s/holochart-core';
 import { polarAttributes } from './layout-attributes.ts';
 
@@ -42,16 +43,16 @@ export function isPolarTrace(trace: FullTrace): boolean {
   return trace._module?.categories.includes('polar') === true;
 }
 
-/** The subplot id of a polar trace. */
-export function subplotOf(trace: Readonly<Record<string, unknown>>): string {
+/** The subplot id of a polar trace (or of a trace on another kind of subplot, `base`). */
+export function subplotOf(trace: Readonly<Record<string, unknown>>, base = 'polar'): string {
   const s = trace['subplot'];
-  return typeof s === 'string' && s !== '' ? s : 'polar';
+  return typeof s === 'string' && s !== '' ? s : base;
 }
 
 type Container = Record<string, unknown>;
 
 /** Plotly's `Color.combine`: `front` composited over `back`, as a CSS color. */
-function combine(front: string, back: string): string {
+export function combine(front: string, back: string): string {
   const f = toRGBA(front);
   const b = toRGBA(back) ?? [1, 1, 1, 1];
   if (!f) return back;
@@ -62,7 +63,7 @@ function combine(front: string, back: string): string {
 }
 
 /** Plotly's `Color.mix(a, b, 100 · t)`: `t = 0` gives `a`, `t = 1` gives `b`. */
-function mix(a: string, b: string, t: number): string {
+export function mix(a: string, b: string, t: number): string {
   const ca = toRGBA(a);
   const cb = toRGBA(b);
   if (!ca || !cb) return a;
@@ -99,30 +100,38 @@ function validExtent(v: unknown): v is [number, number] {
 }
 
 /**
- * Supply the polar subplots' defaults (the `supplyLayoutDefaults` of the polar trace modules;
- * idempotent, so each polar module may call it).
+ * Supply the containers of one kind of subplot (`base`: `'polar'`): one per id its visible traces
+ * use, each defaulted by `supply` through a `coerce` that reads the user's container and the
+ * template's. The ids are kept under `key`.
  */
-export function supplyPolarLayoutDefaults(
+export function supplySubplots(
+  base: string,
+  key: string,
+  schema: ObjectNode,
+  isMember: (trace: FullTrace) => boolean,
   layoutIn: Readonly<Record<string, unknown>>,
   layoutOut: FullLayout,
   ctx: LayoutDefaultsContext,
+  supply: (id: string, index: number, count: number, out: Container, coerce: Coerce) => void,
 ): void {
   const ids: string[] = [];
   for (const trace of ctx.fullData) {
-    if (trace.visible === false || !isPolarTrace(trace)) continue;
-    const id = subplotOf(trace);
+    if (trace.visible === false || !isMember(trace)) continue;
+    const id = subplotOf(trace, base);
     if (!ids.includes(id)) ids.push(id);
   }
-  ids.sort((a, b) => (Number(a.slice(5)) || 1) - (Number(b.slice(5)) || 1));
-  layoutOut[POLAR_SUBPLOTS] = ids;
+  const order = (id: string): number => Number(id.slice(base.length)) || 1;
+  ids.sort((a, b) => order(a) - order(b));
+  layoutOut[key] = ids;
   const tLayout = isPlainObject(ctx.template?.layout) ? ctx.template.layout : undefined;
   ids.forEach((id, i) => {
-    const input = isPlainObject(layoutIn[id]) ? (layoutIn[id] as Container) : {};
-    const template = tLayout?.[id] ?? tLayout?.['polar'];
+    const input = isPlainObject(layoutIn[id]) ? layoutIn[id] : {};
+    const template = tLayout?.[id] ?? tLayout?.[base];
     const out: Container = {};
     layoutOut[id] = out;
     const coerce = (path: string, ...dflt: [unknown?]): unknown => {
-      const spec = getNodeAtPath(polarAttributes, path) as AttrSpec;
+      const spec = getNodeAtPath(schema, path) as AttrSpec | undefined;
+      if (!spec) return undefined;
       const value = resolveWithTemplate(
         spec,
         getIn(input, path),
@@ -132,23 +141,43 @@ export function supplyPolarLayoutDefaults(
       if (value !== undefined) setIn(out, path, value);
       return value;
     };
-    supplySubplot(id, i, ids.length, input, out, coerce, layoutOut, ctx.fullData);
+    coerce('uirevision', layoutOut['uirevision']);
+    supply(id, i, ids.length, out, coerce);
   });
 }
 
-type Coerce = (path: string, ...dflt: [unknown?]) => unknown;
+/**
+ * Supply the polar subplots' defaults (the `supplyLayoutDefaults` of the polar trace modules;
+ * idempotent, so each polar module may call it).
+ */
+export function supplyPolarLayoutDefaults(
+  layoutIn: Readonly<Record<string, unknown>>,
+  layoutOut: FullLayout,
+  ctx: LayoutDefaultsContext,
+): void {
+  supplySubplots(
+    'polar',
+    POLAR_SUBPLOTS,
+    polarAttributes,
+    isPolarTrace,
+    layoutIn,
+    layoutOut,
+    ctx,
+    (id, i, count, out, coerce) =>
+      supplySubplot(id, i, count, out, coerce, layoutOut, ctx.fullData),
+  );
+}
 
-function supplySubplot(
-  id: string,
+export type Coerce = (path: string, ...dflt: [unknown?]) => unknown;
+
+/** `domain` of the subplot `index` of `count` of its kind. */
+export function supplySubplotDomain(
   index: number,
   count: number,
-  input: Container,
   out: Container,
   coerce: Coerce,
   layoutOut: FullLayout,
-  fullData: readonly FullTrace[],
 ): void {
-  coerce('uirevision', layoutOut['uirevision']);
   // Domain: a `layout.grid` cell, else side by side (plotly.js `handleSubplotDefaults`).
   let dfltX: [number, number] = [index / count, (index + 1) / count];
   let dfltY: [number, number] = [0, 1];
@@ -167,6 +196,84 @@ function supplySubplot(
   }
   if (!validExtent(coerce('domain.x', dfltX))) setIn(out, 'domain.x', dfltX);
   if (!validExtent(coerce('domain.y', dfltY))) setIn(out, 'domain.y', dfltY);
+}
+
+/**
+ * Ticks, labels, line and grid of an axis of such a subplot (`c` coerces the attributes its schema
+ * declares and skips the others). Returns the color its title takes.
+ */
+export function supplyAxisLook(c: Coerce, font: FullLayout['font'], background: string): string {
+  const color = c('color') as string;
+  const fontColor = color !== canonicalColor('#444') ? color : font.color;
+  const tickvals = c('tickvals');
+  const dtick = c('dtick');
+  c(
+    'tickmode',
+    isArrayLike(tickvals)
+      ? 'array'
+      : dtick !== undefined && dtick !== null && dtick !== '' && dtick !== 0
+        ? 'linear'
+        : 'auto',
+  );
+  c('nticks');
+  c('tick0');
+  c('ticktext');
+  c('showticklabels');
+  supplyFont(c, 'tickfont', font, fontColor);
+  c('tickangle');
+  c('autotickangles');
+  c('tickformat');
+  c('tickformatstops');
+  c('ticklabelstep');
+  c('minorloglabels');
+  c('showexponent');
+  c('exponentformat');
+  c('minexponent');
+  c('separatethousands');
+  // Plotly's `outerTicks`: these axes draw outside ticks unless told otherwise.
+  if (c('ticks', 'outside')) {
+    c('ticklen');
+    c('tickwidth');
+    c('tickcolor', color);
+  }
+  if (c('showline')) {
+    c('linecolor', color);
+    c('linewidth');
+  }
+  if (c('showgrid')) {
+    // Heavier than the cartesian default (60 % towards the background): the grid is not
+    // square, so the eye needs stronger cues (Plotly).
+    c('gridcolor', mix(color, background, 0.6));
+    c('gridwidth');
+    c('griddash');
+  }
+  c('layer');
+  return fontColor;
+}
+
+/** A font container, defaulted from the layout's font. */
+export function supplyFont(
+  coerce: Coerce,
+  path: string,
+  font: FullLayout['font'],
+  color: unknown,
+  size: unknown = font.size,
+): void {
+  const dflt: Container = { ...font, size, color };
+  for (const k of FONT_KEYS) coerce(`${path}.${k}`, dflt[k]);
+}
+const FONT_KEYS = 'family size color weight style variant textcase lineposition shadow'.split(' ');
+
+function supplySubplot(
+  id: string,
+  index: number,
+  count: number,
+  out: Container,
+  coerce: Coerce,
+  layoutOut: FullLayout,
+  fullData: readonly FullTrace[],
+): void {
+  supplySubplotDomain(index, count, out, coerce, layoutOut);
 
   const bgcolor = coerce('bgcolor') as string;
   const background = combine(bgcolor, String(layoutOut.paper_bgcolor));
@@ -270,80 +377,12 @@ function supplySubplot(
     c('labelalias');
 
     if (visible) {
-      const color = c('color') as string;
-      const fontColor = color !== canonicalColor('#444') ? color : font.color;
-      const tickvals = c('tickvals');
-      const dtick = c('dtick');
-      c(
-        'tickmode',
-        isArrayLike(tickvals)
-          ? 'array'
-          : dtick !== undefined && dtick !== null && dtick !== '' && dtick !== 0
-            ? 'linear'
-            : 'auto',
-      );
-      c('nticks');
-      c('tick0');
-      c('ticktext');
-      c('showticklabels');
-      for (const [k, v] of [
-        ['family', font.family],
-        ['size', font.size],
-        ['color', fontColor],
-        ['weight', font.weight],
-        ['style', font.style],
-        ['variant', font.variant],
-        ['textcase', font.textcase],
-        ['lineposition', font.lineposition],
-        ['shadow', font.shadow],
-      ] as const) {
-        c(`tickfont.${k}`, v);
-      }
-      c('tickangle');
-      if (axName === 'radialaxis') c('autotickangles');
-      c('tickformat');
-      c('tickformatstops');
-      c('ticklabelstep');
-      c('minorloglabels');
-      c('showexponent');
-      c('exponentformat');
-      c('minexponent');
-      c('separatethousands');
-      // Plotly's `outerTicks`: polar axes draw outside ticks unless told otherwise.
-      if (c('ticks', 'outside')) {
-        c('ticklen');
-        c('tickwidth');
-        c('tickcolor', color);
-      }
-      if (c('showline')) {
-        c('linecolor', color);
-        c('linewidth');
-      }
-      if (c('showgrid')) {
-        // Heavier than the cartesian default (60 % towards the background): the grid is not
-        // square, so the eye needs stronger cues (Plotly).
-        c('gridcolor', mix(color, background, 0.6));
-        c('gridwidth');
-        c('griddash');
-      }
-      c('layer');
+      const fontColor = supplyAxisLook(c, font, background);
       if (axName === 'radialaxis') {
         c('side');
         c('angle', sector[0]);
         c('title.text');
-        for (const [k, v] of [
-          ['family', font.family],
-          ['size', scaledFontSize(font.size, 1.2)],
-          ['color', fontColor],
-          ['weight', font.weight],
-          ['style', font.style],
-          ['variant', font.variant],
-          ['textcase', font.textcase],
-          ['lineposition', font.lineposition],
-          ['shadow', font.shadow],
-        ] as const) {
-          c(`title.font.${k}`, v);
-        }
+        supplyFont(c, 'title.font', font, fontColor, scaledFontSize(font.size, 1.2));
       }
     }
     if (type !== 'category') c('hoverformat');

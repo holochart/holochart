@@ -1,5 +1,26 @@
 # @mk7s/holochart-traces-geo
 
+## 0.1.0-alpha.2
+
+### Patch Changes
+
+- 5d7a011: Fix three drawing errors: a 3D chart could show its old data for one frame after an update that followed a hover, point density disappeared after a lost WebGL context was restored, and `marker.angleref: 'previous'` hid globe markers whose previous point was on the far side.
+- Updated dependencies [e33d9b7]
+- Updated dependencies [60c0e3c]
+- Updated dependencies [933fad8]
+- Updated dependencies [5d7a011]
+- Updated dependencies [7d7cf21]
+- Updated dependencies [a63f603]
+- Updated dependencies [cbabab6]
+- Updated dependencies [db99c5c]
+- Updated dependencies [5e6c4fb]
+- Updated dependencies [e8ce81a]
+- Updated dependencies [2687c2e]
+  - @mk7s/holochart-render@0.1.0-alpha.2
+  - @mk7s/holochart-traces-basic@0.1.0-alpha.2
+  - @mk7s/holochart-runtime@0.1.0-alpha.2
+  - @mk7s/holochart-core@0.1.0-alpha.2
+
 ## 0.1.0-alpha.1
 
 ### Minor Changes

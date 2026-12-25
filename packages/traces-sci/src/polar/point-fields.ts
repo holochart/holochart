@@ -14,6 +14,13 @@ function coordinate(trace: FullTrace, key: 'r' | 'theta', i: number): unknown {
   return undefined;
 }
 
+/** The `hoverinfo` flags of point `i`; `'all'` stands for `all`. */
+export function hoverFlags(trace: FullTrace, i: number, all: readonly string[]): readonly string[] {
+  const info = valueAt(trace['hoverinfo'], i);
+  const flags = typeof info === 'string' && info !== '' ? info.split('+') : ['all'];
+  return flags.includes('all') ? all : flags;
+}
+
 /**
  * The `hoverinfo` lines of a polar point (plotly.js `makeHoverPointText`): `r: …`, `θ: …`, then
  * the text, `<br>`-separated.
@@ -25,9 +32,7 @@ export function polarHoverText(
   thetaLabel: string,
   text: string | undefined,
 ): string {
-  const info = valueAt(trace['hoverinfo'], i);
-  let parts = typeof info === 'string' && info !== '' ? info.split('+') : ['all'];
-  if (parts.includes('all')) parts = ['r', 'theta', 'text'];
+  const parts = hoverFlags(trace, i, ['r', 'theta', 'text']);
   const lines: string[] = [];
   if (parts.includes('r')) lines.push(`r: ${rLabel}`);
   if (parts.includes('theta')) lines.push(`θ: ${thetaLabel}`);

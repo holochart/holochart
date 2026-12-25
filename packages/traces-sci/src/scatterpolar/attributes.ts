@@ -12,37 +12,46 @@ import { polarCoordinateAttributes, polarHoverinfo } from '../polar/trace-attrib
 
 const S = scatterAttributes.children;
 
+/** Scatter's attributes on a polar or ternary subplot. */
+export const planarScatterAttributes = /* @__PURE__ */ (() => ({
+  mode: S.mode,
+  text: S.text,
+  texttemplate: S.texttemplate,
+  textposition: S.textposition,
+  textfont: S.textfont,
+  line: attr.object(
+    {
+      color: S.line.children.color,
+      width: S.line.children.width,
+      dash: S.line.children.dash,
+      shape: attr.enumerated({
+        values: ['linear', 'spline'],
+        dflt: 'linear',
+        editType: 'plot',
+        description:
+          "Interpolation between points: straight segments, or `'spline'` (centripetal Catmull-Rom, see `smoothing`), drawn in screen space as Plotly does.",
+      }),
+      smoothing: S.line.children.smoothing,
+    },
+    {
+      editType: 'plot',
+      description: 'Line style (`mode` `lines`). `shape` and `smoothing` also shape fills.',
+    },
+  ),
+  connectgaps: S.connectgaps,
+  marker: S.marker,
+  fillcolor: S.fillcolor,
+  hoveron: S.hoveron,
+  selected: S.selected,
+  unselected: S.unselected,
+}))();
+
 /** @experimental */
 export const scatterpolarAttributes = /* @__PURE__ */ (() =>
   attr.object(
     {
       ...polarCoordinateAttributes,
-      mode: S.mode,
-      text: S.text,
-      texttemplate: S.texttemplate,
-      textposition: S.textposition,
-      textfont: S.textfont,
-      line: attr.object(
-        {
-          color: S.line.children.color,
-          width: S.line.children.width,
-          dash: S.line.children.dash,
-          shape: attr.enumerated({
-            values: ['linear', 'spline'],
-            dflt: 'linear',
-            editType: 'plot',
-            description:
-              "Interpolation between points: straight segments, or `'spline'` (centripetal Catmull-Rom, see `smoothing`), drawn in screen space as Plotly does.",
-          }),
-          smoothing: S.line.children.smoothing,
-        },
-        {
-          editType: 'plot',
-          description: 'Line style (`mode` `lines`). `shape` and `smoothing` also shape fills.',
-        },
-      ),
-      connectgaps: S.connectgaps,
-      marker: S.marker,
+      ...planarScatterAttributes,
       cliponaxis: attr.boolean({
         dflt: false,
         editType: 'plot',
@@ -56,11 +65,7 @@ export const scatterpolarAttributes = /* @__PURE__ */ (() =>
         description:
           '`toself` closes the line (each run between gaps) into a filled shape (radar charts); `tonext` fills the ring between this trace and the previous scatterpolar trace on the subplot (one should enclose the other), and acts like `toself` for the first trace.',
       }),
-      fillcolor: S.fillcolor,
-      hoveron: S.hoveron,
       hoverinfo: polarHoverinfo,
-      selected: S.selected,
-      unselected: S.unselected,
     },
     {
       editType: 'calc',

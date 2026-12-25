@@ -3,13 +3,45 @@
  * `r` / `theta`, then scatter's own mode, marker, line, text, fill and hover defaults (run through
  * a context restricted to the scatterpolar schema), then `cliponaxis`.
  */
-import type { FullTrace, TraceDefaultsContext } from '@mk7s/holochart-core';
-import { scatter } from '@mk7s/holochart-traces-basic';
+import type { FullTrace, ObjectNode, SchemaNode, TraceDefaultsContext } from '@mk7s/holochart-core';
+import type { LegendIconContext } from '@mk7s/holochart-runtime';
+import { coloraxisLayoutSchema, scatter } from '@mk7s/holochart-traces-basic';
 import { restrictedContext, supplyRThetaDefaults } from '../polar/defaults.ts';
 import { scatterpolarAttributes } from './attributes.ts';
 
 function hasFlag(mode: unknown, flag: string): boolean {
   return typeof mode === 'string' && mode.split('+').includes(flag);
+}
+
+/** The parts scatter lends to the module of a scatter trace on such a subplot. */
+export const planarScatterParts = {
+  layoutSchema: coloraxisLayoutSchema as Record<string, SchemaNode>,
+  supplyLayoutDefaults: (...args: Parameters<NonNullable<typeof scatter.supplyLayoutDefaults>>) =>
+    scatter.supplyLayoutDefaults?.(...args),
+  legendIcon: (trace: FullTrace, ctx: LegendIconContext) => scatter.legendIcon!(trace, ctx),
+  colorbar: (trace: FullTrace, ctx: LegendIconContext) => scatter.colorbar!(trace, ctx),
+};
+
+/** Scatter's own defaults for `len` points, restricted to the attributes of `schema`. */
+export function supplyPlanarScatterDefaults(
+  traceIn: Readonly<Record<string, unknown>>,
+  traceOut: FullTrace,
+  ctx: TraceDefaultsContext,
+  schema: ObjectNode,
+  len: number,
+): void {
+  // Scatter reads the point count from `x` / `y`: give it arrays of that length.
+  const points = new Array<undefined>(len);
+  scatter.supplyDefaults(
+    traceIn,
+    traceOut,
+    restrictedContext(ctx, schema, {
+      x: points,
+      y: points,
+      'error_x.visible': false,
+      'error_y.visible': false,
+    }),
+  );
 }
 
 export function supplyScatterpolarDefaults(
@@ -19,18 +51,7 @@ export function supplyScatterpolarDefaults(
 ): void {
   const len = supplyRThetaDefaults(traceOut, ctx);
   if (len === 0) return;
-  // Scatter reads the point count from `x` / `y`: give it arrays of the polar length.
-  const points = new Array<undefined>(len);
-  scatter.supplyDefaults(
-    traceIn,
-    traceOut,
-    restrictedContext(ctx, scatterpolarAttributes, {
-      x: points,
-      y: points,
-      'error_x.visible': false,
-      'error_y.visible': false,
-    }),
-  );
+  supplyPlanarScatterDefaults(traceIn, traceOut, ctx, scatterpolarAttributes, len);
   const mode = traceOut['mode'];
   if (hasFlag(mode, 'markers') || hasFlag(mode, 'text')) ctx.coerce('cliponaxis');
 }

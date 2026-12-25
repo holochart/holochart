@@ -1,5 +1,5 @@
 /**
- * `scatterpolar` rendering (plan E11.4). Points are placed in geometric px on their subplot (see
+ * `scatterpolar` and `scatterternary` rendering (plan E11.4). Points are placed in geometric px on their subplot (see
  * `polar/positions.ts`) and drawn into the overlay with a translation to the subplot center:
  *
  * - **Markers and text** are scatter's own view, fed a px-space scatter calc: symbols, sizes,
@@ -31,11 +31,10 @@ import type {
 import { scatter, type ScatterCalc } from '@mk7s/holochart-traces-basic';
 import { polarFillGeometry, linePath } from '../polar/fill.ts';
 import { clipPolyline } from '../polar/geometry.ts';
+import type { PlanarScatterCalc, PlanarSubplot } from '../polar/planar.ts';
 import { POLAR_ORDER, SCATTER_LAYER, traceOrder } from '../polar/order.ts';
 import { polarPositions, visiblePositions } from '../polar/positions.ts';
-import type { PolarSubplot } from '../polar/subplot.ts';
 import { subplotTransform } from '../polar/transform.ts';
-import type { ScatterpolarCalc } from './calc.ts';
 
 function hasFlag(mode: unknown, flag: string): boolean {
   return typeof mode === 'string' && mode.split('+').includes(flag);
@@ -67,9 +66,12 @@ export function fillColorOf(trace: FullTrace): RGBAColor {
   return l ? [l[0], l[1], l[2], 0.5] : [0.5, 0.5, 0.5, 0.5];
 }
 
-/** The trace as scatter's view reads it: markers and text only, `%{x}` / `%{y}` as r / θ. */
+/**
+ * The trace as scatter's view reads it: markers and text only, `%{x}` / `%{y}` as r / θ. Ternary
+ * templates read the normalized `a`, `b` and `c`, of which the data may leave one out.
+ */
 const INNER = new WeakMap<FullTrace, FullTrace>();
-function innerTrace(trace: FullTrace): FullTrace {
+function innerTrace(trace: FullTrace, coords: object): FullTrace {
   let t = INNER.get(trace);
   if (!t) {
     const mode = String(trace['mode'] ?? '')
@@ -81,6 +83,7 @@ function innerTrace(trace: FullTrace): FullTrace {
       fill: 'none',
       x: trace['r'],
       y: trace['theta'],
+      ...('a' in coords ? coords : {}),
     };
     INNER.set(trace, t);
   }
@@ -88,15 +91,15 @@ function innerTrace(trace: FullTrace): FullTrace {
 }
 
 const INNER_CALC = new WeakMap<
-  ScatterpolarCalc,
-  { subplot: PolarSubplot; version: number; value: ScatterCalc }
+  PlanarScatterCalc,
+  { subplot: PlanarSubplot; version: number; value: ScatterCalc }
 >();
 
 /**
  * The px-space scatter calc of a scatterpolar calc (points outside the region hidden), cached per
  * subplot view so hover reuses scatter's spatial index between pointer moves.
  */
-export function innerCalc(calc: ScatterpolarCalc, subplot: PolarSubplot): ScatterCalc {
+export function innerCalc(calc: PlanarScatterCalc, subplot: PlanarSubplot): ScatterCalc {
   const hit = INNER_CALC.get(calc);
   if (hit && hit.subplot === subplot && hit.version === subplot.version) return hit.value;
   const { x, y } = visiblePositions(polarPositions(calc, subplot));
@@ -115,29 +118,29 @@ export function innerCalc(calc: ScatterpolarCalc, subplot: PolarSubplot): Scatte
 
 const FULL: TraceUpdatePlan = { calc: true, plot: true, style: true, transform: true };
 
-class ScatterpolarView implements TraceView<ScatterpolarCalc> {
+class ScatterpolarView implements TraceView<PlanarScatterCalc> {
   #inner: TraceView<ScatterCalc> | undefined;
   /** Primitives scatter's view added (their draw order is remapped into the polar layers). */
   readonly #innerPrimitives = new Set<Primitive<unknown>>();
   #line: LinePrimitive | undefined;
   #fill: LazyFillPrimitive | undefined;
-  #ctx: TracePlotContext<ScatterpolarCalc>;
-  #subplot: PolarSubplot | undefined;
+  #ctx: TracePlotContext<PlanarScatterCalc>;
+  #subplot: PlanarSubplot | undefined;
   #off: (() => void) | undefined;
   /** Subplot version last drawn. */
   #version = -1;
 
-  constructor(ctx: TracePlotContext<ScatterpolarCalc>) {
+  constructor(ctx: TracePlotContext<PlanarScatterCalc>) {
     this.#ctx = ctx;
     this.#draw(ctx, FULL);
   }
 
-  update(ctx: TracePlotContext<ScatterpolarCalc>, plan: TraceUpdatePlan): void {
+  update(ctx: TracePlotContext<PlanarScatterCalc>, plan: TraceUpdatePlan): void {
     this.#ctx = ctx;
     this.#draw(ctx, plan);
   }
 
-  #follow(subplot: PolarSubplot | undefined): void {
+  #follow(subplot: PlanarSubplot | undefined): void {
     if (subplot === this.#subplot) return;
     this.#off?.();
     this.#subplot = subplot;
@@ -150,12 +153,12 @@ class ScatterpolarView implements TraceView<ScatterpolarCalc> {
   }
 
   #innerContext(
-    ctx: TracePlotContext<ScatterpolarCalc>,
-    subplot: PolarSubplot,
+    ctx: TracePlotContext<PlanarScatterCalc>,
+    subplot: PlanarSubplot,
     transform: DataTransform,
   ): TracePlotContext<ScatterCalc> {
     return {
-      trace: innerTrace(ctx.trace),
+      trace: innerTrace(ctx.trace, ctx.calc.coords),
       calc: innerCalc(ctx.calc, subplot),
       index: ctx.index,
       fullLayout: ctx.fullLayout,
@@ -179,7 +182,7 @@ class ScatterpolarView implements TraceView<ScatterpolarCalc> {
     };
   }
 
-  #draw(ctx: TracePlotContext<ScatterpolarCalc>, plan: TraceUpdatePlan): void {
+  #draw(ctx: TracePlotContext<PlanarScatterCalc>, plan: TraceUpdatePlan): void {
     const subplot = ctx.calc.subplot;
     this.#follow(subplot);
     if (!subplot) {
@@ -260,7 +263,7 @@ class ScatterpolarView implements TraceView<ScatterpolarCalc> {
     this.#version = subplot.version;
   }
 
-  #clear(ctx: TracePlotContext<ScatterpolarCalc>): void {
+  #clear(ctx: TracePlotContext<PlanarScatterCalc>): void {
     if (this.#inner) {
       this.#inner.dispose?.();
       for (const p of this.#innerPrimitives) ctx.remove(p);
@@ -284,6 +287,6 @@ class ScatterpolarView implements TraceView<ScatterpolarCalc> {
   }
 }
 
-export const scatterpolarRenderer: TraceRenderer<ScatterpolarCalc> = {
+export const scatterpolarRenderer: TraceRenderer<PlanarScatterCalc> = {
   create: (ctx) => new ScatterpolarView(ctx),
 };

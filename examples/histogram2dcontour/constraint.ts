@@ -4,7 +4,7 @@ import type { ExampleHandle, ExampleMeta } from '../_lib/types.ts';
 
 /**
  * Density constraints (plan E11.2, beyond Plotly's histogram2dcontour): the samples are drawn
- * small, and a `contours.type: 'constraint'` density contour with `operation: '>='` shades the
+ * small, and a `contours.type: 'constraint'` density contour with `operation: '<'` shades the
  * region holding at least 0.5% of the samples per bin (`histnorm: 'percent'`), a rough highest-
  * density region, with its boundary as a 2 px line.
  */
@@ -44,7 +44,7 @@ export function run(el: HTMLElement): ExampleHandle {
         histnorm: 'percent',
         xbins: { size: 0.3 },
         ybins: { size: 0.3 },
-        contours: { type: 'constraint', operation: '>=', value: 0.5 },
+        contours: { type: 'constraint', operation: '<', value: 0.5 },
         fillcolor: 'rgba(0, 229, 255, 0.22)',
         line: { color: '#00e5ff' },
         showlegend: true,

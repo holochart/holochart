@@ -1,6 +1,6 @@
 /**
  * Keyboard stops of the polar traces (backlog S2.14), loaded with the chart's first keyboard focus
- * (`SyncTraceModule.a11y`, `a11y-loader.ts`): the points of a `scatterpolar` trace inside its subplot
+ * (`SyncTraceModule.a11y`, `a11y-loader.ts`): the points of a `scatterpolar` or `scatterternary` trace inside its subplot
  * and the bars of a `barpolar` trace, in data order (← / ↑ the previous, → / ↓ the next), each
  * the hover point the trace gives where the point or the middle of the bar is drawn. `heatmap`
  * and `contour` get their cell cursor from `@mk7s/holochart-traces-stats` (`gridA11y`).
@@ -14,9 +14,7 @@ import type { barpolarHoverPoints } from './barpolar/hover.ts';
 import type { barPixels } from './barpolar/geometry.ts';
 import type { PolarCalc } from './polar/cross-trace.ts';
 import type { polarPositions } from './polar/positions.ts';
-import type { PolarSubplot } from './polar/subplot.ts';
-import type { ScatterpolarCalc } from './scatterpolar/calc.ts';
-import type { scatterpolarHoverPoints } from './scatterpolar/hover.ts';
+import type { PlanarScatterCalc, PlanarSubplot } from './polar/planar.ts';
 
 /**
  * The hover point of element `i` drawn at geometric `(x, y)` (px from the subplot's center, y up):
@@ -27,7 +25,7 @@ function at<C>(
   calc: C,
   trace: FullTrace,
   ctx: HoverContext,
-  sp: PolarSubplot,
+  sp: PlanarSubplot,
   i: number,
   x: number,
   y: number,
@@ -45,19 +43,20 @@ function at<C>(
   return p ? [p] : [];
 }
 
-/** The parts of `scatterpolar`. */
+/** The parts of `scatterpolar`, or of `scatterternary` (`type`). */
 export const scatterpolar = (
-  hover: typeof scatterpolarHoverPoints,
+  hover: (calc: never, trace: FullTrace, query: HoverQuery, ctx: HoverContext) => HoverPoint[],
   positions: typeof polarPositions,
+  type = 'scatterpolar',
 ): TraceA11yParts => ({
-  scatterpolar: {
-    keyboardPoints(calc: ScatterpolarCalc, trace: FullTrace, ctx: HoverContext) {
+  [type]: {
+    keyboardPoints(calc: PlanarScatterCalc, trace: FullTrace, ctx: HoverContext) {
       const sp = calc.subplot;
       if (!sp) return [];
       const { x, y, inside } = positions(calc, sp);
       const points = { ...trace, hoveron: 'points' };
       return Array.from(inside).flatMap((on, i) =>
-        on ? at(hover, calc, points, ctx, sp, i, x[i]!, y[i]!) : [],
+        on ? at(hover, calc as never, points, ctx, sp, i, x[i]!, y[i]!) : [],
       );
     },
   },

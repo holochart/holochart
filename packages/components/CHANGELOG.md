@@ -1,5 +1,33 @@
 # @mk7s/holochart-components
 
+## 0.1.0-alpha.2
+
+### Minor Changes
+
+- fb15500: Load the modebar toolbar and annotation drawing on demand in the ESM packages, which takes about
+  10 kB gzipped off the full bundle's first download. A figure's annotations are drawn by `chart.ready`
+  as before. The toolbar that shows on hover (the default) is now added right after the first frame,
+  and `chart.ready` doesn't wait for it; with `displayModeBar: true` it does. The script-tag builds
+  still contain both. `@mk7s/holochart-components` no longer exports the `@internal` modebar and
+  annotation-geometry helpers.
+
+### Patch Changes
+
+- Updated dependencies [e33d9b7]
+- Updated dependencies [60c0e3c]
+- Updated dependencies [933fad8]
+- Updated dependencies [5d7a011]
+- Updated dependencies [7d7cf21]
+- Updated dependencies [a63f603]
+- Updated dependencies [cbabab6]
+- Updated dependencies [db99c5c]
+- Updated dependencies [5e6c4fb]
+- Updated dependencies [e8ce81a]
+- Updated dependencies [2687c2e]
+  - @mk7s/holochart-render@0.1.0-alpha.2
+  - @mk7s/holochart-runtime@0.1.0-alpha.2
+  - @mk7s/holochart-core@0.1.0-alpha.2
+
 ## 0.1.0-alpha.1
 
 ### Minor Changes

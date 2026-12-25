@@ -14,8 +14,9 @@ function extent(v: unknown): [number, number] | undefined {
 export function polarSubplotDomain(
   trace: FullTrace,
   fullLayout: FullLayout,
+  base?: string,
 ): { x: [number, number]; y: [number, number] } | undefined {
-  const polar = fullLayout?.[subplotOf(trace)] as
+  const polar = fullLayout?.[subplotOf(trace, base)] as
     { domain?: { x?: unknown; y?: unknown } } | undefined;
   const d = polar?.domain;
   if (!d) return undefined;

@@ -1,5 +1,33 @@
 # @mk7s/holochart-traces-basic
 
+## 0.1.0-alpha.2
+
+### Patch Changes
+
+- e33d9b7: Zooming far into long data, such as one second out of a year, draws points, lines, areas, error bars, bars and candles where they belong. They were up to half a second off, because their positions were too far from the origin they are stored against; the origin now follows the view.
+
+  BREAKING: the experimental `LinePrimitive.splice(x, y, retain)` is now `spliceLine(line, x, y, retain)` from `@mk7s/holochart-render/line-splice`, so charts download it with their streaming code instead of up front.
+
+- 5d7a011: Fix three drawing errors: a 3D chart could show its old data for one frame after an update that followed a hover, point density disappeared after a lost WebGL context was restored, and `marker.angleref: 'previous'` hid globe markers whose previous point was on the far side.
+- cbabab6: `candlestick` and `ohlc` draw on a multicategory x axis (`x: [groups, items]`), and an empty entry in
+  a `marker.symbol` array draws a circle. Both used to stop the chart from drawing.
+  Hover labels and events of `scatter`, `bar`, `candlestick` and `ohlc` give a multicategory position as
+  its group and item, where they had a whole row or nothing.
+- Updated dependencies [e33d9b7]
+- Updated dependencies [60c0e3c]
+- Updated dependencies [933fad8]
+- Updated dependencies [5d7a011]
+- Updated dependencies [7d7cf21]
+- Updated dependencies [a63f603]
+- Updated dependencies [cbabab6]
+- Updated dependencies [db99c5c]
+- Updated dependencies [5e6c4fb]
+- Updated dependencies [e8ce81a]
+- Updated dependencies [2687c2e]
+  - @mk7s/holochart-render@0.1.0-alpha.2
+  - @mk7s/holochart-runtime@0.1.0-alpha.2
+  - @mk7s/holochart-core@0.1.0-alpha.2
+
 ## 0.1.0-alpha.1
 
 ### Minor Changes

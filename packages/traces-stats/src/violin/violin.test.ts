@@ -45,6 +45,24 @@ function calcAll(data: unknown[], layout: Record<string, unknown> = {}) {
 const A = [2, 3, 3.5, 4, 4.2, 5, 5.5, 6, 7, 9];
 const B = [8, 9, 9.5, 10, 11, 11.5, 12, 14, 15, 18, 19, 20];
 
+describe('violin span on a category axis', () => {
+  it('reads numbers as category indices and names as their category', () => {
+    const trace = { type: 'violin', x: ['a', 'b', 'b', 'c'], orientation: 'h' };
+    const x = axis('x', 'category', ['a', 'b', 'c'], [-0.5, 2.5]);
+    const spanOf = (span: unknown[]) => {
+      const { fullData, fullLayout } = supplyDefaults(
+        { data: [{ ...trace, span }], layout: {} },
+        registry.core,
+      );
+      const ctx = { fullLayout, index: 0, xaxis: x, yaxis: axis('y', 'category', ['trace 0']) };
+      const calc = violin.calc!(fullData[0]!, ctx) as ViolinCalc;
+      return [calc.span0[0], calc.span1[0]];
+    };
+    expect(spanOf([0, 2])).toEqual([0, 2]);
+    expect(spanOf(['a', 'b'])).toEqual([0, 1]);
+  });
+});
+
 describe('violin defaults', () => {
   it('defaults scalegroup to the name, spanmode from span, and hides box and meanline', () => {
     const { traces, fullLayout } = calcAll([

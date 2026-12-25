@@ -11,6 +11,7 @@ import { provideTableView } from './iife/table.ts';
 import { loadSankeyView, provideSankeyView } from './iife/sankey.ts';
 import { provideColorbarView } from './iife/colorbar.ts';
 import { provideFamily } from './iife/family-loader.ts';
+import { provideFeature } from './iife/feature-loader.ts';
 import { provideLegendView } from './iife/legend.ts';
 import { provideSelectionView, provideShareMenu } from '@mk7s/holochart-components';
 import { provideA11yFeatures, provideRasterExport } from '@mk7s/holochart-runtime';
@@ -39,6 +40,7 @@ export const __iife: IIFEHost = {
   provideTableView,
   loadSankeyView,
   provideFamily,
+  provideFeature,
   provideSankeyView,
   provideRasterExport,
   provideSelectionView,

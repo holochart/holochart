@@ -1,5 +1,30 @@
 # @mk7s/holochart-render
 
+## 0.1.0-alpha.2
+
+### Minor Changes
+
+- e33d9b7: Zooming far into long data, such as one second out of a year, draws points, lines, areas, error bars, bars and candles where they belong. They were up to half a second off, because their positions were too far from the origin they are stored against; the origin now follows the view.
+
+  BREAKING: the experimental `LinePrimitive.splice(x, y, retain)` is now `spliceLine(line, x, y, retain)` from `@mk7s/holochart-render/line-splice`, so charts download it with their streaming code instead of up front.
+
+- 933fad8: Draw plain Latin labels with a small built-in font (11 kB), so a chart no longer downloads the full regular face (52 kB compressed for the script-tag build) before its first label. Bold, italic and text with other characters load their font on demand: a chart on screen draws first and redraws when the font arrives, so `chart.ready` no longer waits for those faces. Image export still does.
+
+  The built-in font needs no `blob:` or `data:` source in `font-src` or `connect-src` of a Content Security Policy any more, and the script-tag build fetches each font file once.
+
+  A label whose font cannot be loaded no longer keeps the other labels of its trace from being drawn.
+
+### Patch Changes
+
+- 60c0e3c: Translucent meshes no longer lose triangles when all their depths are almost equal.
+- 5d7a011: Fix three drawing errors: a 3D chart could show its old data for one frame after an update that followed a hover, point density disappeared after a lost WebGL context was restored, and `marker.angleref: 'previous'` hid globe markers whose previous point was on the far side.
+- cbabab6: `candlestick` and `ohlc` draw on a multicategory x axis (`x: [groups, items]`), and an empty entry in
+  a `marker.symbol` array draws a circle. Both used to stop the chart from drawing.
+  Hover labels and events of `scatter`, `bar`, `candlestick` and `ohlc` give a multicategory position as
+  its group and item, where they had a whole row or nothing.
+- db99c5c: A line that received several `extendTraces` updates while its chart was scrolled out of view is drawn whole when the chart returns. Only the last update reached the GPU before.
+- 2687c2e: Appending to large candlestick and OHLC charts builds and uploads only the new bars. The wicks and price lines were rebuilt on every `extendTraces` before, which took most of the time at 100,000 bars. The new `appendPolylines` from `@mk7s/holochart-render/line-append` does the same for any `LinePrimitive` made of separate polylines.
+
 ## 0.1.0-alpha.1
 
 ### Minor Changes

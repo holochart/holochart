@@ -18,6 +18,7 @@ import type { gridA11y, lazyA11y, provideTraceKeyboard } from './trace-keyboard.
 import type { provideTableView } from './table.ts';
 import type { loadSankeyView, provideSankeyView } from './sankey.ts';
 import type { provideFamily } from './family-loader.ts';
+import type { provideFeature } from './feature-loader.ts';
 import type { provideColorbarView } from './colorbar.ts';
 import type { provideLegendView } from './legend.ts';
 
@@ -63,6 +64,8 @@ export interface IIFEHost {
   readonly loadSankeyView: typeof loadSankeyView;
   /** A family script that installed itself (`iife/family-pack.ts`). */
   readonly provideFamily: typeof provideFamily;
+  /** A feature companion's module, from a host that inlines it (`iife/feature-loader.ts`). */
+  readonly provideFeature: typeof provideFeature;
   loadPresentation(): Promise<PresentationModules>;
   providePresentation(module: PresentationModules): void;
   readonly provideRasterExport: typeof provideRasterExport;

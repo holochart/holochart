@@ -1,5 +1,17 @@
 # @mk7s/holochart-express
 
+## 0.1.0-alpha.2
+
+### Patch Changes
+
+- Updated dependencies [933fad8]
+- Updated dependencies [7d7cf21]
+- Updated dependencies [a63f603]
+- Updated dependencies [5e6c4fb]
+- Updated dependencies [e8ce81a]
+  - @mk7s/holochart-runtime@0.1.0-alpha.2
+  - @mk7s/holochart-core@0.1.0-alpha.2
+
 ## 0.1.0-alpha.1
 
 ### Patch Changes

@@ -1,9 +1,8 @@
 /**
- * Where a polar trace's points are drawn (plan E11.4): geometric px of each point on its subplot,
+ * Where the points of a polar or ternary trace are drawn (plan E11.4): geometric px of each point on its subplot,
  * for the current view, cached per calc and subplot version (views, hover and the fill share it).
  */
-import type { PolarCalc } from './cross-trace.ts';
-import type { PolarSubplot } from './subplot.ts';
+import type { PlanarCalc, PlanarSubplot } from './planar.ts';
 
 /** Geometric px (center at the origin, y up) of each point; NaN where it can't be placed. */
 export interface PolarPositions {
@@ -13,29 +12,23 @@ export interface PolarPositions {
   readonly inside: Uint8Array;
 }
 
-const MEMO = new WeakMap<
-  PolarCalc,
-  { subplot: PolarSubplot; version: number; positions: PolarPositions }
->();
+const MEMO = new WeakMap<object, { subplot: object; version: number; positions: PolarPositions }>();
 
 /** The positions of `calc`'s points on `subplot` (cached until the subplot's view changes). */
-export function polarPositions(calc: PolarCalc, subplot: PolarSubplot): PolarPositions {
+export function polarPositions<K extends { readonly length: number }>(
+  calc: Pick<PlanarCalc<K>, 'coords'>,
+  subplot: PlanarSubplot<K>,
+): PolarPositions {
   const hit = MEMO.get(calc);
   if (hit && hit.subplot === subplot && hit.version === subplot.version) return hit.positions;
-  const { r, theta, length } = calc.coords;
+  const { length } = calc.coords;
   const x = new Float64Array(length);
   const y = new Float64Array(length);
+  subplot.place(calc.coords, x, y);
   const inside = new Uint8Array(length);
   for (let i = 0; i < length; i++) {
-    const rp = subplot.r2px(r[i]!);
-    const g = subplot.c2g(theta[i]!);
-    if (!Number.isFinite(rp) || !Number.isFinite(g)) {
-      x[i] = y[i] = NaN;
-      continue;
-    }
-    x[i] = rp * Math.cos(g);
-    y[i] = rp * Math.sin(g);
-    inside[i] = subplot.inside(x[i]!, y[i]!) ? 1 : 0;
+    if (!Number.isFinite(x[i]!) || !Number.isFinite(y[i]!)) x[i] = y[i] = NaN;
+    else inside[i] = subplot.inside(x[i]!, y[i]!) ? 1 : 0;
   }
   const positions = { x, y, inside };
   MEMO.set(calc, { subplot, version: subplot.version, positions });

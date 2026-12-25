@@ -384,14 +384,9 @@ whose baseline may only shrink) and the per-trace modules. SPLIT-2 made `holocha
 core script with the basic traces (538.5 kB gzipped, from 708.6 kB): it loads the statistics,
 scientific, hierarchy and financial families and Express on demand, `Holochart.preload()` starts
 them early, and `holochart-all.iife.min.js` has everything in one file. Network graphs, `graph3d` and
-tile maps are on-demand scripts too, with MapLibre in `dist/maplibre/`.
-
-### SPLIT-2 — The rest of the small default script
-
-**P1 · M · agent** · Was: PL-B1, V2-G4
-
-A line chart loads one script of 73% of the original bytes, with no font request; **done when** it is
-at most 70% (SPLIT-6 and SPLIT-7 should cover part of the gap).
+tile maps are on-demand scripts too, with MapLibre in `dist/maplibre/`, and so are the menus, sliders
+and range controls, marker density and animation: a line chart loads one script of 69% of the
+original bytes (Brotli).
 
 ### SPLIT-5 — Automatic loading
 
@@ -549,17 +544,11 @@ on parallel plots, `tickformatstops` and `labelalias` on colorbars.
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-24): 605 of 1,144 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-25): 611 of 1,144 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
-- Marks missing: `box` and `violin` with multicategory values, `waterfall` and `funnel` with
-  multicategory positions (`box-violin-multicategory-on-val-axis`, `waterfall_multicategory`,
-  `funnel_multicategory`), `image` on log axes (`image_axis_type`).
-- `contour` with `contours.type: 'constraint'` fills the wrong region or none
-  (`contour_constraints`, `contour_constraints_edge_cases`), and contours on log axes
-  (`contour_log`).
-- Colorscales in a template's `layout.colorscale` are ignored (`marker_colorscale_template`,
-  `parcats_colorscale_template`).
+- Marks missing: `image` on log axes (`image_axis_type`).
+- Contours on log axes (`contour_log`).
 - An `image` trace doesn't reverse the y axis when a heatmap or scatter shares it
   (`image_with_heatmap`, `zorder-scatter-image`).
 - Lines and fills to values a log axis can't show (`log_lines_fills`).
@@ -568,7 +557,8 @@ and no warning. Compare one with `--mock <id> --compare`. Worst first:
 - Sankey loops are laid out differently (`sankey_circular`, 26% match).
 - `splom` (5%), `indicator` (25%) and `parcoords` (28%) are low throughout: find out why.
 - Automargin for titles and range sliders (`automargin-title-paper-multiline-bottom`,
-  `automargin-rangeslider-and-sidepush`).
+  `automargin-rangeslider-and-sidepush`), and for colorbars, where Plotly keeps more room
+  (`marker_colorscale_template`).
 
 **Done when** each is fixed or listed under "Known deviations" in `plotly-compat.md`.
 
@@ -703,7 +693,7 @@ Anything not listed was found done in the code or is under "Not planned". See al
 | V2-D3, D4, D5                     | SHARE-2, done, CHART-11                    |
 | V2-E1 to E19                      | CHART                                      |
 | V2-F2, F5, F7                     | PERF-5, PROOF-4, INTL                      |
-| V2-G2, G4                         | FRAME, SPLIT-2                             |
+| V2-G2, G4                         | FRAME, done                                |
 | V2-H1, H3, H4                     | REL-4, done, PROOF-5 and PY-2              |
 | V2-I1, I2, I3, I5                 | REL-3, DOCS-2, API-1 and FRAME-1, REL-7    |
 | V3-W1, W2, W3                     | PROOF-2, done, done                        |
