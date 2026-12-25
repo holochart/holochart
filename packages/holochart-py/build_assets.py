@@ -15,6 +15,7 @@ VERSION_FILE = ROOT / "src/holochart/_version.py"
 ADDONS = runpy.run_path(str(ROOT / "src/holochart/_addons.py"))
 # The files an add-on reads next to its script on a web page.
 ADDON_ASSETS = {
+    "finance": ("holochart-finance-view.js", "holochart-finance-stream.js"),
     "geo50": ("holochart-geo-base-50m.json", "holochart-geo-extras-50m.json"),
     "map": (
         "holochart-map-icons.js", "maplibre/maplibre-gl.mjs", "maplibre/maplibre-gl-worker.mjs",
@@ -61,17 +62,26 @@ def _script(path: Path) -> str:
     return "\n".join(line for line in lines if not line.startswith("//# sourceMappingURL="))
 
 
+# Code around an add-on's script. The scientific script reads the statistics one's variable, and
+# the Sankey diagram has a script of its own.
+ADDON_BEFORE = {"sci": "const { HolochartStats } = shared;\n"}
+ADDON_AFTER = {"stats": "shared.HolochartStats = HolochartStats;\n"}
+
+
 def _addon_module(dist: Path, name: str, version: str) -> str:
     """An add-on for `frontend/addons.js`: its script as a function, and its files as text."""
     script = dist / f"holochart-{name}.iife.min.js"
     source = "" if name == ADDONS["GEO_DETAIL"] else _script(script)
+    if name == "hier":
+        source += "\n" + _script(dist / "holochart-sankey.iife.min.js")
+        source += "\nHolochart.__iife.provideSankeyView(HolochartSankey);"
     assets = {
         file: (dist / file).read_text(encoding="utf-8") for file in ADDON_ASSETS.get(name, ())
     }
     return (
         f"// Generated from @mk7s/holochart {version}. See THIRD_PARTY_NOTICES.md.\n"
-        "export default (Holochart, globalThis, fetch) => {\n"
-        f"{source}\n}};\n"
+        "export default (Holochart, globalThis, fetch, shared) => {\n"
+        f"{ADDON_BEFORE.get(name, '')}{source}\n{ADDON_AFTER.get(name, '')}}};\n"
         f"export const assets = {json.dumps(assets, ensure_ascii=False)};\n"
     )
 
@@ -83,7 +93,7 @@ def build_assets(package: Path) -> None:
         scripts = [
             _script(dist / name)
             for name in (
-                "holochart.iife.min.js", "holochart-3d.iife.min.js",
+                "holochart.iife.min.js",
                 "holochart-share.iife.min.js", "holochart-a11y.iife.min.js",
                 "holochart-slides.iife.min.js",
             )
@@ -121,12 +131,6 @@ def build_assets(package: Path) -> None:
 
     # Keep the IIFE's `var Holochart` and the add-on in the same local scope. No eval,
     # script injection, CDN, or window.Holochart collision with other notebook outputs.
-    families = ""
-    # Chart families the core script loads on demand (SPLIT-2); statistics before scientific.
-    for family in ("stats", "sci", "hier", "finance", "express"):
-        entry = dist / f"holochart-{family}.iife.min.js"
-        if entry.is_file():
-            families += "\n" + _script(entry)
     offline_extras = ""
     # Keep available classic companions local to the widget so its features work offline.
     for chunk, hook, global_name in (
@@ -136,7 +140,6 @@ def build_assets(package: Path) -> None:
         ("legend", "provideLegendView", "HolochartLegend"),
         ("keyboard", "provideTraceKeyboard", "HolochartKeyboard"),
         ("table", "provideTableView", "HolochartTable"),
-        ("sankey", "provideSankeyView", "HolochartSankey"),
         ("presentation", "providePresentation", "HolochartPresentation"),
     ):
         entry = dist / f"holochart-{chunk}.iife.min.js"
@@ -154,31 +157,25 @@ def build_assets(package: Path) -> None:
         f"// Generated from @mk7s/holochart {metadata['version']}. See THIRD_PARTY_NOTICES.md.\n"
         "const holochart = (() => {\n"
         + scripts[0]
-        # The add-on uses both `Holochart` and `globalThis.Holochart`. Give it a
-        # scoped global reference without changing the notebook's actual global.
-        + "\n((globalThis) => {\n"
-        + scripts[1]
-        + "\n})(Object.assign(Object.create(globalThis), { Holochart }));\n"
-        + scripts[2]
         + "\n"
-        + scripts[4]
+        + scripts[1]
+        + "\n"
+        + scripts[3]
         + "\nHolochartShare.provideSlideControls(HolochartSlides);\n"
         + "Holochart.__iife.provideShareMenu(HolochartShare.openChartShare);\n"
-        + scripts[3]
+        + scripts[2]
         + "\nHolochart.__iife.provideA11yFeatures(HolochartA11y);\n"
-        # The chart families the core script loads on demand, inlined for offline use. One scope,
-        # since the scientific script reads `HolochartStats`; `installFamily` reads
-        # `globalThis.Holochart`, as the 3D add-on does.
-        + "((globalThis) => {\n"
-        + families
-        + "\n})(Object.assign(Object.create(globalThis), { Holochart }));\n"
         + offline_extras
         + f"\nHolochart.render.configureText({{ defaultFontFaces: {json.dumps(fonts)} }});\n"
         + "return Holochart;\n})();\n"
         + (ROOT / "frontend/theme.js").read_text(encoding="utf-8")
         + "\n"
-        + f"const ADDON_TRACES = {json.dumps(ADDONS['ADDON_TRACES'])};\n"
-        + f"const GEO_DETAIL = {json.dumps(ADDONS['GEO_DETAIL'])};\n"
+        + "".join(
+            f"const {table} = {json.dumps(ADDONS[table])};\n"
+            for table in (
+                "ADDON_TRACES", "ADDON_LAYOUT", "ADDON_NEEDS", "DEPTH_ATTRIBUTES", "GEO_DETAIL",
+            )
+        )
         + (ROOT / "frontend/addons.js").read_text(encoding="utf-8")
         + "\n"
         + (ROOT / "frontend/widget.js").read_text(encoding="utf-8")

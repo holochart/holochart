@@ -5,6 +5,16 @@ The Python bridge is not an npm package, so changesets do not cover it. Its vers
 
 ## Unreleased
 
+- Notebooks, app components and `to_html` pages get the code for statistical, scientific,
+  hierarchical, financial and 3D charts only with a figure that uses it. The script every figure
+  needs went from 3.6 to 2.7 MB. On a page of `to_html` snippets, name the chart types of later
+  snippets in the first one's `trace_types`.
+- Holochart Express isn't in the page's `window.Holochart` anymore. Build figures in Python, with
+  Plotly Express for example.
+- Candlestick and OHLC charts draw in notebooks and offline pages. They were blank, because their
+  code was missing from the bundle.
+- `holochart.report()` works more than once in a session. The second call raised "'module' object
+  is not callable".
 - Geographic maps (`scattergeo`, `choropleth`), network graphs (`graph`, `chord`, `decisiontree`,
   `graph3d`) and tile maps (`scattermap`, `choroplethmap`, `densitymap` and their `mapbox` names)
   draw in notebooks and in the app components. Their code is in the package and goes to the
