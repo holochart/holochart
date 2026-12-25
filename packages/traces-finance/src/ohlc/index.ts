@@ -20,7 +20,7 @@ export const ohlc: PriceModule<typeof ohlcAttributes.children> = {
   schema: ohlcAttributes,
   meta: {
     description:
-      'OHLC bars: the open, high, low and close of each period as a low–high line with an open tick on the left and a close tick on the right, green when the price rose and red when it fell, drawn as batched GPU line segments.',
+      'OHLC bars: the open, high, low and close of each period as a low–high line with an open tick on the left and a close tick on the right, green when the price rose and red when it fell.',
     docsPage: 'ohlc',
     plotlyEquivalent: 'ohlc',
   },

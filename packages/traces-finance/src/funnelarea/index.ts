@@ -73,7 +73,7 @@ export const funnelarea: SyncTraceModule<FunnelareaCalc, typeof funnelareaAttrib
   layoutSchema: funnelareaLayoutAttributes,
   meta: {
     description:
-      'Funnel areas: the stages of a process as stacked trapezoids with areas proportional to their values, placed by `domain`, drawn as one batched GPU polygon fill with batched SDF labels.',
+      'Funnel areas: the stages of a process as stacked trapezoids with areas proportional to their values, placed by `domain`.',
     docsPage: 'funnelarea',
     plotlyEquivalent: 'funnelarea',
   },

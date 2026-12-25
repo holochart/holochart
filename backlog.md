@@ -374,15 +374,6 @@ Copy and `.pptx` export in PowerPoint, Keynote and Word; a signed-in Colab run; 
 chat client; a long share link through Slack, Teams, Gmail and iMessage. Record dates in the docs
 tables that now say "Not verified". Then set the share link limit from the result (64 KiB is a guess).
 
-### PROOF-6 — Plotly compatibility, stated honestly
-
-**P1 · M · agent** · Was: V3-W3, V2-E1, adversarial 7
-
-Of 1,308 Plotly test charts, 98.5% draw, 78.7% draw without diagnostics and 1.5% match Plotly's
-pixels within 2%. Lead with the first two, and find a visual comparison that means something, such as a Plotly-like
-template. Fix the 19 that fail to draw. The 79 with unsupported
-types are in CHART.
-
 ---
 
 ## Epic SPLIT: smaller scripts and imports
@@ -565,6 +556,34 @@ on parallel plots, `tickformatstops` and `labelalias` on colorbars.
 - Graph: hidden groups still affect the layout; large cyclic graphs create 122,000 helper nodes from
   5,000 and take seconds.
 
+### CHART-12 — Charts that draw but don't match Plotly
+
+**P1 · L, split it · agent**
+
+From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
+2026-12-24): 605 of 1,144 match. None of these raise a diagnostic, so users see a wrong chart
+and no warning. Compare one with `--mock <id> --compare`. Worst first:
+
+- Marks missing: `box` and `violin` with multicategory values, `waterfall` and `funnel` with
+  multicategory positions (`box-violin-multicategory-on-val-axis`, `waterfall_multicategory`,
+  `funnel_multicategory`), `image` on log axes (`image_axis_type`).
+- `contour` with `contours.type: 'constraint'` fills the wrong region or none
+  (`contour_constraints`, `contour_constraints_edge_cases`), and contours on log axes
+  (`contour_log`).
+- Colorscales in a template's `layout.colorscale` are ignored (`marker_colorscale_template`,
+  `parcats_colorscale_template`).
+- An `image` trace doesn't reverse the y axis when a heatmap or scatter shares it
+  (`image_with_heatmap`, `zorder-scatter-image`).
+- Lines and fills to values a log axis can't show (`log_lines_fills`).
+- 3D: camera distance, tick density, marker sizes and error bars. Only 12% of `scatter3d` match
+  (`gl3d_scatter3d-colorscale`, `gl3d_errorbars_xy`, `gl3d_marker_symbols`).
+- Sankey loops are laid out differently (`sankey_circular`, 26% match).
+- `splom` (5%), `indicator` (25%) and `parcoords` (28%) are low throughout: find out why.
+- Automargin for titles and range sliders (`automargin-title-paper-multiline-bottom`,
+  `automargin-rangeslider-and-sidepush`).
+
+**Done when** each is fixed or listed under "Known deviations" in `plotly-compat.md`.
+
 ### CHART-11 — Later
 
 **P2 · agent**
@@ -694,12 +713,12 @@ Anything not listed was found done in the code or is under "Not planned". See al
 | V2-B8, V3-C3, V3-D2               | API-1                                      |
 | V2-C1, J1                         | PROOF-3                                    |
 | V2-D3, D4, D5                     | SHARE-2, done, CHART-11                    |
-| V2-E1 to E19                      | CHART, PROOF-6                             |
+| V2-E1 to E19                      | CHART                                      |
 | V2-F2, F5, F7                     | PERF-5, PROOF-4, INTL                      |
 | V2-G2, G4                         | FRAME, SPLIT-2                             |
 | V2-H1, H3, H4                     | REL-4, done, PROOF-5 and PY-2              |
 | V2-I1, I2, I3, I5                 | REL-3, DOCS-2, API-1 and FRAME-1, REL-7    |
-| V3-W1, W2, W3                     | PROOF-2, done, PROOF-6                     |
+| V3-W1, W2, W3                     | PROOF-2, done, done                        |
 | V3-S1, S4, Y1, P1, P3             | PERF-5, PERF-5, PROOF-4, REL-4, PROOF-2    |
 | V3-AG4, AG6, AG7, AG9, AG10, AG11 | AGENT; AG10 done                           |
 | V3-AR4                            | LAND-1                                     |
@@ -709,7 +728,7 @@ Anything not listed was found done in the code or is under "Not planned". See al
 | PL-B, PL-R, PL-P2                 | SPLIT                                      |
 | PL-C1, C2, P1, B5                 | PERF-3, PERF-5                             |
 | BW-08, BW-43 to BW-46             | LAND-1, LAND-2, REL-3                      |
-| PC02, PC03, PC06                  | Done, PROOF-6, REL-3                       |
+| PC02, PC03, PC06                  | Done, done, REL-3                          |
 | PC09, PC14, PC15, PC16            | PROOF-3, PROOF-4, PROOF-2, PERF-1          |
 | PC10, PC11                        | Done                                       |
 | PC13, PC24, PC25                  | CHART-11                                   |

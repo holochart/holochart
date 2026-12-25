@@ -11,6 +11,7 @@ import {
   alignPeriod,
   cleanNumber,
   isArrayLike,
+  isTwoLevel,
   type AxisType,
   type FullTrace,
   type Scale,
@@ -72,20 +73,20 @@ export interface PriceCalc {
   slot: PriceSlot;
 }
 
+/** The price arrays of a bar. */
+export const PRICES = ['open', 'high', 'low', 'close'] as const;
+
 /** The first `n` values of an array (the array itself when it is no longer). */
 function head(values: ArrayLike<unknown>, n: number): ArrayLike<unknown> {
-  if (values.length <= n) return values;
-  if (ArrayBuffer.isView(values)) {
-    return (values as unknown as Float64Array).subarray(0, n) as ArrayLike<unknown>;
-  }
-  return Array.prototype.slice.call(values, 0, n) as unknown[];
+  // Plain and typed arrays both have `slice`; a copy is only needed for uneven columns.
+  return values.length > n ? (values as unknown[]).slice(0, n) : values;
 }
 
 /** Linear coordinates of a data array on an axis (numbers without one). */
 function linear(values: unknown, n: number, scale: Scale | undefined): Float64Array {
   const out = new Float64Array(n).fill(NaN);
   if (!isArrayLike(values)) return out;
-  const data = head(values, n);
+  const data = isTwoLevel(values) ? values.map((row) => head(row, n)) : head(values, n);
   if (scale) return scale.d2lArray(data, out);
   for (let i = 0; i < data.length; i++) out[i] = cleanNumber(data[i]);
   return out;
@@ -118,12 +119,7 @@ export function distinctMinDiff(values: ArrayLike<number>): number {
   if (finite === 0) return NaN;
   let sorted: ArrayLike<number> = values;
   if (!ascending || finite !== values.length) {
-    const copy = new Float64Array(finite);
-    let k = 0;
-    for (let i = 0; i < values.length; i++) {
-      const v = values[i]!;
-      if (Number.isFinite(v)) copy[k++] = v;
-    }
+    const copy = new Float64Array(values).filter((v) => Number.isFinite(v));
     if (!ascending) copy.sort();
     sorted = copy;
   }

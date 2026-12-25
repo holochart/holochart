@@ -157,6 +157,21 @@ describe('price hover', () => {
     distance: 20,
   });
 
+  it('reads a two-row multicategory x, one pair per bar', () => {
+    const multicategories: [string, string][] = [
+      ['G1', 'a'],
+      ['G1', 'b'],
+      ['G2', 'a'],
+      ['G2', 'b'],
+    ];
+    const x = [multicategories.map(([group]) => group), multicategories.map(([, item]) => item)];
+    const s = calcOf({ ...daily(ROWS), x }, { x: { type: 'multicategory', multicategories } });
+    expect(s.trace['_length']).toBe(4);
+    expect(Array.from(s.calc.pos)).toEqual([0, 1, 2, 3]);
+    const points = priceHoverPoints(s.calc, s.trace, query(2, 1.75), hoverCtx(s));
+    expect(points.map((p) => p.x)).toEqual([['G2', 'a']]);
+  });
+
   it("shows Plotly's label: the x value, then open, high, low and close with the direction", () => {
     const s = calcOf({ ...daily(ROWS), name: 'ACME' }, DATE_AXES);
     const [p, ...rest] = priceHoverPoints(s.calc, s.trace, query(T0 + DAY + 1000, 2), hoverCtx(s));
