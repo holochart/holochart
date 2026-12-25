@@ -26,7 +26,10 @@ export {
   dateToMs,
   deepMerge,
   DEFAULT_COLORWAY,
+  DEFAULT_FONT_FAMILY,
+  EASINGS,
   findExtremes,
+  forEachAttr,
   formatNumber,
   formatValue,
   getIn,
@@ -35,10 +38,12 @@ export {
   isTwoLevel,
   isPlainObject,
   isTypedArraySpec,
+  layoutTickLabels,
   LIT_MATERIAL_TYPES,
   localeOf,
   localize,
   mayContainRichText,
+  multicategoryLevels,
   reducedMotion,
   requestRangeslider,
   resolveWithTemplate,
@@ -52,6 +57,7 @@ export {
   stashSplomSubplot,
   suggest,
   tickSpec,
+  toFloat32Array,
   toFloat64Array,
   toNumber,
   uniformFontSize,
@@ -120,4 +126,5 @@ export {
 } from '@mk7s/holochart-traces-basic';
 export { axisGeometry, axisPlacement, axisTicks, buildAxesScene } from '@mk7s/holochart-components';
 
+export { providePagedSelectionEvents } from '@mk7s/holochart-runtime';
 export { createLazyTraceRenderer } from '@mk7s/holochart-runtime/view';

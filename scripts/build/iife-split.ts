@@ -487,6 +487,22 @@ export function iife3DAddonPlugin(options: AddonOptions) {
   };
 }
 
+/**
+ * A companion with code of one package (`folder`) that a figure needs only for one feature: it takes
+ * every other package from the main script, checked like the add-ons.
+ */
+export function iifeCompanionPlugin(name: string, folder: string, options: AddonOptions) {
+  return addonPlugin(
+    {
+      label: `${name} companion`,
+      name: `iife-${name}`,
+      bundles: `@mk7s/holochart-${folder}`,
+      owns: (id) => relative(id).replaceAll('\\', '/').startsWith(`packages/${folder}/src/`),
+    },
+    options,
+  );
+}
+
 /** The classic presentation renderer uses the same renderer, context and Three.js as the main script. */
 export function iifePresentationPlugin(options: AddonOptions) {
   return addonPlugin(

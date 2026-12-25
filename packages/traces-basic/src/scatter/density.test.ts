@@ -10,7 +10,7 @@ import {
 import { FloatType, HalfFloatType, UnsignedByteType } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { calcScatter, type ScatterCalc } from './calc.ts';
-import { DENSITY_PAGE_THRESHOLD } from './density-loader.ts';
+import { DENSITY_PAGE_THRESHOLD } from './density-limits.ts';
 import {
   DensityPrimitive,
   densityEncoding,
