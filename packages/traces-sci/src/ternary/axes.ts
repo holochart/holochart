@@ -195,10 +195,11 @@ export function titleRoom(fullLayout: FullLayout, id: string): MarginPush {
   ];
   // Titles are measured only when they are drawn: half a width here is by the longest line's length.
   const lines = (text: string): string[] => text.split(/<br ?\/?>/i);
+  // Characters outside tags.
+  const length = (line: string): number =>
+    line.split(/<[^>]*>/).reduce((sum, part) => sum + part.length, 0);
   const half = ({ text, size }: typeof b): number =>
-    text === ''
-      ? 0
-      : base + Math.max(...lines(text).map((l) => l.replace(/<[^>]*>/g, '').length)) * size * 0.28;
+    text === '' ? 0 : base + Math.max(...lines(text).map(length)) * size * 0.28;
   const height = ({ text, size }: typeof b): number =>
     text === '' ? 0 : size * (1.3 * lines(text).length - 0.3);
   const below = Math.max(height(b), height(c));
