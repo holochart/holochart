@@ -885,6 +885,8 @@ here.
   [Default look](/getting-started/from-plotly#default-look).
 - Default colorscales come from the template too: a figure that relied on Plotly's default
   `RdBu` or Viridis gets the template's scale unless it sets `colorscale`.
+- Margins shrink to leave a plot area of at least 64 px, also those the figure sets. Plotly keeps the
+  figure's own margins, however little room they leave, and limits only automatic ones.
 
 ### Layout and interaction
 
@@ -945,7 +947,7 @@ The main deviations of each trace type, with a link to its full migration notes.
 - **`histogram2d`**: A click point's `pointNumber` is a flat cell index, not `[row, col]`. Notes: [histogram2d](/charts/statistical/histogram2d#plotly-migration-notes).
 - **`box`, `violin`**: No `xperiod` / `yperiod`. Violin scale groups are shared within a subplot, not across the figure, and the outline is not spline-smoothed. Notes: [box](/charts/statistical/box#plotly-migration-notes), [violin](/charts/statistical/violin#plotly-migration-notes).
 - **`splom`**: Default hover labels read `label: value` for both dimensions; Plotly shows `(x, y)`. Notes: [splom](/charts/statistical/splom#plotly-migration-notes).
-- **`parcoords`**: Unselected lines are drawn in the same pass as selected ones. Lines are 1 px wide. No `line.coloraxis`. Notes: [parcoords](/charts/statistical/parallel-coordinates#plotly-migration-notes).
+- **`parcoords`**: Unselected lines are drawn in the same pass as selected ones. Lines are 1 px wide; Plotly's are one device pixel, so they look fainter on high-density screens and in exports. Notes: [parcoords](/charts/statistical/parallel-coordinates#plotly-migration-notes).
 - **`parcats`**: A trace-level `hovertemplate` also applies to paths. Clicking a category band emits no `click`. Notes: [parcats](/charts/statistical/parallel-categories#plotly-migration-notes).
 - **`heatmap`, `image`**: `zsmooth: 'fast'` is bilinear filtering on the GPU. Heatmap grids over 4096 × 4096 cells are not drawn. Notes: [heatmap](/charts/scientific/heatmap#plotly-migration-notes), [image](/charts/scientific/image#plotly-migration-notes).
 - **`contour`, `histogram2dcontour`**: A value exactly on a level counts as above it (Plotly: below). Contour smoothing runs in grid space, so smoothed lines differ slightly. Notes: [contour](/charts/scientific/contour#plotly-migration-notes), [histogram2dcontour](/charts/statistical/histogram2d-contour#plotly-migration-notes).
