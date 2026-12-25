@@ -11,7 +11,7 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 
 - **93.9%** draw with every trace type they use. The other 80 also draw, without the traces of a
   type Holochart doesn't have.
-- **81.4%** draw with nothing in the figure reported as unknown or invalid.
+- **82.8%** draw with nothing in the figure reported as unknown or invalid.
 - **52.9%** of the 1,144 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
@@ -707,14 +707,13 @@ The December 24, 2026 run in headless Chromium on Linux produced these results.
 
 - Reached the first frame without a render or uncaught browser error: **1308/1308 (100.0%)**.
 - Reached the first frame with every trace type registered: **1228/1308 (93.9%)**.
-- Reached the first frame without validation diagnostics: **1065/1308 (81.4%)**.
-- Reached the first frame with diagnostics and all trace types registered: 163.
+- Reached the first frame without validation diagnostics: **1083/1308 (82.8%)**.
+- Reached the first frame with diagnostics and all trace types registered: 145.
 - Reached the first frame with an unsupported trace type: 80.
 - Render or uncaught browser error: 0.
 
 | Dropped attribute             | Mocks |
 | ----------------------------- | ----: |
-| `data[].contour`              |    18 |
 | `layout.ternary`              |    18 |
 | `layout.smith`                |    10 |
 | `layout.annotations[].tag`    |     9 |
@@ -734,6 +733,7 @@ The December 24, 2026 run in headless Chromium on Linux produced these results.
 | `data[].zmid`                 |     3 |
 | `layout.scattermode`          |     3 |
 | `data[].autobinx`             |     2 |
+| `data[].autobiny`             |     2 |
 
 <!-- plotly-corpus-results:end -->
 
