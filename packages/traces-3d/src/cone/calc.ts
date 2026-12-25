@@ -161,6 +161,7 @@ export function calcCone(trace: FullTrace, ctx: CalcContext): ConeCalc {
     vectorScale,
     coneScale: cs,
     offset: CONE_OFFSET[anchor] ?? 0.25,
+    sceneDataExtremes: { x: extents[0], y: extents[1], z: extents[2] },
     sceneExtremes: { x: padded(extents[0]), y: padded(extents[1]), z: padded(extents[2]) },
   };
 }

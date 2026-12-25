@@ -119,7 +119,7 @@ export function run(el: HTMLElement): ExampleHandle {
       ]),
       marker: {
         color,
-        size: 9,
+        size: 6,
         symbol: half === 'first' ? 'circle' : 'diamond',
         line: { color: LOOK.bg, width: 1 },
       },

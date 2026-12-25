@@ -90,6 +90,7 @@ export type {
   Scatter3dTraceProjectionX,
   Scatter3dTraceProjectionY,
   Scatter3dTraceProjectionZ,
+  Scatter3dTraceTextfont,
   SceneAxis,
   SceneCalc,
   SceneCamera,

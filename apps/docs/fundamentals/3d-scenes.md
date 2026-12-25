@@ -67,7 +67,8 @@ instead of moving the camera.
 
 - `'cube'`: a cube, whatever the ranges.
 - `'data'`: each axis as long as its data span, compared with the other axes of the same type (a
-  log axis is not compared with a linear one).
+  log axis is not compared with a linear one). The span is that of the points and annotations;
+  error bars and the size of cones widen the axes but not the proportions.
 - `'manual'`: `scene.aspectratio` (`{ x, y, z }`). Setting `aspectratio` implies `manual`.
 - `'auto'` (default): `data`, unless one axis would be more than 4 times longer than another; then
   `cube`.
@@ -94,8 +95,10 @@ attributes (`tickmode`, `nticks`, `dtick`, `tickvals`, `ticktext`, `tickformat`,
 | `showaxeslabels`                                           | `true`                       | Draw the axis title.                                      |
 | `showspikes`, `spikesides`, `spikecolor`, `spikethickness` | on, 2 px                     | Hover spikes to the walls (see [spikes](#spikes)).        |
 
-Autorange pads the data by 1/32 of its span on each side (Plotly's 3D rule). Ticks come about one
-per 40 px of the axis on screen, between 4 and 9, unless `nticks` or `dtick` say otherwise.
+Autorange pads the data by 1/32 of its span on each side (Plotly's 3D rule). There are 4 to
+9 ticks, unless `nticks` or `dtick` say otherwise: about one per 20 px of the axis on screen. As in
+Plotly that length is multiplied by the span of the data, so an axis over a span below 1 gets
+fewer ticks.
 
 <Example id="scatter3d/axis-types" />
 
@@ -123,8 +126,9 @@ a light grid and `#444` labels.
 
 <Example id="scene/plotly-look" />
 
-Grid, axis, zero and tick lines are 1 device px wide for now; `gridwidth`, `linewidth`,
-`zerolinewidth` and `tickwidth` apply once 3D lines move to the 3D line primitive.
+Grid, axis, zero and tick lines are drawn at half of `gridwidth`, `linewidth`, `zerolinewidth` and
+`tickwidth`, as in Plotly, and at most 1 device px wide: a line that should be thinner is drawn
+fainter.
 
 ## Several scenes
 
@@ -305,7 +309,8 @@ const layout = {
 ## Annotations
 
 `scene.annotations` (Plotly's 3D annotations) are labels anchored at a point of the scene:
-`x`, `y`, `z` in the data of the scene's axes. `ax` and `ay` offset the text from the point, in
+`x`, `y`, `z` in the data of the scene's axes (on a log axis the base-10 exponent, like its
+`range`). Autorange makes room for the point. `ax` and `ay` offset the text from the point, in
 px (default −10 and −30), and every styling attribute of
 [2D annotations](/reference/layout#annotations) applies: `text` (rich text), `font`, `textangle`,
 `bgcolor`, `bordercolor`, `borderwidth`, `borderpad`, `width`, `height`, `align`, `valign`,
@@ -339,6 +344,7 @@ Scenes follow plotly.js `gl3d` (attributes, defaults, aspect rules, relayout pay
 buttons). Differences:
 
 - Tick labels and titles are upright billboards; Plotly draws them along the axis in 3D.
+- Grid, axis and zero lines are never wider than 1 device px.
 - Double-click resets the camera (Plotly has no 3D double-click).
 - `scene.uirevision` is accepted; `layout.uirevision` governs camera persistence.
 - Holochart doesn't write the computed `aspectratio` and `aspectmode` back into your input layout

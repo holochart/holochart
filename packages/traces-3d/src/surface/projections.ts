@@ -141,7 +141,7 @@ export class ProjectionLines implements Primitive<never> {
         y: coord(1, spec.lines.y),
         z: coord(2, spec.lines.z),
         color: spec.color,
-        width: spec.width,
+        width: spec.width / 2,
         opacity: spec.opacity,
         cap: 'round',
         join: 'round',

@@ -6,8 +6,8 @@
  *   mesh, in the scene's viewport.
  * - **Lines**: grid and zero lines on the walls, axis lines (`showline`, `mirror`) and tick marks
  *   (`ticks`) on the label edges, one `LineSegments` in the scene's viewport. WebGL lines are one
- *   device px wide: `gridwidth`, `linewidth`, `tickwidth` and `zerolinewidth` wait for the 3D line
- *   primitive (M6 wave 1).
+ *   device px wide; Plotly's are half of `gridwidth`, `linewidth`, `tickwidth` or `zerolinewidth`
+ *   CSS px, so a line that should be thinner than a device px is drawn fainter ({@link coverage}).
  * - **Labels**: tick labels and axis titles, billboards in the overlay (upright, px-sized, over the
  *   scene), pushed off their edge along its outward normal and culled where they overlap
  *   (`labels.ts`).
@@ -70,10 +70,11 @@ class Buffers {
   readonly col: number[] = [];
   #c: RGBAColor = [0, 0, 0, 0];
   readonly #tmp = new Color();
-  color(css: unknown): this {
+  /** `opacity` multiplies the color's own alpha. */
+  color(css: unknown, opacity = 1): this {
     const c = typeof css === 'string' ? toRGBA(css) : null;
     const t = this.#tmp.setRGB(c?.[0] ?? 0, c?.[1] ?? 0, c?.[2] ?? 0, SRGBColorSpace);
-    this.#c = [t.r, t.g, t.b, c?.[3] ?? 0];
+    this.#c = [t.r, t.g, t.b, (c?.[3] ?? 0) * opacity];
     return this;
   }
   vertex(p: Vec3): void {
@@ -128,6 +129,47 @@ function textFont(f: Container): TextFont {
 interface Candidate {
   readonly label: TextLabel;
   readonly box: LabelBox;
+}
+
+/**
+ * How much of a one device px line a Plotly scene line of `width` covers: half of `width` in CSS px,
+ * at most the whole line.
+ */
+export function coverage(width: unknown, pixelRatio: number): number {
+  return Math.min(1, Math.max(0, num(width, 1)) * 0.5 * pixelRatio);
+}
+
+/**
+ * The length of axis `d` on screen for its tick count, as gl-axes3d measures it: at both ends of
+ * the box edges along the axis, except the nearest edge, the px that one box length covers, and the
+ * smallest of these (the far, foreshortened end). `NaN` when every end is behind the camera.
+ */
+export function axisScreenLength(
+  scene: Pick<Scene3D, 'project'>,
+  half: Vec3,
+  closest: number,
+  d: number,
+): number {
+  const bit = 1 << d;
+  let length = Infinity;
+  for (let i = 0; i < 8; i++) {
+    if ((i | bit) === (closest | bit)) continue;
+    const at = (shift: number): Vec3 => {
+      const p: Vec3 = [
+        i & 1 ? half[0] : -half[0],
+        i & 2 ? half[1] : -half[1],
+        i & 4 ? half[2] : -half[2],
+      ];
+      p[d]! += shift * 2 * half[d]!;
+      return p;
+    };
+    const a = scene.project(...at(-1));
+    const b = scene.project(...at(1));
+    // A depth past the far plane is a point behind the eye.
+    if (a.depth > 1 || b.depth > 1) continue;
+    length = Math.min(length, Math.hypot(b.x - a.x, b.y - a.y) / 2);
+  }
+  return length === Infinity ? NaN : length;
 }
 
 /** The axes of one scene (see the module comment). */
@@ -200,7 +242,8 @@ export class SceneAxes {
     const pts: CornerPoint[] = screen.map((p) => ({ x: p.x, y: -p.y }));
     const cam = scene.camera;
     const toward = scene.projection === 'orthographic' ? sub(cam.eye, cam.center) : cam.eye;
-    const frame = boxFrame(pts, closestCorner(toward));
+    const closest = closestCorner(toward);
+    const frame = boxFrame(pts, closest);
     const center = scene.project(0, 0, 0);
     const px = unitsPerPx(cam, scene.projection, scene.viewport.rect.height, scene.orthoZoom);
 
@@ -209,6 +252,7 @@ export class SceneAxes {
     const titles: Candidate[] = [];
     const ticks: Candidate[] = [];
     const overlayHeight = ctx.overlay.size.height;
+    const ratio = ctx.overlay.size.pixelRatio;
 
     for (let d = 0; d < 3; d++) {
       const axis = layout.axes[d]!;
@@ -236,11 +280,11 @@ export class SceneAxes {
       const e0 = corner(edge);
       const s0 = screen[edge]!;
       const s1 = screen[edge | (1 << d)]!;
-      const lengthPx = Math.hypot(s1.x - s0.x, s1.y - s0.y);
+      const lengthPx = axisScreenLength(scene, h, closest, d);
       const t = scene.transform;
       const scaleD = d === 0 ? t.scaleX : d === 1 ? t.scaleY : t.scaleZ;
       const offsetD = d === 0 ? t.offsetX : d === 1 ? t.offsetY : t.offsetZ;
-      const all = sceneTicks(axis.scale, ax, lengthPx);
+      const all = sceneTicks(axis.scale, ax, lengthPx, axis.span);
       const inside = (w: number): boolean => Math.abs(w) <= h[d]! * (1 + 1e-9);
       const tickWorld = all
         .map((tk) => ({ tk, w: tk.l * scaleD + offsetD }))
@@ -260,13 +304,13 @@ export class SceneAxes {
         }
       };
       if (ax['showgrid'] !== false) {
-        lines.color(ax['gridcolor']);
+        lines.color(ax['gridcolor'], coverage(ax['gridwidth'], ratio));
         for (const { w } of tickWorld) onWalls(w);
       }
       if (ax['zeroline'] === true && ax['type'] !== 'log') {
         const w0 = offsetD;
         if (inside(w0)) {
-          lines.color(ax['zerolinecolor']);
+          lines.color(ax['zerolinecolor'], coverage(ax['zerolinewidth'], ratio));
           onWalls(w0);
         }
       }
@@ -276,14 +320,14 @@ export class SceneAxes {
       const edgesOf = (withMirror: boolean): number[] =>
         withMirror ? [edge, edge ^ (7 ^ (1 << d))] : [edge];
       if (ax['showline'] === true) {
-        lines.color(ax['linecolor']);
+        lines.color(ax['linecolor'], coverage(ax['linewidth'], ratio));
         for (const ed of edgesOf(mirror !== false && mirror !== undefined)) {
           lines.segment(corner(ed), corner(ed | (1 << d)));
         }
       }
       const tickMode = ax['ticks'];
       if (tickMode === 'outside' || tickMode === 'inside') {
-        lines.color(ax['tickcolor']);
+        lines.color(ax['tickcolor'], coverage(ax['tickwidth'], ratio));
         const len = num(ax['ticklen'], 5) * px * (tickMode === 'inside' ? -1 : 1);
         for (const ed of edgesOf(mirror === 'ticks' || mirror === 'allticks')) {
           const dir: Vec3 = [0, 0, 0];

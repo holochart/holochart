@@ -42,14 +42,18 @@ function coerceCoordinates(ctx: TraceDefaultsContext): number {
 function coerceMarker(traceIn: Container, ctx: TraceDefaultsContext): void {
   const markerIn = objectAt(traceIn, 'marker');
   const bubble = isArrayLike(markerIn?.['size']);
-  // Plotly: a line color given as one color is the markers' default color too.
+  // Plotly: the line's color, or its colors per point, are the markers' default too.
   const lineColorIn = objectAt(traceIn, 'line')?.['color'];
   const lineColor =
     typeof lineColorIn === 'string' && toRGBA(lineColorIn) ? lineColorIn : undefined;
   ctx.coerce('marker.symbol');
   ctx.coerce('marker.opacity', bubble ? 0.7 : 1);
   ctx.coerce('marker.size');
-  const color = ctx.coerce('marker.color', lineColor ?? ctx.defaultColor);
+  const colorDefault =
+    isArrayLike(lineColorIn) && typeof lineColorIn[0] === 'string' && toRGBA(lineColorIn[0])
+      ? lineColorIn
+      : (lineColor ?? ctx.defaultColor);
+  const color = ctx.coerce('marker.color', colorDefault);
   if (hasColorscale(markerIn)) {
     supplyColorscaleDefaults(markerIn, ctx.coerce, 'marker.', { inTrace: true, showscale: true });
   }
@@ -107,6 +111,7 @@ function coerceText(ctx: TraceDefaultsContext): void {
   ctx.coerce('textfont.color', font['color']);
   ctx.coerce('textfont.weight', font['weight']);
   ctx.coerce('textfont.style', font['style']);
+  ctx.coerce('textfont.variant', font['variant']);
 }
 
 /**
