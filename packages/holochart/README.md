@@ -57,7 +57,8 @@ The Plotly-style functional API is exported too: `newPlot`, `react`, `restyle`, 
   until the plugin API is stable), `fonts` and `symbols`.
 
 For a smaller bundle, import `@mk7s/holochart/core` and one entry per chart type
-(`import '@mk7s/holochart/scatter'`):
+(`import '@mk7s/holochart/scatter'`), or import `@mk7s/holochart/auto`, which loads the types a figure
+uses:
 [choosing an import](https://mk7s.dev/holochart/getting-started/choosing-an-import). To choose
 components and themes too, depend on `@mk7s/holochart-runtime` and register only the packages you use
 ([partial bundles](https://mk7s.dev/holochart/getting-started/installation#smaller-bundles-with-partial-packages)).

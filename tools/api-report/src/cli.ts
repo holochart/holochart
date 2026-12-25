@@ -174,6 +174,7 @@ const SUBPATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     diagnostics: 'dist/diagnostics.d.ts',
   },
   '@mk7s/holochart': {
+    auto: 'dist/auto.d.ts',
     core: 'dist/core.d.ts',
     decisiontree: 'dist/decisiontree.d.ts',
     distributions: 'dist/distributions.d.ts',

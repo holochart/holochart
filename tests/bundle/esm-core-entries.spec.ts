@@ -35,7 +35,7 @@ const traceModule = (type: string): RegExp =>
 test('ESM: `/core` and `/scatter` draw a scatter, with no other trace type', async ({ page }) => {
   const scatter = typeEntry('scatter');
   expect(existsSync(CORE_ENTRY) && existsSync(scatter), 'build @mk7s/holochart first').toBe(true);
-  const output = await bundleAppChunks([scatter], { entry: CORE_ENTRY });
+  const output = await bundleAppChunks([scatter], { entry: CORE_ENTRY, names: ['createChart'] });
   const code = codeOf(output);
   expect(code).toMatch(traceModule('scatter'));
   for (const other of [
