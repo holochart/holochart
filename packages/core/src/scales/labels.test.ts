@@ -66,6 +66,19 @@ describe('layoutTickLabels', () => {
     expect(r.visible).toEqual([true, false, true, false]);
   });
 
+  it('keeps y-axis labels 1.2 font sizes apart, as Plotly spaces categories', () => {
+    const at = (fontSize: number, step: number) =>
+      layoutTickLabels({
+        ...base,
+        fontSize,
+        axisLetter: 'y',
+        positions: positions(4, step),
+        texts: ['a', 'b', 'c', 'd'],
+      }).visible;
+    expect(at(12, 14)).toEqual([true, true, true, true]);
+    expect(at(12, 13)).toEqual([true, false, true, false]);
+  });
+
   it('honors a fixed tickangle', () => {
     const texts = ['long label one', 'long label two'];
     const r = layoutTickLabels({ ...base, tickangle: 45, positions: [0, 200], texts });
@@ -136,7 +149,10 @@ describe('layoutTickLabels', () => {
           });
           const shown = r.visible.flatMap((v, i) => (v ? [i * step] : []));
           const w = Math.max(...labels.flat().map(measure));
-          const h = Math.max(...labels.map((lines) => lines.length)) * base.fontSize * LINE_SPACING;
+          // Stacked labels (y axes) may use the leading above the first line.
+          const lines = Math.max(...labels.map((l) => l.length));
+          const leading = axisLetter === 'y' ? LINE_SPACING - 1 : 0;
+          const h = base.fontSize * (lines * LINE_SPACING - leading);
           const need = requiredLabelSpacing(w, h, r.angle, axisLetter);
           for (let k = 1; k < shown.length; k++) {
             expect((shown[k] as number) - (shown[k - 1] as number)).toBeGreaterThanOrEqual(

@@ -2282,6 +2282,12 @@ export interface ParcatsTraceLine {
    */
   colorbar?: Colorbar;
   /**
+   * Share a colorscale and domain with other traces through `layout.coloraxis` (`'coloraxis'`, `'coloraxis2'`, …). Overrides the colorscale attributes of `line`.
+   *
+   * @defaultValue `"coloraxis"`
+   */
+  coloraxis?: 'coloraxis' | `coloraxis${number}`;
+  /**
    * Path shape between dimensions: straight or a horizontal S-curve.
    *
    * @defaultValue `"linear"`
@@ -2516,6 +2522,12 @@ export interface ParcoordsTraceLine {
    * The colorbar of this colorscale.
    */
   colorbar?: Colorbar;
+  /**
+   * Share a colorscale and domain with other traces through `layout.coloraxis` (`'coloraxis'`, `'coloraxis2'`, …). Overrides the colorscale attributes of `line`.
+   *
+   * @defaultValue `"coloraxis"`
+   */
+  coloraxis?: 'coloraxis' | `coloraxis${number}`;
 }
 
 /**
@@ -2832,9 +2844,9 @@ export interface SplomTraceDimensionAxis {
    */
   type?: 'linear' | 'log' | 'date' | 'category' | 'symlog' | 'sqrt' | 'logit' | (string & {});
   /**
-   * Link the dimension's x and y axes (`matches`), so zooming one zooms the other.
+   * Link the dimension's x and y axes (`matches`): they share one range, and zooming one zooms the other.
    *
-   * @defaultValue `false`
+   * @defaultValue `true`
    */
   matches?: boolean;
 }

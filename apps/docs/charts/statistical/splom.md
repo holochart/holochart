@@ -69,7 +69,8 @@ dimension axes:
   - `visible: false` keeps the dimension's row and column but leaves them empty. A dimension
     without `values` is hidden.
   - `axis.type` (`'linear'`, `'log'`, `'date'`, `'category'`) is the default type of its axes.
-    Without it the type is detected from the values. `axis.matches: true` links its x and y axes.
+    Without it the type is detected from the values. `axis.matches` links its x and y axes, so
+    they share one range; it is on by default, and `false` lets each fit its own size.
 - **Axes**: dimension _i_ uses `xaxes[i]` and `yaxes[i]`, by default `x`, `x2`, … and `y`, `y2`, ….
   Style them like any axis (`layout.xaxis2.range`, `layout.yaxis3.type`, …). Your settings win
   over the dimension defaults.
@@ -102,8 +103,9 @@ adds a colorbar. The colored column doesn't have to be one of the dimensions:
 
 ### Dates, categories and log axes
 
-Each dimension's axes take their type from its values, or from `axis.type`. `axis.matches` links a
-dimension's x and y axes, so zooming its column also zooms its row. Hover labels format each value
+Each dimension's axes take their type from its values, or from `axis.type`. A
+dimension's x and y axes are linked, so zooming its column also zooms its row; `axis.matches: false`
+unlinks them. Hover labels format each value
 the way its axis does:
 
 <ExampleLink id="splom/axis-types" />
@@ -141,8 +143,8 @@ density, and a smaller `layout.grid` gap leaves more room for each cell:
   inside it. The selection belongs to the trace, so the same samples are highlighted in every cell,
   and `selectedpoints` sets it the same way. Shift adds to the selection; a double-click clears it.
 - **Zoom and pan** act on the axes of the cell under the pointer: its column's x axis and its row's
-  y axis, so every cell of that column and row follows. With `axis.matches`, the dimension's other
-  axis follows too.
+  y axis, so every cell of that column and row follows. The dimension's other axis
+  follows too, unless `axis.matches` is `false`.
 
 ## Performance notes
 

@@ -346,6 +346,8 @@ describe('indicator layout: numbers', () => {
     expect(bottom.delta.y).toBeGreaterThan(bottom.number.y);
     // The delta's box is stacked right under the number's.
     const nb = measure('450', bottom.number.font, 'center');
+    // Lines are at most as tall as Arial's, also in a font with room for stacked accents.
+    expect(nb.height).toBeLessThanOrEqual(1.117 * bottom.number.font.size + 1e-9);
     const db = measure('▲50', bottom.delta.font, 'center');
     expect(bottom.delta.y - bottom.number.y).toBeCloseTo(db.height);
     expect(bottom.delta.font.size).toBeCloseTo(bottom.number.font.size / 2);

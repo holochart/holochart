@@ -152,7 +152,7 @@ describe('splom defaults: axes and cells', () => {
       {
         dimensions: [
           { label: 'a', values: [1, 10, 100], axis: { type: 'log', matches: true } },
-          { label: 'b', values: ['p', 'q', 'r'] },
+          { label: 'b', values: ['p', 'q', 'r'], axis: { matches: false } },
         ],
         xaxes: ['x', 'x4'],
         yaxes: ['y', 'y4'],
@@ -169,6 +169,14 @@ describe('splom defaults: axes and cells', () => {
     expect(axis(fullLayout, 'xaxis4')['type']).toBe('category');
     expect(axis(fullLayout, 'yaxis4')['title']).toMatchObject({ text: 'mine' });
     expect(fullLayout._subplots.cartesian).toContain('x4y4');
+  });
+
+  it("links a dimension's two axes by default, as Plotly", () => {
+    const { fullLayout } = defaults({ dimensions: dims(2) });
+    expect(fullLayout._axisMatchGroups).toEqual([
+      { x: 1, y: 1 },
+      { x2: 1, y2: 1 },
+    ]);
   });
 
   it('keeps a user grid with cell contents and is a supply-defaults fixed point', () => {

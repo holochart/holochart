@@ -469,6 +469,10 @@ Public `dataToWorld` and `worldToData` (`chart.addObject` already places objects
 coordinates, so ask first who needs the numbers), and `repairFigure` from the main package, next to
 the `@mk7s/holochart/validate` entry.
 
+`validate()` from the main package reports interaction attributes in a template, such as
+`layout.template.layout.hoverlabel`, as unknown until the page has made its first chart: only then
+does `ensureFx` register them. The corpus status of `domain_ref_axis_types` depends on it.
+
 ---
 
 ## Epic FRAME: framework wrappers
@@ -531,7 +535,7 @@ on parallel plots, `tickformatstops` and `labelalias` on colorbars.
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-25): 615 of 1,144 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-25): 641 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
 - `scatter` lines and fills to values a log axis can't show (`log_lines_fills`). Plotly puts such a
@@ -539,7 +543,9 @@ and no warning. Compare one with `--mock <id> --compare`. Worst first:
 - 3D: camera distance, tick density, marker sizes and error bars. Only 12% of `scatter3d` match
   (`gl3d_scatter3d-colorscale`, `gl3d_errorbars_xy`, `gl3d_marker_symbols`).
 - Sankey loops are laid out differently (`sankey_circular`, 26% match).
-- `splom` (5%), `indicator` (25%) and `parcoords` (28%) are low throughout: find out why.
+- Axis titles without a `standoff` sit 10 px from the tick labels. Plotly's sit at a fixed distance
+  from the axis, about 10 px further out on an x axis. Of the charts with such a title 42% match, of
+  the others 59%. **Owner decides:** the change moves the titles of every chart.
 - Automargin for titles and range sliders (`automargin-title-paper-multiline-bottom`,
   `automargin-rangeslider-and-sidepush`), and for colorbars, where Plotly keeps more room
   (`marker_colorscale_template`).

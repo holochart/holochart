@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fixtureRegistry } from '../__fixtures__/modules.ts';
 import { DEFAULT_COLORWAY } from '../layout/schema.ts';
 import { createScale } from '../scales/scale.ts';
+import { attr } from '../schema/attr.ts';
 import { stripInternal } from '../util/objects.ts';
 import { ValidationError } from '../validate/issues.ts';
 import { autoType } from './axes.ts';
@@ -11,6 +12,45 @@ import type { AnyFigure } from './types.ts';
 
 const quiet = { onIssue: () => {} };
 const run = (figure: AnyFigure) => supplyDefaults(figure, fixtureRegistry(), quiet);
+
+describe('supplyDefaults: axis references of shapes and annotations', () => {
+  const refs = (
+    data: unknown[],
+    items: Record<string, unknown>[],
+    key: 'shapes' | 'annotations' = 'shapes',
+  ) => {
+    const registry = fixtureRegistry();
+    const item = attr.object({
+      xref: attr.string({ dflt: 'x' }),
+      yref: attr.string({ dflt: 'y' }),
+    });
+    registry.registerComponent({
+      name: 'items',
+      layoutSchema: { [key]: attr.items(item.children, { itemName: 'item' }) },
+    } as never);
+    const { fullLayout } = supplyDefaults({ data, layout: { [key]: items } }, registry, quiet);
+    return (fullLayout[key] as { xref: string; yref: string }[]).map((s) => [s.xref, s.yref]);
+  };
+
+  it('reads them from the paper in a figure without axes', () => {
+    expect(refs([{ type: 'gauge', value: 1 }], [{}, { xref: 'x2 domain', yref: 'paper' }])).toEqual(
+      [
+        ['paper', 'paper'],
+        ['paper', 'paper'],
+      ],
+    );
+    expect(refs([{ type: 'gauge', value: 1 }], [{}], 'annotations')).toEqual([['paper', 'paper']]);
+  });
+
+  it('moves a reference to a missing axis to the first axis, and keeps the others', () => {
+    const data = [{ y: [1], xaxis: 'x3' }];
+    expect(refs(data, [{}, { xref: 'x3 domain', yref: 'y1' }, { xref: 'paper' }])).toEqual([
+      ['x3', 'y'],
+      ['x3 domain', 'y1'],
+      ['paper', 'y'],
+    ]);
+  });
+});
 
 describe('supplyDefaults: layout', () => {
   it('fills every base layout attribute with canonical defaults', () => {

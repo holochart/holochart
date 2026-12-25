@@ -212,7 +212,7 @@ configureText({
 To use another font everywhere instead, register it under the family names your figures use, or
 set `configureText({ defaultFontURL: '/fonts/Brand.woff' })`: one file for every weight and style
 (bold and italic text then draw with that one face). Characters the font doesn't cover (such as
-Cyrillic or CJK) are drawn with fallback fonts that troika loads from a CDN.
+Cyrillic or CJK) are drawn with fallback fonts that troika loads from a CDN. The symbols ▲ and ▼ of indicators are built in.
 
 See also [Themes & templates](/customization/themes-templates) and
 [Customization](/customization/).

@@ -121,15 +121,13 @@ function tickAxis(
   } as unknown as FullAxis;
 }
 
-/** d3's `tickIncrement`: a 1 / 2 / 5 × 10ⁿ step giving about `count` ticks over `span`. */
+/** d3 v3's linear ticks, as in Plotly: a 1 / 2 / 5 × 10ⁿ step giving about `count` ticks over `span`. */
 export function niceStep(span: number, count: number): number {
   const step = span / Math.max(1, count);
   if (!(step > 0) || !Number.isFinite(step)) return 1;
   const power = Math.pow(10, Math.floor(Math.log10(step)));
-  const error = step / power;
-  return (
-    (error >= Math.sqrt(50) ? 10 : error >= Math.sqrt(10) ? 5 : error >= Math.SQRT2 ? 2 : 1) * power
-  );
+  const error = power / step;
+  return (error <= 0.15 ? 10 : error <= 0.35 ? 5 : error <= 0.75 ? 2 : 1) * power;
 }
 
 /**

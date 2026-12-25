@@ -98,6 +98,8 @@ describe('font files and license ship together', () => {
     expect(brotliCompressSync(LATIN_REGULAR).byteLength).toBeLessThanOrEqual(15_000);
     expect(CLASSIC_FACES[0]).toMatchObject({ weight: 400, style: 'normal' });
     expect(coversLatin('Sales\n−2.5%')).toBe(true);
+    // The symbols of indicator deltas, which TeX Gyre Heros lacks: no font is fetched for them.
+    expect(coversLatin('▲12.5% ▼3')).toBe(true);
     expect(coversLatin('Café')).toBe(false);
     expect(coversLatin('東京')).toBe(false);
     expect(coversLatin('📈')).toBe(false);

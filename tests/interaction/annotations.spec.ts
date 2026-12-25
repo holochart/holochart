@@ -127,7 +127,11 @@ test('clicktoshow ignores points on other axes than the annotation’s', async (
         __interaction: { chart: { relayout(update: Record<string, unknown>): Promise<unknown> } };
       }
     ).__interaction.chart;
-    await chart.relayout({ 'annotations[3].xref': 'x2' });
+    // The axis must exist: an `xref` to a missing one means the first axis.
+    await chart.relayout({
+      xaxis2: { overlaying: 'x', range: [-1, 10], visible: false },
+      'annotations[3].xref': 'x2',
+    });
   });
   const p = await toPage(page, 3, 30);
   await events(page, true);

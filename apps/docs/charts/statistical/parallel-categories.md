@@ -300,7 +300,7 @@ default. `layout.grid` for placing the trace by row and column is in the
 
 - Attribute names and defaults match Plotly's `parcats` trace: `dimensions` (`label`, `values`,
   `categoryorder`, `categoryarray`, `ticktext`, `displayindex`, `visible`), `counts`, `line`
-  (`color` with its colorscale attributes and colorbar, `shape`, `hovertemplate`), `arrangement`,
+  (`color` with its colorscale attributes, colorbar and shared `coloraxis`, `shape`, `hovertemplate`), `arrangement`,
   `bundlecolors`, `sortpaths`, `hoveron`, `hoverinfo`, `hovertemplate`, `labelfont`, `tickfont`
   and `domain`. The layout (band width, label pad, category spacing), the path order, the hover
   texts and the drag restyles follow Plotly's, so Plotly figures carry over.

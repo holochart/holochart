@@ -207,7 +207,6 @@ describe('parcoords calc', () => {
       line: { color: [3, NaN, 1, 2] },
     });
     expect(Array.from(calc.order)).toEqual([1, 2, 3, 0]);
-    expect(calc.colorExtent).toEqual([1, 3]);
   });
 });
 
@@ -244,6 +243,17 @@ describe('parcoords layout', () => {
     ]);
     const pct = axisTicks(calc.dimensions[2]!, dimensionContainer(trace, calc.dimensions[2]!), 200);
     expect(pct.at(-1)!.text).toBe('100%');
+  });
+
+  it("steps ticks as Plotly's d3 v3 does", () => {
+    const { trace, calc } = calcOf({ dimensions: [{ values: [1, 4] }, { values: [4.3, 7.9] }] });
+    const texts = (i: number, length: number) =>
+      axisTicks(calc.dimensions[i]!, dimensionContainer(trace, calc.dimensions[i]!), length).map(
+        (t) => t.text,
+      );
+    // About 4.4 ticks over 3: 0.5 would fit d3 v4's rule.
+    expect(texts(0, 220)).toEqual(['1', '2', '3', '4']);
+    expect(texts(1, 255)).toEqual(['5', '6', '7']);
   });
 
   it('labels the range ends to 1 % of the span, not on ordinal axes', () => {
@@ -496,7 +506,7 @@ describe('parcoords lines', () => {
         ],
       },
     });
-    const mapping = lineColorMapping(trace, undefined, calc.colorExtent)!;
+    const mapping = lineColorMapping(trace, undefined)!;
     const lut = new Float32Array([0, 0, 0, 1, 1, 1, 1, 1]);
     const mask = selectionMask(calc, new Map([[0, [[1.5, 3]] as const]]));
     expect(Array.from(mask!)).toEqual([0, 1, 1]);
@@ -597,6 +607,27 @@ describe('parcoords view', () => {
       transform: false,
     });
     expect(update.mock.calls.map(([p]) => Object.keys(p))).toEqual([['color']]);
+  });
+
+  it('clips the lines and brush bars at the ends of the axes', () => {
+    const { line } = viewOf({ dimensions: [{ values: [0, 5, 10], range: [2, 8] }] });
+    const setScissor = vi.fn();
+    const renderer = {
+      getScissor: () => undefined,
+      getScissorTest: () => false,
+      getViewport: (v: { set: (...r: number[]) => void }) => v.set(0, 0, 600, 400),
+      getCurrentViewport: (v: { set: (...r: number[]) => void }) => v.set(0, 0, 600, 400),
+      getRenderTarget: () => ({}),
+      setScissor,
+      setScissorTest: vi.fn(),
+    };
+    const { object } = line;
+    object.onBeforeRender(
+      renderer as never,
+      ...([] as unknown as [never, never, never, never, never]),
+    );
+    // The domain's 304 px from y = 50, counted from the bottom, across the whole figure.
+    expect(setScissor).toHaveBeenLastCalledWith(0, 46, 600, 304);
   });
 
   it('restyles the dimensions in the new order when an axis label is dropped', () => {

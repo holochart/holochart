@@ -65,6 +65,24 @@ const LATE_LAYOUT_KEYS = new Set(['font', 'showlegend', 'template', 'grid', 'sep
 const AXIS_KEY = /^[xy]axis\d*$/;
 const EARLY_LAYOUT_KEYS = new Set([...BASE_LAYOUT_KEYS].filter((k) => !LATE_LAYOUT_KEYS.has(k)));
 
+/**
+ * Plotly's `coerceRef` for shapes and annotations: a reference to an axis the figure doesn't have
+ * becomes one to the first axis of that letter, or to the paper when there is none (a figure of
+ * indicators or pies).
+ */
+function supplyAxisRefs(fullLayout: FullLayout): void {
+  for (const item of [fullLayout['shapes'], fullLayout['annotations']].flat()) {
+    if (!isPlainObject(item)) continue;
+    for (const letter of ['x', 'y'] as const) {
+      const axes = fullLayout._subplots[`${letter}axis`];
+      const ref = item[`${letter}ref`];
+      if (typeof ref !== 'string') continue; // hidden, or its component isn't registered
+      const id = ref.replace(/ domain$/, '').replace(/^([xy])1$/, '$1');
+      if (ref !== 'paper' && !axes.includes(id)) item[`${letter}ref`] = axes[0] ?? 'paper';
+    }
+  }
+}
+
 /** Per-axis overrides of two sources, key by key (the second wins on the same key). */
 function mergeOverrides(
   a: Map<string, Record<string, unknown>>,
@@ -321,6 +339,7 @@ export function supplyDefaults(
   fullLayout._subplots = supplyCartesianAxes(layoutIn, fullLayout, fullData, tLayout, schema, (s) =>
     mergeOverrides(splomAxisOverrides(fullLayout), gridAxisOverrides(fullLayout, s)),
   );
+  supplyAxisRefs(fullLayout);
   for (const key of Object.keys(fullLayout)) {
     const axis = fullLayout[key];
     if (AXIS_KEY.test(key) && isPlainObject(axis)) axis['_locale'] = locale;

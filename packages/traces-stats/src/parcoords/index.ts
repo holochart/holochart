@@ -9,13 +9,18 @@
  *
  * Like Plotly, parcoords has no hover labels, legend entry or selection events.
  *
- * Deferred: `line.coloraxis`, `dimensiondefaults` templates, the snap and axis-drop transitions
+ * Deferred: `dimensiondefaults` templates, the snap and axis-drop transitions
  * (E7.3).
  */
 import { accessibleText, formatPlainNumber, type SyncTraceModule } from '@mk7s/holochart-runtime';
 import { parcoordsAttributes } from './attributes.ts';
 import { calcParcoords, type ParcoordsCalc } from './calc.ts';
-import { lineColorbar, traceRect } from '../shared/parallel.ts';
+import {
+  coloraxisLayoutSchema,
+  lineColorbar,
+  supplyColoraxisDefaults,
+  traceRect,
+} from '../shared/parallel.ts';
 import { supplyParcoordsDefaults } from './defaults.ts';
 import { lazyA11y } from '../a11y-loader.ts';
 import { layoutAxes, unitToY } from './layout.ts';
@@ -28,6 +33,7 @@ export const parcoords: SyncTraceModule<ParcoordsCalc, typeof parcoordsAttribute
   // Brushes (along the axes) and axis drags go in any direction (E6.6).
   touchAction: 'none',
   schema: parcoordsAttributes,
+  layoutSchema: coloraxisLayoutSchema,
   meta: {
     description:
       'Parallel coordinates: one axis per dimension and one GPU-drawn line per row, colored by a colorscale; brush axes to filter lines, drag labels to reorder axes.',
@@ -35,9 +41,10 @@ export const parcoords: SyncTraceModule<ParcoordsCalc, typeof parcoordsAttribute
     plotlyEquivalent: 'parcoords',
   },
   supplyDefaults: supplyParcoordsDefaults,
+  supplyLayoutDefaults: supplyColoraxisDefaults,
   calc: calcParcoords,
   plot: parcoordsRenderer,
-  colorbar: (trace, ctx) => lineColorbar(trace, ctx.fullLayout),
+  colorbar: lineColorbar,
   describe: describeParcoords,
   a11y: /* @__PURE__ */ lazyA11y(
     'parcoords',

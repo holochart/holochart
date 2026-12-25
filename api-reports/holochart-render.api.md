@@ -219,6 +219,18 @@ export const CAP_CODE: Record<LineCap, number>;
 // @public
 export function clearFontRegistry(): void;
 
+// @internal
+export interface ClipRect {
+    // (undocumented)
+    readonly height: number;
+    // (undocumented)
+    readonly width: number;
+    // (undocumented)
+    readonly x: number;
+    // (undocumented)
+    readonly y: number;
+}
+
 // @experimental
 export function colorAt(input: ColorInput, i: number, out: Float32Array | number[]): void;
 
@@ -3015,6 +3027,16 @@ export type ScalarInput = Float32Array | number;
 
 // @experimental
 export function scaleTextRuns(runs: TextRunLines, k: number): TextRunLines;
+
+// @internal
+export class ScissorClip {
+    attach(object: Object3D): void;
+    rect: ClipRect | null;
+    size: {
+        width: number;
+        height: number;
+    };
+}
 
 // @experimental
 export function scissorFor(rect: Readonly<ViewportRect>, clip: Readonly<ViewportRect> | boolean): ViewportRect | null;
