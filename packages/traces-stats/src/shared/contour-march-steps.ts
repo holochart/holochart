@@ -1,5 +1,11 @@
 /** Cooperative native marching squares and coordinate conversion. */
-import { indexToData, type ContourGrid, type ContourPath } from './contour-march.ts';
+import {
+  indexToData,
+  LINEAR_AXES,
+  type ContourGrid,
+  type ContourPath,
+  type LogAxes,
+} from './contour-march.ts';
 import { CALC_CHUNK } from './steps.ts';
 import { ContourList } from './contour-lists.ts';
 function cellSegments(
@@ -196,14 +202,15 @@ export function* pathToDataSteps(
   path: ContourPath,
   xCenters: ArrayLike<number>,
   yCenters: ArrayLike<number>,
+  log: LogAxes = LINEAR_AXES,
 ): Generator<void, ContourPath, void> {
   const n = path.x.length;
   const x = new Float64Array(n);
   const y = new Float64Array(n);
   for (let k = 0; k < n; k++) {
     if ((k + 1) % CALC_CHUNK === 0) yield;
-    x[k] = indexToData(path.x[k] as number, xCenters);
-    y[k] = indexToData(path.y[k] as number, yCenters);
+    x[k] = indexToData(path.x[k] as number, xCenters, log.x);
+    y[k] = indexToData(path.y[k] as number, yCenters, log.y);
   }
   return { x, y, closed: path.closed };
 }

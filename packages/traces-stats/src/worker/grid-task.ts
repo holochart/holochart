@@ -1,6 +1,7 @@
 import type { CalcScratch } from '@mk7s/holochart-runtime/worker';
 import { contourGridSteps } from '../shared/grid/calc-steps.ts';
 import { contourPointsSteps } from '../shared/grid/coordinate-steps.ts';
+import { logAxes } from '../shared/grid/calc.ts';
 import { contourComputeSteps } from './contour-task.ts';
 import { histogramContext, type HistogramInput } from './input.ts';
 import type { ContourGridResult } from '../shared/contour/grid.ts';
@@ -20,7 +21,14 @@ export function* contourGridTask(
     {
       trace: input.trace,
       holes: input.trace['connectgaps'] !== true,
-      grid: { z: grid.z, nx: grid.nx, ny: grid.ny, xc: x.centers, yc: y.centers },
+      grid: {
+        z: grid.z,
+        nx: grid.nx,
+        ny: grid.ny,
+        xc: x.centers,
+        yc: y.centers,
+        log: logAxes(x, y),
+      },
     },
     scratch,
   );

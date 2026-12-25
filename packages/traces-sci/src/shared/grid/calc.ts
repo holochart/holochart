@@ -68,6 +68,8 @@ export interface HeatmapAxisCells {
    */
   readonly hoverAt?: Float64Array;
   readonly type: AxisType;
+  /** Contours: the extent of the grid points above 0 on a log axis, when some are not. */
+  readonly visible?: readonly [number, number];
 }
 
 /** heatmap calcdata. @experimental */

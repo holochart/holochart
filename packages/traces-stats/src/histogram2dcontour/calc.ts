@@ -10,6 +10,7 @@ import { contourField, emptyContourField, type ContourField } from '../shared/co
 import { binSamples2d, type Histogram2dCalc } from '../shared/binned-grid/binning.ts';
 import { emptyHistogram2dCalc } from '../shared/binned-grid/bin-data.ts';
 import { recordZExtent } from '../shared/grid/colorscale.ts';
+import { logAxes } from '../shared/grid/calc.ts';
 import { fillGaps } from '../shared/contour.ts';
 import { computeContourMaybeAsync, type ContourWorkResult } from '../shared/contour/compute.ts';
 import { calcHistogram2dMaybeAsync } from '../shared/binned-grid/pending.ts';
@@ -27,6 +28,7 @@ export function contourGrid(base: Histogram2dCalc, trace: FullTrace): ContourFie
       ny,
       xc: base.x.centers,
       yc: base.y.centers,
+      log: logAxes(base.x, base.y),
       zExtent: base.zExtent,
     },
     trace,
@@ -61,6 +63,7 @@ export function calcHistogram2dContourMaybeAsync(
         ny: base.ny,
         xc: base.x.centers,
         yc: base.y.centers,
+        log: logAxes(base.x, base.y),
         zExtent: base.zExtent,
       },
       trace,

@@ -11,14 +11,16 @@ import { contour } from './index.ts';
 const registry = createChartRegistry().register(contour);
 
 function axis(fullLayout: FullLayout, id: 'x' | 'y'): AxisInfo {
-  const scale = createScale({ type: 'linear', range: [-5, 5], length: 400 });
-  const full = { ...(fullLayout[`${id}axis`] as FullAxis), type: 'linear' } as FullAxis;
-  return { id, name: `${id}axis`, letter: id, type: 'linear', scale, full } as unknown as AxisInfo;
+  const given = fullLayout[`${id}axis`] as FullAxis;
+  const type = given.type === 'log' ? 'log' : 'linear';
+  const scale = createScale({ type, range: [-5, 5], length: 400 });
+  const full = { ...given, type } as FullAxis;
+  return { id, name: `${id}axis`, letter: id, type, scale, full } as unknown as AxisInfo;
 }
 
-function setup(trace: Record<string, unknown>) {
+function setup(trace: Record<string, unknown>, layout: Record<string, unknown> = {}) {
   const { fullData, fullLayout } = supplyDefaults(
-    { data: [{ type: 'contour', ...trace }] },
+    { data: [{ type: 'contour', ...trace }], layout },
     registry.core,
   );
   const ctx: CalcContext = {
@@ -38,6 +40,44 @@ function setup(trace: Record<string, unknown>) {
     colorbar: contour.colorbar!(t, { fullLayout } as never),
   };
 }
+
+describe('contours on a log axis', () => {
+  const LOG_X = { xaxis: { type: 'log' } };
+
+  it('interpolates crossings in data units, like Plotly', () => {
+    // z = 0 at x = 1 and 10 at x = 100: the level 5 is halfway in data units, at x = 50.5.
+    const { calc } = setup(
+      {
+        z: [
+          [0, 10],
+          [0, 10],
+        ],
+        x: [1, 100],
+        contours: { start: 5, end: 5, size: 1 },
+      },
+      LOG_X,
+    );
+    const [path] = calc.paths[0]!;
+    for (const x of Array.from(path!.x)) expect(x).toBeCloseTo(Math.log10(50.5), 12);
+  });
+
+  it('runs off the axis towards points at 0, which the autorange leaves out', () => {
+    const { calc, extremes } = setup(
+      {
+        z: [
+          [0, 1, 2],
+          [1, 2, 3],
+        ],
+        x: [0, 1, 100],
+      },
+      LOG_X,
+    );
+    expect([extremes.x!.min[0]!.l, extremes.x!.max[0]!.l]).toEqual([0, 2]);
+    // Ten axis lengths below the first point above 0 (Plotly's LOG_CLIP).
+    expect(calc.bounds.x0).toBe(-20);
+    for (const p of calc.paths.flat()) expect(Array.from(p.x).every(Number.isFinite)).toBe(true);
+  });
+});
 
 describe('contour autorange', () => {
   it('spans the grid points, first to last, without padding', () => {

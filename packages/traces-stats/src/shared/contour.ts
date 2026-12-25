@@ -42,11 +42,13 @@ export {
 export { fillGaps } from './contour-gaps.ts';
 export {
   indexToData,
+  LINEAR_AXES,
   marchingSquares,
   marchLevels,
   pathToData,
   type ContourGrid,
   type ContourPath,
+  type LogAxes,
 } from './contour-march.ts';
 export {
   gridBoundary,

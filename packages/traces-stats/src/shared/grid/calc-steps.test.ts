@@ -9,7 +9,13 @@ import {
 import type { AxisInfo, CalcContext } from '@mk7s/holochart-runtime';
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { calcHeatmapGrid, contourGridPoints, makeBoundArray, distinctValues } from './calc.ts';
+import {
+  calcHeatmapGrid,
+  contourGridPoints,
+  logAxes,
+  makeBoundArray,
+  distinctValues,
+} from './calc.ts';
 import { contourGridSteps } from './calc-steps.ts';
 import {
   boundArraySteps,
@@ -161,7 +167,14 @@ describe('cooperative contour grid preparation', () => {
       expect(result.grid).toEqual({ ...native, x: xp, y: yp });
       expect(result.computed).toEqual(
         computeContourMaybeAsync(
-          { z: native.z, nx: native.nx, ny: native.ny, xc: xp.centers, yc: yp.centers },
+          {
+            z: native.z,
+            nx: native.nx,
+            ny: native.ny,
+            xc: xp.centers,
+            yc: yp.centers,
+            log: logAxes(xp, yp),
+          },
           input,
           input['connectgaps'] !== true,
         ),
