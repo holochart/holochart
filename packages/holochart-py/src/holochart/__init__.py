@@ -14,9 +14,9 @@ if TYPE_CHECKING:
     from ._export import write_image as write_image
     from ._html import to_html as to_html
     from ._html import write_html as write_html
+    from ._report import HolochartReport as HolochartReport
     from ._share import PublishedLink
     from .renderer import HolochartRenderer
-    from .report import HolochartReport as HolochartReport
     from .widget import HolochartWidget as HolochartWidget
 
 try:
@@ -48,7 +48,7 @@ def __getattr__(name: str) -> Any:
 
         return HolochartWidget
     if name == "HolochartReport":
-        from .report import HolochartReport
+        from ._report import HolochartReport
 
         return HolochartReport
     if name in {"to_image", "to_pptx", "write_image"}:
@@ -97,6 +97,6 @@ def report(fig: FigureInput, **kwargs: Any) -> HolochartReport:
     prefilled GitHub issue (nothing is sent until you open the link and submit it). After it
     renders, `report.issues` holds the same list in Python.
     """
-    from .report import HolochartReport
+    from ._report import HolochartReport
 
     return HolochartReport(fig, **kwargs)

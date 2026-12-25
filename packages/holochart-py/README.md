@@ -7,8 +7,8 @@ release it embeds (`@mk7s/holochart` `0.1.0-alpha.3` is `holochart-py` `0.1.0a3`
 
 The release workflow publishes it to PyPI after each npm release once PyPI publishing is switched
 on (see `docs/release/releasing.md`); until then, install it from a clone.
-It ships Holochart's 2D IIFE, the matching 3D add-on, and all four default font faces in the
-wheel. It needs no npm installation or CDN at runtime. Unicode characters missing from the
+It ships Holochart's runtime, the code for every chart type, and all four default font faces in
+the wheel. A notebook gets the code for a chart type when a figure uses it. It needs no npm installation or CDN at runtime. Unicode characters missing from the
 default font can still trigger Holochart's fallback font downloads.
 
 ## Use existing Plotly code
@@ -144,7 +144,7 @@ JupyterLite kernel, but previously saved PNG output requires no exporter or widg
 ```python
 from holochart import to_html, write_html
 
-write_html(fig, "chart.html")                    # one file that works offline, about 4 MB
+write_html(fig, "chart.html")                    # one file that works offline, about 3 MB
 write_html(fig, "chart.html", include_js="cdn")  # a few kB: loads Holochart from jsDelivr
 snippet = to_html(fig, full_html=False, include_js="cdn")
 ```

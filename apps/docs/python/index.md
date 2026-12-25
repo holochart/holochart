@@ -89,10 +89,10 @@ anywidget brings ipywidgets. Plotly is optional for JSON-safe dictionary/string 
 Install the `[plotly]` extra for Plotly Figures or its NumPy/date encoder, and add pandas/NumPy
 when your example imports them. All learning examples declare these dependencies and their data.
 
-The wheel embeds the matching 2D runtime, 3D add-on and default fonts. Installing a complete
+The wheel embeds the matching runtime, every chart type and the default fonts. Installing a complete
 wheel needs no npm/CDN; building it from source currently needs Node/pnpm. Unicode fallback
-characters can still cause font requests. Maps, network graphs and tile maps are in the package
-too, and their code goes to the browser only with a figure that uses them. Tile maps fetch their
+characters can still cause font requests. The code for most chart types, such as heatmaps, 3D
+charts and maps, goes to the browser only with a figure that uses them. Tile maps fetch their
 tiles from the map style's servers. A figure can also become
 [an interactive web page](/python/api#html). Review the
 [compatibility table](/reference/plotly-compat) before migration.

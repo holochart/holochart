@@ -395,8 +395,6 @@ original bytes (Brotli).
 `@mk7s/holochart/auto` loads the trace types a figure uses, and `<holo-chart>` and the Plotly entry go
 through it. What is left:
 
-- The Python widget: one bundle with every 2D family today. Load the families per figure, as its
-  `ADDONS` do for 3D, geo, graph and tile maps.
 - Files per type: a trace package ships one file, so with `/auto` a bar chart also fetches scatter and
   pie (47 kB gzipped), and a heatmap 136 kB where `/core` with `/heatmap` adds 42 kB. Build the trace
   packages with a chunk per type.

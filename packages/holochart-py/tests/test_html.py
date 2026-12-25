@@ -7,7 +7,13 @@ import pytest
 
 import holochart
 from holochart import _addons
-from holochart._addons import ADDON_TRACES, addons_for_update, needed_addons
+from holochart._addons import (
+    ADDON_LAYOUT,
+    ADDON_NEEDS,
+    ADDON_TRACES,
+    addons_for_update,
+    needed_addons,
+)
 
 
 class _Scripts(HTMLParser):
@@ -126,15 +132,70 @@ def test_invalid_options(monkeypatch):
 def test_the_addons_a_figure_or_an_update_needs():
     for name, types in ADDON_TRACES.items():
         for kind in types:
-            assert needed_addons({"data": [{"type": kind}]}) == {name}
-    assert needed_addons({"data": [{"y": [1]}, {"type": "surface"}], "frames": None}) == set()
+            expected = {name, *ADDON_NEEDS.get(name, ())}
+            assert needed_addons({"data": [{"type": kind}]}) == expected
+    basic = [{"y": [1]}, {"type": "bar"}, {"type": "pie"}, {"type": "table"}]
+    assert needed_addons({"data": basic, "layout": {"barmode": "stack"}, "frames": None}) == set()
     assert needed_addons({"frames": [{"data": [{"type": "chord"}]}]}) == {"graph"}
     detailed = {"data": [{"type": "scattergeo"}], "layout": {"geo2": {"resolution": 50}}}
     assert needed_addons(detailed) == {"geo", "geo50"}
-    assert addons_for_update("restyle", {"type": ["bar", "graph3d"]}) == {"graph3d"}
+    assert addons_for_update("restyle", {"type": ["bar", "graph3d"]}) == {
+        "3d",
+        "graph3d",
+    }
     assert addons_for_update("restyle", {"y": [[1]]}) == set()
     assert addons_for_update("relayout", {"geo.resolution": 50}) == {"geo50"}
     assert addons_for_update("relayout", {"geo": {"resolution": 110}}) == set()
+    assert addons_for_update("extend", {"y": [[1]]}) == set()
+
+
+def test_the_addons_for_layout_attributes_and_depth():
+    for name, keys in ADDON_LAYOUT.items():
+        for key in keys:
+            expected = {name, *ADDON_NEEDS.get(name, ())}
+            assert needed_addons({"layout": {key: {}}}) == expected
+            assert addons_for_update("relayout", {f"{key}.x": 1}) == expected
+    assert needed_addons({"layout": {"scene2": {}}}) == {"3d"}
+    assert needed_addons({"frames": [{"layout": {"polar": {}}}]}) == {"stats", "sci"}
+    assert needed_addons({"layout": {"ternary2": {}}}) == {"stats", "sci"}
+    assert needed_addons({"layout": {"scene": None}}) == set()
+    assert needed_addons({"data": [{"type": "bar", "depth": "60%"}]}) == {"3d"}
+    assert needed_addons({"data": [{"type": "bar", "depth": 0}]}) == set()
+    assert addons_for_update("restyle", {"tilt": 40}) == {"3d"}
+
+    globe = {"projection": {"type": "globe3d"}}
+    assert needed_addons({"layout": {"geo": globe}}) == {"3d"}
+    assert addons_for_update("relayout", {"geo.projection.type": "globe3d"}) == {"3d"}
+    assert addons_for_update("relayout", {"geo.projection": {"type": "mercator"}}) == set()
+
+    # Plotly's templates style every subplot and chart type.
+    template = {"layout": {"scene": {}, "polar": {}}, "data": {"heatmap": [{}], "bar": None}}
+    assert needed_addons({"layout": {"template": template}}) == set()
+    template["data"]["bar"] = [{"depth": 20}]
+    assert needed_addons({"layout": {"template": template}}) == {"3d"}
+    assert needed_addons({"layout": {"template": {"layout": {"view3d": {}}}}}) == {"3d"}
+
+
+def test_an_offline_page_leaves_out_the_template_of_absent_addons():
+    template = {"data": {"heatmap": [{}], "bar": [{}]}, "layout": {"polar": {}, "font": {}}}
+    figure = {"data": [{"type": "bar", "y": [1]}], "layout": {"template": template}}
+    page = holochart.to_html(figure)
+    used = {"data": {"bar": [{}]}, "layout": {"font": {}}}
+    assert figure_in(page)["layout"]["template"] == used
+    page = holochart.to_html(figure, trace_types=["heatmap"])
+    assert figure_in(page)["layout"]["template"] == template
+    page = holochart.to_html(figure, include_js=False)
+    assert figure_in(page)["layout"]["template"] == template
+    assert figure["layout"]["template"] is template
+
+
+def test_a_report_checks_the_template_against_every_standard_chart_type(monkeypatch):
+    monkeypatch.setattr(_addons, "addon_source", lambda name: name)
+    # Twice: the function must not be replaced by the module of the same name.
+    for _ in range(2):
+        report = holochart.report({"data": [{"type": "bar"}]})
+        assert set(report._addons) == set(ADDON_LAYOUT)
+        report.close()
 
 
 def test_the_widget_syncs_an_addon_before_the_figure_and_update_that_need_it(monkeypatch):
