@@ -238,7 +238,7 @@
   "cheaterslope": "unsupported-trace",
   "cheaterslope_noticklabels": "unsupported-trace",
   "cividis_heatmap": "clean",
-  "cliponaxis_false": "diagnostics",
+  "cliponaxis_false": "clean",
   "cliponaxis_false-dates-log": "diagnostics",
   "cmid-zmid": "clean",
   "color_syntax_formats": "diagnostics",

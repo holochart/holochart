@@ -251,6 +251,13 @@ describe('bar labels', () => {
     expect(second!.color?.[0]).toBeCloseTo(68 / 255);
   });
 
+  it('leaves out labels of bars that end where `within` says no (cliponaxis: false)', () => {
+    const { trace, calc } = setup({ x: ['a', 'b'], y: [8, 12], text: ['a', 'b'] });
+    const within = (_x: number, y: number) => y <= 10;
+    const labels = barTextLabels(trace, calc, textContext({ within }));
+    expect(labels.map((l) => l.text)).toEqual(['a']);
+  });
+
   it('dims labels of unselected bars', () => {
     const { trace, calc } = setup({ x: ['a', 'b'], y: [8, 8], text: ['a', 'b'] });
     const labels = barTextLabels(trace, calc, {

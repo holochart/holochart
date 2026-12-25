@@ -591,7 +591,7 @@ export type BaseBarTrace = CommonTraceAttributes &
      */
     zorder?: number;
     /**
-     * Labels are always clipped to the subplot. Compatibility only: `false` is accepted and ignored.
+     * Clip labels to the subplot. With `false`, labels can run past the edge of the plot, and those of bars that end outside the axis ranges are hidden. In the 2.5D view labels are always clipped.
      *
      * @defaultValue `true`
      */
@@ -1699,6 +1699,12 @@ export type BaseScatterTrace = CommonTraceAttributes &
      * Error bars along the y axis.
      */
     error_y?: ScatterTraceErrorY;
+    /**
+     * Clip markers and text to the subplot. With `false`, those at the edge of the plot show whole, above the other traces of the subplot, and points outside the axis ranges are hidden. Lines, fills and error bars are always clipped, and so is everything in the 2.5D view.
+     *
+     * @defaultValue `true`
+     */
+    cliponaxis?: boolean;
     /**
      * Stacking order among the traces of a subplot: higher is drawn on top. At equal `zorder`, scatter traces draw above bars (Plotly’s layer order), then in trace order.
      *

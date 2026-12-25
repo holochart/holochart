@@ -198,6 +198,8 @@ interface TracePlotContext<Calc = unknown> {
     subplotViewport?(key: string, options: SubplotViewportOptions): Viewport;
     readonly trace: FullTrace;
     readonly transform: Readonly<DataTransform>;
+    // @experimental
+    readonly unclipped?: Viewport;
     readonly viewport: Viewport;
     // (undocumented)
     readonly xaxis: AxisInfo | undefined;

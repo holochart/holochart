@@ -36,6 +36,7 @@ import type { ErrorBarLayer } from '../shared/error-bars/index.ts';
 import { errorBarCode } from '../shared/error-bars/loader.ts';
 import { traceRenderOrder } from '../shared/render-order.ts';
 import { cartesianLinkAt, handleLinkPointer, hasLink } from '../shared/rich-text.ts';
+import { withinRanges } from '../shared/unclipped.ts';
 import { negotiateUniformText, releaseUniformText } from '../shared/uniform-text.ts';
 import type { BarCalc } from './calc.ts';
 import { mayShowText } from './defaults.ts';
@@ -332,6 +333,7 @@ class BarView implements TraceView<BarCalc> {
       floor: this.#floor,
       selected: selectionSet(ctx.selectedPoints),
       uniformText: uniform,
+      within: withinRanges(ctx),
     });
     // Plotly negotiates per trace type (`_barText_minsize`), across subplots.
     const size = negotiateUniformText(ctx.primitives, trace.type, this, plan.items, uniform, (u) =>
@@ -341,7 +343,7 @@ class BarView implements TraceView<BarCalc> {
     this.#links = labels.some(hasLink) ? labels.filter(hasLink) : [];
     if (!this.#text) {
       this.#text = createTextPrimitive(ctx.primitives, { labels });
-      ctx.add(this.#text);
+      ctx.add(this.#text, ctx.unclipped);
     } else {
       this.#text.update({ labels });
     }

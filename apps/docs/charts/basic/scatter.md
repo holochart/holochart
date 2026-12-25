@@ -107,6 +107,14 @@ too.
 
 <ExampleLink id="scatter/gradients" />
 
+### Points on the edge of the plot
+
+Markers and labels are cut off at the edge of the plot. With `cliponaxis: false` they show whole,
+which suits a range that ends exactly at the data, such as 0% to 100%. Points outside the axis
+ranges stay hidden, also while you zoom. Lines, fills and error bars are always clipped.
+
+<ExampleLink id="scatter/cliponaxis" />
+
 ### Grouped points
 
 `layout.scattermode: 'group'` puts the points of several traces side by side at each position, as

@@ -503,11 +503,9 @@ Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no
 
 **P1 · M · agent** · Was: V2-E9 · 20 charts
 
-`scattermode`, `scattergap`, the per-trace hover formats, arrows along lines and `marker.gradient` are
-done. What is left:
+`scattermode`, `scattergap`, the per-trace hover formats, arrows along lines, `marker.gradient` and
+`cliponaxis` are done. What is left:
 
-- `cliponaxis` on `scatter`. The `/core` + `/scatter` bundle has almost no room
-  left (175 kB), so drawing code goes into lazy chunks.
 - `marker.angleref`, `marker.standoff` and `line.backoff` on `scatterpolar` and `scatterternary`.
 - A line that turns back on itself is drawn at half opacity; in Plotly it stays solid
   (`arrow-markers`, the lines at x = 1).

@@ -395,6 +395,8 @@ export interface BarTextContext {
    * before the fit tests and labels are drawn at the negotiated uniform size.
    */
   readonly uniformText?: UniformText;
+  /** Whether a label shows, by the end of its bar in linear coordinates (`cliponaxis: false`). */
+  readonly within?: ((x: number, y: number) => boolean) | undefined;
 }
 
 function clip(v: number, range: readonly [number, number] | undefined): number {
@@ -487,6 +489,7 @@ export function planBarText(trace: FullTrace, calc: BarCalc, ctx: BarTextContext
     const s1 = calc.s1[i]!;
     if (s0 === -Infinity) s0 = ctx.floor;
     if (!Number.isFinite(c) || !Number.isFinite(s0) || !Number.isFinite(s1)) continue;
+    if (ctx.within?.(horizontal ? s1 : c, horizontal ? c : s1) === false) continue;
     const text = barLabel(trace, calc, i, ctx.formatters);
     if (!text) continue;
 

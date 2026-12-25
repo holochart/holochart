@@ -632,4 +632,38 @@ describe('scatter view', () => {
     view.update({ ...ctx, trace: none!, calc: calcOf(none!) }, ALL);
     expect(added).toHaveLength(0);
   });
+
+  it('hides points outside the axis ranges with cliponaxis: false, also after a zoom', () => {
+    const [trace] = defaults([
+      { x: [1, 2, 3], y: [1, 2, 3], mode: 'lines+markers+text', text: 'p', cliponaxis: false },
+    ]);
+    const { ctx: base, added } = plotContext(trace!);
+    const axes = { xaxis: axisInfo('linear'), yaxis: axisInfo('linear') };
+    axes.xaxis.scale.setRange(1, 2);
+    axes.yaxis.scale.setRange(3, 1);
+    const viewports: unknown[] = [];
+    const unclipped = {} as Viewport;
+    const ctx = {
+      ...base,
+      ...axes,
+      unclipped,
+      add: ((p, vp) => {
+        viewports.push(vp);
+        return base.add(p);
+      }) as typeof base.add,
+    };
+    const view = scatter.plot!.create(ctx);
+    expect(viewports).toEqual([undefined, unclipped, unclipped]);
+    const [, markers, text] = added as [LinePrimitive, MarkerSet, TextPrimitive];
+    const points = vi.spyOn(markers, 'update');
+    const labels = vi.spyOn(text, 'update');
+    view.update(ctx, { ...PLAN, transform: true });
+    expect([...(points.mock.lastCall![0].x as Float64Array)]).toEqual([1, 2, NaN]);
+    expect(labels.mock.lastCall![0].labels?.map(({ x }) => x)).toEqual([1, 2]);
+
+    axes.xaxis.scale.setRange(2, 4);
+    view.update(ctx, { ...PLAN, transform: true });
+    expect([...(points.mock.lastCall![0].x as Float64Array)]).toEqual([NaN, 2, 3]);
+    expect(labels.mock.lastCall![0].labels?.map(({ x }) => x)).toEqual([2, 3]);
+  });
 });

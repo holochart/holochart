@@ -553,6 +553,7 @@ export type BaseScatterTrace = CommonTraceAttributes & CartesianTraceAttributes 
     unselected?: ScatterTraceUnselected;
     error_x?: ScatterTraceErrorX;
     error_y?: ScatterTraceErrorY;
+    cliponaxis?: boolean;
     zorder?: number;
 };
 
@@ -1355,6 +1356,7 @@ thickness: AttrSpec<number, number>;
 width: AttrSpec<number, number | undefined>;
 color: AttrSpec<string, string | undefined>;
 }>;
+readonly cliponaxis: AttrSpec<boolean, boolean>;
 readonly zorder: AttrSpec<number, number>;
 }>;
 

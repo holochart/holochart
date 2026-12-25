@@ -163,6 +163,13 @@ export interface TracePlotContext<Calc = unknown> {
   /** Where the trace draws: its subplot's viewport, or the overlay for non-cartesian traces. */
   readonly viewport: Viewport;
   /**
+   * Cartesian traces with `cliponaxis: false`: a viewport like {@link viewport}, just above it,
+   * that doesn't clip to the plot. Add markers and labels to it with `add(primitive, unclipped)`.
+   * When it appears or goes, the trace gets a new view. Unset in the 2.5D view and in mirrors.
+   * @experimental
+   */
+  readonly unclipped?: Viewport;
+  /**
    * The trace's domain (M2 wave 1, E4.5): set for traces in the `domain` category, which draw into
    * the overlay (see {@link DomainInfo}); `undefined` for every other trace.
    */

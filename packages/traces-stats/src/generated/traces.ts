@@ -1268,7 +1268,7 @@ export type HistogramTrace = CommonTraceAttributes &
      */
     zorder?: number;
     /**
-     * Labels are always clipped to the subplot. Compatibility only: `false` is accepted and ignored.
+     * Clip labels to the subplot. With `false`, labels can run past the edge of the plot, and those of bars that end outside the axis ranges are hidden. In the 2.5D view labels are always clipped.
      *
      * @defaultValue `true`
      */

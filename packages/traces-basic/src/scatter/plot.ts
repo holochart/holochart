@@ -30,6 +30,7 @@ import {
   type TextFontWeight,
   type TextLabel,
   type TextPrimitive,
+  type Viewport,
 } from '@mk7s/holochart-render';
 import {
   formatTemplate,
@@ -46,6 +47,7 @@ import { toRGBA } from '@mk7s/holochart-core';
 import type { ErrorBarLayer } from '../shared/error-bars/index.ts';
 import { lazyCode } from '../shared/lazy-code.ts';
 import { traceRenderOrder } from '../shared/render-order.ts';
+import { withinRanges } from '../shared/unclipped.ts';
 import {
   cartesianLinkAt,
   fadeRuns,
@@ -343,6 +345,16 @@ function markerPositions(
   return { x, y };
 }
 
+/** `points` without those that `cliponaxis: false` hides. */
+function pointsWithin(
+  ctx: TracePlotContext<ScatterCalc>,
+  points: { x: Float64Array; y: Float64Array },
+): { x: Float64Array; y: Float64Array } {
+  const within = withinRanges(ctx);
+  if (!within) return points;
+  return { x: points.x.map((x, i) => (within(x, points.y[i]!) ? x : NaN)), y: points.y };
+}
+
 // ---- View -------------------------------------------------------------------------------------
 
 class ScatterView implements TraceView<ScatterCalc> {
@@ -500,6 +512,7 @@ class ScatterView implements TraceView<ScatterCalc> {
     const mode = trace['mode'];
     if (calc.length === 0 || (ctx.selectedPoints ?? null) !== null) return false;
     if (aggregateMode(trace) !== false || scatterArrows(trace) || hasGradient(trace)) return false;
+    if (ctx.unclipped) return false;
     if (hasLines(mode) !== (this.#line !== undefined)) return false;
     if (hasMarkers(mode) !== (this.#markers !== undefined)) return false;
     if (hasText(mode) !== (this.#text !== undefined)) return false;
@@ -561,7 +574,7 @@ class ScatterView implements TraceView<ScatterCalc> {
   }
 
   #markerData(ctx: TracePlotContext<ScatterCalc>, style: Partial<MarkerData>) {
-    const points = markerPositions(ctx.trace, ctx.calc);
+    const points = pointsWithin(ctx, markerPositions(ctx.trace, ctx.calc));
     const placed = scatterArrows(ctx.trace)?.placeMarkers(ctx.trace, points, ctx.transform);
     return { ...points, ...style, ...placed };
   }
@@ -602,7 +615,7 @@ class ScatterView implements TraceView<ScatterCalc> {
     if (hasText(mode)) {
       if (!this.#text) {
         const text = createTextPrimitive(ctx.primitives, { mode: 'fixed', sizing: 'screen' });
-        this.#text = this.#add(ctx, text);
+        this.#text = this.#add(ctx, text, ctx.unclipped);
       }
       this.#text.update({ labels: this.#labels(ctx) });
       this.#text.object.renderOrder = order + LAYER.text;
@@ -623,7 +636,7 @@ class ScatterView implements TraceView<ScatterCalc> {
     });
     if (!this.#markers) {
       const data = this.#markerData(ctx, style);
-      this.#markers = this.#add(ctx, createMarkers(ctx.primitives, data));
+      this.#markers = this.#add(ctx, createMarkers(ctx.primitives, data), ctx.unclipped);
       this.#markerHead = 0;
     } else {
       this.#markersFull(ctx, style);
@@ -697,6 +710,11 @@ class ScatterView implements TraceView<ScatterCalc> {
       } else {
         this.#syncMarkers(ctx);
       }
+    }
+    // Points come into the ranges and leave them.
+    if (!synced && ctx.unclipped) {
+      if (this.#markers?.object.visible) this.#syncMarkers(ctx);
+      this.#text?.update({ labels: this.#labels(ctx) });
     }
     this.#markers?.setTransform(t);
     // Streamed markers can't move their own origin into the view.
@@ -782,19 +800,25 @@ class ScatterView implements TraceView<ScatterCalc> {
   }
 
   #labels(ctx: TracePlotContext<ScatterCalc>): TextLabel[] {
-    const labels = textLabels(
+    let labels = textLabels(
       ctx.trace,
       ctx.calc,
       { x: ctx.xaxis, y: ctx.yaxis },
       ctx.selectedPoints ?? null,
     );
+    const within = withinRanges(ctx);
+    if (within) labels = labels.filter(({ x, y }) => within(x, y));
     this.#textCtx = ctx;
     this.#links = labels.some(hasLink) ? labels.filter(hasLink) : [];
     return labels;
   }
 
-  #add<P extends Primitive<unknown>>(ctx: TracePlotContext<ScatterCalc>, primitive: P): P {
-    ctx.add(primitive);
+  #add<P extends Primitive<unknown>>(
+    ctx: TracePlotContext<ScatterCalc>,
+    primitive: P,
+    viewport?: Viewport,
+  ): P {
+    ctx.add(primitive, viewport);
     return primitive;
   }
 

@@ -529,6 +529,12 @@ export const scatterAttributes = attr.object(
     unselected: selectionStyle('unselected'),
     error_x: errorBarAttributes('x'),
     error_y: errorBarAttributes('y'),
+    cliponaxis: attr.boolean({
+      dflt: true,
+      editType: 'plot',
+      description:
+        'Clip markers and text to the subplot. With `false`, those at the edge of the plot show whole, above the other traces of the subplot, and points outside the axis ranges are hidden. Lines, fills and error bars are always clipped, and so is everything in the 2.5D view.',
+    }),
     zorder: attr.integer({
       dflt: 0,
       editType: 'plot',

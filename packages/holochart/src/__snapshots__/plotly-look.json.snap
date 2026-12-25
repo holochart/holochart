@@ -1010,6 +1010,7 @@
      "width": 0
     }
    },
+   "cliponaxis": true,
    "fill": "none",
    "hoveron": "points",
    "error_y": {
@@ -1125,6 +1126,7 @@
      "width": 0
     }
    },
+   "cliponaxis": true,
    "fill": "none",
    "hoveron": "points",
    "error_y": {

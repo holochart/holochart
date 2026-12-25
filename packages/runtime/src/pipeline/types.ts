@@ -140,6 +140,8 @@ export interface TraceSlot {
   extremes: TraceExtremes | undefined;
   view: TraceView | undefined;
   viewport: Viewport | undefined;
+  /** See `TracePlotContext.unclipped`. */
+  unclipped?: Viewport | undefined;
   primitives: Set<Primitive<unknown>>;
   /**
    * Interactive selection (E6.3): indices, `null` (cleared), or `undefined` to follow the trace's
