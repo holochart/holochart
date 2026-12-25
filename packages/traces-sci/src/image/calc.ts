@@ -7,8 +7,8 @@
  * view. Pure.
  *
  * Placement is in Plotly's calc space (raw values on log axes, ms on dates); the drawn quad spans
- * the linear coordinates of its outer edges (so on a log axis pixels are not log-spaced, unlike
- * Plotly, which draws them in data units).
+ * the linear coordinates of its outer edges. On a log axis the view places every pixel in data
+ * units, like Plotly (`log-pixels.ts`).
  */
 import { isArrayLike, type FullTrace } from '@mk7s/holochart-core';
 import type { RasterPixels } from '@mk7s/holochart-render';
@@ -43,6 +43,9 @@ export interface ImageCalc {
   /** Linear coordinates of the outer edges: `[column 0 start, last column end]`, same for rows. */
   readonly xEdges: readonly [number, number];
   readonly yEdges: readonly [number, number];
+  /** The x / y axis is a log axis: pixels are evenly spaced in calc space, not linearly. */
+  readonly xLog: boolean;
+  readonly yLog: boolean;
   readonly colormodel: Colormodel;
   /** 8-bit RGBA pixels of `z` (straight alpha); undefined for a `source`, decoded by the view. */
   readonly pixels: RasterPixels | undefined;
@@ -61,6 +64,8 @@ export function emptyImageCalc(): ImageCalc {
     dy: 1,
     xEdges: [0, 0],
     yEdges: [0, 0],
+    xLog: false,
+    yLog: false,
     colormodel: 'rgb',
     pixels: undefined,
     source: undefined,
@@ -193,6 +198,8 @@ export function calcImage(
     dy,
     xEdges: [calcToLinear(xaxis, x0), calcToLinear(xaxis, x0 + w * dx)],
     yEdges: [calcToLinear(yaxis, y0), calcToLinear(yaxis, y0 + h * dy)],
+    xLog: xaxis.type === 'log',
+    yLog: yaxis.type === 'log',
     colormodel: hasZ ? colorRangeOf(trace).colormodel : 'rgba256',
     pixels: hasZ ? rgbaPixels(trace, w, h) : undefined,
     source: hasZ ? undefined : source,

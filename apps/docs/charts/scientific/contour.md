@@ -266,9 +266,8 @@ reference.
 - Not supported yet: `xcalendar` / `ycalendar`.
 - Differences:
   - A value exactly equal to a level counts as above it (Plotly: below).
-  - Smoothing is applied in grid-index space, and on log axes crossings are interpolated in log
-    coordinates (Plotly smooths in pixels and interpolates in data units), so smoothed or log-axis
-    lines can differ slightly.
+  - Smoothing is applied in grid-index space (Plotly smooths in pixels), so smoothed lines can
+    differ slightly.
   - Label placement follows Plotly's optimizer on polylines; labels can land a few pixels away
     from Plotly's on curvy lines.
   - With `coloring: 'heatmap'` and gaps drawn as holes, the heatmap hides the whole cell around a

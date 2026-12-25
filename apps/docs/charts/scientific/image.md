@@ -117,9 +117,8 @@ createChart(document.getElementById('chart')!, {
 
 Axes that hold an image get Plotly's image defaults, which you can override on the axis:
 
-- The **y axis is reversed** (`autorange: 'reversed'`), so row 0 is at the top, unless a trace of
-  another type shares that y axis or you set its `range`. With a shared axis, set
-  `autorange: 'reversed'` yourself.
+- The **y axis is reversed** (`autorange: 'reversed'`), so row 0 is at the top, unless you set its
+  `range` or `autorange`. This also holds when a trace of another type shares that y axis.
 - **Square pixels:** the y axis gets `scaleanchor` = its x axis, so one unit is as long on both
   axes. This needs both axes to have the same type: with a date x axis and a linear y axis there
   is no link, and the image fills the plot. `scaleanchor: false` opts out.
@@ -161,7 +160,7 @@ lets it stretch:
 
 `source` holds a base64 PNG with a transparent corner. The axes fit its size before it is decoded,
 and hover shows its decoded pixels as 8-bit RGBA. A scatter trace marks a point in pixel
-coordinates; because it shares the y axis, `autorange: 'reversed'` is set explicitly:
+coordinates on the same reversed y axis:
 
 <ExampleLink id="image/source" />
 
@@ -274,6 +273,6 @@ default. The axis defaults are under [`yaxis.scaleanchor`](/reference/layout#yax
 - `source` accepts base64 data URIs only, as in Plotly.
 - `zsmooth: 'fast'` is the GPU's bilinear filtering; Plotly uses the browser's image smoothing.
   They look alike.
-- On a log axis, the image is stretched between the positions of its outer edges, so its pixels
-  are evenly spaced in log space (hover follows the drawn pixels); Plotly spaces them evenly in
-  data units.
+- On a log axis, pixels are placed in data units, as in Plotly, so they get narrower towards larger
+  values. Holochart draws them from a texture of at most 4,096 texels along the axis, so the edges
+  of narrow pixels are slightly off when you zoom in far. The pixel that crosses 0 isn't drawn.

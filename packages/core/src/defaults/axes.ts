@@ -352,7 +352,7 @@ function dependentDefaults(
 
 /**
  * Defaults of the axes of `image` traces (Plotly `cartesian/layout_defaults`): `constrain:
- * 'domain'`, and on a y axis only images use (`reverse`), `autorange: 'reversed'` unless a
+ * 'domain'`, and on a y axis (`reverse`), whatever else uses it, `autorange: 'reversed'` unless a
  * `range` sets it.
  */
 function imageAxisDefaults(resolve: Resolver, reverse: boolean): Record<string, unknown> {
@@ -546,7 +546,7 @@ export function supplyCartesianAxes(
   const counterpart = { x: new Map<string, string>(), y: new Map<string, string>() };
   type First = { trace: FullTrace; data: unknown };
   const firstData = { x: new Map<string, First>(), y: new Map<string, First>() };
-  // Axes of image traces, and y axes shared with other traces (which must not reverse).
+  // Axes of image traces, and y axes shared with other traces (which funnels don't reverse).
   const imageAxes = new Set<string>();
   const plainY = new Set<string>();
   // Funnel value axes (hidden) and horizontal funnels' y axes (reversed), and the axes other
@@ -675,9 +675,7 @@ export function supplyCartesianAxes(
               letter,
               extra?.get(id)?.['anchor'] ?? anchor,
             ),
-            ...(imageAxes.has(id)
-              ? imageAxisDefaults(resolve, letter === 'y' && !plainY.has(id))
-              : {}),
+            ...(imageAxes.has(id) ? imageAxisDefaults(resolve, letter === 'y') : {}),
             ...((funnelHide.has(id) || hintHide.has(id)) && !shown.has(id)
               ? { visible: false }
               : {}),

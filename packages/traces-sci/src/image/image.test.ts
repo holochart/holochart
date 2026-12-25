@@ -138,7 +138,7 @@ describe('image defaults', () => {
     expect(fullLayout._axisConstraintGroups).toEqual([{ x: 1, y: 1 }]);
   });
 
-  it('leaves the y axis alone when another trace type shares it or the user sets it', () => {
+  it('reverses a y axis shared with other trace types, unless the user sets it', () => {
     const shared = supplyDefaults(
       {
         data: [
@@ -148,7 +148,7 @@ describe('image defaults', () => {
       },
       registry.core,
     ).fullLayout;
-    expect((shared['yaxis'] as FullAxis).autorange).toBe(true);
+    expect((shared['yaxis'] as FullAxis).autorange).toBe('reversed');
     expect((shared['yaxis'] as FullAxis).scaleanchor).toBe('x');
     const user = setup([{ z: RGB }], {
       yaxis: { autorange: true, scaleanchor: false, constrain: 'range' },
