@@ -26,7 +26,15 @@ export function imagePixelAt(
   const i = Math.floor(((calc.xLog ? 10 ** xl : xl) - calc.x0) / calc.dx);
   const j = Math.floor(((calc.yLog ? 10 ** yl : yl) - calc.y0) / calc.dy);
   if (!(i >= 0 && i < calc.w && j >= 0 && j < calc.h)) return undefined;
+  // The pixel that crosses 0 on a log axis is not drawn.
+  if (calc.xLog && reachesZero(calc.x0, calc.dx, i)) return undefined;
+  if (calc.yLog && reachesZero(calc.y0, calc.dy, j)) return undefined;
   return { i, j };
+}
+
+/** Whether pixel `i` starts or ends at or below 0 (in calc space). */
+function reachesZero(start: number, step: number, i: number): boolean {
+  return start + i * step <= 0 || start + (i + 1) * step <= 0;
 }
 
 /** Linear coordinates of the center of pixel `(i, j)`. */

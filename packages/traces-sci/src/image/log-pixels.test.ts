@@ -54,6 +54,7 @@ describe('placePixels', () => {
       expect(imagePixelAt(calc, Math.log10(x), 1)).toEqual({ i: column, j: 1 });
     }
     expect(imagePixelCenter(calc, 1, 0)).toEqual([0, 0]);
+    expect(imagePixelAt(calc, Math.log10(0.3), 1)).toBeUndefined();
   });
 
   it('places pixels that run down towards 0 (negative step)', () => {
