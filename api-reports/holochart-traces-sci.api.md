@@ -7,6 +7,7 @@
 
 ```ts
 
+import { AttrRole } from '@mk7s/holochart-core';
 import { AttrSpec } from '@mk7s/holochart-core';
 import { AxisExtremes } from '@mk7s/holochart-core';
 import { AxisType } from '@mk7s/holochart-core';
@@ -15,6 +16,7 @@ import { BarTraceMarkerPattern } from '@mk7s/holochart-traces-basic';
 import { BarTraceSelected } from '@mk7s/holochart-traces-basic';
 import { BarTraceUnselected } from '@mk7s/holochart-traces-basic';
 import { CartesianTraceAttributes } from '@mk7s/holochart-core';
+import { Children } from '@mk7s/holochart-core';
 import { Colorbar } from '@mk7s/holochart-traces-basic';
 import { colorbarAttributes } from '@mk7s/holochart-traces-basic';
 import { ColorScale } from '@mk7s/holochart-core';
@@ -23,6 +25,7 @@ import { ComponentModule } from '@mk7s/holochart-runtime';
 import { ContourCalc } from '@mk7s/holochart-traces-stats';
 import { DataArray } from '@mk7s/holochart-core';
 import { DataColumn } from '@mk7s/holochart-core';
+import { EditType } from '@mk7s/holochart-core';
 import { EnumeratedAttrSpec } from '@mk7s/holochart-core';
 import { FlaglistAttrSpec } from '@mk7s/holochart-core';
 import { FullLayout } from '@mk7s/holochart-core';
@@ -42,11 +45,18 @@ import { ScatterTraceMarker } from '@mk7s/holochart-traces-basic';
 import { ScatterTraceSelected } from '@mk7s/holochart-traces-basic';
 import { ScatterTraceTextfont } from '@mk7s/holochart-traces-basic';
 import { ScatterTraceUnselected } from '@mk7s/holochart-traces-basic';
+import { SchemaNode } from '@mk7s/holochart-core';
 import { StyleFunction } from '@mk7s/holochart-core';
 import { SyncTraceModule } from '@mk7s/holochart-runtime';
+import { Tick } from '@mk7s/holochart-core';
 import { TraceModule } from '@mk7s/holochart-runtime';
 import { TypedArray } from '@mk7s/holochart-core';
 import { ViewportRect } from '@mk7s/holochart-render';
+
+// Warning: (ae-forgotten-export) The symbol "Component" needs to be exported by the entry point index.d.ts
+//
+// @public (undocumented)
+type Abc = Record<Component, number>;
 
 // @public
 interface AngularConvert {
@@ -228,6 +238,17 @@ export type BaseHeatmapTrace = Omit<CommonTraceAttributes, 'hovertext'> & Cartes
 
 // @experimental
 export type Colormodel = 'hsl' | 'hsla' | 'rgb' | 'rgba' | 'rgba256';
+
+// Warning: (ae-forgotten-export) The symbol "COMPONENTS" needs to be exported by the entry point index.d.ts
+//
+// @public (undocumented)
+type Component = (typeof COMPONENTS)[number];
+
+// @public
+const COMPONENTS: readonly ["a", "b", "c"];
+
+// @public (undocumented)
+type Container$1 = Record<string, unknown>;
 
 // @public (undocumented)
 type Container = Record<string, unknown>;
@@ -687,6 +708,36 @@ export type ImageTrace = Omit<CommonTraceAttributes, 'hoverinfo' | 'hovertemplat
 };
 
 // @public
+interface PlanarCalc<K extends {
+    readonly length: number;
+} = {
+    readonly length: number;
+}> {
+    // (undocumented)
+    readonly coords: K;
+    previous?: {
+        readonly calc: PlanarCalc<K>;
+        readonly trace: FullTrace;
+        readonly index: number;
+    };
+    // Warning: (ae-forgotten-export) The symbol "PlanarSubplot" needs to be exported by the entry point index.d.ts
+    subplot: PlanarSubplot<K> | undefined;
+}
+
+// Warning: (ae-forgotten-export) The symbol "PlanarCalc" needs to be exported by the entry point index.d.ts
+//
+// @public
+interface PlanarScatterCalc<K extends {
+    readonly length: number;
+} = {
+    readonly length: number;
+}> extends PlanarCalc<K> {
+    readonly markerSize: ScatterCalc['markerSize'];
+    // (undocumented)
+    readonly ppad: ScatterCalc['ppad'];
+}
+
+// @public
 interface PlanarSubplot<K extends {
     readonly length: number;
 } = {
@@ -819,8 +870,6 @@ interface PolarRegion {
     readonly vangles: null | readonly number[];
 }
 
-// Warning: (ae-forgotten-export) The symbol "PlanarSubplot" needs to be exported by the entry point index.d.ts
-//
 // @experimental
 export class PolarSubplot implements PlanarSubplot<PolarCoordinates> {
     // Warning: (ae-forgotten-export) The symbol "PolarSubplotInput" needs to be exported by the entry point index.d.ts
@@ -829,7 +878,7 @@ export class PolarSubplot implements PlanarSubplot<PolarCoordinates> {
     // (undocumented)
     readonly angular: AngularConvert;
     // (undocumented)
-    readonly angularAxis: Container;
+    readonly angularAxis: Container$1;
     angularTicks(): readonly PolarTick[];
     c2g(c: number): number;
     // (undocumented)
@@ -850,8 +899,8 @@ export class PolarSubplot implements PlanarSubplot<PolarCoordinates> {
     // (undocumented)
     readonly innerRadius: number;
     inside(x: number, y: number): boolean;
-    // Warning: (ae-forgotten-export) The symbol "Container" needs to be exported by the entry point index.d.ts
-    readonly layout: Container;
+    // Warning: (ae-forgotten-export) The symbol "Container$1" needs to be exported by the entry point index.d.ts
+    readonly layout: Container$1;
     onChange(fn: () => void): () => void;
     place(input: PolarCoordinates, x: Float64Array, y: Float64Array): void;
     // Warning: (ae-forgotten-export) The symbol "PolarPlacement" needs to be exported by the entry point index.d.ts
@@ -862,7 +911,7 @@ export class PolarSubplot implements PlanarSubplot<PolarCoordinates> {
     px2r(px: number): number;
     r2px(l: number): number;
     // (undocumented)
-    readonly radialAxis: Container;
+    readonly radialAxis: Container$1;
     get radialAxisAngle(): number;
     // (undocumented)
     readonly radialScale: Scale;
@@ -1061,11 +1110,320 @@ export interface ScatterpolarTraceLine {
     width?: number;
 }
 
+// Warning: (ae-forgotten-export) The symbol "TernaryCalc" needs to be exported by the entry point index.d.ts
+//
+// @public
+export const scatterternary: SyncTraceModule<TernaryCalc, typeof scatterternaryAttributes.children>;
+
+// @experimental
+export const scatterternaryAttributes: ObjectNode<    {
+readonly cliponaxis: AttrSpec<boolean, boolean>;
+readonly fill: EnumeratedAttrSpec<readonly ["none", "toself", "tonext"], false, true, false>;
+readonly hoverinfo: FlaglistAttrSpec<readonly ["a", "b", "c", "text", "name"], readonly ["all", "none", "skip"], true, false>;
+readonly mode: FlaglistAttrSpec<readonly ["lines", "markers", "text"], readonly ["none"], false, false>;
+readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly textposition: EnumeratedAttrSpec<readonly string[], true, true, false>;
+readonly textfont: ObjectNode<    {
+readonly family: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
+readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+}>;
+readonly line: ObjectNode<    {
+readonly color: AttrSpec<string, string | undefined>;
+readonly width: AttrSpec<number, number>;
+readonly dash: AttrSpec<string, string>;
+readonly shape: EnumeratedAttrSpec<readonly ["linear", "spline"], false, true, false>;
+readonly smoothing: AttrSpec<number, number>;
+}>;
+readonly connectgaps: AttrSpec<boolean, boolean>;
+readonly marker: ObjectNode<    {
+readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+readonly sizemode: EnumeratedAttrSpec<readonly ["diameter", "area"], false, true, false>;
+readonly sizeref: AttrSpec<number, number>;
+readonly sizemin: AttrSpec<number, number>;
+readonly symbol: EnumeratedAttrSpec<readonly PrimitiveValue[], true, true, true>;
+readonly image: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
+readonly angle: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+readonly maxdisplayed: AttrSpec<number, number>;
+readonly aggregate: EnumeratedAttrSpec<readonly ["auto", "density", "hexbin", "kde", false], false, true, false>;
+readonly aggregatesize: AttrSpec<number, number>;
+readonly aggregatethreshold: AttrSpec<number, number>;
+readonly line: ObjectNode<    {
+readonly width: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
+readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
+readonly autocolorscale: AttrSpec<boolean, boolean | undefined>;
+readonly reversescale: AttrSpec<boolean, boolean>;
+readonly cauto: AttrSpec<boolean, boolean | undefined>;
+readonly cmin: AttrSpec<number, number | undefined>;
+readonly cmax: AttrSpec<number, number | undefined>;
+readonly cmid: AttrSpec<number, number | undefined>;
+readonly coloraxis: AttrSpec<string, string | undefined>;
+readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+}>;
+readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
+readonly autocolorscale: AttrSpec<boolean, boolean | undefined>;
+readonly reversescale: AttrSpec<boolean, boolean>;
+readonly cauto: AttrSpec<boolean, boolean | undefined>;
+readonly cmin: AttrSpec<number, number | undefined>;
+readonly cmax: AttrSpec<number, number | undefined>;
+readonly cmid: AttrSpec<number, number | undefined>;
+readonly showscale: AttrSpec<boolean, boolean>;
+readonly colorbar: colorbarAttributes;
+readonly coloraxis: AttrSpec<string, string | undefined>;
+readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+}>;
+readonly fillcolor: AttrSpec<string, string | undefined>;
+readonly hoveron: FlaglistAttrSpec<readonly ["points", "fills"], [], false, false>;
+readonly selected: ObjectNode<    {
+readonly marker: ObjectNode<    {
+readonly opacity: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+}>;
+readonly textfont: ObjectNode<    {
+readonly color: AttrSpec<string, string | undefined>;
+}>;
+}>;
+readonly unselected: ObjectNode<    {
+readonly marker: ObjectNode<    {
+readonly opacity: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+}>;
+readonly textfont: ObjectNode<    {
+readonly color: AttrSpec<string, string | undefined>;
+}>;
+}>;
+readonly a: AttrSpec<DataArray, DataArray | undefined>;
+readonly b: AttrSpec<DataArray, DataArray | undefined>;
+readonly c: AttrSpec<DataArray, DataArray | undefined>;
+readonly sum: AttrSpec<number, number>;
+readonly subplot: AttrSpec<"ternary" | `ternary${number}`, "ternary" | `ternary${number}`>;
+}>;
+
+// @public
+export type ScatterternaryTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & {
+    type: 'scatterternary';
+    hoverinfo?: PerPoint<'a' | 'all' | 'b' | 'c' | 'name' | 'none' | 'skip' | 'text' | `${'a' | 'b' | 'c' | 'name' | 'text'}+${string}`>;
+    a?: DataColumn;
+    b?: DataColumn;
+    c?: DataColumn;
+    sum?: number;
+    subplot?: 'ternary' | `ternary${number}`;
+    mode?: 'lines' | 'lines+markers' | 'lines+markers+text' | 'lines+text' | 'lines+text+markers' | 'markers' | 'markers+lines' | 'markers+lines+text' | 'markers+text' | 'markers+text+lines' | 'none' | 'text' | 'text+lines' | 'text+lines+markers' | 'text+markers' | 'text+markers+lines';
+    text?: PerPoint<number | string>;
+    texttemplate?: PerPoint<number | string>;
+    textposition?: PerPoint<'bottom center' | 'bottom left' | 'bottom right' | 'middle center' | 'middle left' | 'middle right' | 'top center' | 'top left' | 'top right'>;
+    textfont?: ScatterTraceTextfont;
+    line?: ScatterpolarTraceLine;
+    connectgaps?: boolean;
+    marker?: ScatterTraceMarker;
+    fillcolor?: string;
+    hoveron?: 'fills' | 'fills+points' | 'points' | 'points+fills';
+    selected?: ScatterTraceSelected;
+    unselected?: ScatterTraceUnselected;
+    cliponaxis?: boolean;
+    fill?: 'none' | 'tonext' | 'toself';
+};
+
 // @public
 export const sciTraces: readonly Registrable[];
 
+// @experimental
+export const ternaryAttributes: ObjectNode<    {
+readonly domain: ObjectNode<    {
+readonly x: AttrSpec<[number, number], [number, number]>;
+readonly y: AttrSpec<[number, number], [number, number]>;
+readonly row: AttrSpec<number, number>;
+readonly column: AttrSpec<number, number>;
+}>;
+readonly bgcolor: AttrSpec<string, string>;
+readonly sum: AttrSpec<number, number>;
+readonly aaxis: ObjectNode<    {
+readonly nticks: AttrSpec<number, number>;
+readonly hoverformat: AttrSpec<string, string>;
+readonly uirevision: AttrSpec<unknown, unknown>;
+readonly tickfont: SchemaNode;
+readonly tickformatstops: {
+item: ObjectNode<Children>;
+kind: "items";
+itemName: string;
+editType?: EditType;
+description?: string;
+examples?: readonly unknown[];
+since?: string;
+deprecated?: string;
+plotlyPath?: string;
+animatable?: boolean;
+role?: AttrRole;
+};
+readonly title: ObjectNode<    {
+readonly text: AttrSpec<string, string | undefined>;
+readonly font: ObjectNode<    {
+readonly color: AttrSpec<string, string | undefined>;
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+}>;
+}>;
+readonly min: AttrSpec<number, number>;
+readonly showline: AttrSpec<boolean, boolean>;
+readonly showgrid: AttrSpec<boolean, boolean>;
+}>;
+readonly baxis: ObjectNode<    {
+readonly nticks: AttrSpec<number, number>;
+readonly hoverformat: AttrSpec<string, string>;
+readonly uirevision: AttrSpec<unknown, unknown>;
+readonly tickfont: SchemaNode;
+readonly tickformatstops: {
+item: ObjectNode<Children>;
+kind: "items";
+itemName: string;
+editType?: EditType;
+description?: string;
+examples?: readonly unknown[];
+since?: string;
+deprecated?: string;
+plotlyPath?: string;
+animatable?: boolean;
+role?: AttrRole;
+};
+readonly title: ObjectNode<    {
+readonly text: AttrSpec<string, string | undefined>;
+readonly font: ObjectNode<    {
+readonly color: AttrSpec<string, string | undefined>;
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+}>;
+}>;
+readonly min: AttrSpec<number, number>;
+readonly showline: AttrSpec<boolean, boolean>;
+readonly showgrid: AttrSpec<boolean, boolean>;
+}>;
+readonly caxis: ObjectNode<    {
+readonly nticks: AttrSpec<number, number>;
+readonly hoverformat: AttrSpec<string, string>;
+readonly uirevision: AttrSpec<unknown, unknown>;
+readonly tickfont: SchemaNode;
+readonly tickformatstops: {
+item: ObjectNode<Children>;
+kind: "items";
+itemName: string;
+editType?: EditType;
+description?: string;
+examples?: readonly unknown[];
+since?: string;
+deprecated?: string;
+plotlyPath?: string;
+animatable?: boolean;
+role?: AttrRole;
+};
+readonly title: ObjectNode<    {
+readonly text: AttrSpec<string, string | undefined>;
+readonly font: ObjectNode<    {
+readonly color: AttrSpec<string, string | undefined>;
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+}>;
+}>;
+readonly min: AttrSpec<number, number>;
+readonly showline: AttrSpec<boolean, boolean>;
+readonly showgrid: AttrSpec<boolean, boolean>;
+}>;
+readonly uirevision: AttrSpec<unknown, unknown>;
+}>;
+
+// Warning: (ae-forgotten-export) The symbol "PlanarScatterCalc" needs to be exported by the entry point index.d.ts
+// Warning: (ae-forgotten-export) The symbol "TernaryCoordinates" needs to be exported by the entry point index.d.ts
+//
+// @experimental
+interface TernaryCalc extends PlanarScatterCalc<TernaryCoordinates> {
+    // Warning: (ae-forgotten-export) The symbol "TernarySubplot" needs to be exported by the entry point index.d.ts
+    //
+    // (undocumented)
+    subplot: TernarySubplot | undefined;
+}
+
 // @public
-export type TracesSci = BarpolarTrace | BaseHeatmapTrace | ContourTrace | ImageTrace | ScatterpolarTrace;
+export const ternaryComponent: ComponentModule;
+
+// @public
+interface TernaryCoordinates {
+    // (undocumented)
+    readonly a: Float64Array;
+    // (undocumented)
+    readonly b: Float64Array;
+    // (undocumented)
+    readonly c: Float64Array;
+    // (undocumented)
+    readonly length: number;
+}
+
+// @experimental
+class TernarySubplot implements PlanarSubplot<TernaryCoordinates> {
+    constructor(fullLayout: FullLayout, id: string, plotArea: Readonly<ViewportRect>, top?: number);
+    at(fa: number, fc: number): [number, number];
+    axis(k: Component): Container;
+    readonly box: ViewportRect;
+    readonly cx: number;
+    // (undocumented)
+    readonly cy: number;
+    fractions(x: number, y: number): Abc;
+    // (undocumented)
+    readonly height: number;
+    // (undocumented)
+    readonly id: string;
+    // (undocumented)
+    inside(x: number, y: number): boolean;
+    label(k: Component, v: number): string;
+    // Warning: (ae-forgotten-export) The symbol "Container" needs to be exported by the entry point index.d.ts
+    readonly layout: Container;
+    // Warning: (ae-forgotten-export) The symbol "Abc" needs to be exported by the entry point index.d.ts
+    get min(): Readonly<Abc>;
+    // (undocumented)
+    onChange(fn: () => void): () => void;
+    // (undocumented)
+    place(input: TernaryCoordinates, x: Float64Array, y: Float64Array): void;
+    // (undocumented)
+    readonly region: PolarRegion;
+    setView(min: Readonly<Abc>): void;
+    get span(): number;
+    // (undocumented)
+    readonly sum: number;
+    // (undocumented)
+    readonly tester: RegionTester;
+    ticks(k: Component): (Tick & {
+        readonly at: number;
+    })[];
+    toGeometric(x: number, y: number): [number, number];
+    // (undocumented)
+    version: number;
+    readonly width: number;
+}
+
+// @public
+export type TracesSci = BarpolarTrace | BaseHeatmapTrace | ContourTrace | ImageTrace | ScatterpolarTrace | ScatterternaryTrace;
 
 // (No @packageDocumentation comment for this package)
 

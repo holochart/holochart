@@ -87,6 +87,7 @@ export const holochartTemplate: Template = /* @__PURE__ */ (() => {
     tickcolor: AXIS,
     tickfont: { size: 8, color: TICK },
   };
+  const planar = { line: { width: 1.25 }, marker: { size: 4, line: { width: 0, color: BG } } };
   const polarAxis = {
     color: TEXT,
     linecolor: AXIS,
@@ -95,6 +96,7 @@ export const holochartTemplate: Template = /* @__PURE__ */ (() => {
     tickcolor: AXIS,
     tickfont: { size: 8, color: TICK },
   };
+  const ternaryAxis = { ...polarAxis, title: { font: { size: 9, color: TEXT } } };
   // 3D scene axes (M6): the cartesian look on faint back walls a step above the background.
   const sceneAxis = {
     color: TEXT,
@@ -201,8 +203,9 @@ export const holochartTemplate: Template = /* @__PURE__ */ (() => {
       polar: {
         bgcolor: BG,
         angularaxis: polarAxis,
-        radialaxis: { ...polarAxis, title: { font: { size: 9, color: TEXT } } },
+        radialaxis: ternaryAxis,
       },
+      ternary: { bgcolor: BG, aaxis: ternaryAxis, baxis: ternaryAxis, caxis: ternaryAxis },
       scene: { xaxis: sceneAxis, yaxis: sceneAxis, zaxis: sceneAxis },
       // Maps (the geo package): land a step above the background with lakes cut out of it, as
       // Plotly's templates show them; coastlines brighter than borders, which are brighter than
@@ -247,7 +250,8 @@ export const holochartTemplate: Template = /* @__PURE__ */ (() => {
       // A background-colored rim separates the slices.
       pie: [{ marker: { line: { color: BG, width: 1 } } }],
       // Polar traces look like their cartesian twins; stacked polar bars get a thin rim.
-      scatterpolar: [{ line: { width: 1.25 }, marker: { size: 4, line: { width: 0, color: BG } } }],
+      scatterpolar: [planar],
+      scatterternary: [planar],
       // 3D scatter: scatter's background-colored rims, markers a step larger than 2D (Plotly's
       // 8 px reads heavy when dense, 4 px gets lost in depth), slim colorbars.
       scatter3d: [{ marker: { size: 5, line: { width: 0, color: BG }, colorbar } }],

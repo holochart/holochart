@@ -2180,6 +2180,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'SPLIT-5 adds `@mk7s/holochart/auto`, which loads each trace type when a figure uses it. It measures 167.6 kB gzipped before any figure, against 145 kB for `/core`: an app bundler keeps in the first chunk the helpers of the shared packages that the lazy types use.',
   },
+  {
+    id: 'iife-sci',
+    from: '32.5 kB',
+    to: '37 kB',
+    date: '2026-12-25',
+    cause:
+      'CHART-3 adds the ternary subplot and scatterternary, which reuse the drawing, hover and selection of scatterpolar. The rest is their own schema, defaults, axes, zoom and pan, needed for the first frame of a ternary chart. Measured 30.95 to 36.06 kB.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

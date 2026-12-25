@@ -26,6 +26,7 @@ export type TraceCategory =
   | 'noOpacity'
   | 'gl3d'
   | 'polar'
+  | 'ternary'
   | 'geo'
   | (string & {});
 

@@ -3878,7 +3878,7 @@ export interface TraceAxisHints {
 }
 
 // @experimental
-export type TraceCategory = 'cartesian' | 'domain' | 'errorBarsOK' | 'geo' | 'gl3d' | 'noOpacity' | 'polar' | 'showLegend' | 'symbols' | (string & {});
+export type TraceCategory = 'cartesian' | 'domain' | 'errorBarsOK' | 'geo' | 'gl3d' | 'noOpacity' | 'polar' | 'showLegend' | 'symbols' | 'ternary' | (string & {});
 
 // @experimental
 export interface TraceDefaultsContext {

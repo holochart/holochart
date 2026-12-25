@@ -120,7 +120,7 @@ The chart draws without that trace. The cause is one of these:
 
 - **A typo.** The warning suggests the nearest registered type.
 - **A Plotly trace type that Holochart doesn't have.** The old GL aliases work unchanged, but
-  <!-- claim:missing-charts -->ternary, Smith, carpet and quiver charts<!-- /claim --> are not
+  <!-- claim:missing-charts -->Smith, carpet and quiver charts<!-- /claim --> are not
   available; the [compatibility table](/reference/plotly-compat#trace-types) lists every type.
 - **A type you did not import.** With `@mk7s/holochart/core`, each chart type needs
   [an import of its own](/getting-started/choosing-an-import).

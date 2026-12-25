@@ -1,6 +1,6 @@
 /**
  * @mk7s/holochart-traces-sci — scientific trace types (plan E11, milestone M4): `heatmap`,
- * `contour`, `image`, `scatterpolar` and `barpolar`. Register them like any trace module
+ * `contour`, `image`, `scatterpolar`, `barpolar` and `scatterternary`. Register them like any trace module
  * (`register(...sciTraces)`); the `@mk7s/holochart` bundle registers them for you.
  */
 import type { Registrable } from '@mk7s/holochart-runtime';
@@ -9,6 +9,8 @@ import { image } from './image/index.ts';
 import { contour } from './contour/index.ts';
 import { scatterpolar } from './scatterpolar/index.ts';
 import { barpolar } from './barpolar/index.ts';
+import { scatterternary } from './scatterternary/index.ts';
+import { ternaryComponent } from './ternary/component.ts';
 import { polarComponent } from './polar/component.ts';
 
 export { heatmap, heatmapAttributes } from './heatmap/index.ts';
@@ -23,6 +25,9 @@ export { barpolar, barpolarAttributes } from './barpolar/index.ts';
 export { polarComponent } from './polar/component.ts';
 export { polarAttributes } from './polar/layout-attributes.ts';
 export { PolarSubplot } from './polar/subplot.ts';
+export { scatterternary, scatterternaryAttributes } from './scatterternary/index.ts';
+export { ternaryComponent } from './ternary/component.ts';
+export { ternaryAttributes } from './ternary/layout-attributes.ts';
 
 /** Every scientific trace module, for `register(...sciTraces)`. */
 export const sciTraces: readonly Registrable[] = [
@@ -33,6 +38,8 @@ export const sciTraces: readonly Registrable[] = [
   barpolar,
   // Draws polar subplots (their axes) and runs their drags.
   polarComponent,
+  scatterternary,
+  ternaryComponent,
 ];
 
 /**

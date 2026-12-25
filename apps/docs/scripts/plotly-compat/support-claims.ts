@@ -11,7 +11,6 @@ import type { ImageFormat } from '@mk7s/holochart-runtime';
 
 /** Plotly trace types Holochart doesn't have → the chart family readers know them by. */
 export const UNSUPPORTED_TRACES: Readonly<Record<string, string>> = {
-  scatterternary: 'ternary',
   scattersmith: 'Smith',
   carpet: 'carpet',
   scattercarpet: 'carpet',

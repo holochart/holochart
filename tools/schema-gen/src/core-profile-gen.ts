@@ -34,7 +34,7 @@ function isTypedSpec(v: Json): boolean {
 }
 
 /** Layout subplot families whose numbered keys (`xaxis2`) count as the first (`xaxis`). */
-const SUBPLOT_KEY = /^(xaxis|yaxis|geo|polar|scene|legend|coloraxis)\d+$/;
+const SUBPLOT_KEY = /^(xaxis|yaxis|geo|polar|ternary|scene|legend|coloraxis)\d+$/;
 
 function isPlainObject(v: Json): v is Record<string, Json> {
   return typeof v === 'object' && v !== null && !Array.isArray(v) && !isTypedSpec(v);

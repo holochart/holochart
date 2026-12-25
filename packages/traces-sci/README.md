@@ -1,7 +1,7 @@
 # @mk7s/holochart-traces-sci
 
-The scientific trace types of Holochart: `heatmap`, `contour`, `image`, and the polar
-`scatterpolar` and `barpolar` with their polar subplot. Part of
+The scientific trace types of Holochart: `heatmap`, `contour`, `image`, the polar
+`scatterpolar` and `barpolar`, and `scatterternary`, with their subplots. Part of
 [Holochart](https://github.com/holochart/holochart), declarative GPU charts on three.js.
 
 > **Alpha.** Released as `0.1.0-alpha` on the npm `alpha` tag; APIs can change between 0.x
@@ -20,12 +20,14 @@ newer can also `require()` it.
 
 ## What it exports
 
-- **`sciTraces`:** every trace module below plus the polar subplot, to register at once
-- **Trace modules:** `heatmap`, `contour`, `image`, `scatterpolar`, `barpolar`
+- **`sciTraces`:** every trace module below plus the polar and ternary subplots, to register at once
+- **Trace modules:** `heatmap`, `contour`, `image`, `scatterpolar`, `barpolar`, `scatterternary`
 - **Polar subplot:** `polarComponent` (draws `layout.polar` axes; needed by the polar traces),
   `polarAttributes`
+- **Ternary subplot:** `ternaryComponent` (draws `layout.ternary` axes; needed by `scatterternary`),
+  `ternaryAttributes`
 - **Attribute schemas** (experimental): `heatmapAttributes`, `contourAttributes`, `imageAttributes`,
-  `scatterpolarAttributes`, `barpolarAttributes`
+  `scatterpolarAttributes`, `barpolarAttributes`, `scatterternaryAttributes`
 
 ## Usage
 

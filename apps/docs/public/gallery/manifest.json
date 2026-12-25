@@ -30446,6 +30446,111 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "ternary/basic",
+      "title": "Ternary: markers and a line",
+      "description": "Mixtures of three components as markers, and a smoothed path between two of them.",
+      "tags": ["ternary", "scatterternary", "markers", "lines"],
+      "category": "ternary",
+      "traceTypes": ["scatterternary"],
+      "size": { "width": 640, "height": 480 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/ternary/basic.webp",
+      "thumbnailSize": { "width": 640, "height": 480 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatterternary"],
+      "contentKind": "chart",
+      "features": ["lines", "markers"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/ternary"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/ternary/basic.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/ternary/basic.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "ternary/soil-triangle",
+      "title": "Ternary: the USDA soil texture triangle",
+      "description": "The twelve soil texture classes as filled areas by clay, sand and silt percentage, with soil samples on top.",
+      "tags": ["ternary", "scatterternary", "fills", "text", "science"],
+      "category": "ternary",
+      "traceTypes": ["scatterternary"],
+      "size": { "width": 720, "height": 600 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/ternary/soil-triangle.webp",
+      "thumbnailSize": { "width": 640, "height": 533 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatterternary"],
+      "contentKind": "chart",
+      "features": ["fills", "science", "text"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/ternary"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/ternary/soil-triangle.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/ternary/soil-triangle.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "ternary/subplots",
+      "title": "Ternary: a corner enlarged on a second subplot",
+      "description": "The same mixtures on a full triangle and on one cut to its busy corner with axis minimums.",
+      "tags": ["ternary", "scatterternary", "subplots", "colorscale"],
+      "category": "ternary",
+      "traceTypes": ["scatterternary"],
+      "size": { "width": 800, "height": 420 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/ternary/subplots.webp",
+      "thumbnailSize": { "width": 640, "height": 336 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatterternary"],
+      "contentKind": "chart",
+      "features": ["colorscale", "subplots"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/ternary"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/ternary/subplots.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/ternary/subplots.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "text/rich-text",
       "title": "Text: rich text in titles, axes, legend and annotations",
       "description": "Plotly pseudo-HTML (<b>, <i>, <em>, <u>, <s>, <sup>, <sub>, <span style>, <a href>, <br>) in titles, axis titles, tick labels, legend items, annotations and shape labels.",
