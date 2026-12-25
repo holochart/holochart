@@ -70,7 +70,7 @@ export const shapeItemAttributes = {
   opacity: attr.number({ min: 0, max: 1, dflt: 1, description: 'Opacity of the shape.' }),
   line: attr.object(
     {
-      color: attr.color({ dflt: '#444', description: 'Outline color.' }),
+      color: attr.color({ dflt: '#000', description: 'Outline color.' }),
       width: attr.number({ min: 0, dflt: 2, description: 'Outline width, px (0: no outline).' }),
       dash: attr.string({
         dflt: 'solid',

@@ -11,8 +11,8 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 
 - **93.9%** draw with every trace type they use. The other 80 also draw, without the traces of a
   type Holochart doesn't have.
-- **82.8%** draw with nothing in the figure reported as unknown or invalid.
-- **53.8%** of the 1,144 that can be compared look the same as in Plotly.js: at least 90% of what
+- **82.9%** draw with nothing in the figure reported as unknown or invalid.
+- **55.4%** of the 1,144 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -707,8 +707,8 @@ The December 24, 2026 run in headless Chromium on Linux produced these results.
 
 - Reached the first frame without a render or uncaught browser error: **1308/1308 (100.0%)**.
 - Reached the first frame with every trace type registered: **1228/1308 (93.9%)**.
-- Reached the first frame without validation diagnostics: **1083/1308 (82.8%)**.
-- Reached the first frame with diagnostics and all trace types registered: 145.
+- Reached the first frame without validation diagnostics: **1084/1308 (82.9%)**.
+- Reached the first frame with diagnostics and all trace types registered: 144.
 - Reached the first frame with an unsupported trace type: 80.
 - Render or uncaught browser error: 0.
 
@@ -756,13 +756,13 @@ area a few pixels larger or a different 3D camera distance moves every mark.
 
 The same run compared 1,144 mocks. It leaves out the 80 with unsupported trace types and 84
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 91.4%. By a strict pixel count, 475 of the 1,144 (41.5%) differ in at most 2% of all
+score is 91.9%. By a strict pixel count, 497 of the 1,144 (43.4%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1144 |          615 |  53.8% |        91.4% |
+| All mocks            |  1308 |     1144 |          634 |  55.4% |        91.9% |
 | `bar`                |   145 |      145 |           73 |  50.3% |        90.5% |
 | `barpolar`           |    11 |       11 |            6 |  54.5% |        90.5% |
 | `box`                |    41 |       41 |           20 |  48.8% |        89.3% |
@@ -775,38 +775,38 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `contourcarpet`      |    35 |        0 |            0 |      – |            – |
 | `densitymap`         |     5 |        0 |            0 |      – |            – |
 | `funnel`             |    34 |       33 |           17 |  51.5% |        91.8% |
-| `funnelarea`         |    19 |       19 |           14 |  73.7% |        93.0% |
+| `funnelarea`         |    19 |       19 |           17 |  89.5% |        97.4% |
 | `heatmap`            |    70 |       69 |           53 |  76.8% |        95.0% |
 | `histogram`          |    37 |       37 |           27 |  73.0% |        96.5% |
 | `histogram2d`        |    10 |       10 |            8 |  80.0% |        95.4% |
 | `histogram2dcontour` |     9 |        9 |            6 |  66.7% |        93.8% |
-| `icicle`             |    15 |       15 |           15 | 100.0% |        99.3% |
+| `icicle`             |    15 |       15 |           15 | 100.0% |        99.6% |
 | `image`              |    15 |       15 |           14 |  93.3% |        98.7% |
-| `indicator`          |    12 |       12 |            3 |  25.0% |        67.0% |
+| `indicator`          |    12 |       12 |            9 |  75.0% |        96.7% |
 | `isosurface`         |    19 |       19 |           15 |  78.9% |        94.9% |
 | `mesh3d`             |    23 |       23 |           10 |  43.5% |        87.4% |
 | `ohlc`               |     8 |        8 |            3 |  37.5% |        77.5% |
 | `parcats`            |    14 |       14 |           13 |  92.9% |        95.7% |
-| `parcoords`          |    18 |       18 |            5 |  27.8% |        85.0% |
+| `parcoords`          |    18 |       18 |            8 |  44.4% |        89.3% |
 | `pie`                |    51 |       47 |           33 |  70.2% |        92.1% |
 | `quiver`             |     8 |        0 |            0 |      – |            – |
 | `sankey`             |    35 |       35 |            9 |  25.7% |        46.8% |
-| `scatter`            |   388 |      377 |          168 |  44.6% |        87.8% |
+| `scatter`            |   388 |      377 |          170 |  45.1% |        88.2% |
 | `scatter3d`          |    51 |       50 |            6 |  12.0% |        68.1% |
 | `scattercarpet`      |     8 |        0 |            0 |      – |            – |
 | `scattergeo`         |    46 |        1 |            0 |   0.0% |        87.8% |
-| `scattergl`          |    75 |       74 |           42 |  56.8% |        93.0% |
+| `scattergl`          |    75 |       74 |           42 |  56.8% |        93.2% |
 | `scattermap`         |    27 |        1 |            1 | 100.0% |        98.8% |
 | `scatterpolar`       |    27 |       20 |           16 |  80.0% |        97.5% |
 | `scatterpolargl`     |     5 |        5 |            3 |  60.0% |        97.8% |
 | `scattersmith`       |    11 |        0 |            0 |      – |            – |
 | `scatterternary`     |    19 |        0 |            0 |      – |            – |
-| `splom`              |    19 |       19 |            1 |   5.3% |        78.4% |
+| `splom`              |    19 |       19 |            6 |  31.6% |        88.5% |
 | `streamtube`         |    13 |       13 |            4 |  30.8% |        84.0% |
-| `sunburst`           |    26 |       26 |           26 | 100.0% |        98.4% |
+| `sunburst`           |    26 |       26 |           26 | 100.0% |        99.8% |
 | `surface`            |    40 |       37 |           12 |  32.4% |        85.4% |
 | `table`              |     5 |        4 |            1 |  25.0% |        82.1% |
-| `treemap`            |    28 |       28 |           26 |  92.9% |        99.3% |
+| `treemap`            |    28 |       28 |           26 |  92.9% |        99.8% |
 | `violin`             |    25 |       25 |           16 |  64.0% |        97.4% |
 | `volume`             |     8 |        8 |            6 |  75.0% |        95.3% |
 | `waterfall`          |    36 |       35 |           18 |  51.4% |        90.4% |

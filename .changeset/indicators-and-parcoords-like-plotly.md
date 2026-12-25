@@ -1,4 +1,5 @@
 ---
+'@mk7s/holochart-components': patch
 '@mk7s/holochart-core': patch
 '@mk7s/holochart-render': patch
 '@mk7s/holochart-traces-basic': patch
@@ -16,3 +17,5 @@
 - Shapes and annotations without `xref` or `yref` are placed on the paper in a figure that has no
   axes, such as one with only indicators or pies. Before, they were not drawn.
 - Fewer labels are left out on a crowded y axis.
+- Shapes without a `line.color` have a black outline when the template sets none, as in Plotly. It
+  was dark gray.

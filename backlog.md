@@ -556,7 +556,7 @@ on parallel plots, `tickformatstops` and `labelalias` on colorbars.
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-25): 615 of 1,144 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-25): 634 of 1,144 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
 - `scatter` lines and fills to values a log axis can't show (`log_lines_fills`). Plotly puts such a

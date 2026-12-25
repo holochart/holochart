@@ -451,7 +451,7 @@
   "gl2d_parcoords_256_colors": "clean",
   "gl2d_parcoords_60_dims": "clean",
   "gl2d_parcoords_blocks": "clean",
-  "gl2d_parcoords_coloraxis": "diagnostics",
+  "gl2d_parcoords_coloraxis": "clean",
   "gl2d_parcoords_constraints": "clean",
   "gl2d_parcoords_dark_background": "clean",
   "gl2d_parcoords_large": "clean",

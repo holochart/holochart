@@ -4253,7 +4253,7 @@ export interface LayoutShapeLine {
   /**
    * Outline color.
    *
-   * @defaultValue `"#444"`
+   * @defaultValue `"#000"`
    */
   color?: string;
   /**
