@@ -49,6 +49,12 @@ export interface ScatterStack {
 /**
  * A trace moved to its slot by `scattermode: 'group'`, written by `crossTraceCalc`: the `x` or `y` of
  * the calc then hold the moved positions.
+ *
+ * @example
+ * ```ts
+ * const calc = chart.getCalcdata(0) as ScatterCalc;
+ * const given = calc.group?.raw.x ?? calc.x; // the x values before grouping
+ * ```
  * @experimental
  */
 export interface ScatterGroup {
