@@ -6,17 +6,18 @@ status: complete
 
 # Choosing an import
 
-In an app with a bundler, start with `@mk7s/holochart`. When the download size matters and you know
-which chart types you draw, import the core and those types instead. Both have the same functions
-and draw the same charts.
+In an app with a bundler, start with `@mk7s/holochart`. When the download size matters, import the
+core and the chart types you draw, or let `@mk7s/holochart/auto` load the types your figures use.
+They all have the same chart functions and draw the same charts.
 
-| You want                                   | Import                                                       |
-| ------------------------------------------ | ------------------------------------------------------------ |
-| Everything, with nothing to think about    | `@mk7s/holochart` (or `@mk7s/holochart/all`, the same entry) |
-| A smaller download, for the types you name | `@mk7s/holochart/core` and `@mk7s/holochart/<type>`          |
-| Existing Plotly.js code to keep working    | [`@mk7s/holochart/plotly`](/getting-started/from-plotly)     |
-| To pick single components and themes, too  | [The partial packages](#going-further-with-partial-packages) |
-| No bundler: a page with a `<script>` tag   | [The script-tag build](/getting-started/html)                |
+| You want                                             | Import                                                       |
+| ---------------------------------------------------- | ------------------------------------------------------------ |
+| Everything, with nothing to think about              | `@mk7s/holochart` (or `@mk7s/holochart/all`, the same entry) |
+| A smaller download, for the types you name           | `@mk7s/holochart/core` and `@mk7s/holochart/<type>`          |
+| A smaller download, for figures you don't know ahead | `@mk7s/holochart/auto`                                       |
+| Existing Plotly.js code to keep working              | [`@mk7s/holochart/plotly`](/getting-started/from-plotly)     |
+| To pick single components and themes, too            | [The partial packages](#going-further-with-partial-packages) |
+| No bundler: a page with a `<script>` tag             | [The script-tag build](/getting-started/html)                |
 
 ## The full bundle
 
@@ -120,6 +121,39 @@ Neither the full bundle nor the core has these. Add them to either one with thei
 `@mk7s/holochart/graph` ([network graphs](/fundamentals/graphs)),
 `@mk7s/holochart/decisiontree` and `@mk7s/holochart/distributions`.
 
+## Load what each figure uses
+
+`@mk7s/holochart/auto` is the core, and it loads the chart types too:
+
+```ts
+import { createChart } from '@mk7s/holochart/auto';
+
+const chart = createChart(el, { data: [{ type: 'candlestick', open, high, low, close }] });
+await chart.ready;
+```
+
+Use it for figures that come from a server or a user. Your bundler gives the chart types files of
+their own. A figure fetches the ones it needs before its first draw, and an update that brings a new
+type does the same. `chart.ready` and the promises of updates wait for them.
+
+It has every type of the full bundle, plus maps, network graphs, decision trees and distributions.
+Tile maps need MapLibre in your app, so import `@mk7s/holochart/map` for them.
+[Express](/express/) and the bundle's trace helpers are not in it.
+
+`preload` takes chart types here as well as the core's parts, so a page can start early:
+
+```ts
+import { preload } from '@mk7s/holochart/auto';
+
+await preload(['heatmap', 'colorbar']); // or preload() for everything
+```
+
+When you know your chart types, naming them with the core downloads less: chart types of one family
+share a file, and `auto` fetches that file whole.
+
+[`@mk7s/holochart/plotly`](/getting-started/from-plotly#or-change-only-the-import) and the
+[`<holo-chart>` element](/guides/frameworks#web-component) load chart types this way.
+
 ## What each one downloads
 
 JavaScript for the first chart, minified and gzipped, measured on 2026-12-24. three.js comes on top
@@ -135,6 +169,10 @@ and is the same for all of them.
 | `core` + `scatter`   | 175 kB |
 | `core` + `scatter3d` | 194 kB |
 | `core` + `heatmap`   | 203 kB |
+
+With `auto`, measured on 2026-12-25, the page downloads 168 kB before any figure. A first `scatter`,
+`bar` or `pie` chart brings that to 215 kB, a `treemap` to 205 kB, a `surface` to 285 kB and a
+`heatmap` to 303 kB.
 
 Types share code, so a second type usually adds less than its row suggests. Parts that most charts
 don't need, such as image export, load later on demand in every setup. The code for hover, clicks,

@@ -2132,6 +2132,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'SPLIT-4 loads hover, clicks, drags and hover labels once the chart is drawn. Measured 190.33 to 174.66 kB; 175 kB is the goal of the story.',
   },
+  {
+    id: 'subpath-auto',
+    from: 'new',
+    to: '172.5 kB',
+    date: '2026-12-25',
+    cause:
+      'SPLIT-5 adds `@mk7s/holochart/auto`, which loads each trace type when a figure uses it. It measures 167.6 kB gzipped before any figure, against 145 kB for `/core`: an app bundler keeps in the first chunk the helpers of the shared packages that the lazy types use.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */
