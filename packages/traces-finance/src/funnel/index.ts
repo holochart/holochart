@@ -28,7 +28,7 @@ export const funnel: SyncTraceModule<FunnelCalc, typeof funnelAttributes.childre
   layoutSchema: funnelLayoutAttributes,
   meta: {
     description:
-      'Funnel charts: the stages of a process as bars centered on the value axis, with connector regions between stages, drawn as one instanced GPU rect set with batched SDF labels.',
+      'Funnel charts: the stages of a process as bars centered on the value axis, with connector regions between stages.',
     docsPage: 'funnel',
     plotlyEquivalent: 'funnel',
   },

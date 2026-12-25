@@ -6,7 +6,6 @@ import {
   getIn,
 } from '@mk7s/holochart-core';
 import type { AxisInfo, KeyboardStops } from '../contracts.ts';
-import { type LinearRange, limitRange, zoomAround, panBy } from './geometry.ts';
 import type { HoverEntry } from './hover.ts';
 
 /** What a key does (see the module comment). */
@@ -52,20 +51,6 @@ export const KEYBOARD_TEMPLATES = {
 /** The arrows and Home / End, in the order of `KeyboardPoint.nav`. */
 export const NAV: readonly KeyAction[] = ['left', 'right', 'up', 'down', 'first', 'last'];
 
-export const ARROWS: Readonly<Record<string, KeyAction>> = {
-  ArrowLeft: 'left',
-  ArrowRight: 'right',
-  ArrowUp: 'up',
-  ArrowDown: 'down',
-};
-
-export const PANS: Readonly<Record<string, KeyAction>> = {
-  ArrowLeft: 'panLeft',
-  ArrowRight: 'panRight',
-  ArrowUp: 'panUp',
-  ArrowDown: 'panDown',
-};
-
 export const KEYS: Readonly<Record<string, KeyAction>> = {
   PageUp: 'prevTrace',
   PageDown: 'nextTrace',
@@ -90,8 +75,10 @@ export function keyAction(e: {
   readonly metaKey?: boolean;
 }): KeyAction | undefined {
   if (e.ctrlKey || e.altKey || e.metaKey) return undefined;
-  const arrow = e.shiftKey ? PANS[e.key] : ARROWS[e.key];
-  return arrow ?? KEYS[e.key];
+  // `ArrowLeft`: `left`, with Shift `panLeft`.
+  const [, way] = e.key.split('Arrow');
+  if (way) return (e.shiftKey ? `pan${way}` : way.toLowerCase()) as KeyAction;
+  return KEYS[e.key];
 }
 
 /** Indices of the finite values in ascending order (ties in index order). */
@@ -152,43 +139,6 @@ export function announce(
     /\{(\w+)\}/g,
     (match, key: string) => values[key] ?? match,
   );
-}
-
-/** The ranges of zooming `axes` by `factor` around container point `(cx, cy)`. */
-export function zoomRanges(
-  axes: readonly AxisInfo[],
-  rect: { readonly x: number; readonly y: number; readonly height: number },
-  cx: number,
-  cy: number,
-  factor: number,
-  limits: (axis: AxisInfo) => readonly [number | undefined, number | undefined],
-): Map<string, LinearRange> {
-  const out = new Map<string, LinearRange>();
-  for (const a of axes) {
-    const p = a.letter === 'x' ? cx - rect.x : rect.y + rect.height - cy;
-    const [lo, hi] = limits(a);
-    const r = a.scale.range;
-    out.set(a.id, limitRange(zoomAround([r[0], r[1]], a.scale.p2l(p), factor), lo, hi, false));
-  }
-  return out;
-}
-
-/**
- * The ranges of panning `axes` by `share` of their span: positive shows what lies right (x) or
- * above (y), whatever the axis direction.
- */
-export function panRanges(
-  axes: readonly AxisInfo[],
-  share: number,
-  limits: (axis: AxisInfo) => readonly [number | undefined, number | undefined],
-): Map<string, LinearRange> {
-  const out = new Map<string, LinearRange>();
-  for (const a of axes) {
-    const [r0, r1] = a.scale.range;
-    const [lo, hi] = limits(a);
-    out.set(a.id, limitRange(panBy([r0, r1], (r1 - r0) * share), lo, hi, true));
-  }
-  return out;
 }
 
 /** One navigable trace. */

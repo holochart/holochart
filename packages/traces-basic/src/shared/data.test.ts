@@ -3,7 +3,7 @@ import { supplyDefaults } from '@mk7s/holochart-core';
 import { describe, expect, it } from 'vitest';
 import { bar } from '../bar/index.ts';
 import { scatter } from '../scatter/index.ts';
-import { headPoints, pointCount } from './data.ts';
+import { coordinateValue, headPoints, pointCount } from './data.ts';
 
 const twoLevel = [
   ['A', 'A', 'B', 'B', 'B'],
@@ -16,6 +16,16 @@ describe('two-level (multicategory) coordinates', () => {
     expect(pointCount([1, 2, 3])).toBe(3);
     expect(pointCount(new Float64Array(4))).toBe(4);
     expect(pointCount(7)).toBeUndefined();
+  });
+
+  it('gives the pair of a point, not a whole row', () => {
+    const trace = supplyDefaults(
+      { data: [{ x: twoLevel, y: [1, 2, 3, 4, 5] }] },
+      createChartRegistry().register(scatter).core,
+    ).fullData[0]!;
+    expect(coordinateValue(trace, 'x', 0, undefined)).toEqual(['A', 'a1']);
+    expect(coordinateValue(trace, 'x', 3, undefined)).toEqual(['B', 'b2']);
+    expect(coordinateValue(trace, 'y', 3, undefined)).toBe(4);
   });
 
   it('cuts every row to the point count', () => {

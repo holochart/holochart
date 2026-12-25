@@ -12,8 +12,9 @@ import type {
 import type { HoverEntry, DomainHover } from '../hover.ts';
 import type { FullLayout } from '@mk7s/holochart-core';
 
-import type { LinearRange, DragZone } from '../geometry.ts';
-import type { TouchAction } from '../gestures.ts';
+import type { DragZone } from '../geometry.ts';
+import type { LinearRange } from '../ranges.ts';
+import type { TouchAction } from '../touch-action.ts';
 
 /** What the interaction layer needs from its chart. */
 export interface InteractionHost {
@@ -73,7 +74,7 @@ export interface InteractionHost {
   renderHover?(points: readonly ChartPoint[]): HTMLElement | null | undefined;
   /**
    * The most restrictive `TraceModule.touchAction` of the visible traces (E6.6, see
-   * `gestures.ts`). Default: none.
+   * `touch-action.ts`). Default: none.
    */
   traceTouchAction?(): TouchAction | undefined;
   /** Every cartesian axis by id (spike lines reach anchor axes). Default: the subplots' axes. */

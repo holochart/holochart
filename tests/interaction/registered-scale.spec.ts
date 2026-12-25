@@ -61,10 +61,15 @@ test('a third-party scale draws, hovers, zooms, masks range breaks and exports t
           Number.isNaN(value) ? null : value,
         );
         let hovered: unknown;
-        chart.on('hover', (event: unknown) => {
-          hovered = event;
+        // Hover code loads once the chart is drawn; the call waits for it.
+        const shown = new Promise<void>((resolve) => {
+          chart.on('hover', (event: unknown) => {
+            hovered = event;
+            resolve();
+          });
         });
         chart.hover([{ curveNumber: 0, pointNumber: 5 }]);
+        await shown;
         const label = host.querySelector('.holochart-hoverlabel')?.textContent;
         chart.unhover();
         chart.three.root.renderNow();

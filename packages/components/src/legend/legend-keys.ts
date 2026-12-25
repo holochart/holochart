@@ -95,11 +95,7 @@ export class LegendKeys {
         b.className = 'hc-legend-key';
         b.addEventListener('click', this.#onClick);
       }
-      const s = b.style;
-      s.left = `${item.left}px`;
-      s.top = `${item.top}px`;
-      s.width = `${item.width}px`;
-      s.height = `${item.height}px`;
+      for (const k of ['left', 'top', 'width', 'height'] as const) b.style[k] = `${item[k]}px`;
       const label = item.label.replace(/\s+/g, ' ').trim() || item.id;
       if (b.getAttribute('aria-label') !== label) b.setAttribute('aria-label', label);
       b.setAttribute('aria-pressed', String(item.pressed));

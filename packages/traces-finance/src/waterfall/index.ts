@@ -32,7 +32,7 @@ export const waterfall: SyncTraceModule<WaterfallCalc, typeof waterfallAttribute
   layoutSchema: waterfallLayoutAttributes,
   meta: {
     description:
-      'Waterfall charts: how a running total is built from positive and negative changes, with sum bars and connector lines, drawn as one instanced GPU rect set with batched SDF labels.',
+      'Waterfall charts: how a running total is built from positive and negative changes, with sum bars and connector lines.',
     docsPage: 'waterfall',
     plotlyEquivalent: 'waterfall',
   },

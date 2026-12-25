@@ -54,8 +54,9 @@ describe('symbol table', () => {
 
   it('resolves names, variants, numeric codes, and numeric strings', () => {
     expect(resolveSymbol('circle')).toBe(0);
-    expect(resolveSymbol(null)).toBe(0);
     expect(resolveSymbol('square-open')).toBe(101);
+    // An empty entry of a per-point array.
+    expect(resolveSymbol(null as unknown as string)).toBe(0);
     expect(resolveSymbol('diamond-dot')).toBe(202);
     expect(resolveSymbol('star-triangle-up-open-dot')).toBe(319);
     expect(resolveSymbol('arrow-wide')).toBe(54);

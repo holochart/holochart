@@ -31,7 +31,8 @@ export function headPoints(values: ArrayLike<unknown>, length: number): ArrayLik
 }
 
 /**
- * The data value of point `i` along `letter`, for hover labels and event data: `trace[letter][i]`,
+ * The data value of point `i` along `letter`, for hover labels and event data: `trace[letter][i]`
+ * (a `[group, item]` pair for two-row multicategory data),
  * or for a trace without that array Plotly's implicit `letter0 + i·dletter`, stepped the way calc
  * steps it (ms on date axes, the category index on category axes) and returned as a value `scale`
  * reads back: a date string, a category name, a number. Without a scale, a numeric `letter0`
@@ -44,6 +45,7 @@ export function coordinateValue(
   scale: Scale | undefined,
 ): unknown {
   const values = trace[letter];
+  if (isTwoLevel(values)) return [values[0][i], values[1][i]];
   if (isArrayLike(values)) return (values as ArrayLike<unknown>)[i];
   const start = trace[`${letter}0`];
   const step = Number(trace[`d${letter}`] ?? 1);

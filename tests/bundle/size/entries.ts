@@ -83,7 +83,8 @@ export const FONT_PARTS = ['font-regular', 'font-bold', 'font-italic', 'font-bol
  * `dist/styles-*.js`), the pattern fills (E8.10: render's `dist/pattern-code-*.js`), the sankey
  * flow particles (E13.5c: traces-hier's `dist/flow-*.js`), the accessibility code (E17.2, E17.3:
  * runtime's `dist/summary-*.js` and `dist/table-view-*.js`), the keyboard access (E6.5, E17.4:
- * runtime's `dist/keyboard-*.js`, components' `dist/legend-keys-*.js`), the legend scrolling
+ * runtime's `dist/keyboard-*.js`, components' `dist/legend-keys-*.js`), hover, clicks and drags
+ * (SPLIT-4: runtime's `dist/interactions-*.js`), the legend scrolling
  * (E5.2: components' `dist/legend-scroll-*.js`), the 3D mesh primitive with its lighting, material
  * types and transparency sorting (E2.11, E8.7, E2.14: render's `dist/mesh-lazy-*.js`), the 3D
  * lines, sprites and spheres (E14.2: render's `dist/lines-markers-3d-*.js`), the 2.5D view and
@@ -118,6 +119,7 @@ export const LAZY_PARTS = [
   'flow',
   'a11y',
   'keyboard',
+  'interactions',
   'legend-scroll',
   'mesh',
   'lines-markers-3d',
@@ -262,6 +264,9 @@ const A11Y_MODULE =
  */
 const KEYBOARD_MODULE =
   /[\\/](?:runtime[\\/](?:dist[\\/]keyboard-[\w-]+\.js|src[\\/]fx[\\/]keyboard\.ts)|components[\\/](?:dist[\\/]legend-keys-[\w-]+\.js|src[\\/]legend[\\/]legend-keys\.ts))$/;
+
+/** Hover, clicks, drags, wheel and labels (SPLIT-4: runtime's `dist/interactions-*.js`). */
+const INTERACTIONS_MODULE = /[\\/]runtime[\\/]dist[\\/]interactions-[\w-]+\.js$/;
 
 /**
  * The lazily loaded legend scrolling (E5.2: the scrolled legend's viewport, scrollbar and scroll
@@ -501,6 +506,7 @@ export function lazyPartOf(moduleId: string): string | undefined {
   if (FLOW_MODULE.test(moduleId)) return 'flow';
   if (A11Y_MODULE.test(moduleId)) return 'a11y';
   if (KEYBOARD_MODULE.test(moduleId)) return 'keyboard';
+  if (INTERACTIONS_MODULE.test(moduleId)) return 'interactions';
   if (LEGEND_SCROLL_MODULE.test(moduleId)) return 'legend-scroll';
   if (MESH_MODULE.test(moduleId)) return 'mesh';
   if (LINES_MARKERS_3D_MODULE.test(moduleId)) return 'lines-markers-3d';
@@ -1151,6 +1157,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     lazyPart: 'keyboard',
   },
   {
+    id: 'interactions-lazy',
+    name: 'hover, clicks, drags and hover labels (lazy chunk of basic)',
+    limit: '15.2 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'interactions',
+  },
+  {
     // Plan E5.2 (M5 wave 3): scrolling legends — the scrolled content's viewport, the scrollbar,
     // wheel, drag, touch and keyboard scrolling — loaded with a dynamic import() the first time a
     // legend is taller than its `maxheight`. Measured 1.62 kB when split out
@@ -1787,14 +1800,14 @@ function subpathRows(): SizeEntry[] {
     {
       id: 'subpath-core',
       name: '@mk7s/holochart/core (no trace)',
-      limit: '163 kB',
+      limit: '146 kB',
       imports: [core],
       initialOnly: true,
     },
     ...bundleEntries.types.map(({ type }) => ({
       id: `subpath-${type}`,
       name: `@mk7s/holochart/core + /${type}`,
-      ...(type === 'scatter' && { limit: '192.5 kB' }),
+      ...(type === 'scatter' && { limit: '175 kB' }),
       imports: [core, { pkg: 'holochart', entry: `traces/${type}.js`, sideEffect: true }],
       initialOnly: true,
     })),

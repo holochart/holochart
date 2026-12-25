@@ -2,16 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   avoidOverlaps,
   dragZoneAt,
-  limitRange,
   MINDRAG,
   panBy,
-  polygonContains,
   selectBoxAxes,
-  selectionContains,
   zoomAround,
   zoomBox,
   type Placed,
 } from './geometry.ts';
+import { limitRange, polygonContains, selectionContains } from './ranges.ts';
 
 // Plot area 400x300 at (100, 50): bottom edge y = 350, x strip below, y strip to the left.
 const rect = { x: 100, y: 50, width: 400, height: 300 };

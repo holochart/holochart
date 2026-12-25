@@ -1,6 +1,7 @@
 import type { InteractionState } from './state.ts';
 import { local, component, zoneAt } from './lifecycle.ts';
-import { type DragZone, limitRange, zoomAround } from '../geometry.ts';
+import { type DragZone, zoomAround } from '../geometry.ts';
+import { limitRange } from '../ranges.ts';
 import type { SubplotInfo, AxisInfo } from '../../contracts.ts';
 import { range, family, preview, startRanges } from './drag.ts';
 import { clearHover } from './hover.ts';

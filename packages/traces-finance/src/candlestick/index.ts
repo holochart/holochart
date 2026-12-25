@@ -25,7 +25,7 @@ export const candlestick: PriceModule<typeof candlestickAttributes.children> = {
   layoutSchema: candlestickLayoutAttributes,
   meta: {
     description:
-      'Candlesticks: the open, high, low and close of each period as a body from open to close with wicks to the high and low, green when the price rose and red when it fell, drawn as one instanced GPU rect set and one batch of line segments.',
+      'Candlesticks: the open, high, low and close of each period as a body from open to close with wicks to the high and low, green when the price rose and red when it fell.',
     docsPage: 'candlestick',
     plotlyEquivalent: 'candlestick',
   },

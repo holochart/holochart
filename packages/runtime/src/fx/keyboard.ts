@@ -1,5 +1,6 @@
 import type { InteractionHost } from './interaction.ts';
-import { type Found, type HoverEntry, anchorOf, labelText, buildPoint } from './hover.ts';
+import { type Found, type HoverEntry, labelText } from './hover.ts';
+import { anchorOf, buildPoint } from './event-point.ts';
 import {
   type NavTrace,
   type Cursor,
@@ -14,11 +15,10 @@ import {
   NAV,
   directions,
   nearestIndex,
-  zoomRanges,
   ZOOM_STEP,
-  panRanges,
   PAN_STEP,
 } from './keyboard-utils.ts';
+import { zoomRanges, panRanges } from './geometry.ts';
 import type {
   HoverPoint,
   KeyboardPoint,
@@ -32,7 +32,7 @@ import { a11yParts } from '../a11y/lazy.ts';
 import { perPoint } from './point-values.ts';
 import type { ChartPoint } from '../events.ts';
 import { getIn } from '@mk7s/holochart-core';
-import type { LinearRange } from './geometry.ts';
+import type { LinearRange } from './ranges.ts';
 
 /**
  * Keyboard navigation of a chart's data (plan E6.5): a virtual cursor moves between points, shows
@@ -125,6 +125,9 @@ export interface KeyboardHost {
   /** A GUI relayout (a view key on a trace that is not on cartesian axes: a 3D scene). */
   relayout(update: Readonly<Record<string, unknown>>): void;
 }
+
+const axisOf = (sp: SubplotInfo, letter: 'x' | 'y' | undefined): AxisInfo =>
+  letter === 'x' ? sp.xaxis : sp.yaxis;
 
 /** Keyboard navigation of one chart (see the module comment). */
 export class KeyboardNav {
@@ -270,7 +273,7 @@ export class KeyboardNav {
             return;
           letter = trace['orientation'] === 'h' ? 'y' : 'x';
           const x = letter === 'x';
-          const axis = x ? sp.xaxis : sp.yaxis;
+          const axis = axisOf(sp, letter);
           pos = stops
             ? Float64Array.from(stops as KeyboardPoint[], (p) => axis.scale.p2l(x ? p.px : p.py))
             : positions(trace, letter, axis);
@@ -309,7 +312,7 @@ export class KeyboardNav {
   /** Whether item `item` of trace `t` is in view (domain points always are). */
   #inView(t: NavTrace, item: number): boolean {
     if (!t.letter || !t.entry.subplot) return true;
-    const axis = t.letter === 'x' ? t.entry.subplot.xaxis : t.entry.subplot.yaxis;
+    const axis = axisOf(t.entry.subplot, t.letter);
     const p = axis.scale.l2p(t.pos[item] as number);
     return p >= -0.5 && p <= axis.scale.length + 0.5;
   }
@@ -320,6 +323,11 @@ export class KeyboardNav {
     if (!t.order) return dir > 0 ? 0 : n - 1;
     const k = stepIndex(t.order, dir > 0 ? -1 : n, dir, (i) => this.#inView(t, i));
     return k < n ? k : -1;
+  }
+
+  /** The item of `t` in view nearest to `target` on its position axis, or -1. */
+  #nearest(t: NavTrace, target: number): number {
+    return nearestIndex(t.order ?? [], t.pos, target, (i) => this.#inView(t, i));
   }
 
   /** The hover point of item `item` of trace `t` (a data index, or the index of a stop). */
@@ -376,11 +384,8 @@ export class KeyboardNav {
   #move(action: KeyAction): void {
     const traces = this.#list();
     const fullLayout = this.#host.fx.fullLayout();
-    if (traces.length === 0) {
-      this.#say(announce(fullLayout, 'empty'));
-      return;
-    }
-    const cursor = this.#cursor;
+    // Without traces, a cursor left from before has nothing to be on.
+    const cursor = traces.length > 0 ? this.#cursor : undefined;
     if (!cursor) {
       // Start at the first trace with a point in view: its first point (End: its last).
       for (let k = 0; k < traces.length; k++) {
@@ -418,7 +423,7 @@ export class KeyboardNav {
       if (inView(item)) cursor.item = stepIndex(order, cursor.item, along, inView);
       else {
         // Out of view after a zoom or pan: go to the nearest point in view first.
-        const k = nearestIndex(order, t.pos, t.pos[item] as number, inView);
+        const k = this.#nearest(t, t.pos[item] as number);
         if (k >= 0) cursor.item = k;
       }
     } else if (across !== 0) this.#across(across);
@@ -435,9 +440,9 @@ export class KeyboardNav {
       const t = traces[k] as NavTrace;
       let at: number;
       if (a && t.order && t.entry.subplot) {
-        const axis = t.letter === 'x' ? t.entry.subplot.xaxis : t.entry.subplot.yaxis;
+        const axis = axisOf(t.entry.subplot, t.letter);
         const target = axis.scale.p2l(t.letter === 'x' ? a.x - axis.start : axis.start - a.y);
-        at = nearestIndex(t.order, t.pos, target, (i) => this.#inView(t, i));
+        at = this.#nearest(t, target);
       } else at = this.#end(t, 1);
       if (at >= 0) {
         this.#setCursor(k, at);
@@ -468,7 +473,7 @@ export class KeyboardNav {
       if (k === cursor.trace || !t.order || t.letter !== current.letter || t.entry.subplot !== sp)
         return;
       const target = current.pos[order[cursor.item] as number] as number;
-      const item = nearestIndex(t.order, t.pos, target, (i) => this.#inView(t, i));
+      const item = this.#nearest(t, target);
       const p = item < 0 ? undefined : this.#point(t, t.order[item] as number);
       if (p) candidates.push({ k, item, v: across(anchorOf(t.entry, p)) });
     });
@@ -555,8 +560,7 @@ export class KeyboardNav {
     let list = [i];
     if (e.shiftKey) {
       const set = new Set(prev);
-      if (set.has(i)) set.delete(i);
-      else set.add(i);
+      if (!set.delete(i)) set.add(i);
       list = [...set].sort((p, q) => p - q);
     }
     const next = new Map<number, number[]>();
@@ -604,24 +608,17 @@ export class KeyboardNav {
     return true;
   }
 
-  /** The subplots keys zoom and pan: the cursor's, else all of them. */
-  #subplots(): readonly SubplotInfo[] {
-    const sp = this.#found()?.entry.subplot;
-    return sp ? [sp] : this.#host.fx.subplots();
-  }
-
   /** A subplot's axis of `letter` with the axes overlaying it (not fixed), like drags move. */
   #family(sp: SubplotInfo, letter: 'x' | 'y'): AxisInfo[] {
     const fx = this.#host.fx;
-    const axis = letter === 'x' ? sp.xaxis : sp.yaxis;
     const base = (a: AxisInfo): string => {
       const o = getIn(a.full, 'overlaying');
       return typeof o === 'string' && o !== '' && o !== 'free' ? o : a.id;
     };
-    const root = base(axis);
+    const root = base(axisOf(sp, letter));
     const out: AxisInfo[] = [];
     for (const other of fx.subplots()) {
-      const a = letter === 'x' ? other.xaxis : other.yaxis;
+      const a = axisOf(other, letter);
       if (base(a) === root && !fx.isFixed(a) && !out.includes(a)) out.push(a);
     }
     return out;
@@ -631,14 +628,16 @@ export class KeyboardNav {
   #shift(action: KeyAction): void {
     const fx = this.#host.fx;
     const found = this.#found();
+    const own = found?.entry.subplot;
     const limits = (ax: AxisInfo): readonly [number | undefined, number | undefined] =>
       fx.limits(ax);
     const zoom = action[0] === 'z';
     const ranges = new Map<string, LinearRange>();
-    for (const sp of this.#subplots()) {
+    // The subplot keys zoom and pan: the cursor's, else all of them.
+    for (const sp of own ? [own] : fx.subplots()) {
       const r = sp.rect;
       const a =
-        found && found.entry.subplot === sp
+        found && own
           ? anchorOf(found.entry, found.point)
           : { x: r.x + r.width / 2, y: r.y + r.height / 2 };
       const next = zoom
@@ -673,7 +672,5 @@ export {
   stepIndex,
   nearestIndex,
   announce,
-  zoomRanges,
-  panRanges,
   directions,
 } from './keyboard-utils.ts';

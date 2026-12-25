@@ -53,6 +53,10 @@ export function settle(runtime: ChartState, waiters: Waiter[], seen?: Set<Promis
     (!follow || waiters.some((w) => (w.passes ?? 0) >= MAX_SETTLE_PASSES))
   ) {
     runtime.a11y?.afterInitialPaint();
+    // After `chart.ready`: the code for hover and clicks is no part of the first draw.
+    const { fx } = runtime;
+    const load = () => fx?.load();
+    if (fx) runtime.chart.ready.then(load, load);
   }
   for (const w of waiters) {
     const passes = w.passes ?? 0;

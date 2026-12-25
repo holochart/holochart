@@ -22,7 +22,7 @@ export const indicator: SyncTraceModule<IndicatorCalc, typeof indicatorAttribute
   schema: indicatorAttributes,
   meta: {
     description:
-      'A single value as a big number, its delta to a reference and / or an angular or bullet gauge with steps and a threshold, placed by `domain`; the gauge is one instanced GPU arc or rect set and the text one SDF batch.',
+      'A single value as a big number, its delta to a reference and / or an angular or bullet gauge with steps and a threshold, placed by `domain`.',
     docsPage: 'indicator',
     plotlyEquivalent: 'indicator',
   },

@@ -19,13 +19,22 @@ side. Comparison mode fetches the integrity-pinned `plotly.js-dist-min` browser 
 run writes per-mock diagnostics to `results.json` and the rates and top 20 dropped attributes to
 `summary.md`. Use `--out PATH` to put those files in a separate directory.
 
-`--visual` compares the chart rectangles from both engines with pixelmatch. A pass requires
-at most 2% differing pixels, using a per-pixel color threshold of 0.1 and ignoring detected
-antialiasing. Both engines receive the original figure in separate browser pages, so differences
-in their defaults count toward the score and render errors are attributed to the correct engine.
-External requests are blocked. A mixed figure contributes its whole-chart
-score once to each trace type it uses. Each pass rate includes unscored cases in the denominator.
-The raw report records the per-mock scores and errors. Holochart releases attach both reports.
+`--visual` compares the chart rectangles from both engines. `--compare` and `--visual` draw a
+figure that has no template with `template: 'none'` in Holochart, Plotly's own look, so that
+Holochart's default theme doesn't count as a difference. Everything else in the figure is passed
+unchanged to both engines, in separate browser pages, so an error is attributed to the correct one.
+
+The score of a mock is its mark agreement. A mark is a pixel that differs from the reference's
+background, and it matches when the other picture has a mark of a similar color within 3 px. The
+score is the matching share of the marks of both pictures, and from 90% on they count as the same
+picture. The constants are at the top of `visual.ts`. `results.json` also has the pixelmatch count
+(0.1 color threshold, without detected antialiasing), and the summary states how many mocks differ
+in at most 2% of all pixels.
+
+External requests are blocked, so mocks that need remote geography or map tiles have no reference
+and aren't compared. A mixed figure contributes its whole-chart score once to each trace type it
+uses. Rates are shares of the compared mocks. Holochart releases attach both reports. To see why a
+mock scores low, draw it with `--mock ID --compare`.
 
 `--check` requires the same mock IDs as `baseline.json` and fails if any mock's result gets worse.
 The classifications in descending order are a first frame without schema diagnostics, a first

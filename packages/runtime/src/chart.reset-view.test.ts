@@ -9,6 +9,9 @@ import type { FigureInput } from '@mk7s/holochart-core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createChart, type Chart } from './chart.ts';
 import { setup, type TestSetup } from './__testing__/fakes.ts';
+import { preloadInteractions } from './__testing__/interaction.ts';
+
+preloadInteractions();
 
 const MARGIN = { l: 40, r: 20, t: 30, b: 50 };
 const DOTS = { type: 'dots', x: [0, 10], y: [0, 100], size: 0 };

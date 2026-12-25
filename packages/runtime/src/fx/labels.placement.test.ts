@@ -9,6 +9,7 @@ import type { ViewportProjector } from '@mk7s/holochart-render';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LabelSpec, LabelStyle } from './hover.ts';
 import { HoverLayer } from './labels.ts';
+import { createHoverLayerElement } from './lazy-interaction.ts';
 
 const W = 80;
 const H = 20;
@@ -38,7 +39,7 @@ beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(H);
   container = document.createElement('div');
   document.body.appendChild(container);
-  layer = new HoverLayer(container);
+  layer = new HoverLayer(createHoverLayerElement(container));
 });
 
 afterEach(() => {

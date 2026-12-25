@@ -9,12 +9,19 @@ import { libraryConfig } from '../../scripts/build/tsdown-preset.ts';
 export default defineConfig([
   ...libraryConfig({ development: true }).map((config) => ({
     ...config,
-    // The modebar's view and the exports save figures; a chart draws without this code.
+    // Code a chart draws without. The modebar's view and the exports save figures.
     outputOptions: {
       ...(config['outputOptions'] as Record<string, unknown>),
       codeSplitting: {
         includeDependenciesRecursively: false,
-        groups: [{ name: 'figure-json', test: /[\\/]src[\\/]json\.ts$/ }],
+        groups: [
+          { name: 'figure-json', test: /[\\/]src[\\/]json\.ts$/ },
+          // Hover, gestures and labels: one chunk, fetched once the chart is drawn.
+          {
+            name: 'interactions',
+            test: /[\\/]src[\\/](?:pipeline[\\/]interaction-host|fx[\\/](?:interaction|hover|geometry|gestures|labels|interactions[\\/](?!draw-spikes)[\w-]+))\.ts$/,
+          },
+        ],
       },
     },
     entry:

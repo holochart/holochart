@@ -82,8 +82,9 @@ test.beforeEach(async ({ page }) => {
 
 test('the programmatic hover shows both spikes at its point', async ({ page }) => {
   const p = await pointAt(page, 0, 23);
+  // Hover code loads once the chart is drawn; the example's call waits for it.
+  await expect.poll(async () => (await spikes(page)).length).toBe(2);
   const lines = await spikes(page);
-  expect(lines).toHaveLength(2);
   const [h, v] = lines as [Line, Line];
   // y spike: horizontal, from the y axis line to the point.
   expect(h.y1).toBeCloseTo(p.local.y, 0);

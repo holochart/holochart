@@ -35,6 +35,7 @@ async function renderCase(
   page: Page,
   result: MockResult,
   compare: boolean,
+  plotlyLook: boolean,
   capture: () => boolean,
 ): Promise<Buffer | undefined> {
   const abort = new AbortController();
@@ -51,7 +52,13 @@ async function renderCase(
           compare,
         }),
       );
-      Object.assign(result, await page.evaluate((compare) => window.drawMock(compare), compare));
+      Object.assign(
+        result,
+        await page.evaluate(([compare, plotlyLook]) => window.drawMock(compare, plotlyLook), [
+          compare,
+          plotlyLook,
+        ] as const),
+      );
     };
     await Promise.race([
       draw(),
@@ -125,6 +132,7 @@ async function runCases(
             page,
             result,
             false,
+            comparisonScript !== null,
             () => visualize || (score && eligible()),
           );
           if (result.error !== undefined) {
@@ -137,6 +145,7 @@ async function runCases(
               referencePage,
               result,
               true,
+              false,
               () => visualize || result.referenceError === undefined,
             );
             if (reference && actual) {

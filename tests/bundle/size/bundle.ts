@@ -93,12 +93,20 @@ const STATS_BIN_DATA_MODULE =
 const RENDER_SHARED_MODULE = /[\\/]render[\\/]dist[\\/]common-[\w-]+\.js$/;
 
 /**
+ * Chunks of the packages that hold one small helper: render's image primitive and the runtime's
+ * hover template and rich text helpers. In an app that needs none of them up front, a lazy part
+ * (interactions, scatter3d) can be the only user and is charged for them.
+ */
+const SINGLE_USE_MODULE =
+  /[\\/](?:render[\\/]dist[\\/]image|runtime[\\/]dist[\\/](?:richtext|template))-[\w-]+\.js$/;
+
+/**
  * Shared drawing code that ships with the scatter-map labels when they are its only consumer:
  * render's text entries, and the shared chunks rolldown names `text-<hash>` or, since rolldown
  * 1.4, also `text-state-<hash>`.
  */
 const MAP_LABEL_RENDER_MODULE =
-  /[\\/]render[\\/]dist[\\/](?:text-primitive|text-(?:state-)?[\w-]{8}|symbol-registry)\.js$/;
+  /[\\/]render[\\/]dist[\\/](?:text-primitive|text-state|text-(?:state-)?[\w-]{8}|symbol-registry)\.js$/;
 
 const VIRTUAL = '\0size-entry';
 const THREE = /^three($|\/)/;
@@ -199,6 +207,7 @@ function splitLazy(lazy: readonly Chunk[]): { rest: Chunk[]; parts: Map<string, 
       (id) =>
         id !== '\0rolldown/runtime.js' &&
         !RENDER_SHARED_MODULE.test(id) &&
+        !SINGLE_USE_MODULE.test(id) &&
         !RUNTIME_WORKER_SHARED_MODULE.test(id) &&
         !CORE_WORKER_SHARED_MODULE.test(id) &&
         !(hasStatsBinning && STATS_BIN_DATA_MODULE.test(id)) &&

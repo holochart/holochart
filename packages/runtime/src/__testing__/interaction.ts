@@ -1,8 +1,9 @@
 import { type TestSetup, setup } from './fakes.ts';
 import { type Chart, createChart } from '../chart.ts';
+import { loadInteractions } from '../fx/lazy-interaction.ts';
 import type { FigureInput } from '@mk7s/holochart-core';
 import type { ChartEventName } from '../events.ts';
-import { beforeEach, vi, afterEach } from 'vitest';
+import { beforeAll, beforeEach, vi, afterEach } from 'vitest';
 
 export const MARGIN = { l: 40, r: 20, t: 30, b: 50 };
 
@@ -94,7 +95,16 @@ export function useSetup(next: TestSetup): void {
   t = next;
 }
 
+/**
+ * Handle events at once, as every chart does after the first one on a page has fetched the code.
+ * `fx/lazy-interaction.test.ts` covers what happens before that.
+ */
+export function preloadInteractions(): void {
+  beforeAll(async () => void (await loadInteractions()));
+}
+
 export function installInteractionHarness(): void {
+  preloadInteractions();
   beforeEach(() => {
     t = setup({ width: 640, height: 400 });
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
