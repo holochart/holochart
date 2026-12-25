@@ -1,5 +1,31 @@
 # @mk7s/holochart-traces-hier
 
+## 0.1.0-alpha.2
+
+### Minor Changes
+
+- 5e6c4fb: Sankey diagrams take `direction: 'reversed'`, `node.sort` and `link.sort` (`'input'` keeps your
+  order), `node.hoverlabel` and `link.hoverlabel`, and a `hovertemplate` per node or link. Trace
+  modules can set `hoverlabel` on a `HoverPoint` to style the label of one kind of element.
+
+### Patch Changes
+
+- Updated dependencies [e33d9b7]
+- Updated dependencies [60c0e3c]
+- Updated dependencies [933fad8]
+- Updated dependencies [5d7a011]
+- Updated dependencies [7d7cf21]
+- Updated dependencies [a63f603]
+- Updated dependencies [cbabab6]
+- Updated dependencies [db99c5c]
+- Updated dependencies [5e6c4fb]
+- Updated dependencies [e8ce81a]
+- Updated dependencies [2687c2e]
+  - @mk7s/holochart-render@0.1.0-alpha.2
+  - @mk7s/holochart-traces-basic@0.1.0-alpha.2
+  - @mk7s/holochart-runtime@0.1.0-alpha.2
+  - @mk7s/holochart-core@0.1.0-alpha.2
+
 ## 0.1.0-alpha.1
 
 ### Patch Changes

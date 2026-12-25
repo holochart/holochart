@@ -1,5 +1,24 @@
 # @mk7s/holochart-export
 
+## 0.1.0-alpha.2
+
+### Patch Changes
+
+- 8623771: Fix the MCP server and CLI: `convert_plotly_figure` and `validate_figure` return typed arrays as JSON that the other tools can read, `share_chart` and `holochart share` accept an Express spec, a request for `//` no longer ends `holochart-mcp --http`, and the server reports its package version.
+- Updated dependencies [9f870ff]
+- Updated dependencies [e33d9b7]
+- Updated dependencies [e152daf]
+- Updated dependencies [933fad8]
+- Updated dependencies [7d7cf21]
+- Updated dependencies [a63f603]
+- Updated dependencies [360616e]
+- Updated dependencies [fb15500]
+- Updated dependencies [5e6c4fb]
+- Updated dependencies [e8ce81a]
+  - @mk7s/holochart@0.1.0-alpha.2
+  - @mk7s/holochart-runtime@0.1.0-alpha.2
+  - @mk7s/holochart-core@0.1.0-alpha.2
+
 ## 0.1.0-alpha.1
 
 ### Minor Changes

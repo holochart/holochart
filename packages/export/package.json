@@ -1,6 +1,6 @@
 {
   "name": "@mk7s/holochart-export",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "description": "Headless Holochart exports for Node.js and the holochart CLI.",
   "license": "MIT",
   "type": "module",
