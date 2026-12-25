@@ -596,6 +596,7 @@ export interface HeatmapAxisCells {
     readonly hoverAt?: Float64Array;
     // (undocumented)
     readonly type: AxisType;
+    readonly visible?: readonly [number, number];
 }
 
 // @experimental
@@ -656,10 +657,13 @@ export interface ImageCalc {
     readonly w: number;
     readonly x0: number;
     readonly xEdges: readonly [number, number];
+    readonly xLog: boolean;
     // (undocumented)
     readonly y0: number;
     // (undocumented)
     readonly yEdges: readonly [number, number];
+    // (undocumented)
+    readonly yLog: boolean;
 }
 
 // @public
