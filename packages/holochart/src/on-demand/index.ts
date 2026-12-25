@@ -97,7 +97,10 @@ export const THEMES_ON_DEMAND: ReadonlySet<string> = /* @__PURE__ */ new Set([
 /** The named scales belong to core, not to a registry. */
 let colorsLoaded = false;
 
-const has = (registry: ChartRegistry, part: CorePart): boolean =>
+/** Every part of `/core`, by name. */
+export const CORE_PARTS = /* @__PURE__ */ Object.keys(PARTS) as readonly CorePart[];
+
+export const has = (registry: ChartRegistry, part: CorePart): boolean =>
   part === 'colors'
     ? colorsLoaded
     : part === 'themes'
@@ -259,8 +262,6 @@ export const onDemand: OnDemandModules = {
  * console.log(colorscaleNames());
  * ```
  */
-export async function preload(
-  parts: readonly CorePart[] = Object.keys(PARTS) as CorePart[],
-): Promise<void> {
+export async function preload(parts: readonly CorePart[] = CORE_PARTS): Promise<void> {
   await load(sharedRegistry, parts);
 }
