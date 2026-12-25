@@ -1,10 +1,9 @@
 import type { FullTrace } from '@mk7s/holochart-core';
 import type { CalcContext, TraceAppend, TraceExtremes } from '@mk7s/holochart-runtime';
+import { lazyCode } from '../shared/lazy-code.ts';
 import { scatterExtremes, type ScatterCalc } from './calc.ts';
 
-type StreamCode = typeof import('./calc-stream.ts');
-let code: StreamCode | undefined;
-let loading: Promise<StreamCode> | undefined;
+const stream = /* @__PURE__ */ lazyCode(() => import('./calc-stream.ts'));
 const extremes = new WeakMap<ScatterCalc, TraceExtremes>();
 
 /** Streaming calc, autorange and incremental line paths load on the first append. */
@@ -14,15 +13,8 @@ export function appendScatter(
   ctx: CalcContext,
   append: TraceAppend,
 ): ScatterCalc | undefined | Promise<ScatterCalc | undefined> {
-  if (code) return code.calcScatterAppend(previous, trace, ctx, append);
-  loading ??= import('./calc-stream.ts').then(
-    (mod) => (code = mod),
-    (error: unknown) => {
-      loading = undefined;
-      throw error;
-    },
-  );
-  return loading.then((mod) => {
+  if (stream.code) return stream.code.calcScatterAppend(previous, trace, ctx, append);
+  return stream.load().then((mod) => {
     ctx.signal?.throwIfAborted();
     return mod.calcScatterAppend(previous, trace, ctx, append);
   });
@@ -39,7 +31,7 @@ export function scatterExtremesCached(
   const out =
     (link &&
       previous &&
-      code?.scatterExtremesAppend(previous, calc, link.previous, trace, ctx, link.append)) ??
+      stream.code?.scatterExtremesAppend(previous, calc, link.previous, trace, ctx, link.append)) ??
     scatterExtremes(calc, trace, ctx);
   extremes.set(calc, out);
   return out;
@@ -53,7 +45,7 @@ export function scatterExtremesAppendCached(
   ctx: CalcContext,
   append: TraceAppend,
 ): TraceExtremes | undefined {
-  const out = code?.scatterExtremesAppend(previous, calc, previousCalc, trace, ctx, append);
+  const out = stream.code?.scatterExtremesAppend(previous, calc, previousCalc, trace, ctx, append);
   if (out) extremes.set(calc, out);
   return out;
 }
