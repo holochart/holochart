@@ -58,6 +58,12 @@
       "import": "./dist/line-splice.js",
       "default": "./dist/line-splice.js"
     },
+    "./marker-gradient": {
+      "source": "./src/marker-gradient.ts",
+      "types": "./dist/marker-gradient.d.ts",
+      "import": "./dist/marker-gradient.js",
+      "default": "./dist/marker-gradient.js"
+    },
     "./picking": {
       "source": "./src/picking.ts",
       "types": "./dist/picking.d.ts",
@@ -125,6 +131,11 @@
         "types": "./dist/line-splice.d.ts",
         "import": "./dist/line-splice.js",
         "default": "./dist/line-splice.js"
+      },
+      "./marker-gradient": {
+        "types": "./dist/marker-gradient.d.ts",
+        "import": "./dist/marker-gradient.js",
+        "default": "./dist/marker-gradient.js"
       },
       "./picking": {
         "types": "./dist/picking.d.ts",

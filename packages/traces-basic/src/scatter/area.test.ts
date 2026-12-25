@@ -299,7 +299,7 @@ describe('scatter extremes with fills (Plotly calcAxisExpansion)', () => {
 });
 
 describe('scatter hover on fills and stacks', () => {
-  beforeAll(loadScatterFill);
+  beforeAll(() => loadScatterFill());
   const hoverCtx = (fullLayout: FullLayout, ctx: CalcContext): HoverContext => ({
     fullLayout,
     xaxis: ctx.xaxis,

@@ -7,7 +7,6 @@
  * autorange padding is `calc`; what only re-reads the trace when drawing (line shape, text) is
  * `plot`; colors, widths and opacities are `style` (buffer or uniform updates only).
  *
- * Not yet declared (deferred): `marker.gradient`.
  * `fillpattern` is the shared pattern fill (E8.10).
  *
  * Fills link across traces (`tonext*` to the previous trace, stacking), so what changes a trace's
@@ -449,6 +448,28 @@ export const scatterAttributes = attr.object(
           description:
             'Distance in CSS px to move the marker back from its point, against the direction it points in, or one per point.',
         }),
+        gradient: attr.object(
+          {
+            type: attr.enumerated({
+              values: ['radial', 'horizontal', 'vertical', 'none'],
+              dflt: 'none',
+              arrayOk: true,
+              editType: 'style',
+              description:
+                'Direction of the gradient, or one per point. `color` is at the center (`radial`), the right (`horizontal`) or the bottom (`vertical`).',
+            }),
+            color: attr.color({
+              arrayOk: true,
+              editType: 'style',
+              description:
+                'Color the gradient starts with, or one per point. It ends with `marker.color`. Default black.',
+            }),
+          },
+          {
+            editType: 'style',
+            description: 'A gradient that fills the markers. Open symbols and images have none.',
+          },
+        ),
         maxdisplayed: attr.number({
           min: 0,
           dflt: 0,

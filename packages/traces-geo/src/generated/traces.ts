@@ -12,6 +12,7 @@ import type {
 
 import type {
   Colorbar,
+  ScatterTraceMarkerGradient,
   ScatterTraceMarkerLine,
   ScatterTraceSelected,
   ScatterTraceTextfont,
@@ -1243,6 +1244,10 @@ export interface ScattergeoTraceMarker {
    * @defaultValue `0`
    */
   standoff?: PerPointNumber;
+  /**
+   * A gradient that fills the markers. Open symbols and images have none.
+   */
+  gradient?: ScatterTraceMarkerGradient;
   /**
    * Holochart extension. Draw the markers as point density instead: the number of points under each pixel, binned on the GPU and coloured on a log scale from one point to the densest pixel in view. `'auto'` switches between density and markers as zooming changes the points per pixel (see `aggregatethreshold`); `'density'` always aggregates; `'hexbin'` always aggregates into hexagons of `aggregatesize`; `'kde'` draws a 2D kernel density estimate, the counts smoothed by a Gaussian of `aggregatesize` px on the GPU and coloured on a linear scale; `false` (the default) always draws markers. Colours come from `colorscale` when set, else from a ramp of the marker colour. Cartesian scatter above 16,777,216 points pages its GPU positions, keeps `'auto'` in density mode, and does not pick individual points.
    *

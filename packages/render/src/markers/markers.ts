@@ -614,6 +614,7 @@ export class MarkerSet implements Primitive<MarkerData>, PickablePrimitive {
       colorscale: value ? [value as Float32Array, this.#uniforms] : undefined,
       customPath: customMarkerPath,
       stroke: line as Uint8Array,
+      gradient: this.object.userData['gradient'],
       transform: { scaleX: scale.x, scaleY: scale.y, offsetX: offset.x, offsetY: offset.y },
     });
   }

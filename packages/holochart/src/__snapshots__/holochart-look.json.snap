@@ -1062,6 +1062,9 @@
     "angle": 0,
     "angleref": "up",
     "standoff": 0,
+    "gradient": {
+     "type": "none"
+    },
     "color": "rgb(153, 98, 192)",
     "maxdisplayed": 0,
     "aggregate": false,
@@ -1123,6 +1126,9 @@
     "angle": 0,
     "angleref": "up",
     "standoff": 0,
+    "gradient": {
+     "type": "none"
+    },
     "color": [
      1,
      2,

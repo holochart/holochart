@@ -9,7 +9,5 @@ export function loadErrorBars(calc: {
   readonly errorX: ErrorBarCalc | undefined;
   readonly errorY: ErrorBarCalc | undefined;
 }): Promise<void> | undefined {
-  return !errorBarCode.code && (calc.errorX?.count || calc.errorY?.count)
-    ? errorBarCode.load().then(() => undefined)
-    : undefined;
+  return errorBarCode.need(calc.errorX?.count || calc.errorY?.count)?.then(() => undefined);
 }

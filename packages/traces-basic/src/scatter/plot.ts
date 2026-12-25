@@ -22,7 +22,6 @@ import {
   type LazyFillPrimitive,
   type DataTransform,
   type MarkerData,
-  type MarkerPatch,
   type MarkerSet,
   type Primitive,
   type RGBA,
@@ -62,6 +61,7 @@ import type { TraceFill } from './fill-trace.ts';
 import { scatterArrows } from './arrows-loader.ts';
 import { errorBarCode } from '../shared/error-bars/loader.ts';
 import { scatterFill } from './fill-loader.ts';
+import { gradientCode, hasGradient } from './gradient-loader.ts';
 import { hasLines, hasMarkers, hasText } from './defaults.ts';
 import {
   buildLinePath,
@@ -343,84 +343,6 @@ function markerPositions(
   return { x, y };
 }
 
-/** Whether `v` holds one value per point (as opposed to one value for all). */
-function perPoint(v: unknown): v is ArrayLike<unknown> {
-  return (
-    typeof v === 'object' && v !== null && typeof (v as { length?: unknown }).length === 'number'
-  );
-}
-
-function sliceOf<T>(v: T, a: number, b: number): T {
-  if (!perPoint(v)) return v;
-  if (ArrayBuffer.isView(v)) return (v as unknown as Float32Array).subarray(a, b) as T;
-  return Array.prototype.slice.call(v, a, b) as T;
-}
-
-/**
- * Per-point colors are `Float32Array`s (4 per point); a single color is an RGBA tuple, which is an
- * array too but applies to every point.
- */
-function sliceColor<T>(v: T, a: number, b: number): T {
-  return v instanceof Float32Array ? (v.subarray(4 * a, 4 * b) as T) : v;
-}
-
-/** Marker data of points `[a, b)` for `MarkerSet.patch` (per-point fields sliced). */
-function markerSlice(
-  calc: ScatterCalc,
-  style: Partial<MarkerData>,
-  a: number,
-  b: number,
-): MarkerPatch {
-  return {
-    x: calc.x.subarray(a, b),
-    y: calc.y.subarray(a, b),
-    ...(style.size !== undefined ? { size: sliceOf(style.size, a, b) } : {}),
-    ...(style.color !== undefined ? { color: sliceColor(style.color, a, b) } : {}),
-    ...(style.colorValues ? { colorValues: sliceOf(style.colorValues, a, b) } : {}),
-    ...(style.lineColor !== undefined ? { lineColor: sliceColor(style.lineColor, a, b) } : {}),
-    ...(style.lineWidth !== undefined ? { lineWidth: sliceOf(style.lineWidth, a, b) } : {}),
-    ...(style.symbol !== undefined ? { symbol: sliceOf(style.symbol, a, b) } : {}),
-    ...(style.image != null ? { image: sliceOf(style.image, a, b) } : {}),
-    ...(style.opacity !== undefined ? { opacity: sliceOf(style.opacity, a, b) } : {}),
-    ...(style.angle !== undefined ? { angle: sliceOf(style.angle, a, b) } : {}),
-  };
-}
-
-/** Hidden markers (NaN positions) for `n` instances. */
-function hidden(n: number): MarkerPatch {
-  const nan = new Float64Array(n).fill(NaN);
-  return { x: nan, y: nan };
-}
-
-/**
- * `data` with `front` hidden instances before every point (room for prepends, E7.2): per-point
- * fields get neutral values there.
- */
-function padFront(data: Partial<MarkerData>, front: number): Partial<MarkerData> {
-  if (front === 0) return data;
-  const out: Record<string, unknown> = { ...data };
-  for (const [key, value] of Object.entries(data)) {
-    const color = key === 'color' || key === 'lineColor';
-    if (!perPoint(value) || key === 'nanColor' || key === 'colorscale' || key === 'origin')
-      continue;
-    // A single color (RGBA tuple) applies to every point: nothing to pad.
-    if (color && !(value instanceof Float32Array)) continue;
-    const stride = color ? 4 : 1;
-    const src = value as ArrayLike<unknown>;
-    if (ArrayBuffer.isView(src)) {
-      const ctor = (src as unknown as Float64Array).constructor as Float64ArrayConstructor;
-      const padded = new ctor(front * stride + src.length);
-      if (key === 'x' || key === 'y' || key === 'colorValues') padded.fill(NaN, 0, front * stride);
-      padded.set(src as unknown as Float64Array, front * stride);
-      out[key] = padded;
-    } else {
-      const fill = key === 'x' || key === 'y' || key === 'colorValues' ? NaN : 0;
-      out[key] = [...new Array<unknown>(front * stride).fill(fill), ...Array.from(src)];
-    }
-  }
-  return out as Partial<MarkerData>;
-}
-
 // ---- View -------------------------------------------------------------------------------------
 
 class ScatterView implements TraceView<ScatterCalc> {
@@ -577,7 +499,7 @@ class ScatterView implements TraceView<ScatterCalc> {
     const { trace, calc } = ctx;
     const mode = trace['mode'];
     if (calc.length === 0 || (ctx.selectedPoints ?? null) !== null) return false;
-    if (aggregateMode(trace) !== false || scatterArrows(trace)) return false;
+    if (aggregateMode(trace) !== false || scatterArrows(trace) || hasGradient(trace)) return false;
     if (hasLines(mode) !== (this.#line !== undefined)) return false;
     if (hasMarkers(mode) !== (this.#markers !== undefined)) return false;
     if (hasText(mode) !== (this.#text !== undefined)) return false;
@@ -621,56 +543,21 @@ class ScatterView implements TraceView<ScatterCalc> {
     const markers = this.#markers;
     if (markers) {
       const style = markerStyle(trace, { calc, fullLayout: ctx.fullLayout, selectedPoints: null });
-      const colorscale = style.colorValues != null && style.colorscale != null;
-      const n = calc.length;
-      let head = this.#markerHead;
-      let end = head + append.previous;
-      if (colorscale !== markers.colorscaleMode || change.frontAdded > head) {
-        // Room for prepends is made by a full rewrite with hidden instances in front.
-        this.#markersFull(ctx, style, change.frontAdded > 0 ? n : 0);
-      } else {
-        if (change.frontRemoved > 0) {
-          markers.patch(head, change.frontRemoved, hidden(change.frontRemoved));
-          head += change.frontRemoved;
-        }
-        if (change.endRemoved > 0) {
-          markers.patch(end - change.endRemoved, change.endRemoved, hidden(change.endRemoved));
-          end -= change.endRemoved;
-        }
-        if (change.frontAdded > 0) {
-          head -= change.frontAdded;
-          markers.patch(head, change.frontAdded, markerSlice(calc, style, 0, change.frontAdded));
-        }
-        if (change.endAdded > 0) {
-          markers.patch(end, change.endAdded, markerSlice(calc, style, n - change.endAdded, n));
-        }
-        this.#markerHead = head;
-        if (colorscale) {
-          markers.update({
-            cmin: style.cmin!,
-            cmax: style.cmax!,
-            cmid: null,
-            reversescale: style.reversescale ?? false,
-          });
-        }
-        // Once the hidden instances outnumber the points, rewrite compactly (amortized O(1)).
-        if (markers.count - n > n + 64) this.#markersFull(ctx, style, 0);
-      }
+      const link = calc.appendOf;
+      if (link) {
+        const at = { head: this.#markerHead, previous: append.previous };
+        this.#markerHead = link.appendMarkers(markers, calc, style, change, at);
+      } else this.#markersFull(ctx, style);
     }
 
     this.#text?.update({ labels: this.#labels(ctx) });
     return true;
   }
 
-  /** Rewrite every marker instance, with `front` hidden instances first (room for prepends). */
-  #markersFull(
-    ctx: TracePlotContext<ScatterCalc>,
-    style: Partial<MarkerData>,
-    front: number,
-  ): void {
-    const data = this.#markerData(ctx, style);
-    this.#markers!.update(padFront(data, front));
-    this.#markerHead = front;
+  /** Rewrite every marker instance. */
+  #markersFull(ctx: TracePlotContext<ScatterCalc>, style: Partial<MarkerData>): void {
+    this.#markers!.update(this.#markerData(ctx, style));
+    this.#markerHead = 0;
   }
 
   #markerData(ctx: TracePlotContext<ScatterCalc>, style: Partial<MarkerData>) {
@@ -739,10 +626,11 @@ class ScatterView implements TraceView<ScatterCalc> {
       this.#markers = this.#add(ctx, createMarkers(ctx.primitives, data));
       this.#markerHead = 0;
     } else {
-      this.#markersFull(ctx, style, 0);
+      this.#markersFull(ctx, style);
     }
     this.#markers.object.visible = true;
     this.#markers.object.renderOrder = traceRenderOrder(trace, ctx.index) + LAYER.markers;
+    gradientCode.code?.syncGradient(this.#markers, trace);
   }
 
   /** Style-only update: colors, widths, opacities, selection. Geometry is untouched. */
@@ -766,10 +654,11 @@ class ScatterView implements TraceView<ScatterCalc> {
       });
       // Per-point styles are indexed by point: a streamed (slid) window is rewritten aligned.
       if (this.#markerHead !== 0 || this.#markers.count !== calc.length) {
-        this.#markersFull(ctx, style, 0);
+        this.#markersFull(ctx, style);
       } else {
         this.#markers.update(style);
       }
+      gradientCode.code?.syncGradient(this.#markers, trace);
     }
     // Labels are matched by layout, so a recolor re-packs colors without re-typesetting.
     this.#text?.update({ labels: this.#labels(ctx) });

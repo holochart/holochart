@@ -6,6 +6,6 @@ export function scatterFill() {
   return fill.code;
 }
 
-export function loadScatterFill(): Promise<unknown> | undefined {
-  return fill.code ? undefined : fill.load();
+export function loadScatterFill(needed = true): Promise<unknown> | undefined {
+  return fill.need(needed);
 }

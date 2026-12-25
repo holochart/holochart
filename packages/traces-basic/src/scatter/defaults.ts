@@ -122,6 +122,7 @@ function coerceMarker(
   ctx.coerce('marker.angleref');
   ctx.coerce('marker.standoff');
   ctx.coerce('marker.image');
+  if (ctx.coerce('marker.gradient.type') !== 'none') ctx.coerce('marker.gradient.color');
   const color = ctx.coerce('marker.color', defaultColor);
   if (hasColorscale(markerIn)) {
     supplyColorscaleDefaults(markerIn, ctx.coerce, 'marker.', { inTrace: true, showscale: true });

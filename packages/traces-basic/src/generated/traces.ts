@@ -2642,6 +2642,10 @@ export interface ScatterTraceMarker {
    */
   standoff?: PerPointNumber;
   /**
+   * A gradient that fills the markers. Open symbols and images have none.
+   */
+  gradient?: ScatterTraceMarkerGradient;
+  /**
    * Draw at most this many markers (evenly strided over the data); 0 draws all.
    *
    * Minimum: 0
@@ -2675,6 +2679,22 @@ export interface ScatterTraceMarker {
    * Marker outline.
    */
   line?: ScatterTraceMarkerLine;
+}
+
+/**
+ * A gradient that fills the markers. Open symbols and images have none.
+ */
+export interface ScatterTraceMarkerGradient {
+  /**
+   * Direction of the gradient, or one per point. `color` is at the center (`radial`), the right (`horizontal`) or the bottom (`vertical`).
+   *
+   * @defaultValue `"none"`
+   */
+  type?: PerPoint<'radial' | 'horizontal' | 'vertical' | 'none'>;
+  /**
+   * Color the gradient starts with, or one per point. It ends with `marker.color`. Default black.
+   */
+  color?: PerPointColor;
 }
 
 /**

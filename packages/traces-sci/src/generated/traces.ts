@@ -17,6 +17,7 @@ import type {
   BarTraceSelected,
   BarTraceUnselected,
   Colorbar,
+  ScatterTraceMarkerGradient,
   ScatterTraceMarkerLine,
   ScatterTraceSelected,
   ScatterTraceTextfont,
@@ -1825,6 +1826,10 @@ export interface ScatterpolarTraceMarker {
    * @defaultValue `0`
    */
   angle?: PerPointNumber;
+  /**
+   * A gradient that fills the markers. Open symbols and images have none.
+   */
+  gradient?: ScatterTraceMarkerGradient;
   /**
    * Draw at most this many markers (evenly strided over the data); 0 draws all.
    *
