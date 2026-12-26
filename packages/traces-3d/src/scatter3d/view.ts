@@ -65,6 +65,8 @@ import { ScatterClip } from './clip-view.ts';
 
 import {
   opacityOf,
+  lineWidth3d,
+  pointsInside,
   rgba,
   lineColors,
   textLabels3d,
@@ -131,10 +133,12 @@ class Scatter3dView implements TraceView<Scatter3dCalc> {
   #errors: Line3D | undefined;
   #text: TextPrimitive | undefined;
   readonly #shadows: (Markers3D | undefined)[] = [undefined, undefined, undefined];
+  /** The points markers and text are drawn for (`pointsInside`), and the calc they are from. */
+  #shown: Pick<Scatter3dCalc, 'length' | 'x' | 'y' | 'z'> | undefined;
+  #shownOf: Scatter3dCalc | undefined;
   #wallKey = '';
   #surface: MeshPrimitive | undefined;
   #surfaceKey = '';
-  #disposed = false;
 
   constructor(ctx: TracePlotContext<Scatter3dCalc>) {
     this.#ctx = ctx;
@@ -147,8 +151,6 @@ class Scatter3dView implements TraceView<Scatter3dCalc> {
   }
 
   dispose(): void {
-    this.#disposed = true;
-    this.#clip.dispose();
     this.#offCamera?.();
     this.#clear();
   }
@@ -169,6 +171,14 @@ class Scatter3dView implements TraceView<Scatter3dCalc> {
     }
     const m3d = linesMarkers3DModule();
     if (!m3d) throw new Error('Scatter3d primitive module is not loaded');
+    // Points that move in or out of the axis ranges change the markers' and labels' data.
+    const shown = pointsInside(
+      ctx.calc,
+      scene.layout.axes.map((a) => a.range),
+    );
+    if (shown !== ctx.calc || this.#shown !== this.#shownOf) full ||= plan.transform;
+    this.#shown = shown;
+    this.#shownOf = ctx.calc;
     if (full) this.#build(m3d, scene);
     else if (plan.style) this.#restyle(scene);
     const t = scene.transform;
@@ -179,32 +189,16 @@ class Scatter3dView implements TraceView<Scatter3dCalc> {
       this.#placeLineMesh(scene, full || plan.style);
     }
     this.#clip.update(scene.layout.aspect);
-    for (const primitive of [this.#markers, this.#line, this.#errors]) {
-      if (primitive)
-        this.#clip.primitive(
-          primitive,
-          primitive === this.#markers && this.#markersKind.startsWith('sphere')
-            ? 'gl_FragDepth'
-            : 'gl_FragCoord.z',
-        );
+    for (const primitive of [this.#line, this.#errors]) {
+      if (primitive) this.#clip.primitive(primitive);
     }
     // A projected sprite is anchored on a wall. Its screen-facing quad can extend across
     // that plane; clip only the two axes along the wall, retaining the complete glyph.
     for (let d = 0; d < 3; d++) {
       const shadow = this.#shadows[d];
-      if (shadow) this.#clip.primitive(shadow, 'gl_FragCoord.z', d);
+      if (shadow) this.#clip.primitive(shadow, d);
     }
     if (this.#surface) this.#clip.tree(this.#surface.object);
-    const text = this.#text;
-    if (text) {
-      this.#clip.tree(text.object);
-      void text.ready.then(() => {
-        if (!this.#disposed && text === this.#text) {
-          this.#clip.tree(text.object);
-          this.#ctx.invalidate();
-        }
-      });
-    }
     // Everything the pick ids refer to may have changed: hover picks again.
     invalidateScenePicks(scene);
     ctx.invalidate();
@@ -261,6 +255,8 @@ class Scatter3dView implements TraceView<Scatter3dCalc> {
     const order = orders(ctx.index);
     const mode = trace['mode'];
     const pos = { x: calc.x, y: calc.y, z: calc.z };
+    const shown = this.#shown ?? calc;
+    const at = { x: shown.x, y: shown.y, z: shown.z };
 
     // Markers.
     if (hasMarkers3d(mode)) {
@@ -277,8 +273,8 @@ class Scatter3dView implements TraceView<Scatter3dCalc> {
           : m3d.createMarkers3D(ctx.primitives, {}, options);
         ctx.add(this.#markers, scene.viewport);
       }
-      if (sphere) (this.#markers as SphereSet).update({ ...pos, ...sphereStyle(style) });
-      else (this.#markers as Markers3D).update({ ...pos, ...style });
+      if (sphere) (this.#markers as SphereSet).update({ ...at, ...sphereStyle(style) });
+      else (this.#markers as Markers3D).update({ ...at, ...style });
       registerScenePickable(scene, this.#markers!, ctx.index);
     } else {
       this.#markers = this.#remove(this.#markers);
@@ -293,7 +289,7 @@ class Scatter3dView implements TraceView<Scatter3dCalc> {
         ...pos,
         connectGaps: trace['connectgaps'] === true,
         color: lineColors(trace, calc.length, ctx.fullLayout),
-        width: typeof line['width'] === 'number' ? line['width'] : 2,
+        width: lineWidth3d(line),
         dash: typeof line['dash'] === 'string' ? line['dash'] : 'solid',
         opacity: opacityOf(trace),
         join: 'round' as const,
@@ -317,7 +313,7 @@ class Scatter3dView implements TraceView<Scatter3dCalc> {
 
     // Text.
     if (hasText3d(mode)) {
-      const labels = textLabels3d(trace, calc);
+      const labels = textLabels3d(trace, shown);
       if (!this.#text) {
         this.#text = createTextPrimitive(ctx.primitives, {
           mode: 'billboard',
@@ -360,14 +356,14 @@ class Scatter3dView implements TraceView<Scatter3dCalc> {
       const line = (trace['line'] ?? {}) as Container;
       this.#line.update({
         color: lineColors(trace, calc.length, fullLayout),
-        width: typeof line['width'] === 'number' ? line['width'] : 2,
+        width: lineWidth3d(line),
         dash: typeof line['dash'] === 'string' ? line['dash'] : 'solid',
         opacity: opacityOf(trace),
       });
     }
     const errors = errorSegments(trace, calc);
     if (errors && this.#errors) this.#errors.update({ color: errors.color, width: errors.width });
-    if (this.#text) this.#text.update({ labels: textLabels3d(trace, calc) });
+    if (this.#text) this.#text.update({ labels: textLabels3d(trace, this.#shown ?? calc) });
   }
 
   /** Put the projections on the far walls; `force`: also restyle (else only when walls flip). */

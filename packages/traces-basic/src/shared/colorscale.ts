@@ -29,6 +29,7 @@ import {
   type ObjectNode,
   type RGBAColor,
   PLOTLYJS_COLORSCALES,
+  isPlainObject,
 } from '@mk7s/holochart-core';
 import {
   COLORSCALE_INTERPOLATIONS,
@@ -497,7 +498,9 @@ export function supplyColorscaleDefaults(
   const scale = coerce(`${prefix}colorscale`);
   coerce(`${prefix}autocolorscale`, scale === undefined);
   coerce(`${prefix}reversescale`);
-  if (opts.showscale && coerce<boolean>(`${prefix}showscale`) === true) {
+  // Plotly: a trace that styles its colorbar shows it.
+  const styled = opts.inTrace && isPlainObject(input['colorbar']) ? true : undefined;
+  if (opts.showscale && coerce<boolean>(`${prefix}showscale`, styled) === true) {
     supplyColorbarDefaults(coerce, prefix);
   }
 }

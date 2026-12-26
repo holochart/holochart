@@ -104,11 +104,13 @@ describe('scene transform', () => {
 });
 
 describe('scene ticks', () => {
-  it('about one tick per 40 px, 4 to 9 of them, unless nticks is set', () => {
+  it('about one tick per 20 px, 4 to 9 of them, unless nticks is set', () => {
     const scale = sceneScale(linear());
     scale.setRange(0, 100);
     const count = (len: number, axis = linear()): number =>
       sceneTicks(scale, axis, len).filter((t) => t.l >= 0 && t.l <= 100).length;
+    // Plotly multiplies the length by the span of the data.
+    expect(sceneTicks(scale, linear(), 400, 0.1)).toEqual(sceneTicks(scale, linear(), 40));
     expect(count(40)).toBeGreaterThanOrEqual(3);
     expect(count(40)).toBeLessThanOrEqual(6);
     expect(count(2000)).toBeLessThanOrEqual(11);

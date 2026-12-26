@@ -104,8 +104,8 @@ createChart(document.getElementById('chart')!, {
 
 ### Lines colored along their length
 
-`mode: 'lines'` joins the points with a screen-space line: `line.width` is in CSS px at every
-depth. Numbers in `line.color` go through `line.colorscale` and are interpolated along each
+`mode: 'lines'` joins the points with a screen-space line. As in Plotly it is half of `line.width`
+CSS px wide, at every depth. Numbers in `line.color` go through `line.colorscale` and are interpolated along each
 segment. Here a helix is colored by its parameter, with diamond markers on every tenth point:
 
 <ExampleLink id="scatter3d/helix" />
@@ -145,10 +145,19 @@ so bubble sizing (`sizeref`, `sizemin`, `sizemode`) works the same:
 
 <ExampleLink id="scatter3d/spheres" />
 
+### Marker sizes
+
+3D markers have the sizes Plotly draws, which are not the px that `marker.size` says. One size for
+the trace gives a circle 1.75 times as wide (the default 8 is 14 px). Sizes per point give half of
+that: with `sizeref: 1`, a point of size 8 is 7 px wide. With
+`sizemode: 'area'` the width follows the square root of the size (0.875 times
+`sqrt(size / 2 / sizeref)`). `sizemin: 8` keeps every point at least 3.5 px wide.
+
 ### Text labels
 
 `mode: 'markers+text'` writes `text` (or `texttemplate`) beside each point, at `textposition`
-(default `'top center'`, one per point allowed). Labels face the camera, keep their px size and
+(default `'top center'`, one per point allowed), one font size away from it. `textfont` takes one
+value per point, also for `weight`, `style` and `variant`. Labels face the camera, keep their px size and
 are hidden behind nearer data (depth-tested):
 
 <ExampleLink id="scatter3d/text" />
@@ -157,7 +166,7 @@ are hidden behind nearer data (depth-tested):
 
 `error_x`, `error_y` and `error_z` take the 2D error bar attributes: `type` (`percent`,
 `constant`, `sqrt`, `data`), `value` / `valueminus`, `array` / `arrayminus`, `symmetric`, `color`
-and `thickness`. Each bar is a segment through its point along its axis, without caps, as in
+and `thickness` (drawn at half its px, like lines). Each bar is a segment through its point along its axis, without caps, as in
 Plotly. `copy_zstyle` on `error_x` / `error_y` copies the style of `error_z`. The scene's
 autorange includes the bars' ends:
 
@@ -196,15 +205,15 @@ z axis:
 ## Styling
 
 - **Mode.** `mode` combines `lines`, `markers` and `text` (default `'lines+markers'`).
-- **Markers.** `marker.size` (px; per point for bubbles, with `sizeref`, `sizemin` and
-  `sizemode`), `marker.symbol`, `marker.opacity` (one value for the trace) and
+- **Markers.** `marker.size` (per point for bubbles, with `sizeref`, `sizemin` and `sizemode`; see
+  [marker sizes](#marker-sizes)), `marker.symbol`, `marker.opacity` (one value for the trace) and
   `marker.line.color` / `width` for the rim.
 - **Marker colors.** `marker.color` as CSS colors, or numbers mapped through `colorscale`,
   `cmin`, `cmax`, `cmid` and `reversescale`, with `showscale` and `colorbar` for a colorbar, or
   `coloraxis` to share a scale between traces. See
   [colors and colorscales](/fundamentals/colors-colorscales).
 - **Lines.** `line.color` (CSS, or numbers through `line.colorscale` and its range attributes,
-  with `line.showscale` / `line.colorbar`), `line.width` (CSS px) and `line.dash` (`solid`,
+  with `line.showscale` / `line.colorbar`), `line.width` (drawn at half its CSS px) and `line.dash` (`solid`,
   `dot`, `dash`, `longdash`, `dashdot`, `longdashdot`, in CSS px).
 - **Tubes and ribbons.** `line.render` (`'screen'`, the default, `'tube'` or `'ribbon'`; a
   Holochart extension) with `line.radius` for tubes and `line.ribbon.axis` / `line.ribbon.width`
@@ -370,11 +379,14 @@ its default. Scene attributes (camera, axes, spikes, annotations) are under
 - `line.render` (`'screen'`, `'tube'` or `'ribbon'`) and its `line.radius`, `line.ribbon`,
   `line.lighting`, `line.lightposition` and `line.material` are Holochart extensions. The default,
   `'screen'`, is Plotly's line; Plotly ignores the others and draws screen lines.
+- Marker sizes are Plotly's ([marker sizes](#marker-sizes)); an outline (`marker.line.width`) is
+  drawn at its px, where Plotly's is about 1 px whatever its width.
 - Error bars have no caps (as in Plotly); `width` is accepted but ignored.
 - Projections are camera-facing sprites drawn on the walls (Plotly flattens them onto the wall).
 - The `surfaceaxis` surface is flat-shaded (unlit).
 - Line dashes follow the 2D dash patterns, in CSS px.
-- The `cross` and `x` symbols are the 2D (filled) glyphs.
+- The `cross` and `x` symbols are the 2D (filled) glyphs, thicker than Plotly's, and diamonds are
+  somewhat smaller than Plotly's.
 - Not supported yet: programmatic hover of 3D points (`Fx.hover` / `chart.hover`), hover on
   text-only traces (no markers or lines), and drawing the `hovertext` label of annotations (as in
   2D).

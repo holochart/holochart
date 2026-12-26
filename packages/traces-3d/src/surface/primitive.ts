@@ -599,12 +599,12 @@ export class SurfacePrimitive implements Primitive<SurfaceData>, PickablePrimiti
       u.uAlphaLut.value = fillTexture(u.uAlphaLut.value, this.#alphaTable, 256, 1);
       u.uAlphaScale.value = 1;
     } else u.uAlphaScale.value = 0;
-    // Lines.
+    // Lines (3D line widths are drawn at half their px, as in Plotly).
     for (let a = 0; a < 3; a++) {
       const c = d.contours[a];
       const iso = u.uIso.value[a]!;
       if (c && c.levels.count > 0) {
-        iso.set(c.levels.start - o[a]!, c.levels.size || 1, c.levels.count, c.width);
+        iso.set(c.levels.start - o[a]!, c.levels.size || 1, c.levels.count, c.width / 2);
         u.uIsoColor.value[a]!.set(...c.color);
         u.uIsoTint.value.setComponent(a, c.usecolormap ? 0 : 1);
       } else iso.set(0, 1, 0, 0);

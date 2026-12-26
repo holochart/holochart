@@ -216,6 +216,7 @@ export function* streamCalcSteps(
       tubeScale,
       normMin,
       normMax,
+      sceneDataExtremes: { x: extents[0], y: extents[1], z: extents[2] },
       sceneExtremes,
     },
   };

@@ -15,6 +15,7 @@ import { SCATTER3D_SYMBOLS } from './attributes.ts';
 import { calcScatter3d, errorBars3d, markerDiameters3d, type Scatter3dCalc } from './calc.ts';
 import { scatter3d, scatter3dHoverPoint } from './index.ts';
 import { errorSegments, lineColors, textAnchor3d, textLabels3d } from './plot.ts';
+import { pointsInside } from './plot-data.ts';
 import { surfaceTriangles } from './surface.ts';
 
 const registry = createChartRegistry().register(scatter3d, sceneComponent);
@@ -62,6 +63,16 @@ function sceneOf(fullLayout: FullLayout, calc: Scatter3dCalc) {
 }
 
 describe('scatter3d defaults', () => {
+  it('colors markers like the line by default, also when it has a color per point', () => {
+    const xyz = { x: [1, 2], y: [1, 2], z: [1, 2] };
+    const color = ['red', 'blue'];
+    const { trace: t } = trace({ ...xyz, line: { color } });
+    expect(t['marker']).toMatchObject({ color });
+    // Numbers are for the line's colorscale.
+    const { trace: n } = trace({ ...xyz, line: { color: [1, 2] } });
+    expect((n['marker'] as { color: unknown }).color).toBeTypeOf('string');
+  });
+
   it("uses Plotly's 3D defaults", () => {
     const { trace: t } = trace({ x: [1, 2, 3], y: [1, 2, 3], z: [1, 2, 3], text: ['a'] });
     expect(t['mode']).toBe('lines+markers');
@@ -185,14 +196,14 @@ describe('scatter3d calc', () => {
     expect(errorBars3d(t({ visible: false }), 'z', l, lin)).toBeUndefined();
   });
 
-  it('sizes bubbles like 2D scatter', () => {
+  it("sizes bubbles like Plotly's glyphs", () => {
     const t = {
       mode: 'markers',
-      marker: { size: [4, 16, 'x'], sizeref: 2, sizemode: 'area', sizemin: 1 },
+      marker: { size: [4, 16, 'x'], sizeref: 2, sizemode: 'area', sizemin: 3 },
     } as unknown as FullTrace;
     const d = markerDiameters3d(t, 3) as Float32Array;
-    expect(d[0]).toBeCloseTo(2 * Math.max(Math.sqrt(4 / 2 / 2), 1));
-    expect(d[1]).toBeCloseTo(2 * Math.sqrt(16 / 2 / 2));
+    expect(d[0]).toBeCloseTo((1.75 / 4) * 3);
+    expect(d[1]).toBeCloseTo((1.75 / 4) * 4);
     expect(d[2]).toBe(0);
     expect(markerDiameters3d({ mode: 'lines' } as unknown as FullTrace, 3)).toBe(0);
   });
@@ -235,18 +246,79 @@ describe('scatter3d drawing data', () => {
     for (const s of SCATTER3D_SYMBOLS) expect(symbolName(resolveSymbol(s))).toBe(s);
   });
 
-  it('places text around the marker', () => {
-    expect(textAnchor3d('top center', 4)).toEqual({
+  it('drops whole markers outside the ranges, and keeps those on the edge', () => {
+    const calc = { length: 4, x: [0, 1, 2, 3], y: [0, 1, 5, 3], z: [0, 1, 2, 3] } as never;
+    const all = pointsInside(calc, [
+      [3, 0],
+      [0, 5],
+      [0, 3],
+    ]);
+    expect(all).toBe(calc);
+    const some = pointsInside(calc, [
+      [1, 3],
+      [0, 4],
+      [0, 3],
+    ]);
+    expect(Array.from(some.x)).toEqual([NaN, 1, NaN, 3]);
+    expect((calc as { x: number[] }).x).toEqual([0, 1, 2, 3]);
+  });
+
+  it('proportions the scene by its points and annotations, not by error bars', () => {
+    const xyz = { x: [0, 1], y: [0, 1], z: [0, 1] };
+    const aspect = (t: object, scene: object = {}) =>
+      build([{ ...xyz, ...t }], { scene: { aspectmode: 'data', ...scene } }).entries[0]!.calc.scene!
+        .aspect;
+    const plain = aspect({});
+    expect(aspect({ error_z: { type: 'constant', value: 5 } })).toEqual(plain);
+    const [x, , z] = aspect({}, { annotations: [{ x: 0, y: 0, z: 3, text: 'a' }] });
+    expect(z / x).toBeCloseTo(3);
+  });
+
+  it('shows the colorbar of a colorbar object', () => {
+    const marker = { color: [1, 2], colorbar: { title: { text: 'a' } } };
+    const xyz = { x: [1, 2], y: [1, 2], z: [1, 2] };
+    expect(trace({ ...xyz, marker }).trace['marker']).toMatchObject({ showscale: true });
+    expect(
+      trace({ ...xyz, marker: { ...marker, showscale: false } }).trace['marker'],
+    ).toMatchObject({ showscale: false });
+  });
+
+  it('takes the font of labels per point', () => {
+    const { entries, fullData } = build([
+      {
+        x: [1, 2],
+        y: [3, 4],
+        z: [5, 6],
+        mode: 'text',
+        text: ['a', 'b'],
+        textfont: {
+          weight: ['normal', 'bold'],
+          style: ['italic', 'normal'],
+          variant: ['normal', 'small-caps'],
+        },
+      },
+    ]);
+    const [a, b] = textLabels3d(fullData[0]!, entries[0]!.calc);
+    expect(a).toMatchObject({ text: 'a', font: { style: 'italic', weight: 'normal' } });
+    expect(b).toMatchObject({ text: 'b', font: { weight: 'bold', variant: 'small-caps' } });
+  });
+
+  it('places text one font size from the point', () => {
+    expect(textAnchor3d('top center', 10)).toEqual({
       anchorX: 'center',
       anchorY: 'bottom',
-      offset: [0, -6],
+      offset: [0, -7],
     });
-    expect(textAnchor3d('bottom left', 0)).toEqual({
+    expect(textAnchor3d('bottom left', 20)).toEqual({
       anchorX: 'right',
       anchorY: 'top',
-      offset: [-2, 2],
+      offset: [-20, 14],
     });
-    expect(textAnchor3d('middle right', 3)).toMatchObject({ anchorX: 'left', anchorY: 'middle' });
+    expect(textAnchor3d('middle right', 3)).toEqual({
+      anchorX: 'left',
+      anchorY: 'middle',
+      offset: [3, 0],
+    });
   });
 
   it('builds text labels from texttemplate at the points', () => {
@@ -309,7 +381,8 @@ describe('scatter3d drawing data', () => {
     // error_x copies error_z's color and thickness.
     const xk = (1 - entries[0]!.calc.errors.indexOf(zBars)) * 6;
     expect(Array.from(seg.color.subarray(xk * 4, xk * 4 + 4))).toEqual([1, 0, 0, 1]);
-    expect(seg.width[xk]).toBe(3);
+    // 3D lines are drawn at half their width.
+    expect(seg.width[xk]).toBe(1.5);
     expect(seg.x[xk]).toBe(0.75);
   });
 

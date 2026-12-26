@@ -49,22 +49,30 @@ function sizeValue(v: unknown): number {
 }
 
 /**
- * Marker diameters (px) with Plotly's bubble sizing (`sizeref`, `sizemin`, `sizemode`), as 2D
- * scatter computes them.
+ * Diameter of a 3D marker per px of font size: Plotly draws 3D markers as text glyphs (`●`) with a
+ * font size of `4 · marker.size`.
+ */
+const GLYPH = 1.75 / 4;
+
+/**
+ * Marker diameters (px), as Plotly's glyphs come out: 1.75 times a single `marker.size`; for sizes
+ * per point the bubble sizing of 2D scatter (`sizeref`, `sizemin`, `sizemode`), which gives a
+ * radius, sets the font size, so those markers are half as large.
  */
 export function markerDiameters3d(trace: FullTrace, length: number): number | Float32Array {
   if (!hasMarkers3d(trace['mode'])) return 0;
   const marker = (trace['marker'] ?? {}) as Container;
   const sizes = marker['size'];
-  if (!isArrayLike(sizes)) return Math.max(0, num(sizes, 8));
+  if (!isArrayLike(sizes)) return Math.max(0, num(sizes, 8)) * 4 * GLYPH;
   const sizeref = num(marker['sizeref'], 1) || 1;
   const sizemin = num(marker['sizemin'], 0);
   const area = marker['sizemode'] === 'area';
   const out = new Float32Array(length);
   for (let i = 0; i < length; i++) {
     const v = sizeValue(i < sizes.length ? sizes[i] : undefined);
-    const base = area ? Math.sqrt(v / 2 / sizeref) : v / 2 / sizeref;
-    out[i] = base > 0 ? 2 * Math.max(base, sizemin) : 0;
+    const base = (4 * v) / 2 / sizeref;
+    const font = area ? Math.sqrt(base) : base;
+    out[i] = font > 0 ? Math.max(font, sizemin) * GLYPH : 0;
   }
   return out;
 }
@@ -169,6 +177,7 @@ export function calcScatter3d(trace: FullTrace, ctx: CalcContext): Scatter3dCalc
   const y = lin('y');
   const z = lin('z');
   const errors: ErrorBar3d[] = [];
+  const points: Partial<Record<'x' | 'y' | 'z', [number, number] | undefined>> = {};
   const extremes: Partial<Record<'x' | 'y' | 'z', [number, number] | undefined>> = {};
   for (const [letter, l] of [
     ['x', x],
@@ -177,7 +186,8 @@ export function calcScatter3d(trace: FullTrace, ctx: CalcContext): Scatter3dCalc
   ] as const) {
     const bars = errorBars3d(trace, letter, l, scales[letter]);
     if (bars) errors.push(bars);
-    extremes[letter] = withErrors(sceneExtent(l), bars);
+    points[letter] = sceneExtent(l);
+    extremes[letter] = withErrors(points[letter], bars);
   }
   // A ribbon of a given width (`line.render: 'ribbon'`) reaches half of it past the points.
   const line = (trace['line'] ?? {}) as Container;
@@ -202,5 +212,6 @@ export function calcScatter3d(trace: FullTrace, ctx: CalcContext): Scatter3dCalc
     markerSize: markerDiameters3d(trace, length),
     errors,
     sceneExtremes: extremes,
+    sceneDataExtremes: points,
   };
 }

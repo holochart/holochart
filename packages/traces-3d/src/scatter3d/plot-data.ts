@@ -10,9 +10,20 @@ import { formatTemplate } from '@mk7s/holochart-runtime';
 import { mapColor, resolveColorMapping } from '@mk7s/holochart-traces-basic';
 import type { Scene3D } from '../scene/scene.ts';
 import type { Scatter3dCalc } from './calc.ts';
-import { hasLines3d, hasMarkers3d } from './mode.ts';
+import { hasLines3d } from './mode.ts';
 import { ribbonMesh, tubeMesh, type LineMesh } from './line-mesh.ts';
 type Container = Record<string, unknown>;
+
+/**
+ * Drawn px per px of a 3D line's `width`: Plotly's WebGL lines are half as wide as they say, which
+ * its default of 2 allows for.
+ */
+export const LINE_SCALE = 0.5;
+
+/** The px width a trace's `line` is drawn at. */
+export function lineWidth3d(line: Container): number {
+  return (typeof line['width'] === 'number' ? line['width'] : 2) * LINE_SCALE;
+}
 
 export function at(v: unknown, i: number): unknown {
   return Array.isArray(v) || ArrayBuffer.isView(v) ? (v as ArrayLike<unknown>)[i] : v;
@@ -24,6 +35,33 @@ export function opacityOf(trace: FullTrace): number {
 
 export function rgba(css: unknown, fallback: RGBAColor): RGBAColor {
   return (typeof css === 'string' ? toRGBA(css) : null) ?? fallback;
+}
+
+type Range = readonly [number, number];
+
+/**
+ * The points a scene shows markers and text for: those outside the axis `ranges` become gaps. As in
+ * Plotly a marker or label is drawn whole or not at all. Returns `calc` when every point is inside.
+ */
+export function pointsInside(
+  calc: Pick<Scatter3dCalc, 'length' | 'x' | 'y' | 'z'>,
+  ranges: readonly Range[],
+): Pick<Scatter3dCalc, 'length' | 'x' | 'y' | 'z'> {
+  let x = calc.x;
+  [calc.x, calc.y, calc.z].forEach((values, d) => {
+    const [a, b] = ranges[d]!;
+    // Rounding must not drop a point on the edge of its range.
+    const slack = Math.abs(b - a) * 1e-9;
+    const lo = Math.min(a, b) - slack;
+    const hi = Math.max(a, b) + slack;
+    for (let i = 0; i < calc.length; i++) {
+      const v = values[i]!;
+      if (v >= lo && v <= hi) continue;
+      if (x === calc.x) x = calc.x.slice();
+      x[i] = NaN;
+    }
+  });
+  return x === calc.x ? calc : { length: calc.length, x, y: calc.y, z: calc.z };
 }
 
 /** Line colors: one color, or per point through `line.colorscale` (mapped on the CPU). */
@@ -53,28 +91,32 @@ export function lineColors(
   return rgba(c, [0.12, 0.47, 0.71, 1]);
 }
 
-/** Text anchors and px offset for a `textposition`, clearing a marker of radius `r` (px). */
+/**
+ * Text anchors and px offset for a `textposition`. Plotly's 3D text keeps one font `size` away from
+ * its point, whatever the marker's size (the label's line box is taller than its letters).
+ */
 export function textAnchor3d(
   position: string,
-  r: number,
+  size: number,
 ): Pick<TextLabel, 'anchorX' | 'anchorY' | 'offset'> {
-  const pad = r > 0 ? r + 2 : 2;
   const v = position.includes('top') ? -1 : position.includes('bottom') ? 1 : 0;
   const h = position.includes('left') ? -1 : position.includes('right') ? 1 : 0;
   return {
     anchorX: h < 0 ? 'right' : h > 0 ? 'left' : 'center',
     anchorY: v < 0 ? 'bottom' : v > 0 ? 'top' : 'middle',
-    offset: [h * pad, v * pad],
+    offset: [h * size, v * size * 0.7],
   };
 }
 
 /** Text labels of `mode` `text` (texttemplate over text), at the points, facing the camera. */
-export function textLabels3d(trace: FullTrace, calc: Scatter3dCalc): TextLabel[] {
+export function textLabels3d(
+  trace: FullTrace,
+  calc: Pick<Scatter3dCalc, 'length' | 'x' | 'y' | 'z'>,
+): TextLabel[] {
   const out: TextLabel[] = [];
   const font = (trace['textfont'] ?? {}) as Container;
   const template = trace['texttemplate'];
   const opacity = opacityOf(trace);
-  const markers = hasMarkers3d(trace['mode']);
   for (let i = 0; i < calc.length; i++) {
     const x = calc.x[i]!;
     const y = calc.y[i]!;
@@ -106,15 +148,17 @@ export function textLabels3d(trace: FullTrace, calc: Scatter3dCalc): TextLabel[]
     }
     if (raw === '') continue;
     const family = at(font['family'], i);
+    const weight = at(font['weight'], i);
+    const variant = at(font['variant'], i);
     const base: TextFont = {
       family: typeof family === 'string' ? family : 'sans-serif',
       size: Number(at(font['size'], i)) || 12,
-      ...(font['weight'] !== undefined ? { weight: font['weight'] as TextFont['weight'] } : {}),
-      ...(font['style'] === 'italic' ? { style: 'italic' as const } : {}),
+      ...(weight !== undefined ? { weight: weight as TextFont['weight'] } : {}),
+      ...(at(font['style'], i) === 'italic' ? { style: 'italic' as const } : {}),
+      ...(typeof variant === 'string' ? { variant: variant as TextFont['variant'] } : {}),
     };
     const rich = richTextLabel(raw, base, { newlines: 'break' });
     const color = rgba(at(font['color'], i), [0.27, 0.27, 0.27, 1]);
-    const size = typeof calc.markerSize === 'number' ? calc.markerSize : (calc.markerSize[i] ?? 0);
     const pos = at(trace['textposition'], i);
     out.push({
       text: rich ? rich.text : raw,
@@ -124,7 +168,7 @@ export function textLabels3d(trace: FullTrace, calc: Scatter3dCalc): TextLabel[]
       font: rich ? rich.font : base,
       color: [color[0], color[1], color[2], color[3] * opacity],
       lineHeight: 1.3,
-      ...textAnchor3d(typeof pos === 'string' ? pos : 'top center', markers ? size / 2 : 0),
+      ...textAnchor3d(typeof pos === 'string' ? pos : 'top center', base.size),
       ...(rich?.runs ? { runs: rich.runs } : {}),
     });
   }
@@ -152,7 +196,7 @@ export function errorSegments(
     if (style['copy_zstyle'] === true) style = (trace['error_z'] ?? {}) as Container;
     const c = rgba(style['color'], [0.27, 0.27, 0.27, 1]);
     const rgbaOut: RGBAColor = [c[0], c[1], c[2], c[3] * opacity];
-    const w = typeof style['thickness'] === 'number' ? style['thickness'] : 2;
+    const w = (typeof style['thickness'] === 'number' ? style['thickness'] : 2) * LINE_SCALE;
     const d = bars.letter === 'x' ? 0 : bars.letter === 'y' ? 1 : 2;
     for (let i = 0; i < calc.length; i++) {
       const lo = bars.minus[i]!;
