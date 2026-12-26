@@ -28,8 +28,8 @@ import type {
   TraceUpdatePlan,
   TraceView,
 } from '@mk7s/holochart-runtime';
-import { scatter, type ScatterCalc } from '@mk7s/holochart-traces-basic';
-import { polarFillGeometry, linePath } from '../polar/fill.ts';
+import { scatter, scatterArrows, type ScatterCalc } from '@mk7s/holochart-traces-basic';
+import { polarFillGeometry, linePath, linePathOptions } from '../polar/fill.ts';
 import { clipPolyline } from '../polar/geometry.ts';
 import type { PlanarScatterCalc, PlanarSubplot } from '../polar/planar.ts';
 import { POLAR_ORDER, SCATTER_LAYER, traceOrder } from '../polar/order.ts';
@@ -102,10 +102,12 @@ const INNER_CALC = new WeakMap<
 export function innerCalc(calc: PlanarScatterCalc, subplot: PlanarSubplot): ScatterCalc {
   const hit = INNER_CALC.get(calc);
   if (hit && hit.subplot === subplot && hit.version === subplot.version) return hit.value;
-  const { x, y } = visiblePositions(polarPositions(calc, subplot));
+  const all = polarPositions(calc, subplot);
+  const { x, y } = visiblePositions(all);
   const value: ScatterCalc = {
     x,
     y,
+    all,
     length: calc.coords.length,
     markerSize: calc.markerSize,
     ppad: calc.ppad,
@@ -114,6 +116,14 @@ export function innerCalc(calc: PlanarScatterCalc, subplot: PlanarSubplot): Scat
   };
   INNER_CALC.set(calc, { subplot, version: subplot.version, value });
   return value;
+}
+
+/** The line where it ends before its markers (`line.backoff`), if it does. */
+function arrowLine(trace: FullTrace, calc: PlanarScatterCalc, subplot: PlanarSubplot) {
+  const arrows = scatterArrows(trace);
+  const backoff = arrows?.lineBackoff(trace, innerCalc(calc, subplot));
+  const { x, y } = polarPositions(calc, subplot);
+  return backoff && arrows!.backedOffPath(x, y, backoff, linePathOptions(trace));
 }
 
 const FULL: TraceUpdatePlan = { calc: true, plot: true, style: true, transform: true };
@@ -219,7 +229,8 @@ class ScatterpolarView implements TraceView<PlanarScatterCalc> {
         ctx.add(this.#line);
       }
       if (geometry) {
-        const clipped = clipPolyline(subplot.tester, path.x, path.y);
+        const drawn = arrowLine(trace, ctx.calc, subplot) ?? path;
+        const clipped = clipPolyline(subplot.tester, drawn.x, drawn.y);
         this.#line.update({ x: clipped.x, y: clipped.y, ...lineStyle(trace) });
       } else {
         this.#line.update(lineStyle(trace));

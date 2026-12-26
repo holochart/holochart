@@ -34,9 +34,16 @@ export function run(el: HTMLElement): ExampleHandle {
       view3d: { enabled: true, tilt: 35, rotation: -15, perspective: 0.6 },
     },
   });
-  const ready = chart.ready.then(() => chart.hover([{ curveNumber: 1, pointNumber: 24 }]));
+  const ready = chart.ready.then(
+    () =>
+      new Promise<void>((resolve) => {
+        // The code that draws the hover layer loads on first use.
+        chart.once('hover', () => resolve());
+        chart.hover([{ curveNumber: 1, pointNumber: 24 }]);
+      }),
+  );
   return {
-    ready: ready.then(() => undefined),
+    ready,
     renderer: chart.three.renderer,
     dispose: () => chart.destroy(),
   };

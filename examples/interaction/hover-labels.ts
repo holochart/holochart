@@ -69,12 +69,17 @@ export function run(el: HTMLElement): ExampleHandle {
     },
   });
   return {
-    ready: chart.ready.then(() => {
-      chart.hover([
-        { curveNumber: 0, pointNumber: 7 },
-        { curveNumber: 1, pointNumber: 7 },
-      ]);
-    }),
+    ready: chart.ready.then(
+      () =>
+        new Promise<void>((resolve) => {
+          // The code that draws the hover layer loads on first use.
+          chart.once('hover', () => resolve());
+          chart.hover([
+            { curveNumber: 0, pointNumber: 7 },
+            { curveNumber: 1, pointNumber: 7 },
+          ]);
+        }),
+    ),
     renderer: chart.three.renderer,
     dispose: () => chart.destroy(),
   };

@@ -9,6 +9,7 @@ import type {
   PerPoint,
   PerPointColor,
   PerPointNumber,
+  TypedArray,
 } from '@mk7s/holochart-core';
 
 import type {
@@ -1040,6 +1041,14 @@ export interface ScatterpolarTraceLine {
    */
   dash?: string;
   /**
+   * Distance in CSS px the line stops before the marker it leads to, or one per point: every marker for `shape: 'linear'`, the last one for steps, none for `'spline'`. `'auto'` ends it at the back of arrow symbols and adds `marker.standoff`. Only with markers whose `angle` is 0.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `"auto"`
+   */
+  backoff?: PerPoint<number | 'auto'> | TypedArray;
+  /**
    * Interpolation between points: straight segments, or `'spline'` (centripetal Catmull-Rom, see `smoothing`), drawn in screen space as Plotly does.
    *
    * @defaultValue `"linear"`
@@ -1826,6 +1835,20 @@ export interface ScatterpolarTraceMarker {
    * @defaultValue `0`
    */
   angle?: PerPointNumber;
+  /**
+   * What `angle` is measured from: `'up'` on the screen, or the direction from the `'previous'` point, which makes arrows along a line. With `'previous'`, a marker with no point right before it is not drawn.
+   *
+   * @defaultValue `"up"`
+   */
+  angleref?: 'previous' | 'up';
+  /**
+   * Distance in CSS px to move the marker back from its point, against the direction it points in, or one per point.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `0`
+   */
+  standoff?: PerPointNumber;
   /**
    * A gradient that fills the markers. Open symbols and images have none.
    */

@@ -77,6 +77,14 @@ describe('markers that follow the line', () => {
       [292.5, 12.99],
     ]);
   });
+
+  it('come from points outside the plot, which are not drawn themselves', () => {
+    const shown = { x: Float64Array.of(NaN, 1, 2, 3), y: Y };
+    expect(placeMarkers(trace(), shown, T).x).toEqual(Float64Array.of(NaN, NaN, 2, 3));
+    const { x, angle } = placeMarkers(trace(), shown, T, { x: X, y: Y });
+    expect(x).toEqual(shown.x);
+    expect(angle[1]).toBeCloseTo(45);
+  });
 });
 
 describe('line.backoff', () => {

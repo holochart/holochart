@@ -6,26 +6,31 @@
  * each polygon and the fill primitive's `intersect` rule keeps only their intersection.
  */
 import type { FillGeometryInput, FillRule } from '@mk7s/holochart-render';
-import { buildLinePath } from '@mk7s/holochart-traces-basic';
+import { buildLinePath, type LinePathOptions } from '@mk7s/holochart-traces-basic';
 import type { FullTrace } from '@mk7s/holochart-core';
 import { regionRings, signedArea } from './geometry.ts';
 import type { PolarPositions } from './positions.ts';
 import type { PlanarSubplot } from './planar.ts';
 
-/** The drawn path of a trace's line (or fill outline) in geometric px, NaN-separated runs. */
-export function linePath(
-  trace: FullTrace,
-  p: PolarPositions,
-): { x: Float64Array; y: Float64Array } {
+/** How a trace's line runs between its points, in geometric px. */
+export function linePathOptions(trace: FullTrace): LinePathOptions {
   const line = (trace['line'] ?? {}) as { shape?: unknown; smoothing?: unknown };
-  return buildLinePath(p.x, p.y, {
+  return {
     shape: line.shape === 'spline' ? 'spline' : 'linear',
     smoothing: typeof line.smoothing === 'number' ? line.smoothing : 1,
     connectgaps: trace['connectgaps'] === true,
     scaleX: 1,
     scaleY: 1,
     simplify: false,
-  });
+  };
+}
+
+/** The drawn path of a trace's line (or fill outline) in geometric px, NaN-separated runs. */
+export function linePath(
+  trace: FullTrace,
+  p: PolarPositions,
+): { x: Float64Array; y: Float64Array } {
+  return buildLinePath(p.x, p.y, linePathOptions(trace));
 }
 
 /** Runs of a NaN-separated path with at least 3 vertices, as `[start, end)` index pairs. */

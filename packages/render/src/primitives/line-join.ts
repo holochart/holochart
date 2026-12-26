@@ -17,6 +17,10 @@
  * - **bevel**: the strip additionally clipped by the line through both outer corners.
  * - **round**: the strip cut at the vertex (butt) united with a disc of radius `width / 2`.
  *
+ * A line that **turns straight back** has no bisector. The returning segment draws whole, cut
+ * straight at the vertex (a disc for round joins), and the arriving one draws only what lies
+ * before the point the line returns to: together they cover the stroke once.
+ *
  * Known limit: when a segment is shorter than about `width/2 · tan(θ/2)` at a sharp turn, the
  * bisectors at its two ends cross inside the stroke and small slivers can be missed or doubled.
  */
@@ -89,9 +93,15 @@ export function quadReach(
   }
   // `bevel` is halfWidth · cos(θ/2).
   const cosHalf = halfWidth > 0 ? Math.min(1, end.bevel / halfWidth) : 0;
-  const tanHalf = Math.sqrt(Math.max(0, 1 - cosHalf * cosHalf)) / Math.max(cosHalf, 1e-4);
-  return Math.min(end.extent + aa, (halfWidth + fringe) * tanHalf + QUAD_SLACK * aa);
+  return Math.min(end.extent + aa, (halfWidth + fringe) * tanOf(cosHalf) + QUAD_SLACK * aa);
 }
+
+/**
+ * Length of `dIn + dOut` (unit vectors) under which a line turns straight back: within 0.001 rad,
+ * 1 px off over 1,000 px. Mirrored in `line.glsl.ts`.
+ * @internal
+ */
+export const TURN_BACK = 1e-3;
 
 /** Shader uniform codes. */
 export const JOIN_CODE: Record<LineJoin, number> = { miter: 0, round: 1, bevel: 2 };
@@ -103,7 +113,7 @@ type V2 = readonly [number, number];
 export interface SegmentEnd {
   /** Unit bisector tangent (ownership normal); `[0, 0]` for a cap. */
   tangent: [number, number];
-  /** Outer bisector normal, for the bevel clip. */
+  /** Outer bisector normal, for the bevel clip (unused at a cap). */
   outer: [number, number];
   /** Distance from the vertex to the bevel line along `outer`. */
   bevel: number;
@@ -119,9 +129,16 @@ export interface SegmentFrame {
   b: [number, number];
   dir: [number, number];
   len: number;
+  /** How far along the segment the next one takes over: `len`, or less at a turn straight back. */
+  split: number;
   halfWidth: number;
   startEnd: SegmentEnd;
   endEnd: SegmentEnd;
+}
+
+/** Tangent of the half turn whose cosine is `cosHalf`; huge, not infinite, at a reversal. */
+function tanOf(cosHalf: number): number {
+  return Math.sqrt(Math.max(0, 1 - cosHalf * cosHalf)) / Math.max(cosHalf, 1e-4);
 }
 
 function sub(p: V2, q: V2): [number, number] {
@@ -146,11 +163,16 @@ export function computeEnd(
   cap: LineCap,
   miterLimit: number,
 ): SegmentEnd {
-  if (!isJoin) {
-    const mode = cap === 'butt' ? END_BUTT : cap === 'round' ? END_ROUND : END_SQUARE;
-    return { tangent: [0, 0], outer: [0, 0], bevel: 0, mode, extent: halfWidth };
+  const sum: V2 = [dIn[0] + dOut[0], dIn[1] + dOut[1]];
+  const back = isJoin && Math.hypot(...sum) < TURN_BACK;
+  if (back || !isJoin) {
+    let mode = cap === 'butt' ? END_BUTT : cap === 'round' ? END_ROUND : END_SQUARE;
+    // Straight back: a bevel across the vertex. Not END_BUTT: a round cap at the other end of a
+    // short segment can reach past this one, so the quad needs the reach of a cap (`quadReach`).
+    if (back) mode = join === 'round' ? END_ROUND : END_BEVEL;
+    return { tangent: [0, 0], outer: [...dIn], bevel: 0, mode, extent: halfWidth };
   }
-  const tangent = safeNormalize([dIn[0] + dOut[0], dIn[1] + dOut[1]], dOut);
+  const tangent = safeNormalize(sum, dOut);
   const c = Math.min(1, Math.max(-1, dIn[0] * dOut[0] + dIn[1] * dOut[1]));
   const cosHalf = Math.sqrt(0.5 * (1 + c));
   let mode = join === 'miter' ? END_MITER : join === 'round' ? END_ROUND : END_BEVEL;
@@ -158,8 +180,7 @@ export function computeEnd(
   const turn = Math.sign(dIn[0] * dOut[1] - dIn[1] * dOut[0]);
   // Left turn (turn > 0) → the outer side is the right-hand side of the bisector tangent.
   const outer: [number, number] = [turn * tangent[1], -turn * tangent[0]];
-  const tanHalf = Math.sqrt(Math.max(0, 1 - cosHalf * cosHalf)) / Math.max(cosHalf, 1e-4);
-  const extent = mode === END_MITER ? Math.max(halfWidth, halfWidth * tanHalf) : halfWidth;
+  const extent = halfWidth * (mode === END_MITER ? Math.max(1, tanOf(cosHalf)) : 1);
   return { tangent, outer, bevel: halfWidth * cosHalf, mode, extent };
 }
 
@@ -180,14 +201,24 @@ export function computeSegmentFrame(
   const dIn = prev ? safeNormalize(sub(a, prev), dir) : dir;
   const dOut = next ? safeNormalize(sub(next, b), dir) : dir;
   const hw = width / 2;
+  const endEnd = computeEnd(dir, dOut, next !== undefined, hw, join, cap, miterLimit);
+  const len = Math.hypot(...sub(b, a));
+  let split = len;
+  if (next && !endEnd.tangent.some(Boolean)) {
+    // Straight back: the next segment draws everything after the point it returns to.
+    split -= Math.hypot(...sub(next, b));
+    endEnd.tangent = dir;
+    endEnd.mode = END_MITER;
+  }
   return {
     a: [a[0], a[1]],
     b: [b[0], b[1]],
     dir,
-    len: Math.hypot(b[0] - a[0], b[1] - a[1]),
+    len,
+    split,
     halfWidth: hw,
     startEnd: computeEnd(dIn, dir, prev !== undefined, hw, join, cap, miterLimit),
-    endEnd: computeEnd(dir, dOut, next !== undefined, hw, join, cap, miterLimit),
+    endEnd,
   };
 }
 
@@ -210,14 +241,15 @@ function endDistance(end: SegmentEnd, rel: V2, beyond: number, hw: number): numb
  * the stroke, or `undefined` when `p` is owned by a neighbouring segment.
  */
 export function segmentDistance(frame: SegmentFrame, p: V2): number | undefined {
-  const { a, b, dir, len, halfWidth: hw, startEnd, endEnd } = frame;
+  const { a, b, dir, len, split, halfWidth: hw, startEnd, endEnd } = frame;
   const rel = sub(p, a);
   const relB = sub(p, b);
   if (startEnd.tangent[0] !== 0 || startEnd.tangent[1] !== 0) {
     if (rel[0] * startEnd.tangent[0] + rel[1] * startEnd.tangent[1] < OWN_EPS) return undefined;
   }
   if (endEnd.tangent[0] !== 0 || endEnd.tangent[1] !== 0) {
-    if (relB[0] * endEnd.tangent[0] + relB[1] * endEnd.tangent[1] >= OWN_EPS) return undefined;
+    const at = relB[0] * endEnd.tangent[0] + relB[1] * endEnd.tangent[1];
+    if (at >= OWN_EPS + split - len) return undefined;
   }
   const t = rel[0] * dir[0] + rel[1] * dir[1];
   const perp = -rel[0] * dir[1] + rel[1] * dir[0];
