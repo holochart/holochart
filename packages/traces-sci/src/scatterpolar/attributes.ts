@@ -4,7 +4,7 @@
  * subplot, and scatter's modes, markers, lines (`linear` or `spline`), text and fills (`toself`,
  * `tonext`). Marker, text and selection attributes are scatter's own declarations.
  *
- * Not declared (deferred): `line.backoff`, `fillpattern`.
+ * Not declared (deferred): `fillpattern`.
  */
 import { attr } from '@mk7s/holochart-core';
 import { scatterAttributes } from '@mk7s/holochart-traces-basic';
@@ -12,15 +12,13 @@ import { polarCoordinateAttributes, polarHoverinfo } from '../polar/trace-attrib
 
 const S = scatterAttributes.children;
 
-/** Scatter's marker without what only x and y axes draw. */
-const planarMarker = /* @__PURE__ */ (() => {
-  const { angleref: _angleref, standoff: _standoff, ...children } = S.marker.children;
-  return attr.object(children, {
+/** Scatter's marker, as a type of its own. */
+const planarMarker = /* @__PURE__ */ (() =>
+  attr.object(S.marker.children, {
     editType: S.marker.editType!,
     description: S.marker.description!,
     examples: [{ size: 10, symbol: 'diamond', color: '#5e74d5' }],
-  });
-})();
+  }))();
 
 /** Scatter's attributes on a polar or ternary subplot. */
 export const planarScatterAttributes = /* @__PURE__ */ (() => ({
@@ -34,6 +32,7 @@ export const planarScatterAttributes = /* @__PURE__ */ (() => ({
       color: S.line.children.color,
       width: S.line.children.width,
       dash: S.line.children.dash,
+      backoff: S.line.children.backoff,
       shape: attr.enumerated({
         values: ['linear', 'spline'],
         dflt: 'linear',

@@ -76,6 +76,11 @@ function appendMarkers(markers: MarkerSet, calc: ScatterCalc, style: Partial<Mar
 }): number;
 
 // @public (undocumented)
+namespace arrows_d_exports {
+    export { backedOffPath, lineBackoff, placeMarkers };
+}
+
+// @public (undocumented)
 export const bar: SyncTraceModule<BarCalc, typeof barAttributes.children>;
 
 // @experimental
@@ -1207,6 +1212,11 @@ export const scatter: Omit<SyncTraceModule<ScatterCalc, typeof scatterAttributes
 
 // @internal
 export const SCATTER_SYMBOLS: readonly PrimitiveValue[];
+
+// Warning: (ae-forgotten-export) The symbol "arrows_d_exports" needs to be exported by the entry point index.d.ts
+//
+// @internal
+export function scatterArrows(trace: FullTrace): typeof arrows_d_exports | undefined;
 
 // @experimental
 export const scatterAttributes: ObjectNode<    {

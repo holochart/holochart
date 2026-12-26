@@ -135,6 +135,30 @@ describe('line joins (CPU mirror of the shader)', () => {
     expect(sharp[1]!.startEnd.mode).toBe(END_BEVEL);
   });
 
+  it('a line that turns straight back is covered once, whichever way is longer', () => {
+    for (const dir of [
+      [1, 0],
+      [0, 1],
+      [0.6, -0.8],
+    ] as P[]) {
+      const at = (along: number, across = 0): P => [
+        along * dir[0] - across * dir[1],
+        along * dir[1] + across * dir[0],
+      ];
+      for (const back of [8, 20, 35]) {
+        for (const join of ['miter', 'bevel', 'round'] as const) {
+          const fs = frames([at(0), at(20), at(20 - back)], W, join, 'butt');
+          for (let x = Math.min(0, 20 - back) + 0.5; x < 20; x++) {
+            for (const y of [-4.5, 0.25, 4.5]) expect(coverCount(fs, at(x, y))).toBe(1);
+          }
+          // Nothing past the turn but the disc of a round join.
+          expect(coverCount(fs, at(24, 0))).toBe(join === 'round' ? 1 : 0);
+          expect(coverCount(fs, at(26, 0))).toBe(0);
+        }
+      }
+    }
+  });
+
   it('caps: butt stops at the endpoint, square extends by w/2, round is a half disc', () => {
     const pts: P[] = [
       [0, 0],
@@ -321,7 +345,7 @@ describe('segment quads hold every pixel the segment draws (plan E16.9)', () => 
     const straight = computeEnd([1, 0], [1, 0], true, 0.75, 'miter', 'butt', 4);
     expect(quadReach(straight, 0.75, 1)).toBeCloseTo(0.5, 6);
     expect(quadReach(straight, 0.75, 0.5)).toBeCloseTo(0.25, 6);
-    // A reversal keeps the old quad: the join shape and a full ramp.
+    // A turn straight back keeps the old quad: half the width and a full ramp.
     const back = computeEnd([1, 0], [-1, 0], true, 0.75, 'miter', 'butt', 4);
     expect(quadReach(back, 0.75, 1)).toBe(0.75 + 1);
     // Caps: the fringe for butt, the cap and its fringe for round and square.

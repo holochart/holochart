@@ -21,6 +21,9 @@ export const END_BEVEL = 4;
 // @experimental (undocumented)
 export const END_BUTT = 1;
 
+// @experimental
+export const END_MITER = 0;
+
 // @experimental (undocumented)
 export const END_ROUND = 3;
 
@@ -62,6 +65,7 @@ export interface SegmentFrame {
     halfWidth: number;
     // (undocumented)
     len: number;
+    split: number;
     // (undocumented)
     startEnd: SegmentEnd;
 }

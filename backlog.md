@@ -499,19 +499,6 @@ fixture app in CI. **Done when** it mounts, updates, resizes and unmounts withou
 
 Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no user has asked yet.
 
-### CHART-4 — Scatter attributes
-
-**P1 · M · agent** · Was: V2-E9 · 20 charts
-
-`scattermode`, `scattergap`, the per-trace hover formats, arrows along lines, `marker.gradient` and
-`cliponaxis` are done. What is left:
-
-- `marker.angleref`, `marker.standoff` and `line.backoff` on `scatterpolar` and `scatterternary`.
-- A line that turns back on itself is drawn at half opacity; in Plotly it stays solid
-  (`arrow-markers`, the lines at x = 1).
-- A 1 px zero line on the edge of the plot is missing at some chart heights: both its edges round
-  to the row outside the plot (Plotly's `grouped_scatter` test chart shows it).
-
 ### CHART-5 — Attributes shared by every trace
 
 **P1 · M · agent** · Was: V2-E11 · 11 charts
@@ -541,7 +528,7 @@ on parallel plots, `tickformatstops` and `labelalias` on colorbars.
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-26): 684 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-26): 686 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
 - 3D: what is left is mostly the upright axis labels, a known deviation (26% of `scatter3d` match,

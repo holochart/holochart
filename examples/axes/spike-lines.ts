@@ -45,9 +45,14 @@ export function run(el: HTMLElement): ExampleHandle {
     config: { modeBarButtonsToAdd: ['togglespikelines'] },
   });
   return {
-    ready: chart.ready.then(() => {
-      chart.hover([{ curveNumber: 0, pointNumber: 23 }]);
-    }),
+    ready: chart.ready.then(
+      () =>
+        new Promise<void>((resolve) => {
+          // The code that draws the hover layer loads on first use.
+          chart.once('hover', () => resolve());
+          chart.hover([{ curveNumber: 0, pointNumber: 23 }]);
+        }),
+    ),
     renderer: chart.three.renderer,
     dispose: () => chart.destroy(),
   };

@@ -106,6 +106,12 @@ export interface ScatterCalc {
    * @internal
    */
   readonly offLog?: OffLog | undefined;
+  /**
+   * Every point, for a trace whose `x` and `y` leave out those outside its subplot (polar, ternary):
+   * the next point's arrow comes from there (`marker.angleref: 'previous'`).
+   * @internal
+   */
+  readonly all?: { readonly x: Float64Array; readonly y: Float64Array };
   errorX: ErrorBarCalc | undefined;
   errorY: ErrorBarCalc | undefined;
   /**

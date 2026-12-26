@@ -693,7 +693,17 @@ export function gridGeometry(
   };
   lines(true);
   lines(false);
-  if (showZero) add(zeroP, f.zerolinewidth, rgba(f.zerolinecolor), 'solid', zero);
+  if (showZero) {
+    add(zeroP, f.zerolinewidth, rgba(f.zerolinecolor), 'solid', zero);
+    // On the edge of the plot, half of it is clipped. Of a thin line, both edges can round to the
+    // clipped side: keep a pixel of the plot covered.
+    const r = zero[0]!;
+    const lo = Math.min(axis.start, axis.end) + 1;
+    const hi = Math.max(axis.start, axis.end) - 1;
+    const [k0, k1] = letter === 'x' ? (['x0', 'x1'] as const) : (['y0', 'y1'] as const);
+    r[k0] = Math.min(r[k0], hi);
+    r[k1] = Math.max(r[k1], lo);
+  }
   return { rects, zero, dashed };
 }
 

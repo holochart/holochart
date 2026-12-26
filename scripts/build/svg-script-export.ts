@@ -35,7 +35,7 @@ export function svgScriptRendererPlugin() {
     },
     load(source: string) {
       if (source === id) {
-        return `export const { END_BEVEL, END_BUTT, END_ROUND, END_SQUARE, LineStep, MARKER_SYMBOLS, OWN_EPS,
+        return `export const { END_BEVEL, END_MITER, END_ROUND, END_SQUARE, LineStep, MARKER_SYMBOLS, OWN_EPS,
           arcCount, buildColorscaleLUT, colorAt, computeArcShape, computeSegmentFrame, dashDistance, dashPeriod,
           embeddedFonts, getDefaultFontURL, lineCursor, patternsReady, quadReach, rectCount, rectScreenGeometry,
           sampleColorscale, scalarAt, withPatterns, writeLinePoint, writeLineSentinel } = globalThis.Holochart.render;`;

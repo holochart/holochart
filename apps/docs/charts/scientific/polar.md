@@ -130,6 +130,14 @@ the axis in radians too:
 
 <ExampleLink id="polar/spline" />
 
+### Arrows along a path
+
+With `marker: { symbol: 'arrow', angleref: 'previous' }`, each marker points away from the point
+before it. The line ends at the back of each arrow, and `marker.standoff` stops the arrow short of
+its point, in pixels. The same attributes work on [ternary](/charts/scientific/ternary) charts:
+
+<ExampleLink id="polar/arrows" />
+
 ### Sectors and holes
 
 `polar.sector: [start, end]` keeps part of the circle (in degrees), and the subplot grows to fill
@@ -319,4 +327,4 @@ reference: [`sector`](/reference/layout#polar.sector), [`hole`](/reference/layou
 - Transitions don't interpolate polar traces; Plotly doesn't either.
 - Selection events have no `range` / `lassoPoints` for polar subplots (Plotly reports them in
   its internal pixel axes), and the box or lasso outline goes away when the drag ends.
-- Not supported yet: `line.backoff` and `fillpattern`.
+- Not supported yet: `fillpattern`.

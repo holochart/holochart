@@ -16,7 +16,8 @@ import { clearSpatial, hasPreparedSpatial, adoptSpatial } from './spatial.ts';
  * them with scatter's view: `undefined` when there is nothing to wait for. @internal
  */
 export function prepareScatterMarkers(trace: FullTrace): Promise<unknown> | undefined {
-  return loadScatterGradient(trace);
+  const work = [loadScatterArrows(trace), loadScatterGradient(trace)].filter(Boolean);
+  return work.length > 0 ? Promise.all(work) : undefined;
 }
 
 /** Final stacked/category/stream coordinates, before views become interactive. @internal */

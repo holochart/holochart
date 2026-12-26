@@ -574,8 +574,10 @@ class ScatterView implements TraceView<ScatterCalc> {
   }
 
   #markerData(ctx: TracePlotContext<ScatterCalc>, style: Partial<MarkerData>) {
-    const points = pointsWithin(ctx, markerPositions(ctx.trace, ctx.calc));
-    const placed = scatterArrows(ctx.trace)?.placeMarkers(ctx.trace, points, ctx.transform);
+    const { trace, calc, transform } = ctx;
+    const all = markerPositions(trace, calc);
+    const points = pointsWithin(ctx, all);
+    const placed = scatterArrows(trace)?.placeMarkers(trace, points, transform, calc.all ?? all);
     return { ...points, ...style, ...placed };
   }
 

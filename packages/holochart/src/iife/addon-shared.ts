@@ -106,6 +106,7 @@ export {
   resolveColorscale,
   rgbaToCss,
   SCATTER_SYMBOLS,
+  scatterArrows,
   scatterColorbar,
   scatterHoverPoints,
   scatterLegendIcon,

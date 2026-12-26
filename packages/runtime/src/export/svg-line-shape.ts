@@ -1,6 +1,6 @@
 import {
   END_BEVEL,
-  END_BUTT,
+  END_MITER,
   END_ROUND,
   END_SQUARE,
   OWN_EPS,
@@ -28,7 +28,7 @@ export function svgLineShape(
   join: LineJoin,
   project: LineProject,
 ) {
-  const { startEnd, endEnd, dir, len, halfWidth } = frame;
+  const { startEnd, endEnd, dir, len, split, halfWidth } = frame;
   const left = -quadReach(startEnd, halfWidth, aa, join);
   const right = len + quadReach(endEnd, halfWidth, aa, join);
   const box: Point[] = [
@@ -39,19 +39,16 @@ export function svgLineShape(
   ];
   const along = (p: Point): number => p[0] * dir[0] + p[1] * dir[1];
   const across = (p: Point): number => p[1] * dir[0] - p[0] * dir[1];
-  const owns = (polygon: Point[], end: SegmentEnd, offset: number, sign: number) =>
-    clip(
-      polygon,
-      sign * along(end.tangent),
-      sign * across(end.tangent),
-      sign * (offset * along(end.tangent) + OWN_EPS),
-    );
+  const owns = (polygon: Point[], end: SegmentEnd, offset: number, sign: number) => {
+    const x = along(end.tangent);
+    const y = across(end.tangent);
+    // A cap has no neighbor to share the stroke with.
+    return x || y ? clip(polygon, sign * x, sign * y, sign * (offset * x + OWN_EPS)) : polygon;
+  };
 
   // At a join the two segments share a bisector. Keep the renderer's ownership offset so it
   // also applies where two different widths meet at a pixel center.
-  let owned = box;
-  if (startEnd.tangent.some(Boolean)) owned = owns(owned, startEnd, 0, -1);
-  if (endEnd.tangent.some(Boolean)) owned = owns(owned, endEnd, len, 1);
+  const owned = owns(owns(box, startEnd, 0, -1), endEnd, split, 1);
   if (owned.length < 3) return undefined;
 
   const trim = (polygon: Point[], end: SegmentEnd, offset: number, sign: number) => {
@@ -59,10 +56,8 @@ export function svgLineShape(
       const x = along(end.outer);
       return clip(polygon, x, across(end.outer), offset * x + end.bevel);
     }
-    if (end.mode === END_BUTT || end.mode === END_ROUND)
-      return clip(polygon, sign, 0, sign * offset);
-    if (end.mode === END_SQUARE) return clip(polygon, sign, 0, sign * offset + halfWidth);
-    return polygon;
+    if (end.mode === END_MITER) return polygon;
+    return clip(polygon, sign, 0, sign * offset + (end.mode === END_SQUARE ? halfWidth : 0));
   };
   const main = trim(trim(owned, startEnd, 0, -1), endEnd, len, 1);
   const rounds =
@@ -78,11 +73,12 @@ export function svgLineShape(
 function clip(points: Point[], x: number, y: number, limit: number): Point[] {
   const result: Point[] = [];
   if (points.length === 0) return result;
+  const beyond = (p: Point): number => x * p[0] + y * p[1] - limit;
   let prev = points.at(-1)!;
-  let from = x * prev[0] + y * prev[1] - limit;
+  let from = beyond(prev);
   for (const point of points) {
-    const to = x * point[0] + y * point[1] - limit;
-    if ((from < 0 && to > 0) || (from > 0 && to < 0)) {
+    const to = beyond(point);
+    if (from * to < 0) {
       const fraction = from / (from - to);
       result.push([
         prev[0] + fraction * (point[0] - prev[0]),

@@ -22,7 +22,8 @@ const isArrow = (symbol: unknown): boolean => /^(arrow|45$|49$|5[34]$)/.test(Str
 export function wantsArrows(trace: FullTrace): boolean {
   const mode = trace['mode'];
   const marker = trace['marker'] as Record<string, unknown> | undefined;
-  if (!marker || !hasMarkers(mode)) return false;
+  // Maps turn their markers themselves, along great circles.
+  if (!marker || !hasMarkers(mode) || trace.type === 'scattergeo') return false;
   if (marker['angleref'] === 'previous' || some(marker['standoff'], (v) => Number(v) > 0)) {
     return true;
   }
@@ -33,7 +34,7 @@ export function wantsArrows(trace: FullTrace): boolean {
   );
 }
 
-/** The arrow code for `trace`: `undefined` when it needs none (or the code is still loading). */
+/** The arrow code for `trace`: `undefined` when it needs none (or the code is still loading). @internal */
 export function scatterArrows(trace: FullTrace) {
   return arrows.code && wantsArrows(trace) ? arrows.code : undefined;
 }

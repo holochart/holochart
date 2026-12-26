@@ -33,12 +33,14 @@ function numberAt(value: unknown, i: number): number {
 /**
  * Where the markers of `trace` are drawn, given the points `x`/`y` (NaN: not drawn), and at which
  * angle. With `angleref: 'previous'`, a marker without a point right before it has no direction and
- * is not drawn (Plotly).
+ * is not drawn (Plotly). `all` are the same points with those outside the plot, which are not drawn
+ * but give the next one its direction.
  */
 export function placeMarkers(
   trace: FullTrace,
   points: { readonly x: Float64Array; readonly y: Float64Array },
   { scaleX, scaleY }: Scales,
+  all = points,
 ): { x: Float64Array; y: Float64Array; angle: Float32Array } {
   const marker = trace['marker'] as Record<string, unknown>;
   const shape = String((trace['line'] as { shape?: unknown } | undefined)?.shape ?? '');
@@ -51,11 +53,11 @@ export function placeMarkers(
     let a = numberAt(marker['angle'], i);
     if (previous) {
       // A step line arrives along its last leg.
-      const dx = shape.endsWith('v') ? 0 : (points.x[i]! - points.x[i - 1]!) * scaleX;
-      const dy = shape.endsWith('h') ? 0 : (points.y[i]! - points.y[i - 1]!) * scaleY;
+      const dx = shape.endsWith('v') ? 0 : (points.x[i]! - all.x[i - 1]!) * scaleX;
+      const dy = shape.endsWith('h') ? 0 : (points.y[i]! - all.y[i - 1]!) * scaleY;
       a += Math.atan2(-dy, dx) / RAD + 90;
       // No previous point: its coordinates are undefined or NaN.
-      if (!Number.isFinite(points.x[i - 1]! + points.y[i - 1]!)) a = NaN;
+      if (!Number.isFinite(all.x[i - 1]! + all.y[i - 1]!)) a = NaN;
     }
     if (Number.isNaN(a)) {
       x[i] = NaN;

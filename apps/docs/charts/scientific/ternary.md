@@ -92,7 +92,8 @@ grid line can be followed back to its axis:
 
 - **Markers, lines, text and fills** take scatter's attributes. `line.shape` is `'linear'` or
   `'spline'`, and `fill` is `'toself'` or `'tonext'`. See the
-  [scatter page](/charts/basic/scatter#styling).
+  [scatter page](/charts/basic/scatter#styling), and
+  [arrows along a path](/charts/scientific/polar#arrows-along-a-path).
 - **Subplot.** `ternary.bgcolor`, `sum` and `domain`.
 - **Axes.** `aaxis`, `baxis` and `caxis` each have a `title`, `min`, and the usual tick, line and grid
   attributes (`dtick`, `tickformat`, `ticksuffix`, `showgrid`, `gridcolor`, `linecolor`, …).
@@ -153,5 +154,5 @@ and [`ternary`](/reference/layout#ternary) in the layout reference for the subpl
 - `cliponaxis` is accepted, but markers at the edge are always drawn whole.
 - Plotly leaves the room for the corner titles to its large default margins. Holochart's margins
   are smaller and grow for them.
-- Not supported yet: `line.backoff`, and ternary contours
+- Not supported yet: ternary contours
   (`figure_factory.create_ternary_contour`).

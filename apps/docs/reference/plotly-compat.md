@@ -11,8 +11,8 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 
 - **95.0%** draw with every trace type they use. The other 66 also draw, without the traces of a
   type Holochart doesn't have.
-- **84.6%** draw with nothing in the figure reported as unknown or invalid.
-- **59.2%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
+- **84.7%** draw with nothing in the figure reported as unknown or invalid.
+- **59.3%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -50,7 +50,7 @@ Compared with **plotly.js 4.1.1**.
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
 | Trace types                             | 0          | 42      | 5       | 47    |
-| Attributes of the 42 shared trace types | 5329 (82%) | 144     | 987     | 6460  |
+| Attributes of the 42 shared trace types | 5335 (83%) | 144     | 981     | 6460  |
 | Top-level layout keys                   | 63         | 13      | 12      | 88    |
 | Layout attributes                       | 1535 (90%) | 17      | 148     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
@@ -99,10 +99,10 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `scattergeo`         | Partial | 150 (85%) | 3       | 24      | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'`    |
 | `scattergl`          | Partial | 181 (88%) | 3       | 22      | [Attributes](/reference/scatter). Alias of `scatter`                         |
 | `scattermap`         | Partial | 126 (79%) | 2       | 31      | [Attributes](/reference/scattermap). Needs `import '@mk7s/holochart/map'`    |
-| `scatterpolar`       | Partial | 154 (84%) | 3       | 27      | [Attributes](/reference/scatterpolar)                                        |
+| `scatterpolar`       | Partial | 157 (85%) | 3       | 24      | [Attributes](/reference/scatterpolar)                                        |
 | `scatterpolargl`     | Partial | 146 (86%) | 4       | 20      | [Attributes](/reference/scatterpolar). Alias of `scatterpolar`               |
 | `scattersmith`       | Missing |           |         |         | No Smith charts (`layout.smith`).                                            |
-| `scatterternary`     | Partial | 150 (83%) | 4       | 27      | [Attributes](/reference/scatterternary)                                      |
+| `scatterternary`     | Partial | 153 (85%) | 4       | 24      | [Attributes](/reference/scatterternary)                                      |
 | `splom`              | Partial | 139 (88%) | 1       | 18      | [Attributes](/reference/splom)                                               |
 | `streamtube`         | Partial | 127 (86%) | 2       | 18      | [Attributes](/reference/streamtube)                                          |
 | `sunburst`           | Partial | 132 (76%) | 10      | 32      | [Attributes](/reference/sunburst)                                            |
@@ -349,13 +349,13 @@ Missing: `cluster.*` (6), `marker.allowoverlap`, `marker.angle`, `marker.sizemin
 </details>
 
 <details>
-<summary><code>scatterpolar</code>: 2 partial, 6 missing</summary>
+<summary><code>scatterpolar</code>: 2 partial, 3 missing</summary>
 
 Partial:
 
 - `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `line.backoff`, `marker.angleref`, `marker.line.dash`, `marker.standoff`, `textfont.shadow`, `textfont.variant`
+Missing: `marker.line.dash`, `textfont.shadow`, `textfont.variant`
 
 </details>
 
@@ -373,14 +373,14 @@ Missing: `textfont.variant`
 </details>
 
 <details>
-<summary><code>scatterternary</code>: 3 partial, 6 missing</summary>
+<summary><code>scatterternary</code>: 3 partial, 3 missing</summary>
 
 Partial:
 
 - `cliponaxis`: Accepted for Plotly compatibility: markers and text at the edge are drawn whole, also with `true`
 - `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `line.backoff`, `marker.angleref`, `marker.line.dash`, `marker.standoff`, `textfont.shadow`, `textfont.variant`
+Missing: `marker.line.dash`, `textfont.shadow`, `textfont.variant`
 
 </details>
 
@@ -722,33 +722,33 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 
 - Reached the first frame without a render or uncaught browser error: **1308/1308 (100.0%)**.
 - Reached the first frame with every trace type registered: **1242/1308 (95.0%)**.
-- Reached the first frame without validation diagnostics: **1106/1308 (84.6%)**.
-- Reached the first frame with diagnostics and all trace types registered: 136.
+- Reached the first frame without validation diagnostics: **1108/1308 (84.7%)**.
+- Reached the first frame with diagnostics and all trace types registered: 134.
 - Reached the first frame with an unsupported trace type: 66.
 - Render or uncaught browser error: 0.
 
-| Dropped attribute             | Mocks |
-| ----------------------------- | ----: |
-| `layout.smith`                |    10 |
-| `layout.annotations[].tag`    |     9 |
-| `data[].zmin`                 |     7 |
-| `data[].marker.angleref`      |     5 |
-| `layout.shapes[].fill`        |     5 |
-| `data[].xcalendar`            |     4 |
-| `data[].ycalendar`            |     4 |
-| `data[].zmax`                 |     4 |
-| `layout.annotations[].xatype` |     4 |
-| `layout.annotations[].yatype` |     4 |
-| `layout.xaxis.calendar`       |     4 |
-| `data[].marker.standoff`      |     3 |
-| `data[].scl`                  |     3 |
-| `data[].t`                    |     3 |
-| `data[].textfont.variant`     |     3 |
-| `data[].zmid`                 |     3 |
-| `data[].autobinx`             |     2 |
-| `data[].autobiny`             |     2 |
-| `data[].automargin`           |     2 |
-| `data[].below`                |     2 |
+| Dropped attribute              | Mocks |
+| ------------------------------ | ----: |
+| `layout.smith`                 |    10 |
+| `layout.annotations[].tag`     |     9 |
+| `data[].zmin`                  |     7 |
+| `layout.shapes[].fill`         |     5 |
+| `data[].xcalendar`             |     4 |
+| `data[].ycalendar`             |     4 |
+| `data[].zmax`                  |     4 |
+| `layout.annotations[].xatype`  |     4 |
+| `layout.annotations[].yatype`  |     4 |
+| `layout.xaxis.calendar`        |     4 |
+| `data[].scl`                   |     3 |
+| `data[].t`                     |     3 |
+| `data[].textfont.variant`      |     3 |
+| `data[].zmid`                  |     3 |
+| `data[].autobinx`              |     2 |
+| `data[].autobiny`              |     2 |
+| `data[].automargin`            |     2 |
+| `data[].below`                 |     2 |
+| `data[].decreasing.showlegend` |     2 |
+| `data[].increasing.name`       |     2 |
 
 <!-- plotly-corpus-results:end -->
 
@@ -772,13 +772,13 @@ cost 10 to 30%.
 
 The same run compared 1,156 mocks. It leaves out the 66 with unsupported trace types and 86
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 93.2%. By a strict pixel count, 544 of the 1,156 (47.1%) differ in at most 2% of all
+score is 93.3%. By a strict pixel count, 544 of the 1,156 (47.1%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1156 |          684 |  59.2% |        93.2% |
+| All mocks            |  1308 |     1156 |          686 |  59.3% |        93.3% |
 | `bar`                |   145 |      145 |           73 |  50.3% |        90.5% |
 | `barpolar`           |    11 |       11 |            6 |  54.5% |        90.5% |
 | `box`                |    41 |       41 |           20 |  48.8% |        89.7% |
@@ -787,15 +787,15 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `choropleth`         |    29 |        0 |            0 |      – |            – |
 | `choroplethmap`      |     4 |        0 |            0 |      – |            – |
 | `cone`               |    20 |       20 |           11 |  55.0% |        90.7% |
-| `contour`            |    44 |       43 |           30 |  69.8% |        94.3% |
+| `contour`            |    44 |       43 |           31 |  72.1% |        94.3% |
 | `contourcarpet`      |    35 |        0 |            0 |      – |            – |
 | `densitymap`         |     5 |        0 |            0 |      – |            – |
 | `funnel`             |    34 |       33 |           17 |  51.5% |        91.8% |
 | `funnelarea`         |    19 |       19 |           17 |  89.5% |        97.4% |
 | `heatmap`            |    70 |       69 |           54 |  78.3% |        96.0% |
-| `histogram`          |    37 |       37 |           27 |  73.0% |        96.5% |
+| `histogram`          |    37 |       37 |           28 |  75.7% |        96.8% |
 | `histogram2d`        |    10 |       10 |            8 |  80.0% |        95.4% |
-| `histogram2dcontour` |     9 |        9 |            6 |  66.7% |        93.8% |
+| `histogram2dcontour` |     9 |        9 |            6 |  66.7% |        93.9% |
 | `icicle`             |    15 |       15 |           15 | 100.0% |        99.6% |
 | `image`              |    15 |       15 |           14 |  93.3% |        98.7% |
 | `indicator`          |    12 |       12 |            9 |  75.0% |        96.7% |
@@ -808,12 +808,12 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `quiver`             |     8 |        0 |            0 |      – |            – |
 | `sankey`             |    35 |       35 |           35 | 100.0% |        99.8% |
 | `scatter`            |   388 |      379 |          174 |  45.9% |        88.8% |
-| `scatter3d`          |    51 |       50 |           13 |  26.0% |        82.6% |
+| `scatter3d`          |    51 |       50 |           13 |  26.0% |        82.8% |
 | `scattercarpet`      |     8 |        0 |            0 |      – |            – |
 | `scattergeo`         |    46 |        1 |            0 |   0.0% |        87.8% |
 | `scattergl`          |    75 |       74 |           42 |  56.8% |        93.2% |
 | `scattermap`         |    27 |        1 |            1 | 100.0% |        98.8% |
-| `scatterpolar`       |    27 |       22 |           16 |  72.7% |        97.2% |
+| `scatterpolar`       |    27 |       22 |           16 |  72.7% |        97.3% |
 | `scatterpolargl`     |     5 |        5 |            3 |  60.0% |        97.8% |
 | `scattersmith`       |    11 |        0 |            0 |      – |            – |
 | `scatterternary`     |    19 |       12 |            7 |  58.3% |        95.9% |
