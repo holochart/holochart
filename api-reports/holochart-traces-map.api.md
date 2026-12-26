@@ -472,12 +472,19 @@ readonly hoverlabel: ObjectNode<    {
 readonly bgcolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly bordercolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly font: ObjectNode<    {
-readonly family: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
-readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
-readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
 readonly align: EnumeratedAttrSpec<readonly ["left", "right", "auto"], true, false, false>;
 readonly namelength: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
+readonly showarrow: AttrSpec<boolean, boolean | undefined>;
 }>;
 readonly selectedpoints: AttrSpec<unknown, unknown>;
 readonly legendrank: AttrSpec<number, number>;
@@ -485,6 +492,10 @@ readonly legendwidth: AttrSpec<number, number | undefined>;
 readonly legendgrouptitle: ObjectNode<    {
 readonly text: AttrSpec<string, string>;
 readonly font: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
@@ -620,12 +631,19 @@ readonly hoverlabel: ObjectNode<    {
 readonly bgcolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly bordercolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly font: ObjectNode<    {
-readonly family: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
-readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
-readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
 readonly align: EnumeratedAttrSpec<readonly ["left", "right", "auto"], true, false, false>;
 readonly namelength: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
+readonly showarrow: AttrSpec<boolean, boolean | undefined>;
 }>;
 readonly selectedpoints: AttrSpec<unknown, unknown>;
 readonly legendrank: AttrSpec<number, number>;
@@ -633,6 +651,10 @@ readonly legendwidth: AttrSpec<number, number | undefined>;
 readonly legendgrouptitle: ObjectNode<    {
 readonly text: AttrSpec<string, string>;
 readonly font: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
@@ -723,12 +745,19 @@ readonly hoverlabel: ObjectNode<    {
 readonly bgcolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly bordercolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly font: ObjectNode<    {
-readonly family: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
-readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
-readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
 readonly align: EnumeratedAttrSpec<readonly ["left", "right", "auto"], true, false, false>;
 readonly namelength: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
+readonly showarrow: AttrSpec<boolean, boolean | undefined>;
 }>;
 readonly selectedpoints: AttrSpec<unknown, unknown>;
 readonly legendrank: AttrSpec<number, number>;
@@ -736,6 +765,10 @@ readonly legendwidth: AttrSpec<number, number | undefined>;
 readonly legendgrouptitle: ObjectNode<    {
 readonly text: AttrSpec<string, string>;
 readonly font: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;

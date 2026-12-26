@@ -26,9 +26,9 @@ import {
   measureText,
   wrapTextRuns,
   type TextFont,
-  type TextFontWeight,
   type TextRun,
   type TextRunLines,
+  textFontFrom,
 } from '@mk7s/holochart-render';
 import { plainText } from '../shared/plain-text.ts';
 import { richLabel } from '../shared/rich-text.ts';
@@ -143,26 +143,10 @@ function color(v: unknown, fallback: RGBAColor): RGBAColor {
   return typeof v === 'string' ? (toRGBA(v) ?? fallback) : fallback;
 }
 
-function weight(v: unknown): TextFontWeight | undefined {
-  if (typeof v === 'number' && Number.isFinite(v)) return v;
-  if (v === 'bold') return 700;
-  if (v === 'normal') return 400;
-  return undefined;
-}
-
 /** Font of a cell: `font.*` picked per column and row. */
 export function cellFont(spec: Record<string, unknown>, col: number, row: number): TextFont {
   const f = (spec['font'] ?? {}) as Record<string, unknown>;
-  const family = gridPick(f['family'], col, row);
-  const size = Number(gridPick(f['size'], col, row));
-  const w = weight(gridPick(f['weight'], col, row));
-  const style = gridPick(f['style'], col, row);
-  return {
-    family: typeof family === 'string' && family !== '' ? family : 'sans-serif',
-    size: Number.isFinite(size) && size > 0 ? size : 12,
-    ...(w !== undefined ? { weight: w } : {}),
-    ...(style === 'italic' ? { style: 'italic' as const } : {}),
-  };
+  return textFontFrom((field) => gridPick(f[field], col, row));
 }
 
 /** Style of the cell at data column `col`, row `row`. */

@@ -1,4 +1,5 @@
 /** `pie` supply-defaults (plan E9.11), following plotly.js' `traces/pie/defaults.js`. */
+import { supplyTextFonts } from '../shared/text-font.ts';
 import {
   isArrayLike,
   type FullLayout,
@@ -79,32 +80,7 @@ export function supplyPieDefaults(
 
   if (texttemplate || (textinfo && textinfo !== 'none')) {
     const textposition = ctx.coerce('textposition');
-    const font = ctx.fullLayout.font;
-    ctx.coerceContainer('textfont', {
-      family: font.family,
-      size: font.size,
-      color: font.color,
-      weight: font.weight,
-      style: font.style,
-    });
-    const textfont = (traceOut['textfont'] ?? {}) as Record<string, unknown>;
-    const inherited = {
-      family: textfont['family'],
-      size: textfont['size'],
-      color: textfont['color'],
-      weight: textfont['weight'],
-      style: textfont['style'],
-    };
-    // Inside labels contrast with the slice unless the user picked a text color (Plotly's
-    // `determineInsideTextFont` reads `_input.textfont.color`).
-    const userColor =
-      (traceIn['textfont'] as { color?: unknown } | undefined)?.color !== undefined ||
-      (ctx.template?.['textfont'] as { color?: unknown } | undefined)?.color !== undefined;
-    ctx.coerceContainer(
-      'insidetextfont',
-      userColor ? inherited : { ...inherited, color: undefined },
-    );
-    ctx.coerceContainer('outsidetextfont', inherited);
+    supplyTextFonts(traceIn, traceOut, ctx);
     if (textposition === 'inside' || textposition === 'auto' || isArrayLike(textposition)) {
       ctx.coerce('insidetextorientation');
     }
@@ -119,14 +95,7 @@ export function supplyPieDefaults(
     if (!hole && position === 'middle center') {
       (traceOut['title'] as Record<string, unknown>)['position'] = 'top center';
     }
-    const font = ctx.fullLayout.font;
-    ctx.coerceContainer('title.font', {
-      family: font.family,
-      size: font.size,
-      color: font.color,
-      weight: font.weight,
-      style: font.style,
-    });
+    ctx.coerceContainer('title.font', { ...ctx.fullLayout.font });
   }
 
   ctx.coerce('sort');

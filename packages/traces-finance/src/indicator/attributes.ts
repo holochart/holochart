@@ -8,40 +8,20 @@
  * Deferred: the font `variant` /
  * `textcase` / `lineposition` / `shadow` fields, and the 3D-native gauge `depth` / `material` (P2).
  */
-import { attr, xaxisSchema, type Children, type SchemaNode } from '@mk7s/holochart-core';
+import {
+  attr,
+  xaxisSchema,
+  type Children,
+  type SchemaNode,
+  traceFontSchema,
+} from '@mk7s/holochart-core';
 import { DECREASING_COLOR, INCREASING_COLOR } from '../shared/attributes.ts';
 
 /** Plotly's `colorAttrs.defaultLine`. */
 export const DEFAULT_LINE = '#444';
 
 /** Font of the number, the delta, the title and the tick labels. */
-function font(description: string) {
-  return attr.object(
-    {
-      family: attr.string({
-        noBlank: true,
-        strict: true,
-        editType: 'plot',
-        description: 'CSS font-family list.',
-      }),
-      size: attr.number({ min: 1, editType: 'plot', description: 'Font size in CSS px.' }),
-      color: attr.color({ editType: 'plot', description: 'Text color.' }),
-      weight: attr.integer({
-        min: 1,
-        max: 1000,
-        extras: ['normal', 'bold'],
-        editType: 'plot',
-        description: 'Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.',
-      }),
-      style: attr.enumerated({
-        values: ['normal', 'italic'],
-        editType: 'plot',
-        description: 'Font style.',
-      }),
-    },
-    { editType: 'plot', description },
-  );
-}
+const font = (description: string) => traceFontSchema(description, 'plot', 'plot', false);
 
 /** A `[min, max]` range of gauge axis values. */
 function range(description: string) {

@@ -9,7 +9,11 @@ import {
   type LayoutDefaultsContext,
   type TraceDefaultsContext,
 } from '@mk7s/holochart-core';
-import { supplyColorscaleDefaults, supplyPatternDefaults } from '@mk7s/holochart-traces-basic';
+import {
+  supplyColorscaleDefaults,
+  supplyPatternDefaults,
+  supplyTextFonts,
+} from '@mk7s/holochart-traces-basic';
 import { hierarchyHasColorscale, supplyHierarchyColoraxisDefaults } from './colors.ts';
 
 function nonEmpty(v: unknown): boolean {
@@ -71,28 +75,11 @@ export function supplyHierarchyTextDefaults(
   ctx.coerce('texttemplatefallback');
   if (!texttemplate) ctx.coerce('textinfo', isArrayLike(text) ? 'text+label' : 'label');
 
-  const font = ctx.fullLayout.font;
-  ctx.coerceContainer('textfont', { ...font });
-  const textfont = (traceOut['textfont'] ?? {}) as Record<string, unknown>;
-  const inherited = {
-    family: textfont['family'],
-    size: textfont['size'],
-    color: textfont['color'],
-    weight: textfont['weight'],
-    style: textfont['style'],
-  };
-  // Plotly's `determineInsideTextFont` reads `_input.textfont.color`: without one, inside labels
-  // contrast with their node.
-  const userColor =
-    (traceIn['textfont'] as { color?: unknown } | undefined)?.color !== undefined ||
-    (ctx.template?.['textfont'] as { color?: unknown } | undefined)?.color !== undefined;
-  const inside = userColor ? inherited : { ...inherited, color: undefined };
-  ctx.coerceContainer('insidetextfont', inside);
+  const inside = supplyTextFonts(traceIn, traceOut, ctx);
   // Treemap and icicle path bars (Plotly's `handleText` with `hasPathbar`).
   if (traceOut['pathbar'] && (traceOut['pathbar'] as { visible?: unknown }).visible) {
     ctx.coerceContainer('pathbar.textfont', inside);
   }
-  ctx.coerceContainer('outsidetextfont', inherited);
 }
 
 /**

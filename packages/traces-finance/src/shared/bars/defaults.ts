@@ -4,6 +4,7 @@
  * coordinates and their count, period alignment, label styles, and per layout the offset groups of
  * each alignment group, so grouped bars line up across subplots.
  */
+import { supplyTextFonts } from '@mk7s/holochart-traces-basic';
 import {
   isArrayLike,
   isTwoLevel,
@@ -69,27 +70,7 @@ export function supplyTextDefaults(
 ): unknown {
   const textposition = ctx.coerce('textposition');
   if (!mayShowText(textposition)) return textposition;
-  const font = ctx.fullLayout.font;
-  ctx.coerceContainer('textfont', {
-    family: font.family,
-    size: font.size,
-    color: font.color,
-    weight: font.weight,
-    style: font.style,
-  });
-  const textfont = (traceOut['textfont'] ?? {}) as Record<string, unknown>;
-  const inherited = {
-    family: textfont['family'],
-    size: textfont['size'],
-    color: textfont['color'],
-    weight: textfont['weight'],
-    style: textfont['style'],
-  };
-  const userColor =
-    (traceIn['textfont'] as { color?: unknown } | undefined)?.color !== undefined ||
-    (ctx.template?.['textfont'] as { color?: unknown } | undefined)?.color !== undefined;
-  ctx.coerceContainer('insidetextfont', userColor ? inherited : { ...inherited, color: undefined });
-  ctx.coerceContainer('outsidetextfont', inherited);
+  supplyTextFonts(traceIn, traceOut, ctx);
   ctx.coerce('insidetextanchor');
   ctx.coerce('textangle');
   ctx.coerce('constraintext');

@@ -1636,35 +1636,64 @@ export type Scatter3dTrace = CommonTraceAttributes & {
  */
 export interface Scatter3dTraceTextfont {
   /**
-   * CSS font family of the text labels, or one per point.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: PerPoint<string | number>;
   /**
-   * Font size in CSS px, or one per point.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
   size?: PerPointNumber;
   /**
-   * Text color, or one per point.
+   * Text color.
    */
   color?: PerPointColor;
   /**
-   * Font weight: a CSS numeric weight, `normal` or `bold`, or one per point.
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
    *
    * Range: 1 – 1000
    */
   weight?: PerPoint<number | 'normal' | 'bold'> | TypedArray;
   /**
-   * Font style, or one per point.
+   * Font style.
    */
   style?: PerPoint<'normal' | 'italic'>;
   /**
-   * Capitals variant (CSS `font-variant-caps`), or one per point.
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
    */
   variant?: PerPoint<
     'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase'
   >;
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: PerPoint<'normal' | 'word caps' | 'upper' | 'lower'>;
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?: PerPoint<
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none'
+  >;
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: PerPoint<string | number>;
 }
 
 /**

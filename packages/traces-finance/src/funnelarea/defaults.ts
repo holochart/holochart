@@ -6,7 +6,7 @@ import {
   type LayoutDefaultsContext,
   type TraceDefaultsContext,
 } from '@mk7s/holochart-core';
-import { supplyPatternDefaults } from '@mk7s/holochart-traces-basic';
+import { supplyPatternDefaults, supplyTextFonts } from '@mk7s/holochart-traces-basic';
 
 function isNumeric(v: unknown): boolean {
   if (typeof v === 'number') return Number.isFinite(v);
@@ -74,44 +74,14 @@ export function supplyFunnelareaDefaults(
   }
   if (texttemplate || (textinfo && textinfo !== 'none')) {
     ctx.coerce('textposition');
-    const font = ctx.fullLayout.font;
-    ctx.coerceContainer('textfont', {
-      family: font.family,
-      size: font.size,
-      color: font.color,
-      weight: font.weight,
-      style: font.style,
-    });
-    const textfont = (traceOut['textfont'] ?? {}) as Record<string, unknown>;
-    const inherited = {
-      family: textfont['family'],
-      size: textfont['size'],
-      color: textfont['color'],
-      weight: textfont['weight'],
-      style: textfont['style'],
-    };
-    // Labels contrast with their stage unless the user picked a text color (Plotly).
-    const userColor =
-      (traceIn['textfont'] as { color?: unknown } | undefined)?.color !== undefined ||
-      (ctx.template?.['textfont'] as { color?: unknown } | undefined)?.color !== undefined;
-    ctx.coerceContainer(
-      'insidetextfont',
-      userColor ? inherited : { ...inherited, color: undefined },
-    );
+    supplyTextFonts(traceIn, traceOut, ctx, false);
   } else if (textinfo === 'none') {
     ctx.coerce('textposition', 'none');
   }
 
   if (ctx.coerce<string>('title.text')) {
     ctx.coerce('title.position');
-    const font = ctx.fullLayout.font;
-    ctx.coerceContainer('title.font', {
-      family: font.family,
-      size: font.size,
-      color: font.color,
-      weight: font.weight,
-      style: font.style,
-    });
+    ctx.coerceContainer('title.font', { ...ctx.fullLayout.font });
   }
   ctx.coerce('aspectratio');
   ctx.coerce('baseratio');

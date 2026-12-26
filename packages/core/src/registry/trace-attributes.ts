@@ -1,4 +1,5 @@
 /** Attributes shared by every trace type, merged into each module's schema by the registry. */
+import { traceFontSchema } from '../layout/font-attributes.ts';
 import { attr } from '../schema/attr.ts';
 import type { AttrSpec } from '../schema/types.ts';
 import type { StyleRule } from '../style/types.ts';
@@ -81,19 +82,7 @@ export const commonTraceAttributes = {
         editType: 'none',
         description: 'Label border. Default: contrasting with the background.',
       }),
-      font: attr.object(
-        {
-          family: attr.string({ arrayOk: true, editType: 'none', description: 'Font family.' }),
-          size: attr.number({
-            min: 1,
-            arrayOk: true,
-            editType: 'none',
-            description: 'Font size in px.',
-          }),
-          color: attr.color({ arrayOk: true, editType: 'none', description: 'Font color.' }),
-        },
-        { editType: 'none', description: 'Label font.' },
-      ),
+      font: traceFontSchema('Label font.', 'none'),
       align: attr.enumerated({
         values: ['left', 'right', 'auto'],
         arrayOk: true,
@@ -105,6 +94,10 @@ export const commonTraceAttributes = {
         arrayOk: true,
         editType: 'none',
         description: 'Characters of the trace name shown (`-1`: all, `0`: none).',
+      }),
+      showarrow: attr.boolean({
+        editType: 'none',
+        description: 'Draw the arrow pointing at the point.',
       }),
     },
     {
@@ -137,28 +130,11 @@ export const commonTraceAttributes = {
         editType: 'legend',
         description: "Title heading this trace's legend group.",
       }),
-      font: attr.object(
-        {
-          family: attr.string({ editType: 'legend', description: 'Font family.' }),
-          size: attr.number({ min: 1, editType: 'legend', description: 'Font size in px.' }),
-          color: attr.color({ editType: 'legend', description: 'Font color.' }),
-          weight: attr.integer({
-            min: 1,
-            max: 1000,
-            extras: ['normal', 'bold'],
-            editType: 'legend',
-            description: 'Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.',
-          }),
-          style: attr.enumerated({
-            values: ['normal', 'italic'],
-            editType: 'legend',
-            description: 'Font style.',
-          }),
-        },
-        {
-          editType: 'legend',
-          description: 'Group title font. Unset fields come from `legend.grouptitlefont`.',
-        },
+      font: traceFontSchema(
+        'Group title font. Unset fields come from `legend.grouptitlefont`.',
+        'legend',
+        'legend',
+        false,
       ),
     },
     { editType: 'legend', description: 'Title of the legend group this trace belongs to.' },

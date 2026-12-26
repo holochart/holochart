@@ -43,8 +43,6 @@ import {
   type LineData,
   type LineDash,
   type TextFont,
-  type TextFontStyle,
-  type TextFontWeight,
   type TextLabel,
   type TextPrimitive,
 } from '@mk7s/holochart-render';
@@ -56,7 +54,7 @@ import type {
 } from '@mk7s/holochart-runtime';
 import type { ZColorMapping } from '../grid/colorscale.ts';
 import { heatmapRenderOrder } from '../grid/presentation.ts';
-import { autoCellFontSize, cellLabels, type CellText } from '../grid/text.ts';
+import { autoCellFontSize, cellLabels, type CellText, labelFontOf } from '../grid/text.ts';
 import {
   clipPolylineByBoxes,
   placeContourLabels,
@@ -288,14 +286,7 @@ function lineGeometry(
 }
 
 function labelFont(trace: FullTrace, ctx: Pick<Ctx, 'fullLayout'>): TextFont {
-  const f = (contoursOf(trace)['labelfont'] ?? {}) as Record<string, unknown>;
-  const lf = ctx.fullLayout.font;
-  return {
-    family: typeof f['family'] === 'string' ? f['family'] : lf.family,
-    size: numberOr(f['size'], lf.size),
-    weight: (f['weight'] ?? lf.weight ?? 'normal') as TextFontWeight,
-    style: (f['style'] ?? lf.style ?? 'normal') as TextFontStyle,
-  };
+  return labelFontOf(contoursOf(trace)['labelfont'], ctx.fullLayout);
 }
 
 /**
@@ -497,14 +488,7 @@ class ContourView<C extends ContourCalc> implements TraceView<C> {
       this.#cells = undefined;
       return;
     }
-    const lf = ctx.fullLayout.font;
-    const f = (trace['textfont'] ?? {}) as Record<string, unknown>;
-    const labels = cellLabels(texts, {
-      family: typeof f['family'] === 'string' ? f['family'] : lf.family,
-      size,
-      weight: (f['weight'] ?? lf.weight ?? 'normal') as TextFontWeight,
-      style: (f['style'] ?? lf.style ?? 'normal') as TextFontStyle,
-    });
+    const labels = cellLabels(texts, labelFontOf(trace['textfont'], ctx.fullLayout, size));
     if (!this.#cells) {
       this.#cells = createTextPrimitive(ctx.primitives, { labels });
       ctx.add(this.#cells);

@@ -8,6 +8,8 @@ import {
   labelText,
   labelStyle,
   axisLabel,
+  groupTitleStyle,
+  unifiedRows,
   type HoverEntry,
 } from '../hover.ts';
 import { anchorOf, buildPoint } from '../event-point.ts';
@@ -131,13 +133,16 @@ export function drawLabels(
   const axis = letter === 'x' ? winner.entry.ctx.xaxis : winner.entry.ctx.yaxis;
   const value = letter === 'x' ? points[winner.k]?.x : points[winner.k]?.y;
   if (unified) {
-    specs.sort((a, b) => a.traceIndex - b.traceIndex);
-    host.layer.showUnified(specs, {
+    const traceOf = (index: number) =>
+      finder.found.slice(0, finder.count).find((f) => f.entry.index === index)?.entry.trace;
+    const titleStyle = labelStyle(winner.entry, winner.point, '#fff', fullLayout, true);
+    host.layer.showUnified(unifiedRows(specs, traceOf), {
       width: size.width,
       height: size.height,
       plot: sp.rect,
       title: axisLabel(axis, value),
-      titleStyle: labelStyle(winner.entry, winner.point, '#fff', fullLayout, true),
+      titleStyle,
+      groupTitleStyle: groupTitleStyle(titleStyle, fullLayout),
       x,
       y,
     });

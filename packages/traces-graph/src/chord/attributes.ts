@@ -9,7 +9,7 @@
  * ring); sizes in px and label fonts are `plot`; colors, outlines and opacities are `style` (the
  * view recolors without laying out again); hover attributes are `none`.
  */
-import { attr, commonTraceAttributes } from '@mk7s/holochart-core';
+import { attr, commonTraceAttributes, traceFontSchema } from '@mk7s/holochart-core';
 
 /** `sort` values. @internal */
 export const CHORD_NODE_SORTS = ['input', 'value', 'group'] as const;
@@ -22,31 +22,10 @@ export const CHORD_COLOR_SOURCES = ['source', 'target', 'gradient'] as const;
 
 /** A text font container whose fields default from `layout.font`. */
 function textFont(description: string) {
+  const font = traceFontSchema(description, 'plot', 'plot', false);
   return attr.object(
     {
-      family: attr.string({
-        noBlank: true,
-        strict: true,
-        editType: 'plot',
-        description: 'CSS font-family list. Default: `layout.font.family`.',
-      }),
-      size: attr.number({ min: 1, editType: 'plot', description: 'Font size in CSS px.' }),
-      color: attr.color({
-        editType: 'plot',
-        description: 'Text color. Default: `layout.font.color`.',
-      }),
-      weight: attr.integer({
-        min: 1,
-        max: 1000,
-        extras: ['normal', 'bold'],
-        editType: 'plot',
-        description: 'Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.',
-      }),
-      style: attr.enumerated({
-        values: ['normal', 'italic'],
-        editType: 'plot',
-        description: 'Font style.',
-      }),
+      ...font.children,
       shadow: attr.string({
         dflt: 'none',
         editType: 'plot',

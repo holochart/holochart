@@ -24,7 +24,7 @@
  * a node and `fan` holds the curvature that tells parallel links apart.
  */
 import { isArrayLike, type FullTrace } from '@mk7s/holochart-core';
-import { TEXT_DEFAULT_FONT, type TextFont, type TextFontWeight } from '@mk7s/holochart-render';
+import { type TextFont, textFontFrom } from '@mk7s/holochart-render';
 import { labelContent, measureLabel } from '@mk7s/holochart-traces-basic';
 import type { LayoutGraph } from '../layout/types.ts';
 import { keyOf, treeParents } from '../data/tree-input.ts';
@@ -153,13 +153,7 @@ export function givenNodeCount(trace: Container): number {
 /** The label font of the trace (`node.textfont`), for measuring and drawing. */
 export function labelFont(trace: Container): TextFont {
   const f = container(container(trace, 'node'), 'textfont');
-  return {
-    family: typeof f['family'] === 'string' ? f['family'] : TEXT_DEFAULT_FONT.family,
-    size: typeof f['size'] === 'number' ? f['size'] : TEXT_DEFAULT_FONT.size,
-    ...(f['weight'] !== undefined ? { weight: f['weight'] as TextFontWeight } : {}),
-    ...(f['style'] === 'italic' ? { style: 'italic' as const } : {}),
-    ...(typeof f['shadow'] === 'string' && f['shadow'] !== 'none' ? { shadow: f['shadow'] } : {}),
-  };
+  return textFontFrom((field) => f[field]);
 }
 
 /** The label of node `i` as text (`''` for none). */

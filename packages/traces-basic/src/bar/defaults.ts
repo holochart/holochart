@@ -1,4 +1,5 @@
 /** `bar` supply-defaults (plan E1.4, E9.8, E9.9), following plotly.js' bar defaults. */
+import { supplyTextFonts } from '../shared/text-font.ts';
 import {
   autoType,
   isArrayLike,
@@ -106,32 +107,7 @@ export function supplyBarStyleDefaults(
   ctx.coerce('texttemplatefallback');
   const textposition = ctx.coerce('textposition');
   if (mayShowText(textposition)) {
-    const font = ctx.fullLayout.font;
-    const base = {
-      family: font.family,
-      size: font.size,
-      color: font.color,
-      weight: font.weight,
-      style: font.style,
-    };
-    ctx.coerceContainer('textfont', base);
-    const textfont = (traceOut['textfont'] ?? {}) as Record<string, unknown>;
-    const inherited = {
-      family: textfont['family'],
-      size: textfont['size'],
-      color: textfont['color'],
-      weight: textfont['weight'],
-      style: textfont['style'],
-    };
-    // Inside labels contrast with the bar unless the user picked a text color.
-    const userColor =
-      (traceIn['textfont'] as { color?: unknown } | undefined)?.color !== undefined ||
-      (ctx.template?.['textfont'] as { color?: unknown } | undefined)?.color !== undefined;
-    ctx.coerceContainer(
-      'insidetextfont',
-      userColor ? inherited : { ...inherited, color: undefined },
-    );
-    ctx.coerceContainer('outsidetextfont', inherited);
+    supplyTextFonts(traceIn, traceOut, ctx);
     ctx.coerce('insidetextanchor');
     ctx.coerce('textangle');
     ctx.coerce('constraintext');

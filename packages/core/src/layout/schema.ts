@@ -9,7 +9,8 @@ import { scales } from '../scales/registry.ts';
  * registry.
  */
 import { attr } from '../schema/attr.ts';
-import { fontExtraAttributes, layoutFontExtraAttributes } from './font-attributes.ts';
+import { fontSchema, layoutFontExtraAttributes } from './font-attributes.ts';
+export { fontSchema } from './font-attributes.ts';
 import { gridSchema } from './grid.ts';
 import type { AttrSpec, EditType } from '../schema/types.ts';
 
@@ -69,38 +70,6 @@ export const DEFAULT_COLORWAY = [
 
 /** Default font family stack. @internal */
 export const DEFAULT_FONT_FAMILY = '"Open Sans", verdana, arial, sans-serif';
-
-/**
- * Font attributes without defaults. Containers like `title.font` inherit unset fields from
- * `layout.font` during supply-defaults.
- * @experimental
- */
-export function fontSchema(description: string) {
-  return attr.object(
-    {
-      family: attr.string({
-        noBlank: true,
-        strict: true,
-        description:
-          'CSS font-family list. The renderer uses the first family it can load and falls back through the list.',
-      }),
-      size: attr.number({ min: 1, description: 'Font size in CSS pixels.' }),
-      color: attr.color({ description: 'Text color.', editType: 'style' }),
-      weight: attr.integer({
-        min: 1,
-        max: 1000,
-        extras: ['normal', 'bold'],
-        description: 'Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.',
-      }),
-      style: attr.enumerated({
-        values: ['normal', 'italic'],
-        description: 'Font style.',
-      }),
-      ...fontExtraAttributes(),
-    },
-    { description, editType: ['layout', 'plot'] },
-  );
-}
 
 /** Axis types (plan E3.1). `'-'` means "detect from data". */
 export const AXIS_TYPES = [

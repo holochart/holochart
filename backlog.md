@@ -497,13 +497,6 @@ fixture app in CI. **Done when** it mounts, updates, resizes and unmounts withou
 
 Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no user has asked yet.
 
-### CHART-5 — Attributes shared by every trace
-
-**P1 · M · agent** · Was: V2-E11 · 11 charts
-
-The remaining font properties (the renderer already supports most) and `coloraxis` on parallel
-plots.
-
 ### CHART-7 — Quiver
 
 **P1 · M · agent** · Was: V2-E7. Plotly's attributes; its examples render unchanged.
@@ -526,7 +519,7 @@ plots.
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-26): 902 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-26): 908 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
 - 3D: what is left is mostly the upright axis labels, a known deviation (44% of `scatter3d` match,

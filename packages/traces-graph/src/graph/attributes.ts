@@ -22,7 +22,7 @@
  * every hover, so `style`: the view must see the trace that holds it), `node.draggable` (`plot`,
  * like `tree.collapsible`) and `force.start` (`calc`: the layout reads it).
  */
-import { attr, commonTraceAttributes } from '@mk7s/holochart-core';
+import { attr, commonTraceAttributes, traceFontSchema } from '@mk7s/holochart-core';
 import { colorscaleAttributes, scatterAttributes } from '@mk7s/holochart-traces-basic';
 import { GRAPH_ARRANGEMENTS } from '../layout/registry.ts';
 
@@ -735,33 +735,11 @@ export const graphAttributes = /* @__PURE__ */ (() =>
           }),
           textfont: attr.object(
             {
-              family: attr.string({
-                noBlank: true,
-                strict: true,
-                editType: 'calc',
-                description: 'CSS font-family list. Default: `layout.font.family`.',
-              }),
-              size: attr.number({
-                min: 1,
-                editType: 'calc',
-                description: 'Font size in CSS px. Default: `layout.font.size`.',
-              }),
+              ...traceFontSchema('', 'calc', 'plot', false).children,
               color: attr.color({
                 editType: 'plot',
                 description:
                   'Text color. Default: `layout.font.color`; inside a box node, black or white, whichever reads better on the box.',
-              }),
-              weight: attr.integer({
-                min: 1,
-                max: 1000,
-                extras: ['normal', 'bold'],
-                editType: 'calc',
-                description: 'Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.',
-              }),
-              style: attr.enumerated({
-                values: ['normal', 'italic'],
-                editType: 'calc',
-                description: 'Font style.',
               }),
               shadow: attr.string({
                 editType: 'plot',
