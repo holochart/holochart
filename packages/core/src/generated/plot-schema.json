@@ -407,6 +407,13 @@
         "description": "Decimal then thousands separator of numbers, e.g. `', '` for `1 234,5`. Default: the locale's (`config.locale`), `'.,'` in English.",
         "valType": "string"
       },
+      "timezone": {
+        "noBlank": true,
+        "dflt": "UTC",
+        "editType": "calc",
+        "description": "Time zone in which dates are shown: an IANA name such as `'America/New_York'`, or `'local'` for the viewer's own. Ticks, hover labels, `%{x|…}` templates, range selector buttons and range breaks follow its clocks, daylight saving included. Data, ranges and events stay in UTC.",
+        "valType": "string"
+      },
       "meta": {
         "arrayOk": true,
         "editType": "plot",

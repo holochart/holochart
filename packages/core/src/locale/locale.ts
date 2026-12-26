@@ -13,6 +13,7 @@
  */
 import { format as d3Format, formatLocale, type FormatLocaleDefinition } from 'd3-format';
 import { timeFormatLocale, utcFormat, type TimeLocaleDefinition } from 'd3-time-format';
+import type { TimeZone } from '../scales/zone.ts';
 
 /** Number and date formats of a locale (plotly.js's `format` object, all keys resolved). */
 export interface LocaleFormat {
@@ -95,6 +96,8 @@ export interface Locale {
   numberFormat(specifier: string): ((n: number) => string) | null;
   /** A UTC d3-time-format formatter in this locale. Cached. */
   timeFormat(specifier: string): (d: Date) => string;
+  /** The zone dates are shown in (`layout.timezone`); absent for UTC. @internal */
+  readonly zone?: TimeZone;
 }
 
 function names(specifier: string, n: number, date: (i: number) => number): string[] {

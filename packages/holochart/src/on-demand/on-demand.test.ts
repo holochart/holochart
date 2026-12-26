@@ -1,6 +1,7 @@
 import {
   supplyDefaults,
   getColorway,
+  hasTimeZones,
   isColorscaleName,
   type AnyFigure,
 } from '@mk7s/holochart-core';
@@ -173,6 +174,14 @@ describe('parts of /core that load on demand', () => {
     expect(registry.core.getTemplate('neon')).toBeDefined();
     registry.setDefaultTemplate('nope');
     expect(warn).toHaveBeenCalledOnce();
+  });
+
+  it('fetches time zones when a layout, a frame or a template names one', async () => {
+    expect(hasTimeZones()).toBe(false);
+    await run({ data: [line], layout: { xaxis: {} } });
+    expect(hasTimeZones()).toBe(false);
+    await run({ data: [line], layout: { template: { layout: { timezone: 'Asia/Tokyo' } } } });
+    expect(hasTimeZones()).toBe(true);
   });
 
   // Last: the named colors belong to core, so they stay registered in this file.

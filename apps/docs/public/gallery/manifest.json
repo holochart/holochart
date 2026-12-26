@@ -31976,6 +31976,41 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "timeseries/time-zones",
+      "title": "Time series: time zones and daylight saving",
+      "description": "Hourly visits stored in UTC and shown on New York clocks across the start of daylight saving, with buttons for other time zones.",
+      "tags": ["time-series", "date", "line", "scatter", "timezone", "updatemenus"],
+      "category": "timeseries",
+      "traceTypes": ["scatter"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/timeseries/time-zones.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": [],
+      "chartTypes": ["area"],
+      "contentKind": "chart",
+      "features": ["date", "line", "time-series", "timezone", "updatemenus"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/area"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/timeseries/time-zones.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/timeseries/time-zones.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "timeseries/unified-hover",
       "title": "Time series: unified hover",
       "description": "Hourly temperatures from three sensors with one hover label for all series at the hovered time (hovermode x unified).",
