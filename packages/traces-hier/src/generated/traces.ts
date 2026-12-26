@@ -126,6 +126,12 @@ export type BaseIcicleTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      */
     texttemplate?: PerPoint<string | number>;
     /**
+     * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+     *
+     * @defaultValue `"-"`
+     */
+    texttemplatefallback?: unknown;
+    /**
      * Font of node labels. Defaults to `layout.font`.
      */
     textfont?: IcicleTraceTextfont;
@@ -657,6 +663,12 @@ export interface SankeyTraceNode {
    * Template of the node hover labels, or one per node index: `%{label}`, `%{value}` (formatted with `valueformat` and `valuesuffix`), `%{customdata}`, `%{color}`, `%{targetLinks.length}` (incoming links), `%{sourceLinks.length}`, … `<extra>…</extra>` replaces the value box.
    */
   hovertemplate?: PerPoint<string | number>;
+  /**
+   * Shown in place of a `hovertemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+   *
+   * @defaultValue `"-"`
+   */
+  hovertemplatefallback?: unknown;
 }
 
 /**
@@ -743,6 +755,12 @@ export interface SankeyTraceLink {
    * Template of the link hover labels, or one per link: `%{label}`, `%{value}` (formatted with `valueformat` and `valuesuffix`), `%{source.label}`, `%{target.label}`, `%{flow.labelConcentration}`, `%{customdata}`, … `<extra>…</extra>` replaces the value box.
    */
   hovertemplate?: PerPoint<string | number>;
+  /**
+   * Shown in place of a `hovertemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+   *
+   * @defaultValue `"-"`
+   */
+  hovertemplatefallback?: unknown;
   /**
    * Flow particles (a Holochart extension): dots streaming along every link from its source to its target, spread across its width, as many as its size and `density` call for. Off unless `link.flow` is set (`flow: {}` turns them on). They dim with links outside a hover highlight, and hold still under `prefers-reduced-motion: reduce`.
    */
@@ -962,6 +980,12 @@ export type SunburstTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      * @defaultValue `""`
      */
     texttemplate?: PerPoint<string | number>;
+    /**
+     * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+     *
+     * @defaultValue `"-"`
+     */
+    texttemplatefallback?: unknown;
     /**
      * Font of node labels. Defaults to `layout.font`.
      */
@@ -1339,6 +1363,12 @@ export type BaseTreemapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      * @defaultValue `""`
      */
     texttemplate?: PerPoint<string | number>;
+    /**
+     * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+     *
+     * @defaultValue `"-"`
+     */
+    texttemplatefallback?: unknown;
     /**
      * Font of node labels. Defaults to `layout.font`.
      */

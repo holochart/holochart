@@ -110,6 +110,12 @@ export const contourAttributes = /* @__PURE__ */ (() =>
         description:
           "Label drawn at every grid point with `contours.coloring: 'heatmap'`: `%{z}`, `%{x}`, `%{y}`, `%{text}`, with optional d3 formats (`%{z:.1f}`). Empty: no labels.",
       }),
+      texttemplatefallback: attr.any({
+        dflt: '-',
+        editType: 'plot',
+        description:
+          'Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).',
+      }),
       textfont: cellTextFont,
       zhoverformat: attr.string({
         dflt: '',

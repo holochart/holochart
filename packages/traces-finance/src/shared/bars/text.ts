@@ -65,7 +65,6 @@ export function templateLabel(
   if (typeof template !== 'string' || template === '') return undefined;
   const text = textAt(trace, 'text', i);
   const customdata = valueAt(trace['customdata'], i);
-  // Unknown variables render as '' (as bar labels do).
   return formatTemplate(
     template,
     {
@@ -77,7 +76,7 @@ export function templateLabel(
       },
       labels,
     },
-    { fallback: '' },
+    { fallback: trace['texttemplatefallback'] },
   );
 }
 

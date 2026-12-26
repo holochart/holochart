@@ -183,7 +183,10 @@ function itemTemplate(
   return merged;
 }
 
-/** Coerce the attribute at `path` of `schema` (the trace/layout `coerce` helper). @internal */
+/**
+ * Coerce the attribute or item list at `path` of `schema` (the trace/layout `coerce` helper).
+ * @internal
+ */
 export function coerceAtPath(
   schema: ObjectNode,
   input: unknown,
@@ -193,6 +196,16 @@ export function coerceAtPath(
   dflt?: unknown,
 ): unknown {
   const spec = getNodeAtPath(schema, path);
+  if (spec?.kind === 'items') {
+    const items = coerceItems(
+      spec,
+      getIn(input, path),
+      getIn(template, path),
+      getIn(template, path.replace(/[^.]*$/, `${spec.itemName}defaults`)),
+    );
+    setIn(output, path, items);
+    return items;
+  }
   if (spec?.kind !== 'attr') {
     throw new Error(`coerce('${path}'): not an attribute of this schema`);
   }

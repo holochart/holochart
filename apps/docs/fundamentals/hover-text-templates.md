@@ -193,8 +193,10 @@ createChart(el, {
 - **Variables of the trace type.** Trace types add their own variables: pie slices have
   `%{label}`, `%{value}` and `%{percent}`, and bar labels (`texttemplate`) have `%{value}`,
   `%{label}` and `%{base}`.
-- **Missing values.** A variable that has no value for the point shows `-` in a hover label and
-  nothing in a scatter or bar text label.
+- **Missing values.** A variable that has no value for the point shows `-`. Set
+  `hovertemplatefallback` or `texttemplatefallback` on the trace to show something else, such as
+  `'n/a'` or `''` for nothing. `false` keeps the variable as written, which helps to find a
+  misspelled name. Shape labels have `label.texttemplatefallback`.
 - **Markup.** Templates may contain [rich text](#rich-text): `<b>`, `<br>`, `<span style="…">`.
 - **Per point.** `hovertemplate` and `texttemplate` take an array, with one template per point.
   A point whose `hovertemplate` is empty gets the `hoverinfo` label.
@@ -340,8 +342,8 @@ With `uniformtext` on, a click on a sunburst, treemap or icicle drills down with
 - Holochart does not support LaTeX (`$…$`): the text is shown as written.
 - Hover labels are HTML elements over the canvas, so `toImage` and `downloadImage` don't include
   them.
-- Holochart does not support `layout.hoversubplots`, `layout.hoversort`, `layout.hoveranywhere`,
-  `xaxis.unifiedhovertitle`, or `texttemplatefallback` on traces.
+- Holochart does not support `layout.hoversubplots`, `layout.hoversort`, `layout.hoveranywhere`
+  or `xaxis.unifiedhovertitle`.
 
 See also [Interaction & events](/fundamentals/interaction-events) and the
 [events reference](/reference/events).

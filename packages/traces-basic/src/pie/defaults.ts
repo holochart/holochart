@@ -72,6 +72,7 @@ export function supplyPieDefaults(
 
   const text = ctx.coerce('text');
   const texttemplate = ctx.coerce('texttemplate');
+  ctx.coerce('texttemplatefallback');
   let textinfo: unknown;
   if (!texttemplate)
     textinfo = ctx.coerce('textinfo', isArrayLike(text) ? 'text+percent' : 'percent');

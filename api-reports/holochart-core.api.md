@@ -660,6 +660,7 @@ export type CommonTraceAttributes = {
     hovertext?: PerPoint<number | string>;
     hoverinfo?: PerPoint<'all' | 'name' | 'none' | 'skip' | 'text' | 'x' | 'y' | 'z' | `${'name' | 'text' | 'x' | 'y' | 'z'}+${string}`>;
     hovertemplate?: PerPoint<number | string>;
+    hovertemplatefallback?: unknown;
     hoverlabel?: TraceHoverlabel;
     selectedpoints?: unknown;
     legendrank?: number;
@@ -686,6 +687,7 @@ export const commonTraceAttributes: {
     readonly hovertext: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
     readonly hoverinfo: FlaglistAttrSpec<readonly ["x", "y", "z", "text", "name"], readonly ["all", "none", "skip"], true, false>;
     readonly hovertemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+    readonly hovertemplatefallback: AttrSpec<unknown, unknown>;
     readonly hoverlabel: ObjectNode<{
         readonly bgcolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
         readonly bordercolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;

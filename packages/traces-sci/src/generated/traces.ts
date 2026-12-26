@@ -308,6 +308,12 @@ export type ContourTrace = Omit<CommonTraceAttributes, 'hovertext'> &
      */
     texttemplate?: string;
     /**
+     * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+     *
+     * @defaultValue `"-"`
+     */
+    texttemplatefallback?: unknown;
+    /**
      * Font of the cell labels (`texttemplate`).
      */
     textfont?: Histogram2dTraceTextfont;
@@ -696,6 +702,12 @@ export type BaseHeatmapTrace = Omit<CommonTraceAttributes, 'hovertext'> &
      */
     texttemplate?: string;
     /**
+     * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+     *
+     * @defaultValue `"-"`
+     */
+    texttemplatefallback?: unknown;
+    /**
      * Font of the cell labels (`texttemplate`).
      */
     textfont?: Histogram2dTraceTextfont;
@@ -954,6 +966,12 @@ export type ScatterpolarTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & {
    * @defaultValue `""`
    */
   texttemplate?: PerPoint<string | number>;
+  /**
+   * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+   *
+   * @defaultValue `"-"`
+   */
+  texttemplatefallback?: unknown;
   /**
    * Where text labels sit relative to their point (and marker), or one per point.
    *
@@ -1974,6 +1992,12 @@ export type ScatterternaryTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & {
    * @defaultValue `""`
    */
   texttemplate?: PerPoint<string | number>;
+  /**
+   * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+   *
+   * @defaultValue `"-"`
+   */
+  texttemplatefallback?: unknown;
   /**
    * Where text labels sit relative to their point (and marker), or one per point.
    *

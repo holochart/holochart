@@ -15,6 +15,7 @@ import type {
   LayoutTransition,
   LayoutUniformtext,
   LayoutXaxis,
+  LayoutXaxisTickformatstop,
   LayoutYaxis,
   TraceDomain,
 } from '@mk7s/holochart-core';
@@ -1453,32 +1454,6 @@ export interface LayoutColoraxisColorbar {
    */
   tickwidth?: number;
   /**
-   * Tick color. Defaults to `color`.
-   *
-   * @defaultValue `"#444"`
-   */
-  tickcolor?: string;
-  /**
-   * Tick labels outside the bar (away from it) or inside (over it); `top`/`bottom` (`v`) or `left`/`right` (`h`) move them beside their tick.
-   *
-   * @defaultValue `"outside"`
-   */
-  ticklabelposition?:
-    | 'outside'
-    | 'inside'
-    | 'outside top'
-    | 'inside top'
-    | 'outside bottom'
-    | 'inside bottom'
-    | 'outside left'
-    | 'inside left'
-    | 'outside right'
-    | 'inside right';
-  /**
-   * Hide labels past the figure or past the bar. Defaults to `hide past domain` for inside labels, else `hide past div`.
-   */
-  ticklabeloverflow?: 'allow' | 'hide past div' | 'hide past domain';
-  /**
    * Label every n-th tick only (`tickmode` `auto` and `linear`).
    *
    * Minimum: 1
@@ -1493,10 +1468,6 @@ export interface LayoutColoraxisColorbar {
    */
   showticklabels?: boolean;
   /**
-   * Tick-label font. Defaults to `layout.font`.
-   */
-  tickfont?: ColorbarTickfont;
-  /**
    * Tick-label rotation in degrees. `auto` rotates x-axis labels by the first `autotickangles` entry that avoids overlap.
    *
    * @defaultValue `"auto"`
@@ -1508,6 +1479,14 @@ export interface LayoutColoraxisColorbar {
    * @defaultValue `""`
    */
   tickformat?: string;
+  /**
+   * Zoom-dependent tick formats: the first enabled stop whose `dtickrange` contains the current tick step replaces `tickformat`.
+   */
+  tickformatstops?: readonly LayoutXaxisTickformatstop[];
+  /**
+   * Replacement text by label, for tick and hover labels: `{ US: "United States" }`. Keys match the whole label, with `tickprefix` and `ticksuffix`; negative numbers use the minus sign `−` (U+2212). `ticktext` is not replaced.
+   */
+  labelalias?: unknown;
   /**
    * Text before each tick label.
    *
@@ -1558,6 +1537,36 @@ export interface LayoutColoraxisColorbar {
    * @defaultValue `"all"`
    */
   showexponent?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * Tick color.
+   *
+   * @defaultValue `"#444"`
+   */
+  tickcolor?: string;
+  /**
+   * Tick labels outside the bar (away from it) or inside (over it); `top`/`bottom` (`v`) or `left`/`right` (`h`) move them beside their tick.
+   *
+   * @defaultValue `"outside"`
+   */
+  ticklabelposition?:
+    | 'outside'
+    | 'inside'
+    | 'outside top'
+    | 'inside top'
+    | 'outside bottom'
+    | 'inside bottom'
+    | 'outside left'
+    | 'inside left'
+    | 'outside right'
+    | 'inside right';
+  /**
+   * Hide labels past the figure or past the bar. Defaults to `hide past domain` for inside labels, else `hide past div`.
+   */
+  ticklabeloverflow?: 'allow' | 'hide past div' | 'hide past domain';
+  /**
+   * Tick-label font. Defaults to `layout.font`.
+   */
+  tickfont?: ColorbarTickfont;
   /**
    * Colorbar title.
    */
@@ -5675,6 +5684,12 @@ export interface LayoutShapeLabel {
    */
   texttemplate?: string;
   /**
+   * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+   *
+   * @defaultValue `"-"`
+   */
+  texttemplatefallback?: unknown;
+  /**
    * Label font. Defaults to `layout.font`.
    */
   font?: LayoutShapeLabelFont;
@@ -5903,6 +5918,12 @@ export interface LayoutNewshapeLabel {
    * @defaultValue `""`
    */
   texttemplate?: string;
+  /**
+   * Shown for a variable with no value (as `shapes[].label.texttemplatefallback`).
+   *
+   * @defaultValue `"-"`
+   */
+  texttemplatefallback?: unknown;
   /**
    * Label font. Defaults to `layout.font`.
    */

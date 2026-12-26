@@ -242,4 +242,4 @@ and its default. Scene attributes (camera, axes, lighting) are under
 - `material` is a Holochart extension.
 - The hover contour runs through the mesh vertex nearest to the pointer, and `contour.width` is
   honored (Plotly always draws 1 px).
-- Not supported yet: `xcalendar` / `ycalendar` / `zcalendar`, `hovertemplatefallback`.
+- Not supported yet: `xcalendar` / `ycalendar` / `zcalendar`.

@@ -321,6 +321,12 @@ export type ScattergeoTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & {
    */
   texttemplate?: PerPoint<string | number>;
   /**
+   * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+   *
+   * @defaultValue `"-"`
+   */
+  texttemplatefallback?: unknown;
+  /**
    * Where text labels sit relative to their point (and marker), or one per point.
    *
    * @defaultValue `"middle center"`

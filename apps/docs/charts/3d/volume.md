@@ -217,4 +217,4 @@ the layout reference.
 - `render: 'raymarch'` and `raymarch` are Holochart extensions; with them, `surface`, `caps`,
   `slices`, `spaceframe` and `contour` are ignored, and opaque traces inside the volume hide the whole ray
   behind them (mixing both is approximate).
-- Not supported yet: `xcalendar` / `ycalendar` / `zcalendar`, `hovertemplatefallback`.
+- Not supported yet: `xcalendar` / `ycalendar` / `zcalendar`.

@@ -21,6 +21,7 @@ export function supplyParcatsDefaults(
   let length = Infinity;
   ctx.coerce('line.shape');
   ctx.coerce('line.hovertemplate');
+  ctx.coerce('line.hovertemplatefallback');
   const dims: Record<string, unknown>[] = dimsIn.map(() => ({}));
   traceOut['dimensions'] = dims;
   let shown = 0;

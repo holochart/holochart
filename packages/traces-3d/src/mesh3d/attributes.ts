@@ -6,7 +6,7 @@
  * contour (`contour`) and hover formats. Common trace attributes (`name`, `opacity`, `hoverinfo`
  * with its `x` / `y` / `z` / `text` / `name` flags, `hovertext`, `hovertemplate`, …) come from core.
  *
- * Deferred: `xcalendar` / `ycalendar` / `zcalendar`, `hovertemplatefallback`.
+ * Deferred: `xcalendar` / `ycalendar` / `zcalendar`.
  */
 import { attr } from '@mk7s/holochart-core';
 import { colorscaleAttributes } from '@mk7s/holochart-traces-basic';

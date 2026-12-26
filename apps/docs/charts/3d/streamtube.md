@@ -210,7 +210,6 @@ reference.
   `norm` and `divergence` flags) and the hover formats. The grid rules, the default starts, the
   sampling step, the stopping box and the radius formula follow plotly.js `streamtube` and
   gl-streamtube3d.
-- Not supported yet: `hovertemplatefallback`.
 - Differences:
   - Tubes are integrated with Runge–Kutta (RK4) steps instead of gl-streamtube3d's Euler steps,
     so curved flow is followed accurately (on a rotation, Plotly's tubes spiral outwards). The

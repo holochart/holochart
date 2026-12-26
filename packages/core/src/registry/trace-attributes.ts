@@ -63,6 +63,12 @@ export const commonTraceAttributes = {
     description:
       "Template for hover labels, e.g. `'%{x}: %{y:.2f}<extra></extra>'` (d3-format / d3-time-format after `:` / `|`). Overrides `hoverinfo`.",
   }),
+  hovertemplatefallback: attr.any({
+    dflt: '-',
+    editType: 'none',
+    description:
+      'Shown in place of a `hovertemplate` variable that has no value. `false` shows the variable as written (`%{…}`).',
+  }),
   hoverlabel: attr.object(
     {
       bgcolor: attr.color({

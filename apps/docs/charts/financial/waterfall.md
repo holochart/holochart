@@ -270,4 +270,4 @@ its default. [`waterfallmode`](/reference/layout#waterfallmode),
 - The legend glyph shows the directions as vertical bands (Plotly draws triangles).
 - The default look uses the colorway's emerald, red and blue with 1 px gray connectors;
   `template: 'plotly-classic'` gives Plotly's colors.
-- Not supported yet: `texttemplatefallback` / `hovertemplatefallback`, `marker.pattern`.
+- Not supported yet: `marker.pattern`.

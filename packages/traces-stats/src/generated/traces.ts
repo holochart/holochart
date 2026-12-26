@@ -1226,6 +1226,12 @@ export type HistogramTrace = CommonTraceAttributes &
      */
     texttemplate?: PerPoint<string | number>;
     /**
+     * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+     *
+     * @defaultValue `"-"`
+     */
+    texttemplatefallback?: unknown;
+    /**
      * Where bar labels go: `inside` (against the bar end, see `insidetextanchor`), `outside` (past the bar end; inner bars of a stack stay inside), `auto` (inside when it fits, else outside), `none`.
      *
      * @defaultValue `"auto"`
@@ -1476,6 +1482,12 @@ export type Histogram2dTrace = CommonTraceAttributes &
      * @defaultValue `""`
      */
     texttemplate?: string;
+    /**
+     * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+     *
+     * @defaultValue `"-"`
+     */
+    texttemplatefallback?: unknown;
     /**
      * Font of the cell labels (`texttemplate`).
      */
@@ -1741,6 +1753,12 @@ export type Histogram2dcontourTrace = CommonTraceAttributes &
      * @defaultValue `""`
      */
     texttemplate?: string;
+    /**
+     * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+     *
+     * @defaultValue `"-"`
+     */
+    texttemplatefallback?: unknown;
     /**
      * Font of the cell labels (`texttemplate`).
      */
@@ -2273,6 +2291,12 @@ export interface ParcatsTraceLine {
    * Template of the path hover labels: `%{count}`, `%{probability}`. Overrides `hoverinfo` for paths.
    */
   hovertemplate?: string;
+  /**
+   * Shown in place of a `hovertemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+   *
+   * @defaultValue `"-"`
+   */
+  hovertemplatefallback?: unknown;
 }
 
 /**

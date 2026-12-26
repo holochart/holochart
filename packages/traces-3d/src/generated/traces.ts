@@ -1541,6 +1541,12 @@ export type Scatter3dTrace = CommonTraceAttributes & {
    */
   texttemplate?: PerPoint<string | number>;
   /**
+   * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+   *
+   * @defaultValue `"-"`
+   */
+  texttemplatefallback?: unknown;
+  /**
    * Position of each text label around its point (and marker), or one per point; the labels face the camera.
    *
    * @defaultValue `"top center"`

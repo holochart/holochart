@@ -195,7 +195,14 @@ function supplyTrace(
     ctx.coerce(key);
   }
   ctx.coerceContainer('legendgrouptitle');
-  for (const key of ['hovertext', 'hoverinfo', 'hovertemplate', 'selectedpoints']) ctx.coerce(key);
+  for (const key of [
+    'hovertext',
+    'hoverinfo',
+    'hovertemplate',
+    'hovertemplatefallback',
+    'selectedpoints',
+  ])
+    ctx.coerce(key);
   ctx.coerceContainer('hoverlabel');
   ctx.coerce('uirevision');
   if (mod.categories.includes('cartesian')) {

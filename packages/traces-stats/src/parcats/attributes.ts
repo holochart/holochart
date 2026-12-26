@@ -7,7 +7,7 @@
  * fonts, `arrangement`, bundling and sorting are `plot` (the renderer lays the trace out); the
  * colorscale is `style`.
  */
-import { attr } from '@mk7s/holochart-core';
+import { attr, commonTraceAttributes } from '@mk7s/holochart-core';
 import { lineColorscaleAttributes, traceFont } from '../shared/parallel.ts';
 
 /** One dimension (a column of category bands). */
@@ -88,6 +88,7 @@ export const parcatsAttributes = /* @__PURE__ */ (() =>
             description:
               'Template of the path hover labels: `%{count}`, `%{probability}`. Overrides `hoverinfo` for paths.',
           }),
+          hovertemplatefallback: commonTraceAttributes.hovertemplatefallback,
         },
         { editType: 'calc', description: 'The paths, one per distinct combination and color.' },
       ),

@@ -12,7 +12,7 @@
  * that the container has. Like the 2.5D `depth` of the cartesian traces it is an extra that one
  * way of drawing uses: on a flat projection it is ignored, without a warning.
  *
- * Not declared (deferred): `marker.line.dash`, `texttemplatefallback` and `hovertemplatefallback`. `marker.maxdisplayed` is
+ * Not declared (deferred): `marker.line.dash`. `marker.maxdisplayed` is
  * scatter's alone, as in Plotly.
  */
 import { attr } from '@mk7s/holochart-core';
@@ -120,6 +120,12 @@ export const scattergeoAttributes = /* @__PURE__ */ (() => {
         editType: 'plot',
         description:
           "Template for the text labels, e.g. `'%{text} (%{lat:.1f}°)'` (d3-format after `:`). Keys: `lon`, `lat`, `location`, `text`, `customdata`, `marker.size`, `marker.color`, `meta`. Overrides `text`.",
+      }),
+      texttemplatefallback: attr.any({
+        dflt: '-',
+        editType: 'plot',
+        description:
+          'Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).',
       }),
       textposition: S.textposition,
       textfont: S.textfont,

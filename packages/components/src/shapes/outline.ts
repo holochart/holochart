@@ -205,6 +205,7 @@ export function outlineShape(
     const label: Record<string, unknown> = {
       text: l.text,
       texttemplate: l.texttemplate,
+      texttemplatefallback: l.texttemplatefallback,
       font: { ...l.font },
       textangle: l.textangle,
       xanchor: l.xanchor,

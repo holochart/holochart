@@ -4,7 +4,7 @@
  *
  * Without a format, a variable uses its preformatted label when the caller provides one (axis
  * hover formatting, Plotly's `xLabel` convention), else its string form. Unknown variables render
- * as ''. The runtime also supports the fuller `hovertemplate` syntax.
+ * as the trace's `texttemplatefallback`. The runtime also supports the fuller `hovertemplate` syntax.
  */
 import {
   dateToMs,
@@ -32,7 +32,7 @@ function formatOne(
   format: string | undefined,
   locale: Locale,
 ): string {
-  if (value === undefined || value === null) return '';
+  if (value === null) return '';
   if (kind === ':' && format) {
     const n = typeof value === 'number' ? value : Number(value);
     return Number.isFinite(n) ? formatNumber(n, { tickformat: format, locale }) : String(value);
@@ -45,7 +45,8 @@ function formatOne(
 }
 
 /**
- * Fill a template for one label; `locale` (the chart's, plan E17.6) formats numbers and dates.
+ * Fill a template for one label; `locale` (the chart's, plan E17.6) formats numbers and dates, and
+ * `fallback` stands for variables with no value (`false`: the variable as written).
  *
  * @example
  * ```ts
@@ -56,9 +57,10 @@ export function formatTemplate(
   template: string,
   scope: TemplateScope,
   locale: Locale = DEFAULT_LOCALE,
+  fallback: unknown = '-',
 ): string {
   if (!template.includes('%{')) return template;
-  return template.replace(VARIABLE, (_match, rawName: string, kind?: string, format?: string) => {
+  return template.replace(VARIABLE, (match, rawName: string, kind?: string, format?: string) => {
     const name = rawName.trim();
     if (!kind) {
       const label = scope.labels?.[name];
@@ -68,9 +70,10 @@ export function formatTemplate(
     try {
       value = getIn(scope.values, name);
     } catch {
-      // A malformed path (`%{a[}`) renders as '' like an unknown variable.
+      // A malformed path (`%{a[}`) renders like an unknown variable.
       value = undefined;
     }
+    if (value === undefined) return fallback === false ? match : String(fallback);
     return formatOne(value, kind, format, locale);
   });
 }

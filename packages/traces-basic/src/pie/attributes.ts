@@ -5,8 +5,8 @@
  *
  * `marker.pattern` is the shared pattern fill (E8.10). Slice labels support `layout.uniformtext`.
  * Deferred: `marker.pattern.path`, `automargin` (outside labels pushing the margins),
- * `texttemplatefallback` / `hovertemplatefallback`, per-slice `showlegend` / `legend` /
- * `legendrank` arrays, and the font `variant` / `textcase` / `lineposition` / `shadow` fields.
+ * per-slice `showlegend` / `legend` / `legendrank` arrays, and the font `variant` / `textcase` /
+ * `lineposition` / `shadow` fields.
  */
 import { attr } from '@mk7s/holochart-core';
 import { patternAttributes } from '../shared/pattern.ts';
@@ -140,6 +140,12 @@ export const pieAttributes = /* @__PURE__ */ (() =>
         editType: 'plot',
         description:
           'Template for slice labels, overriding `textinfo`: `%{label}`, `%{value}`, `%{percent}`, `%{text}`, `%{color}`, `%{customdata}`, `%{meta}`, with optional d3 formats (`%{percent:.1%}`). Without a format, `value` and `percent` are formatted like `textinfo`.',
+      }),
+      texttemplatefallback: attr.any({
+        dflt: '-',
+        editType: 'plot',
+        description:
+          'Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).',
       }),
       textposition: attr.enumerated({
         values: ['inside', 'outside', 'auto', 'none'],

@@ -180,6 +180,19 @@ describe('layoutColorbar', () => {
     expect(marks).toHaveLength(3);
   });
 
+  it('honors tickformatstops and labelalias', () => {
+    const attributes = {
+      dtick: 5,
+      tickformatstops: [
+        { dtickrange: [null, 1], value: '.3f' },
+        { dtickrange: [1, null], value: '.1f' },
+      ],
+      labelalias: { '10.0': 'max' },
+    };
+    const s = layoutColorbar(spec(attributes), ENV);
+    expect(s.labels.map((l) => l.text)).toEqual(['0.0', '5.0', 'max']);
+  });
+
   it('shortens the bar for a top title and uses thickness/len in px', () => {
     const s = layoutColorbar(
       spec({

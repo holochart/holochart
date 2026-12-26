@@ -7,8 +7,7 @@
  * uses into its own schema; builders are called inside the modules' pure IIFEs, so bundles without
  * a hierarchy trace drop them.
  *
- * Deferred: `texttemplatefallback` / `hovertemplatefallback`, and the font `variant` / `textcase` /
- * `lineposition` / `shadow` fields.
+ * Deferred: the font `variant` / `textcase` / `lineposition` / `shadow` fields.
  */
 import { attr, type AttrSpec } from '@mk7s/holochart-core';
 import { colorscaleAttributes, patternAttributes } from '@mk7s/holochart-traces-basic';
@@ -208,6 +207,12 @@ export function hierarchyTextAttributes(what: string) {
       editType: 'plot',
       description:
         'Template for node labels, overriding `textinfo`: `%{label}`, `%{value}`, `%{currentPath}`, `%{percentParent}`, `%{parent}`, `%{percentEntry}`, `%{entry}`, `%{percentRoot}`, `%{root}`, `%{text}`, `%{color}`, `%{customdata}`, `%{meta}`, with optional d3 formats (`%{percentRoot:.1%}`).',
+    }),
+    texttemplatefallback: attr.any({
+      dflt: '-',
+      editType: 'plot',
+      description:
+        'Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).',
     }),
     hoverinfo: attr.flaglist({
       flags: [

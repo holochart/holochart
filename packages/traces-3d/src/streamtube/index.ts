@@ -9,7 +9,7 @@
  * Pieces: `grid.ts` (grid detection, trilinear sampling), `integrate.ts` (starts, stepping,
  * stopping rules, divergence, radii), `tube.ts` (ring geometry), `calc.ts`, `plot.ts`, `hover.ts`.
  *
- * Deferred: the animated flow texture (P2), `hovertemplatefallback`.
+ * Deferred: the animated flow texture (P2).
  */
 import type { TraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';

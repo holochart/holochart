@@ -50,6 +50,7 @@ export type BaseIcicleTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainT
     text?: DataColumn;
     textinfo?: 'current path' | 'label' | 'none' | 'percent entry' | 'percent parent' | 'percent root' | 'text' | 'value' | `${'current path' | 'label' | 'percent entry' | 'percent parent' | 'percent root' | 'text' | 'value'}+${string}`;
     texttemplate?: PerPoint<number | string>;
+    texttemplatefallback?: unknown;
     textfont?: IcicleTraceTextfont;
     insidetextfont?: IcicleTraceInsidetextfont;
     outsidetextfont?: IcicleTraceOutsidetextfont;
@@ -75,6 +76,7 @@ export type BaseTreemapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & Domain
     text?: DataColumn;
     textinfo?: 'current path' | 'label' | 'none' | 'percent entry' | 'percent parent' | 'percent root' | 'text' | 'value' | `${'current path' | 'label' | 'percent entry' | 'percent parent' | 'percent root' | 'text' | 'value'}+${string}`;
     texttemplate?: PerPoint<number | string>;
+    texttemplatefallback?: unknown;
     textfont?: TreemapTraceTextfont;
     insidetextfont?: TreemapTraceInsidetextfont;
     outsidetextfont?: TreemapTraceOutsidetextfont;
@@ -203,6 +205,7 @@ readonly textposition: EnumeratedAttrSpec<readonly ["top left", "top center", "t
 readonly text: AttrSpec<DataArray, DataArray | undefined>;
 readonly textinfo: FlaglistAttrSpec<readonly ["label", "text", "value", "current path", "percent root", "percent entry", "percent parent"], readonly ["none"], false, false>;
 readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly texttemplatefallback: AttrSpec<unknown, unknown>;
 readonly hoverinfo: FlaglistAttrSpec<readonly ["label", "text", "value", "name", "current path", "percent root", "percent entry", "percent parent"], readonly ["all", "none", "skip"], true, true>;
 readonly textfont: ObjectNode<    {
 readonly family: AttrSpec<string, string | undefined>;
@@ -499,6 +502,7 @@ readonly align: EnumeratedAttrSpec<readonly ["left", "right", "auto"], true, fal
 readonly namelength: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 }>;
 readonly hovertemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly hovertemplatefallback: AttrSpec<unknown, unknown>;
 }>;
 readonly link: ObjectNode<    {
 readonly arrowlen: AttrSpec<number, number>;
@@ -527,6 +531,7 @@ readonly align: EnumeratedAttrSpec<readonly ["left", "right", "auto"], true, fal
 readonly namelength: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 }>;
 readonly hovertemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly hovertemplatefallback: AttrSpec<unknown, unknown>;
 readonly flow: ObjectNode<    {
 readonly density: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
 readonly speed: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
@@ -734,6 +739,7 @@ export interface SankeyTraceLink {
     hoverinfo?: 'all' | 'none' | 'skip';
     hoverlabel?: TraceHoverlabel;
     hovertemplate?: PerPoint<number | string>;
+    hovertemplatefallback?: unknown;
     label?: DataColumn;
     line?: SankeyTraceLinkLine;
     sort?: 'auto' | 'input';
@@ -777,6 +783,7 @@ export interface SankeyTraceNode {
     hoverinfo?: 'all' | 'none' | 'skip';
     hoverlabel?: TraceHoverlabel;
     hovertemplate?: PerPoint<number | string>;
+    hovertemplatefallback?: unknown;
     label?: DataColumn;
     line?: SankeyTraceNodeLine;
     pad?: number;
@@ -847,6 +854,7 @@ readonly rotation: AttrSpec<number, number>;
 readonly text: AttrSpec<DataArray, DataArray | undefined>;
 readonly textinfo: FlaglistAttrSpec<readonly ["label", "text", "value", "current path", "percent root", "percent entry", "percent parent"], readonly ["none"], false, false>;
 readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly texttemplatefallback: AttrSpec<unknown, unknown>;
 readonly hoverinfo: FlaglistAttrSpec<readonly ["label", "text", "value", "name", "current path", "percent root", "percent entry", "percent parent"], readonly ["all", "none", "skip"], true, true>;
 readonly textfont: ObjectNode<    {
 readonly family: AttrSpec<string, string | undefined>;
@@ -960,6 +968,7 @@ export type SunburstTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainTra
     text?: DataColumn;
     textinfo?: 'current path' | 'label' | 'none' | 'percent entry' | 'percent parent' | 'percent root' | 'text' | 'value' | `${'current path' | 'label' | 'percent entry' | 'percent parent' | 'percent root' | 'text' | 'value'}+${string}`;
     texttemplate?: PerPoint<number | string>;
+    texttemplatefallback?: unknown;
     textfont?: SunburstTraceTextfont;
     insidetextfont?: SunburstTraceInsidetextfont;
     outsidetextfont?: SunburstTraceOutsidetextfont;
@@ -1056,6 +1065,7 @@ readonly textposition: EnumeratedAttrSpec<readonly ["top left", "top center", "t
 readonly text: AttrSpec<DataArray, DataArray | undefined>;
 readonly textinfo: FlaglistAttrSpec<readonly ["label", "text", "value", "current path", "percent root", "percent entry", "percent parent"], readonly ["none"], false, false>;
 readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly texttemplatefallback: AttrSpec<unknown, unknown>;
 readonly hoverinfo: FlaglistAttrSpec<readonly ["label", "text", "value", "name", "current path", "percent root", "percent entry", "percent parent"], readonly ["all", "none", "skip"], true, true>;
 readonly textfont: ObjectNode<    {
 readonly family: AttrSpec<string, string | undefined>;

@@ -148,7 +148,9 @@ describe('format', () => {
 
   it('fills texttemplate with the node variables and formats', () => {
     const t = trace({ texttemplate: '%{label}: %{percentRoot:.1%} of %{root} (%{value}) %{nope}' });
-    expect(nodeText(t, enos, ctx)).toBe('Enos: 14.7% of Eve (10) ');
+    expect(nodeText(t, enos, ctx)).toBe('Enos: 14.7% of Eve (10) -');
+    const custom = trace({ texttemplate: '%{label} %{nope}', texttemplatefallback: '?' });
+    expect(nodeText(custom, enos, ctx)).toBe('Enos ?');
     expect(nodeValues(t, enos, ctx)).toMatchObject({
       label: 'Enos',
       value: 10,

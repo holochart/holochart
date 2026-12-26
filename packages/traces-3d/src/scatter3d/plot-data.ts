@@ -140,7 +140,7 @@ export function textLabels3d(
           data: trace._input,
           pointIndex: i,
         },
-        { fallback: '' },
+        { fallback: trace['texttemplatefallback'] },
       );
     } else {
       const t = at(trace['text'], i);

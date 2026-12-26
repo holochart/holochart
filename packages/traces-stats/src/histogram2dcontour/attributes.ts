@@ -26,6 +26,12 @@ export const histogram2dcontourAttributes = /* @__PURE__ */ (() =>
         description:
           "Label drawn in every bin with `contours.coloring: 'heatmap'`: `%{z}`, `%{x}`, `%{y}` with optional d3 formats. Empty: no labels.",
       }),
+      texttemplatefallback: attr.any({
+        dflt: '-',
+        editType: 'plot',
+        description:
+          'Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).',
+      }),
       textfont: cellTextFont,
       zorder: attr.integer({
         dflt: 0,

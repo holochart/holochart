@@ -37,6 +37,7 @@ export function supplyWaterfallDefaults(
   ctx.coerce('text');
   if (supplyTextDefaults(traceIn, traceOut, ctx) !== 'none') {
     const template = ctx.coerce('texttemplate');
+    ctx.coerce('texttemplatefallback');
     if (!template) ctx.coerce('textinfo');
   }
   for (const d of ['increasing', 'decreasing', 'totals'] as const) {

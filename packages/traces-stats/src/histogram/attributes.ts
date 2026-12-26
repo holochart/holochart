@@ -131,6 +131,7 @@ export const histogramAttributes = /* @__PURE__ */ (() => {
       alignmentgroup: bar['alignmentgroup'],
       text: bar['text'],
       texttemplate: bar['texttemplate'],
+      texttemplatefallback: bar['texttemplatefallback'],
       textposition: bar['textposition'],
       insidetextanchor: bar['insidetextanchor'],
       textangle: bar['textangle'],

@@ -47,6 +47,7 @@ export function supplyFunnelDefaults(
   const text = ctx.coerce('text');
   if (supplyTextDefaults(traceIn, traceOut, ctx) !== 'none') {
     const template = ctx.coerce('texttemplate');
+    ctx.coerce('texttemplatefallback');
     if (!template) ctx.coerce('textinfo', isArrayLike(text) ? 'text+value' : 'value');
   }
 
