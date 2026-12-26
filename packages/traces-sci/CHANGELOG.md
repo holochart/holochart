@@ -1,5 +1,86 @@
 # @mk7s/holochart-traces-sci
 
+## 0.1.0-alpha.3
+
+### Minor Changes
+
+- 3b5627d: BREAKING: constraint contours (`contours.type: 'constraint'`) shade where the constraint does not
+  hold, as Plotly does, so the feasible region of several constraints stays clear. They used to shade
+  where it holds. To keep a chart's look, use the opposite operation: `'>='` for `'<'`, `']['` for
+  `'[]'`.
+- b060586: BREAKING: Automatic margins follow Plotly's rules where `margin.gutter` is unset, as in
+  `template: 'plotly-classic'`, `'none'` and the other Plotly templates. Legends, colorbars and axes
+  get up to 12 px of room outside them (`margin.gutter: 0` turns that off), axes also make room for
+  tick labels that reach past their ends and for mirrored lines, and legend titles are 1.2 times as
+  large as the legend. The default look sets `margin.gutter: 4` and keeps its margins;
+  the high-contrast and neon themes now set it too.
+
+  In every look:
+
+  - The title of an axis with a range slider is below the slider.
+  - Hiding, showing, moving or resizing a trace's colorbar with `restyle` now updates the margins.
+  - A vertical legend or colorbar with `xref: 'container'`, or a horizontal one with
+    `yref: 'container'`, gets a margin of its own, and such a legend starts at the right or bottom
+    edge.
+  - `title.automargin` with `yref: 'paper'` puts the title right above the plot area, or below it with
+    `y: 0`, and makes room for it there.
+  - A single trace with `showlegend: true` shows the legend.
+  - A line break in a trace's name is a space in the legend.
+  - Components can return `pad` in a margin push: the room to keep outside it.
+
+- 1f9810b: `scatterpolar` and `scatterternary` draw arrows along their lines: `marker.angleref: 'previous'`,
+  `marker.standoff` and `line.backoff`. An arrow that comes from a point outside the plot is drawn,
+  also on `scatter` with `cliponaxis: false`.
+- f363a52: `hovertemplatefallback` and `texttemplatefallback` set the text shown for a template variable that
+  has no value, on every chart type and on shape labels; `false` keeps the variable as written. As in
+  Plotly, the default is `-`: text labels left a gap before, and the hover labels of Sankey, chord
+  and network links and nodes showed the variable's name. The runtime's `formatTemplate` has the same
+  default.
+
+  Colorbars take `tickformatstops` and `labelalias`.
+
+- b61a77d: Ternary charts: `scatterternary` draws markers, lines, text and fills for three components with a
+  constant sum on `layout.ternary`, with Plotly's attributes, hover, zoom, pan and selection.
+  `makeSubplots` takes `type: 'ternary'` cells, and the themes style the new axes.
+
+### Patch Changes
+
+- 03b296a: The trace packages ship a file per chart type, so an app downloads less. With
+  `@mk7s/holochart/auto`, a bar chart no longer brings scatter and pie, and a heatmap page went from
+  303 to 191 kB gzipped. `@mk7s/holochart/core` with `@mk7s/holochart/heatmap` went from 203 to 161 kB.
+- 2823ad6: - The y axis of an `image` trace is reversed by default even when other traces share it, as in
+  Plotly. Set `yaxis.autorange: true` to keep row 0 at the bottom.
+  - `image` draws on log axes, with its pixels placed in data units. Before, an image that started at
+    or below 0, as the default `x0` does, was not drawn.
+  - `contour` draws grids with points at or below 0 on a log axis as Plotly does. Such a point
+    distorted the chart and its automatic range.
+- Updated dependencies [d656fb9]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [3b5627d]
+- Updated dependencies [4eef871]
+- Updated dependencies [03b296a]
+- Updated dependencies [3b5627d]
+- Updated dependencies [2eff345]
+- Updated dependencies [2823ad6]
+- Updated dependencies [0d2472d]
+- Updated dependencies [1f9810b]
+- Updated dependencies [0d2472d]
+- Updated dependencies [bdfcc17]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [bec93e1]
+- Updated dependencies [b060586]
+- Updated dependencies [b060586]
+- Updated dependencies [1f9810b]
+- Updated dependencies [42b5b40]
+- Updated dependencies [bbdc3a7]
+- Updated dependencies [f363a52]
+- Updated dependencies [b61a77d]
+  - @mk7s/holochart-render@0.1.0-alpha.3
+  - @mk7s/holochart-runtime@0.1.0-alpha.3
+  - @mk7s/holochart-traces-basic@0.1.0-alpha.3
+  - @mk7s/holochart-traces-stats@0.1.0-alpha.3
+  - @mk7s/holochart-core@0.1.0-alpha.3
+
 ## 0.1.0-alpha.2
 
 ### Patch Changes

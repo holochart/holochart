@@ -1,5 +1,39 @@
 # @mk7s/holochart-export
 
+## 0.1.0-alpha.3
+
+### Patch Changes
+
+- bbdc3a7: `holochart.iife.min.js` is 5% smaller (527 kB gzipped, from 554 kB). It now fetches three features
+  the first time a figure uses one, from files next to itself: menus, sliders and range controls
+  (`holochart-controls.iife.min.js`), marker density (`holochart-density.iife.min.js`) and animation
+  (`holochart-animation.iife.min.js`). If you host the script yourself, serve these files beside it.
+  `holochart-all.iife.min.js` still has everything in one file.
+- Updated dependencies [d656fb9]
+- Updated dependencies [4814613]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [4eef871]
+- Updated dependencies [1d9c195]
+- Updated dependencies [03b296a]
+- Updated dependencies [2eff345]
+- Updated dependencies [2823ad6]
+- Updated dependencies [0d2472d]
+- Updated dependencies [1f9810b]
+- Updated dependencies [bdfcc17]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [bec93e1]
+- Updated dependencies [b060586]
+- Updated dependencies [b060586]
+- Updated dependencies [1f9810b]
+- Updated dependencies [efc37f9]
+- Updated dependencies [42b5b40]
+- Updated dependencies [bbdc3a7]
+- Updated dependencies [f363a52]
+- Updated dependencies [b61a77d]
+  - @mk7s/holochart-runtime@0.1.0-alpha.3
+  - @mk7s/holochart@0.1.0-alpha.3
+  - @mk7s/holochart-core@0.1.0-alpha.3
+
 ## 0.1.0-alpha.2
 
 ### Patch Changes

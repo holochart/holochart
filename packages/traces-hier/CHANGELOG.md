@@ -1,5 +1,50 @@
 # @mk7s/holochart-traces-hier
 
+## 0.1.0-alpha.3
+
+### Minor Changes
+
+- efc37f9: `sankey`: nodes and links are placed as in Plotly, which uses a newer layout method than Holochart
+  did. Nodes can change their order within a column, diagrams with cycles are drawn smaller with
+  compact loops, and positions set with `node.x` and `node.y` are kept inside the domain. Links up to
+  1 px thick get a 1 px outline in their own color, so they stay visible.
+- f363a52: `hovertemplatefallback` and `texttemplatefallback` set the text shown for a template variable that
+  has no value, on every chart type and on shape labels; `false` keeps the variable as written. As in
+  Plotly, the default is `-`: text labels left a gap before, and the hover labels of Sankey, chord
+  and network links and nodes showed the variable's name. The runtime's `formatTemplate` has the same
+  default.
+
+  Colorbars take `tickformatstops` and `labelalias`.
+
+### Patch Changes
+
+- 03b296a: The trace packages ship a file per chart type, so an app downloads less. With
+  `@mk7s/holochart/auto`, a bar chart no longer brings scatter and pie, and a heatmap page went from
+  303 to 191 kB gzipped. `@mk7s/holochart/core` with `@mk7s/holochart/heatmap` went from 203 to 161 kB.
+- Updated dependencies [d656fb9]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [4eef871]
+- Updated dependencies [03b296a]
+- Updated dependencies [3b5627d]
+- Updated dependencies [2eff345]
+- Updated dependencies [2823ad6]
+- Updated dependencies [0d2472d]
+- Updated dependencies [1f9810b]
+- Updated dependencies [bdfcc17]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [bec93e1]
+- Updated dependencies [b060586]
+- Updated dependencies [b060586]
+- Updated dependencies [1f9810b]
+- Updated dependencies [42b5b40]
+- Updated dependencies [bbdc3a7]
+- Updated dependencies [f363a52]
+- Updated dependencies [b61a77d]
+  - @mk7s/holochart-render@0.1.0-alpha.3
+  - @mk7s/holochart-runtime@0.1.0-alpha.3
+  - @mk7s/holochart-traces-basic@0.1.0-alpha.3
+  - @mk7s/holochart-core@0.1.0-alpha.3
+
 ## 0.1.0-alpha.2
 
 ### Minor Changes

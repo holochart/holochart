@@ -1,5 +1,153 @@
 # @mk7s/holochart
 
+## 0.1.0-alpha.3
+
+### Minor Changes
+
+- d656fb9: `scatter` draws arrows along a line: `marker.angleref: 'previous'` turns each marker away from the
+  point before it, `marker.standoff` moves it back from its point, and `line.backoff` ends the line
+  before it. By default a line now ends at the back of `arrow` symbols, as in Plotly.
+
+  The `arrow` and `arrow-wide` symbols have the shape and size of Plotly's (they were wider); the
+  arrowheads of directed `graph` links use the same symbol. The legend shows a marker at its
+  `marker.angle`.
+
+- 4814613: BREAKING: `Plotly.validate` of `@mk7s/holochart/plotly` needs `await Plotly.preload()` before it, and
+  throws while code it needs is not loaded.
+
+  `@mk7s/holochart/auto` loads the chart types a figure uses, so an app can draw any figure without
+  downloading them all: a first scatter chart downloads 192 kB gzipped without three.js, where the full
+  bundle downloads 503 kB. `preload(['heatmap'])` fetches a type ahead. `@mk7s/holochart/plotly` and
+  `<holo-chart>` (`@mk7s/holochart/element`) now go through it instead of the full bundle. If your
+  code uses other things they registered, such as every trace type for `@mk7s/holochart/core`, import
+  `@mk7s/holochart` too. Tile maps still need `@mk7s/holochart/map`.
+
+- 99a1b2b: `cliponaxis: false` draws the markers and labels of `scatter`, and the labels of `bar`, `histogram`,
+  `funnel` and `waterfall`, whole at the edge of the plot. Points outside the axis ranges are hidden.
+  Trace modules can add primitives to `TracePlotContext.unclipped` for the same effect.
+- 1d9c195: `hx.scatterTernary` and `hx.lineTernary`: Plotly Express' `scatter_ternary` and `line_ternary`.
+- 2eff345: `layout.scattermode: 'group'` puts the points of scatter traces side by side at each position, like
+  grouped bars, with `scattergap` between positions and `offsetgroup` / `alignmentgroup` to line them up
+  with bars. Every trace on x and y axes takes `xhoverformat` and `yhoverformat`, the formats of its
+  own hover labels.
+- 99a1b2b: Markers of `scatter`, `scatterpolar`, `scatterternary` and `scattergeo` can be filled with a gradient:
+  `marker.gradient.type` (`'radial'`, `'horizontal'` or `'vertical'`) and `marker.gradient.color`, for a
+  trace or per point. The legend and the SVG export draw it too, and the code loads only for figures
+  that use it.
+- b060586: BREAKING: Automatic margins follow Plotly's rules where `margin.gutter` is unset, as in
+  `template: 'plotly-classic'`, `'none'` and the other Plotly templates. Legends, colorbars and axes
+  get up to 12 px of room outside them (`margin.gutter: 0` turns that off), axes also make room for
+  tick labels that reach past their ends and for mirrored lines, and legend titles are 1.2 times as
+  large as the legend. The default look sets `margin.gutter: 4` and keeps its margins;
+  the high-contrast and neon themes now set it too.
+
+  In every look:
+
+  - The title of an axis with a range slider is below the slider.
+  - Hiding, showing, moving or resizing a trace's colorbar with `restyle` now updates the margins.
+  - A vertical legend or colorbar with `xref: 'container'`, or a horizontal one with
+    `yref: 'container'`, gets a margin of its own, and such a legend starts at the right or bottom
+    edge.
+  - `title.automargin` with `yref: 'paper'` puts the title right above the plot area, or below it with
+    `y: 0`, and makes room for it there.
+  - A single trace with `showlegend: true` shows the legend.
+  - A line break in a trace's name is a space in the legend.
+  - Components can return `pad` in a margin push: the room to keep outside it.
+
+- 1f9810b: `scatterpolar` and `scatterternary` draw arrows along their lines: `marker.angleref: 'previous'`,
+  `marker.standoff` and `line.backoff`. An arrow that comes from a point outside the plot is drawn,
+  also on `scatter` with `cliponaxis: false`.
+- efc37f9: `sankey`: nodes and links are placed as in Plotly, which uses a newer layout method than Holochart
+  did. Nodes can change their order within a column, diagrams with cycles are drawn smaller with
+  compact loops, and positions set with `node.x` and `node.y` are kept inside the domain. Links up to
+  1 px thick get a 1 px outline in their own color, so they stay visible.
+- 42b5b40: BREAKING: 3D charts have Plotly's proportions. `scatter3d` markers with one `marker.size` are 75% wider
+  (size 8 draws a 14 px circle) and markers sized per point 12% narrower; 3D lines, error bars and
+  surface contour lines are drawn at half their `width`; axes get up to 9 ticks and fainter grid
+  lines; `aspectmode` `data` and `auto` no longer count error bars and cone sizes. The `x`, `y` and
+  `z` of `scene.annotations` are exponents on log axes, like `range`, and autorange makes room for
+  the annotations.
+
+  `scatter3d`: markers and labels at the edge of a scene are no longer cut, labels keep one font size
+  away from their point, `textfont.weight`, `style` and `variant` take one value per point, and
+  markers take the line's colors per point by default.
+
+  A `colorbar` object on a marker or line shows the colorbar without `showscale: true`, as in Plotly.
+
+- bbdc3a7: `holochart.iife.min.js` is 5% smaller (527 kB gzipped, from 554 kB). It now fetches three features
+  the first time a figure uses one, from files next to itself: menus, sliders and range controls
+  (`holochart-controls.iife.min.js`), marker density (`holochart-density.iife.min.js`) and animation
+  (`holochart-animation.iife.min.js`). If you host the script yourself, serve these files beside it.
+  `holochart-all.iife.min.js` still has everything in one file.
+- f363a52: `hovertemplatefallback` and `texttemplatefallback` set the text shown for a template variable that
+  has no value, on every chart type and on shape labels; `false` keeps the variable as written. As in
+  Plotly, the default is `-`: text labels left a gap before, and the hover labels of Sankey, chord
+  and network links and nodes showed the variable's name. The runtime's `formatTemplate` has the same
+  default.
+
+  Colorbars take `tickformatstops` and `labelalias`.
+
+- b61a77d: Ternary charts: `scatterternary` draws markers, lines, text and fills for three components with a
+  constant sum on `layout.ternary`, with Plotly's attributes, hover, zoom, pan and selection.
+  `makeSubplots` takes `type: 'ternary'` cells, and the themes style the new axes.
+
+### Patch Changes
+
+- 4eef871: Text that starts with `<br>` or a line break (an axis title pushed down a line, as Plotly figures
+  do) is drawn without fetching a fallback font from a CDN, so it no longer disappears offline.
+- 03b296a: The trace packages ship a file per chart type, so an app downloads less. With
+  `@mk7s/holochart/auto`, a bar chart no longer brings scatter and pie, and a heatmap page went from
+  303 to 191 kB gzipped. `@mk7s/holochart/core` with `@mk7s/holochart/heatmap` went from 203 to 161 kB.
+- 1f9810b: A line that turns straight back over itself is drawn solid and whole; it was half see-through, and
+  the part beyond a shorter way back was missing. A thin zero line on the edge of the plot no longer
+  disappears at some chart sizes.
+- bdfcc17: On a log axis, `scatter` lines and fills now run off the low end of the axis toward a value of zero
+  or less, as in Plotly, also in stacked areas. Before, the line had a gap there and a fill joined the
+  points on either side. Missing values are still gaps.
+- bec93e1: Smaller first downloads: the code that places pie labels, draws and drags shapes, and shapes
+  annotation arrows now loads with the view that uses it. `@mk7s/holochart/core` with `/pie` downloads
+  2.9 kB less, and the full bundle 4.5 kB less (gzipped).
+- b060586: Every bundle is about 2 kB (gzip) smaller: colors are read by a small parser of our own, with the
+  same results, instead of by d3-color.
+- Updated dependencies [d656fb9]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [3b5627d]
+- Updated dependencies [4eef871]
+- Updated dependencies [1d9c195]
+- Updated dependencies [03b296a]
+- Updated dependencies [3b5627d]
+- Updated dependencies [2eff345]
+- Updated dependencies [2823ad6]
+- Updated dependencies [0d2472d]
+- Updated dependencies [1f9810b]
+- Updated dependencies [0d2472d]
+- Updated dependencies [bdfcc17]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [bec93e1]
+- Updated dependencies [b060586]
+- Updated dependencies [b060586]
+- Updated dependencies [1f9810b]
+- Updated dependencies [efc37f9]
+- Updated dependencies [42b5b40]
+- Updated dependencies [bbdc3a7]
+- Updated dependencies [f363a52]
+- Updated dependencies [b61a77d]
+  - @mk7s/holochart-render@0.1.0-alpha.3
+  - @mk7s/holochart-runtime@0.1.0-alpha.3
+  - @mk7s/holochart-components@0.1.0-alpha.3
+  - @mk7s/holochart-traces-basic@0.1.0-alpha.3
+  - @mk7s/holochart-traces-geo@0.1.0-alpha.3
+  - @mk7s/holochart-traces-graph@0.1.0-alpha.3
+  - @mk7s/holochart-traces-stats@0.1.0-alpha.3
+  - @mk7s/holochart-traces-finance@0.1.0-alpha.3
+  - @mk7s/holochart-traces-sci@0.1.0-alpha.3
+  - @mk7s/holochart-express@0.1.0-alpha.3
+  - @mk7s/holochart-traces-hier@0.1.0-alpha.3
+  - @mk7s/holochart-traces-3d@0.1.0-alpha.3
+  - @mk7s/holochart-core@0.1.0-alpha.3
+  - @mk7s/holochart-themes@0.1.0-alpha.3
+  - @mk7s/holochart-traces-map@0.1.0-alpha.3
+
 ## 0.1.0-alpha.2
 
 ### Minor Changes

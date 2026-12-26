@@ -1,5 +1,18 @@
 # @mk7s/holochart-locales
 
+## 0.1.0-alpha.3
+
+### Patch Changes
+
+- Updated dependencies [2eff345]
+- Updated dependencies [2823ad6]
+- Updated dependencies [0d2472d]
+- Updated dependencies [b060586]
+- Updated dependencies [b060586]
+- Updated dependencies [f363a52]
+- Updated dependencies [b61a77d]
+  - @mk7s/holochart-core@0.1.0-alpha.3
+
 ## 0.1.0-alpha.2
 
 ### Patch Changes
