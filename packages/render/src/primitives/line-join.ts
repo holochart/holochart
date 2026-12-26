@@ -99,6 +99,7 @@ export function quadReach(
 /**
  * Length of `dIn + dOut` (unit vectors) under which a line turns straight back: within 0.001 rad,
  * 1 px off over 1,000 px. Mirrored in `line.glsl.ts`.
+ * @internal
  */
 export const TURN_BACK = 1e-3;
 

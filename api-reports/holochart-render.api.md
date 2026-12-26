@@ -3533,7 +3533,7 @@ export interface TransformUniforms {
 // @experimental
 export function triangulateFills(input: FillGeometryInput, origin?: Readonly<Vec3>): FillTriangulation;
 
-// @experimental
+// @internal
 export const TURN_BACK = 0.001;
 
 // @experimental
