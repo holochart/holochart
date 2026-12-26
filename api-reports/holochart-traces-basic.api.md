@@ -1179,6 +1179,9 @@ export const prepareBasicPointIndex: PointIndexPreparer;
 export function prepareScatterInteraction(calc: ScatterCalc, trace: FullTrace, ctx: CalcContext, plan: TraceUpdatePlan): Promise<void> | void;
 
 // @internal
+export function prepareScatterMarkers(trace: FullTrace): Promise<unknown> | undefined;
+
+// @internal
 export function releaseUniformText(scope: object, type: string, view: object, settleOthers?: boolean): void;
 
 // @internal

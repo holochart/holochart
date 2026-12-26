@@ -11,6 +11,14 @@ import { usesPagedDensity } from './density-loader.ts';
 import { prepareBasicSignal } from '../worker/shared.ts';
 import { clearSpatial, hasPreparedSpatial, adoptSpatial } from './spatial.ts';
 
+/**
+ * Load the code that the markers of `trace` need, for polar, ternary and geo traces, which draw
+ * them with scatter's view: `undefined` when there is nothing to wait for. @internal
+ */
+export function prepareScatterMarkers(trace: FullTrace): Promise<unknown> | undefined {
+  return loadScatterGradient(trace);
+}
+
 /** Final stacked/category/stream coordinates, before views become interactive. @internal */
 export function prepareScatterInteraction(
   calc: ScatterCalc,

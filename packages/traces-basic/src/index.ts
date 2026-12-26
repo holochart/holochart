@@ -19,7 +19,7 @@ export {
   scatterSelectPoints,
 } from './scatter/interaction.ts';
 export { scatterRenderer } from './scatter/plot.ts';
-export { prepareScatterInteraction } from './scatter/preparation.ts';
+export { prepareScatterInteraction, prepareScatterMarkers } from './scatter/preparation.ts';
 export * from './bar/index.ts';
 export * from './pie/index.ts';
 export * from './table/index.ts';

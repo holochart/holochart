@@ -1,10 +1,13 @@
 import type { FullTrace } from '@mk7s/holochart-core';
 import type { CalcContext, TraceUpdatePlan } from '@mk7s/holochart-runtime';
-import { scatter } from '@mk7s/holochart-traces-basic';
+import { prepareScatterMarkers, scatter } from '@mk7s/holochart-traces-basic';
 import type { PlanarScatterCalc } from '../polar/planar.ts';
 import { innerCalc } from './plot.ts';
 
-/** Projected hover/selection trees need final radial/angle layout and clipping. */
+/**
+ * Marker code before the view draws. Projected hover/selection trees need final radial/angle layout
+ * and clipping.
+ */
 export function prepareScatterpolarInteraction(
   calc: PlanarScatterCalc,
   trace: FullTrace,
@@ -15,7 +18,7 @@ export function prepareScatterpolarInteraction(
     !calc.subplot ||
     (ctx.worker !== true && !(ctx.worker === 'auto' && calc.coords.length >= 100_000))
   )
-    return;
+    return prepareScatterMarkers(trace)?.then(() => undefined);
   const prepare = async (): Promise<void> => {
     while (calc.subplot) {
       ctx.signal?.throwIfAborted();
