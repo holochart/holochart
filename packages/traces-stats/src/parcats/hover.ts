@@ -99,7 +99,8 @@ export function hoverLabels(
     const k = hit.gap;
     const probability = total > 0 ? path.count / total : NaN;
     const fields = { count: path.count, probability };
-    const template = ((trace['line'] ?? {}) as Record<string, unknown>)['hovertemplate'];
+    const line = (trace['line'] ?? {}) as Record<string, unknown>;
+    const template = line['hovertemplate'];
     const lines: string[] = [];
     if (flags.has('count')) lines.push(`Count: ${path.count}`);
     if (flags.has('probability')) lines.push(`P: ${p3(probability)}`);
@@ -109,7 +110,13 @@ export function hoverLabels(
         y: (path.ys[k]! + path.ys[k + 1]! + path.height) / 2,
         text:
           typeof template === 'string' && template !== ''
-            ? splitExtra(formatTemplate(template, { values: fields, fullData: trace })).text
+            ? splitExtra(
+                formatTemplate(
+                  template,
+                  { values: fields, fullData: trace },
+                  { fallback: line['hovertemplatefallback'] },
+                ),
+              ).text
             : lines.join('<br>'),
         color: path.color,
         fields,

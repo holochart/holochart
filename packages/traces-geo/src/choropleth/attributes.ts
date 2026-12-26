@@ -14,7 +14,6 @@
  * region's prism on a 3D globe. Like the 2.5D `depth` of the cartesian traces they are an extra
  * that one way of drawing uses: on a flat projection they are ignored, without a warning.
  *
- * Not declared (deferred): `hovertemplatefallback`.
  */
 import { attr } from '@mk7s/holochart-core';
 import { colorscaleAttributes } from '@mk7s/holochart-traces-basic';

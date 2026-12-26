@@ -372,4 +372,3 @@ reference, and a shared color axis under [`coloraxis`](/reference/layout#colorax
   the scale a Plotly figure relied on.
 - `geo.fitbounds` defaults to `'locations'`, as in plotly.js 4: without it set to `false`, a
   world choropleth of a few countries shows those countries.
-- Not supported yet: `hovertemplatefallback`.

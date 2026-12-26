@@ -25,6 +25,7 @@ export const planarScatterAttributes = /* @__PURE__ */ (() => ({
   mode: S.mode,
   text: S.text,
   texttemplate: S.texttemplate,
+  texttemplatefallback: S.texttemplatefallback,
   textposition: S.textposition,
   textfont: S.textfont,
   line: attr.object(

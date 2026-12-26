@@ -185,7 +185,9 @@ describe('formatTemplate', () => {
     };
     expect(formatTemplate('%{label}: %{value:.1f}', scope)).toBe('Label A: 3.1');
     expect(formatTemplate('%{x|%b %Y}', scope)).toBe('Mar 2024');
-    expect(formatTemplate('%{customdata[1]} %{missing}!', scope)).toBe('8 !');
+    expect(formatTemplate('%{customdata[1]} %{missing}!', scope)).toBe('8 -!');
+    expect(formatTemplate('%{missing}!', scope, undefined, 'n/a')).toBe('n/a!');
+    expect(formatTemplate('%{missing:.1f}!', scope, undefined, false)).toBe('%{missing:.1f}!');
     expect(formatTemplate('plain', scope)).toBe('plain');
   });
 });

@@ -265,4 +265,3 @@ and [`funnelgroupgap`](/reference/layout#funnelgroupgap) are in the layout refer
 - `marker.opacity` is applied (Plotly's funnel ignores it).
 - `%{percentTotal}` in `texttemplate` is formatted as a percentage like the other two (Plotly's
   shows the raw ratio).
-- Not supported yet: `texttemplatefallback` / `hovertemplatefallback`.

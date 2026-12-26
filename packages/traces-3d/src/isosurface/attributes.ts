@@ -8,7 +8,7 @@
  * (`text`, `hovertext`, hover formats with `valuehoverformat`). Common trace attributes (`name`,
  * `opacity`, `hoverinfo`, `hovertemplate`, …) come from core.
  *
- * Deferred: `x/y/zcalendar`, `hovertemplatefallback`.
+ * Deferred: `x/y/zcalendar`.
  */
 import { attr } from '@mk7s/holochart-core';
 import { colorscaleAttributes } from '@mk7s/holochart-traces-basic';

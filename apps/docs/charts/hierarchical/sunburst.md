@@ -302,6 +302,6 @@ its default. [`sunburstcolorway`](/reference/layout#sunburstcolorway) and
   `restyle` of `level` (a `restyle` event) rather than an `animate` call; labels fade in at the
   end of the transition instead of moving with their sectors; sectors wider than half a turn fit
   their labels like pie slices.
-- Not supported yet: `texttemplatefallback` / `hovertemplatefallback`, animated `level` changes
+- Not supported yet: animated `level` changes
   through `animate` or `react` with a transition.
 - A layered 3D extrusion (`depth`, `depthstep`) is a planned Holochart extension.

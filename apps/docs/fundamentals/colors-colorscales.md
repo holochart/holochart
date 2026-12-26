@@ -167,7 +167,7 @@ gray darker). The same ramps in each space:
 
 `marker.showscale: true` draws a colorbar for the trace's colorscale (a color axis draws one for
 all its traces). `marker.colorbar` takes the whole axis tick API (`dtick`, `tickformat`,
-`ticksuffix`, …) plus `title`, `orientation` (`'v'` or `'h'`), `thickness`, `len`, position
+`tickformatstops`, `ticksuffix`, `labelalias`, …) plus `title`, `orientation` (`'v'` or `'h'`), `thickness`, `len`, position
 (`x`, `y`, anchors and refs) and outline/border/background styling. Themes style colorbars too:
 `plotly` removes the outline and ticks, `simple_white` draws outside ticks.
 

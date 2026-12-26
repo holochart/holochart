@@ -177,7 +177,7 @@ reference.
   `hovertext`, `hovertemplate`, `hoverinfo` (with the `u`, `v`, `w` and `norm` flags) and the
   hover formats. Cone sizes and anchors follow Plotly's formulas (plotly.js `cone/convert.js` and
   gl-cone3d).
-- Not supported yet: `hovertemplatefallback`, and the `material` extension of meshes.
+- Not supported yet: the `material` extension of meshes.
 - Differences:
   - The scaled sizing uses the trace's own data span per axis; Plotly uses the span of every trace
     in the scene, which differs only with several traces in one scene.

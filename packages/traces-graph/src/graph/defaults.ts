@@ -238,6 +238,7 @@ export function supplyGraphDefaults(
   });
   ctx.coerce('node.hoverinfo', partInfo);
   ctx.coerce('node.hovertemplate');
+  ctx.coerce('node.hovertemplatefallback');
   if (arrangement === 'preset' || arrangement === 'force') {
     // The nodes of a timeline are held on a real axis: there is nowhere to drag them to.
     ctx.coerce('node.draggable', !realAxisOf(traceOut, arrangement));
@@ -266,6 +267,7 @@ export function supplyGraphDefaults(
   }
   ctx.coerce('link.hoverinfo', partInfo);
   ctx.coerce('link.hovertemplate');
+  ctx.coerce('link.hovertemplatefallback');
 
   ctx.coerce('highlight.mode');
   ctx.coerce('highlight.hops');

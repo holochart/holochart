@@ -274,5 +274,5 @@ and its default. [`funnelareacolorway`](/reference/layout#funnelareacolorway),
 - Patterns differ from Plotly's as pie's do: default colors are computed per stage when drawing
   (so they don't appear in `chart.fullData`), and with `fillmode: 'overlay'` each stage overlays
   its own color (see [the differences](/customization/markers-patterns#differences-from-plotly)).
-- Not supported yet: `marker.pattern.path`, `texttemplatefallback` / `hovertemplatefallback`.
+- Not supported yet: `marker.pattern.path`.
 - An extruded 3D pyramid (`depth`, `shape`) is a planned Holochart extension.

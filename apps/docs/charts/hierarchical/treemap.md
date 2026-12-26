@@ -318,6 +318,6 @@ default. [`treemapcolorway`](/reference/layout#treemapcolorway) and
   listener returning `false` also cancels the drill; the drill is a GUI `restyle` of `level`
   rather than an `animate` call; labels fade in at the end of the transition instead of moving
   with their tiles; path bar segments are hit-tested as rectangles.
-- Not supported yet: `texttemplatefallback` / `hovertemplatefallback`, animated `level` changes
+- Not supported yet: animated `level` changes
   through `animate` or `react` with a transition.
 - `depth`, `tilt` and `perspective` (3D-native options above) are Holochart extensions.

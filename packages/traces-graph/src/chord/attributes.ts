@@ -9,7 +9,7 @@
  * ring); sizes in px and label fonts are `plot`; colors, outlines and opacities are `style` (the
  * view recolors without laying out again); hover attributes are `none`.
  */
-import { attr } from '@mk7s/holochart-core';
+import { attr, commonTraceAttributes } from '@mk7s/holochart-core';
 
 /** `sort` values. @internal */
 export const CHORD_NODE_SORTS = ['input', 'value', 'group'] as const;
@@ -195,6 +195,7 @@ export const chordAttributes = /* @__PURE__ */ (() =>
             description:
               'Template of the node hover labels: `%{label}`, `%{value}` (the width of the arc: outgoing plus incoming flow, formatted with `valueformat` and `valuesuffix`), `%{out}`, `%{in}`, `%{percent}` (share of the ring), `%{group}`, `%{color}`, `%{customdata}`. `<extra>…</extra>` replaces the value box.',
           }),
+          hovertemplatefallback: commonTraceAttributes.hovertemplatefallback,
         },
         { editType: 'calc', description: 'The nodes: arcs of the ring.' },
       ),
@@ -283,6 +284,7 @@ export const chordAttributes = /* @__PURE__ */ (() =>
             description:
               'Template of the link hover labels: `%{label}`, `%{value}` (formatted with `valueformat` and `valuesuffix`), `%{reverse}` (the flow back, for a pair of matrix cells drawn as one ribbon), `%{percent}` (share of the total flow), `%{source.label}`, `%{target.label}`, `%{color}`, `%{customdata}`. `<extra>…</extra>` replaces the value box.',
           }),
+          hovertemplatefallback: commonTraceAttributes.hovertemplatefallback,
         },
         { editType: 'calc', description: 'The links: ribbons between the arcs.' },
       ),

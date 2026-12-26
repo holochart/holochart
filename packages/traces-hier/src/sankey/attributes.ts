@@ -212,6 +212,7 @@ export const sankeyAttributes = /* @__PURE__ */ (() =>
             description:
               'Template of the node hover labels, or one per node index: `%{label}`, `%{value}` (formatted with `valueformat` and `valuesuffix`), `%{customdata}`, `%{color}`, `%{targetLinks.length}` (incoming links), `%{sourceLinks.length}`, … `<extra>…</extra>` replaces the value box.',
           }),
+          hovertemplatefallback: commonTraceAttributes.hovertemplatefallback,
         },
         { editType: 'calc', description: 'The nodes.' },
       ),
@@ -273,6 +274,7 @@ export const sankeyAttributes = /* @__PURE__ */ (() =>
             description:
               'Template of the link hover labels, or one per link: `%{label}`, `%{value}` (formatted with `valueformat` and `valuesuffix`), `%{source.label}`, `%{target.label}`, `%{flow.labelConcentration}`, `%{customdata}`, … `<extra>…</extra>` replaces the value box.',
           }),
+          hovertemplatefallback: commonTraceAttributes.hovertemplatefallback,
           flow: attr.object(
             {
               density: attr.number({

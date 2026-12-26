@@ -2271,6 +2271,7 @@ export interface LayoutColoraxisColorbar {
     borderwidth?: number;
     dtick?: unknown;
     exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    labelalias?: unknown;
     len?: number;
     lenmode?: 'fraction' | 'pixels';
     minexponent?: number;
@@ -2290,6 +2291,7 @@ export interface LayoutColoraxisColorbar {
     tickcolor?: string;
     tickfont?: ColorbarTickfont;
     tickformat?: string;
+    tickformatstops?: readonly LayoutXaxisTickformatstop[];
     ticklabeloverflow?: 'allow' | 'hide past div' | 'hide past domain';
     ticklabelposition?: 'inside bottom' | 'inside left' | 'inside right' | 'inside top' | 'inside' | 'outside bottom' | 'outside left' | 'outside right' | 'outside top' | 'outside';
     ticklabelstep?: number;
@@ -2620,6 +2622,7 @@ export interface LayoutNewshapeLabel {
     textangle?: 'auto' | number;
     textposition?: 'bottom center' | 'bottom left' | 'bottom right' | 'end' | 'middle center' | 'middle left' | 'middle right' | 'middle' | 'start' | 'top center' | 'top left' | 'top right';
     texttemplate?: string;
+    texttemplatefallback?: unknown;
     xanchor?: 'auto' | 'center' | 'left' | 'right';
     yanchor?: 'bottom' | 'middle' | 'top';
 }
@@ -3166,6 +3169,7 @@ export interface LayoutShapeLabel {
     textangle?: 'auto' | number;
     textposition?: 'bottom center' | 'bottom left' | 'bottom right' | 'end' | 'middle center' | 'middle left' | 'middle right' | 'middle' | 'start' | 'top center' | 'top left' | 'top right';
     texttemplate?: string;
+    texttemplatefallback?: unknown;
     xanchor?: 'auto' | 'center' | 'left' | 'right';
     yanchor?: 'bottom' | 'middle' | 'top';
 }

@@ -113,6 +113,7 @@ export function sliceText(
       txt,
       { values: sliceValues(trace, calc, slice), labels: sliceLabels(calc, slice, locale) },
       locale,
+      trace['texttemplatefallback'],
     );
   }
   const info = trace['textinfo'];

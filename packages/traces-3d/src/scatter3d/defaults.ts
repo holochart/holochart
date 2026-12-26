@@ -104,6 +104,7 @@ function coerceLine(traceIn: Container, ctx: TraceDefaultsContext): void {
 
 function coerceText(ctx: TraceDefaultsContext): void {
   ctx.coerce('texttemplate');
+  ctx.coerce('texttemplatefallback');
   ctx.coerce('textposition');
   const font = (ctx.fullLayout['font'] ?? {}) as Record<string, unknown>;
   ctx.coerce('textfont.family', font['family']);

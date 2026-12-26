@@ -6,7 +6,7 @@
  * `u` / `v` / `w` / `norm` / `divergence` flags, hover formats) and `text`. Common trace
  * attributes (`name`, `opacity`, `hovertext`, `hovertemplate`, …) come from core.
  *
- * Deferred: `hovertemplatefallback`, the animated flow texture (P2).
+ * Deferred: the animated flow texture (P2).
  */
 import { attr } from '@mk7s/holochart-core';
 import { colorscaleAttributes } from '@mk7s/holochart-traces-basic';

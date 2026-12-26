@@ -70,7 +70,11 @@ function labelText(
   const template = part(trace, key)['hovertemplate'];
   if (typeof template === 'string' && template !== '') {
     const filled = splitExtra(
-      formatTemplate(template, { values: fields, labels, fullData: trace }),
+      formatTemplate(
+        template,
+        { values: fields, labels, fullData: trace },
+        { fallback: part(trace, key)['hovertemplatefallback'] },
+      ),
     );
     return { text: filled.text, extra: filled.extra };
   }

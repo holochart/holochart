@@ -78,12 +78,13 @@ describe('formatTemplate', () => {
     expect(formatTemplate('%{x}', { labels: { x: 'Jan' } })).toBe('Jan');
   });
 
-  it('keeps the literal placeholder for missing values unless a fallback is given', () => {
+  it('shows the fallback for missing values, and the placeholder with false', () => {
     const ctx = { values: { y: Number.NaN, z: null } };
-    expect(formatTemplate('a %{nope} b', ctx)).toBe('a %{nope} b');
-    expect(formatTemplate('%{y:.2f}', ctx)).toBe('%{y:.2f}');
-    expect(formatTemplate('%{nope}|%{y}|%{z}', ctx, { fallback: '-' })).toBe('-|-|-');
+    expect(formatTemplate('%{nope}|%{y}|%{z}', ctx)).toBe('-|-|-');
     expect(formatTemplate('%{nope}', ctx, { fallback: '' })).toBe('');
+    expect(formatTemplate('%{nope}', ctx, { fallback: 0 })).toBe('0');
+    expect(formatTemplate('a %{nope} b', ctx, { fallback: false })).toBe('a %{nope} b');
+    expect(formatTemplate('%{y:.2f}', ctx, { fallback: false })).toBe('%{y:.2f}');
   });
 
   it('trims whitespace around the variable name', () => {

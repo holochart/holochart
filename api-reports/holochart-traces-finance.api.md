@@ -79,6 +79,7 @@ export type BaseFunnelTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & Cartesi
     zorder?: number;
     orientation?: 'h' | 'v';
     texttemplate?: PerPoint<number | string>;
+    texttemplatefallback?: unknown;
     textinfo?: 'label' | 'none' | 'percent initial' | 'percent previous' | 'percent total' | 'text' | 'value' | `${'label' | 'percent initial' | 'percent previous' | 'percent total' | 'text' | 'value'}+${string}`;
     marker?: FunnelTraceMarker;
     connector?: FunnelTraceConnector;
@@ -118,6 +119,7 @@ export type BaseWaterfallTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & Cart
     base?: number;
     orientation?: 'h' | 'v';
     texttemplate?: PerPoint<number | string>;
+    texttemplatefallback?: unknown;
     textinfo?: 'delta' | 'final' | 'initial' | 'label' | 'none' | 'text' | `${'delta' | 'final' | 'initial' | 'label' | 'text'}+${string}`;
     increasing?: WaterfallTraceIncreasing;
     decreasing?: WaterfallTraceDecreasing;
@@ -277,6 +279,7 @@ readonly scalegroup: AttrSpec<string, string>;
 readonly textinfo: FlaglistAttrSpec<readonly ["label", "text", "value", "percent"], readonly ["none"], false, false>;
 readonly hoverinfo: FlaglistAttrSpec<readonly ["label", "text", "value", "percent", "name"], readonly ["all", "none", "skip"], true, false>;
 readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly texttemplatefallback: AttrSpec<unknown, unknown>;
 readonly textposition: EnumeratedAttrSpec<readonly ["inside", "none"], true, true, false>;
 readonly textfont: ObjectNode<    {
 readonly family: AttrSpec<string, string | undefined>;
@@ -344,6 +347,7 @@ export type FunnelareaTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainT
     scalegroup?: string;
     textinfo?: 'label' | 'none' | 'percent' | 'text' | 'value' | `${'label' | 'percent' | 'text' | 'value'}+${string}`;
     texttemplate?: PerPoint<number | string>;
+    texttemplatefallback?: unknown;
     textposition?: PerPoint<'inside' | 'none'>;
     textfont?: PieTraceTextfont;
     insidetextfont?: PieTraceInsidetextfont;
@@ -445,6 +449,7 @@ readonly freeLength?: boolean;
 readonly offset: AttrSpec<number, number | undefined>;
 readonly width: AttrSpec<number, number | undefined>;
 readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly texttemplatefallback: AttrSpec<unknown, unknown>;
 readonly textinfo: FlaglistAttrSpec<readonly ["label", "text", "percent initial", "percent previous", "percent total", "value"], readonly ["none"], false, false>;
 readonly hoverinfo: FlaglistAttrSpec<readonly ["name", "x", "y", "text", "percent initial", "percent previous", "percent total"], readonly ["all", "none", "skip"], true, false>;
 readonly marker: ObjectNode<Omit<{
@@ -1030,6 +1035,7 @@ readonly measure: AttrSpec<DataArray, DataArray | undefined>;
 readonly base: AttrSpec<number, number | undefined>;
 readonly orientation: EnumeratedAttrSpec<readonly ["v", "h"], false, false, false>;
 readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly texttemplatefallback: AttrSpec<unknown, unknown>;
 readonly textinfo: FlaglistAttrSpec<readonly ["label", "text", "initial", "delta", "final"], readonly ["none"], false, false>;
 readonly hoverinfo: FlaglistAttrSpec<readonly ["name", "x", "y", "text", "initial", "delta", "final"], readonly ["all", "none", "skip"], true, false>;
 readonly increasing: ObjectNode<    {

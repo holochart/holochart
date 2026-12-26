@@ -58,6 +58,11 @@ export const newshapeAttributes = attr.object(
           dflt: '',
           description: 'Label template of new shapes (as `shapes[].label.texttemplate`).',
         }),
+        texttemplatefallback: attr.any({
+          dflt: '-',
+          description:
+            'Shown for a variable with no value (as `shapes[].label.texttemplatefallback`).',
+        }),
         font: fontSchema('Label font. Defaults to `layout.font`.'),
         textposition: shapeItemAttributes.label.children.textposition,
         textangle: shapeItemAttributes.label.children.textangle,

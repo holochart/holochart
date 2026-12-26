@@ -253,6 +253,7 @@
     "label": {
      "text": "",
      "texttemplate": "",
+     "texttemplatefallback": "-",
      "font": {
       "family": "'Helvetica Neue', Helvetica, Arial, sans-serif",
       "size": 9,
@@ -291,6 +292,7 @@
    "label": {
     "text": "",
     "texttemplate": "",
+    "texttemplatefallback": "-",
     "font": {
      "family": "'Helvetica Neue', Helvetica, Arial, sans-serif",
      "size": 9,
@@ -868,6 +870,7 @@
     "font": {}
    },
    "hovertext": "",
+   "hovertemplatefallback": "-",
    "hoverlabel": {
     "font": {}
    },
@@ -891,6 +894,7 @@
    "zorder": 0,
    "text": "",
    "texttemplate": "",
+   "texttemplatefallback": "-",
    "textposition": "auto",
    "textfont": {
     "family": "'Helvetica Neue', Helvetica, Arial, sans-serif",
@@ -946,6 +950,7 @@
     "font": {}
    },
    "hovertext": "",
+   "hovertemplatefallback": "-",
    "hoverlabel": {
     "font": {}
    },
@@ -969,6 +974,7 @@
    "zorder": 0,
    "text": "",
    "texttemplate": "",
+   "texttemplatefallback": "-",
    "textposition": "auto",
    "textfont": {
     "family": "'Helvetica Neue', Helvetica, Arial, sans-serif",
@@ -1024,6 +1030,7 @@
     "font": {}
    },
    "hovertext": "",
+   "hovertemplatefallback": "-",
    "hoverlabel": {
     "font": {}
    },
@@ -1098,6 +1105,7 @@
     "font": {}
    },
    "hovertext": "",
+   "hovertemplatefallback": "-",
    "hoverlabel": {
     "font": {}
    },
@@ -1163,16 +1171,11 @@
      "ticks": "outside",
      "ticklen": 3,
      "tickwidth": 1,
-     "tickcolor": "rgb(44, 44, 56)",
-     "ticklabeloverflow": "hide past div",
      "ticklabelstep": 1,
      "showticklabels": true,
-     "tickfont": {
-      "size": 8,
-      "color": "rgb(128, 131, 143)"
-     },
      "tickangle": "auto",
      "tickformat": "",
+     "tickformatstops": [],
      "tickprefix": "",
      "showtickprefix": "all",
      "ticksuffix": "",
@@ -1181,6 +1184,12 @@
      "exponentformat": "B",
      "minexponent": 3,
      "showexponent": "all",
+     "tickcolor": "rgb(44, 44, 56)",
+     "ticklabeloverflow": "hide past div",
+     "tickfont": {
+      "size": 8,
+      "color": "rgb(128, 131, 143)"
+     },
      "title": {
       "text": "",
       "side": "top"
@@ -1218,6 +1227,7 @@
     "font": {}
    },
    "hovertext": "",
+   "hovertemplatefallback": "-",
    "hoverlabel": {
     "font": {}
    },
@@ -1247,6 +1257,7 @@
    },
    "scalegroup": "",
    "texttemplate": "",
+   "texttemplatefallback": "-",
    "textinfo": "percent",
    "textposition": "auto",
    "textfont": {

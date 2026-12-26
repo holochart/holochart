@@ -68,16 +68,11 @@ export function supplyHierarchyTextDefaults(
 ): void {
   const text = ctx.coerce('text');
   const texttemplate = ctx.coerce('texttemplate');
+  ctx.coerce('texttemplatefallback');
   if (!texttemplate) ctx.coerce('textinfo', isArrayLike(text) ? 'text+label' : 'label');
 
   const font = ctx.fullLayout.font;
-  ctx.coerceContainer('textfont', {
-    family: font.family,
-    size: font.size,
-    color: font.color,
-    weight: font.weight,
-    style: font.style,
-  });
+  ctx.coerceContainer('textfont', { ...font });
   const textfont = (traceOut['textfont'] ?? {}) as Record<string, unknown>;
   const inherited = {
     family: textfont['family'],

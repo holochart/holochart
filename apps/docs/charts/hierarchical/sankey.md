@@ -366,5 +366,5 @@ default.
   animated force simulation. Event node objects list their links by index (`sourceLinks`,
   `targetLinks`), so events serialize.
 - `link.flow` (flow particles) is a Holochart extension; Plotly ignores it.
-- Not supported yet: `hovertemplatefallback`, grouping nodes with a box or lasso selection. Extruded ribbons in a
+- Not supported yet: grouping nodes with a box or lasso selection. Extruded ribbons in a
   2.5D view are a planned Holochart extension.

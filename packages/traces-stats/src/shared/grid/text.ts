@@ -82,7 +82,7 @@ export function cellTexts(
           },
           fullData: trace,
         },
-        { fallback: '', locale },
+        { fallback: trace['texttemplatefallback'], locale },
       );
       if (!text) continue;
       let color: RGBAColor;

@@ -179,7 +179,10 @@ export function nodeText(trace: FullTrace, node: HierNode, ctx: NodeContext): st
     const txt = nodeAttr(template, node.i);
     if (typeof txt !== 'string' || !txt) return '';
     // `locale` rides along where the runtime's templates take one (plan E17.6).
-    const options = { fallback: '', locale: ctx.locale } as TemplateOptions;
+    const options = {
+      fallback: trace['texttemplatefallback'],
+      locale: ctx.locale,
+    } as TemplateOptions;
     return formatTemplate(
       txt,
       { values: nodeValues(trace, node, ctx), labels: nodeLabels(node, ctx), fullData: trace },

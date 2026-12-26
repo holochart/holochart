@@ -6,8 +6,7 @@
  * the initial, delta and final values, and `layout.waterfallmode` / `waterfallgap` /
  * `waterfallgroupgap`.
  *
- * Deferred: `texttemplatefallback`,
- * `hovertemplatefallback`, `marker.pattern`.
+ * Deferred: `marker.pattern`.
  */
 import { attr } from '@mk7s/holochart-core';
 import {
@@ -94,6 +93,12 @@ export const waterfallAttributes = /* @__PURE__ */ (() =>
         editType: 'plot',
         description:
           'Template for bar labels, overriding `textinfo` and `text`: `%{initial}`, `%{delta}` and `%{final}` (the running total before and after the bar, and its change), `%{label}` (position), `%{value}`, `%{x}`, `%{y}`, `%{text}`, `%{customdata}`, `%{meta}`, with optional d3 formats (`%{delta:+.1f}`).',
+      }),
+      texttemplatefallback: attr.any({
+        dflt: '-',
+        editType: 'plot',
+        description:
+          'Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).',
       }),
       textinfo: attr.flaglist({
         flags: ['label', 'text', 'initial', 'delta', 'final'],

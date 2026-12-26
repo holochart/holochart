@@ -231,5 +231,5 @@ default. [`iciclecolorway`](/reference/layout#iciclecolorway) and
 - Differences: labels too wide for their cell wrap at spaces before they shrink; a `click`
   listener returning `false` also cancels the drill; the drill is a GUI `restyle` of `level`;
   labels fade in at the end of the transition.
-- Not supported yet: `texttemplatefallback` / `hovertemplatefallback`, animated `level` changes
+- Not supported yet: animated `level` changes
   through `animate` or `react`.

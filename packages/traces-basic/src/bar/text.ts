@@ -337,7 +337,12 @@ export function barLabel(
   if (formatters.position && Number.isFinite(pos)) {
     labels['label'] = labels[posLetter] = formatters.position(pos);
   }
-  return formatTemplate(template, { values, labels }, formatters.locale);
+  return formatTemplate(
+    template,
+    { values, labels },
+    formatters.locale,
+    trace['texttemplatefallback'],
+  );
 }
 
 /**

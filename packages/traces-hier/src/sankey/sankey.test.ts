@@ -552,7 +552,7 @@ describe('sankey hover', () => {
     const { model } = modelOf({
       ...BASIC,
       node: { ...BASIC.node, hovertemplate: ['', 'b', 'c %{label}'] },
-      link: { ...BASIC.link, hovertemplate: ['first', 'second'] },
+      link: { ...BASIC.link, hovertemplate: ['first', '%{nope}'], hovertemplatefallback: 'second' },
     });
     const text = (kind: 'node' | 'link', i: number): string =>
       hoverLabels(model, { kind, i }, 'closest')[0]!.text;

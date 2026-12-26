@@ -5,8 +5,7 @@
  * `textinfo` / `texttemplate` with the three percentages, the connector regions and lines between
  * stages, and `layout.funnelmode` / `funnelgap` / `funnelgroupgap`.
  *
- * Deferred: `texttemplatefallback`,
- * `hovertemplatefallback`, `marker.pattern`.
+ * Deferred: `marker.pattern`.
  */
 import { attr } from '@mk7s/holochart-core';
 import { barAttributes } from '@mk7s/holochart-traces-basic';
@@ -57,6 +56,12 @@ export const funnelAttributes = /* @__PURE__ */ (() => {
         editType: 'plot',
         description:
           'Template for bar labels, overriding `textinfo`: `%{value}`, `%{percentInitial}`, `%{percentPrevious}`, `%{percentTotal}` (ratios, shown as percentages without a format), `%{label}` (stage), `%{x}`, `%{y}`, `%{text}`, `%{customdata}`, `%{meta}`, with optional d3 formats (`%{percentInitial:.1%}`).',
+      }),
+      texttemplatefallback: attr.any({
+        dflt: '-',
+        editType: 'plot',
+        description:
+          'Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).',
       }),
       textinfo: attr.flaglist({
         flags: ['label', 'text', 'percent initial', 'percent previous', 'percent total', 'value'],

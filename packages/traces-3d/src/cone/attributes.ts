@@ -5,7 +5,7 @@
  * `lightposition`), hover (`hoverinfo` with the `u` / `v` / `w` / `norm` flags, hover formats).
  * Common trace attributes (`name`, `opacity`, `hovertext`, `hovertemplate`, …) come from core.
  *
- * Deferred: `hovertemplatefallback`, the `material` extension (cones draw with Plotly's model).
+ * Deferred: the `material` extension (cones draw with Plotly's model).
  */
 import { attr } from '@mk7s/holochart-core';
 import { colorscaleAttributes } from '@mk7s/holochart-traces-basic';

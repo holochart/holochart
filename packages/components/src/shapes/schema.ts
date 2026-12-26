@@ -109,6 +109,11 @@ export const shapeItemAttributes = {
         description:
           'Label template overriding `text` (not for paths): `%{x0}`, `%{x1}`, `%{y0}`, `%{y1}`, `%{xcenter}`, `%{ycenter}`, `%{dx}`, `%{dy}`, `%{width}`, `%{height}`, and for lines `%{length}` and `%{slope}`, with d3 formats (`%{dx:.2f}`).',
       }),
+      texttemplatefallback: attr.any({
+        dflt: '-',
+        description:
+          'Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).',
+      }),
       font: fontSchema('Label font. Defaults to `layout.font`.'),
       textposition: attr.enumerated({
         values: LABEL_POSITIONS,
@@ -177,6 +182,7 @@ export interface FullShape {
   label: {
     text: string;
     texttemplate: string;
+    texttemplatefallback?: unknown;
     font: FullFont;
     textposition: ShapeLabelPosition;
     textangle: number | 'auto';

@@ -1915,7 +1915,7 @@ export interface TemplateModule {
 
 // @experimental
 export interface TemplateOptions {
-    readonly fallback?: string;
+    readonly fallback?: unknown;
     readonly locale?: Locale;
 }
 

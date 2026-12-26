@@ -7,6 +7,7 @@ import type {
   CommonTraceAttributes,
   DataColumn,
   DomainTraceAttributes,
+  LayoutXaxisTickformatstop,
   PerPoint,
   PerPointColor,
   PerPointNumber,
@@ -180,32 +181,6 @@ export interface Colorbar {
    */
   tickwidth?: number;
   /**
-   * Tick color. Defaults to `color`.
-   *
-   * @defaultValue `"#444"`
-   */
-  tickcolor?: string;
-  /**
-   * Tick labels outside the bar (away from it) or inside (over it); `top`/`bottom` (`v`) or `left`/`right` (`h`) move them beside their tick.
-   *
-   * @defaultValue `"outside"`
-   */
-  ticklabelposition?:
-    | 'outside'
-    | 'inside'
-    | 'outside top'
-    | 'inside top'
-    | 'outside bottom'
-    | 'inside bottom'
-    | 'outside left'
-    | 'inside left'
-    | 'outside right'
-    | 'inside right';
-  /**
-   * Hide labels past the figure or past the bar. Defaults to `hide past domain` for inside labels, else `hide past div`.
-   */
-  ticklabeloverflow?: 'allow' | 'hide past div' | 'hide past domain';
-  /**
    * Label every n-th tick only (`tickmode` `auto` and `linear`).
    *
    * Minimum: 1
@@ -220,10 +195,6 @@ export interface Colorbar {
    */
   showticklabels?: boolean;
   /**
-   * Tick-label font. Defaults to `layout.font`.
-   */
-  tickfont?: ColorbarTickfont;
-  /**
    * Tick-label rotation in degrees. `auto` rotates x-axis labels by the first `autotickangles` entry that avoids overlap.
    *
    * @defaultValue `"auto"`
@@ -235,6 +206,14 @@ export interface Colorbar {
    * @defaultValue `""`
    */
   tickformat?: string;
+  /**
+   * Zoom-dependent tick formats: the first enabled stop whose `dtickrange` contains the current tick step replaces `tickformat`.
+   */
+  tickformatstops?: readonly LayoutXaxisTickformatstop[];
+  /**
+   * Replacement text by label, for tick and hover labels: `{ US: "United States" }`. Keys match the whole label, with `tickprefix` and `ticksuffix`; negative numbers use the minus sign `−` (U+2212). `ticktext` is not replaced.
+   */
+  labelalias?: unknown;
   /**
    * Text before each tick label.
    *
@@ -285,6 +264,36 @@ export interface Colorbar {
    * @defaultValue `"all"`
    */
   showexponent?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * Tick color.
+   *
+   * @defaultValue `"#444"`
+   */
+  tickcolor?: string;
+  /**
+   * Tick labels outside the bar (away from it) or inside (over it); `top`/`bottom` (`v`) or `left`/`right` (`h`) move them beside their tick.
+   *
+   * @defaultValue `"outside"`
+   */
+  ticklabelposition?:
+    | 'outside'
+    | 'inside'
+    | 'outside top'
+    | 'inside top'
+    | 'outside bottom'
+    | 'inside bottom'
+    | 'outside left'
+    | 'inside left'
+    | 'outside right'
+    | 'inside right';
+  /**
+   * Hide labels past the figure or past the bar. Defaults to `hide past domain` for inside labels, else `hide past div`.
+   */
+  ticklabeloverflow?: 'allow' | 'hide past div' | 'hide past domain';
+  /**
+   * Tick-label font. Defaults to `layout.font`.
+   */
+  tickfont?: ColorbarTickfont;
   /**
    * Colorbar title.
    */
@@ -548,6 +557,12 @@ export type BaseBarTrace = CommonTraceAttributes &
      * @defaultValue `""`
      */
     texttemplate?: PerPoint<string | number>;
+    /**
+     * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+     *
+     * @defaultValue `"-"`
+     */
+    texttemplatefallback?: unknown;
     /**
      * Where bar labels go: `inside` (against the bar end, see `insidetextanchor`), `outside` (past the bar end; inner bars of a stack stay inside), `auto` (inside when it fits, else outside), `none`.
      *
@@ -1196,6 +1211,12 @@ export type BasePieTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      */
     texttemplate?: PerPoint<string | number>;
     /**
+     * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+     *
+     * @defaultValue `"-"`
+     */
+    texttemplatefallback?: unknown;
+    /**
      * Where slice labels go: `inside` (shrunk to fit), `outside` (next to the slice, moved apart to avoid overlaps, with leader lines when moved), `auto` (inside when it fits unshrunk, else outside), `none`.
      *
      * @defaultValue `"auto"`
@@ -1593,6 +1614,12 @@ export type BaseScatterTrace = CommonTraceAttributes &
      * @defaultValue `""`
      */
     texttemplate?: PerPoint<string | number>;
+    /**
+     * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+     *
+     * @defaultValue `"-"`
+     */
+    texttemplatefallback?: unknown;
     /**
      * Where text labels sit relative to their point (and marker), or one per point.
      *

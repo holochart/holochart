@@ -131,6 +131,7 @@ export function supplyGraph3dDefaults(
   });
   ctx.coerce('node.hoverinfo', partInfo);
   ctx.coerce('node.hovertemplate');
+  ctx.coerce('node.hovertemplatefallback');
 
   ctx.coerce('link.color', darkBackground(fullLayout) ? LINK_COLOR.dark : LINK_COLOR.light);
   ctx.coerce('link.width');
@@ -144,6 +145,7 @@ export function supplyGraph3dDefaults(
   ctx.coerce('link.opacity');
   ctx.coerce('link.hoverinfo', partInfo);
   ctx.coerce('link.hovertemplate');
+  ctx.coerce('link.hovertemplatefallback');
 
   ctx.coerce('highlight.mode');
   ctx.coerce('highlight.hops');
