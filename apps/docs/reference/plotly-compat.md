@@ -12,7 +12,7 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 - **95.0%** draw with every trace type they use. The other 66 also draw, without the traces of a
   type Holochart doesn't have.
 - **84.7%** draw with nothing in the figure reported as unknown or invalid.
-- **56.9%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
+- **57.1%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -727,28 +727,28 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 - Reached the first frame with an unsupported trace type: 66.
 - Render or uncaught browser error: 0.
 
-| Dropped attribute             | Mocks |
-| ----------------------------- | ----: |
-| `layout.smith`                |    10 |
-| `layout.annotations[].tag`    |     9 |
-| `data[].zmin`                 |     7 |
-| `layout.shapes[].fill`        |     5 |
-| `data[].xcalendar`            |     4 |
-| `data[].ycalendar`            |     4 |
-| `data[].zmax`                 |     4 |
-| `layout.annotations[].xatype` |     4 |
-| `layout.annotations[].yatype` |     4 |
-| `layout.xaxis.calendar`       |     4 |
-| `data[].marker.angleref`      |     3 |
-| `data[].marker.standoff`      |     3 |
-| `data[].scl`                  |     3 |
-| `data[].t`                    |     3 |
-| `data[].textfont.variant`     |     3 |
-| `data[].zmid`                 |     3 |
-| `data[].autobinx`             |     2 |
-| `data[].autobiny`             |     2 |
-| `data[].automargin`           |     2 |
-| `data[].below`                |     2 |
+| Dropped attribute              | Mocks |
+| ------------------------------ | ----: |
+| `layout.smith`                 |    10 |
+| `layout.annotations[].tag`     |     9 |
+| `data[].zmin`                  |     7 |
+| `layout.shapes[].fill`         |     5 |
+| `data[].xcalendar`             |     4 |
+| `data[].ycalendar`             |     4 |
+| `data[].zmax`                  |     4 |
+| `layout.annotations[].xatype`  |     4 |
+| `layout.annotations[].yatype`  |     4 |
+| `layout.xaxis.calendar`        |     4 |
+| `data[].scl`                   |     3 |
+| `data[].t`                     |     3 |
+| `data[].textfont.variant`      |     3 |
+| `data[].zmid`                  |     3 |
+| `data[].autobinx`              |     2 |
+| `data[].autobiny`              |     2 |
+| `data[].automargin`            |     2 |
+| `data[].below`                 |     2 |
+| `data[].decreasing.showlegend` |     2 |
+| `data[].increasing.name`       |     2 |
 
 <!-- plotly-corpus-results:end -->
 
@@ -772,13 +772,13 @@ cost 10 to 30%.
 
 The same run compared 1,156 mocks. It leaves out the 66 with unsupported trace types and 86
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 92.5%. By a strict pixel count, 517 of the 1,156 (44.7%) differ in at most 2% of all
+score is 92.6%. By a strict pixel count, 517 of the 1,156 (44.7%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1156 |          658 |  56.9% |        92.5% |
+| All mocks            |  1308 |     1156 |          660 |  57.1% |        92.6% |
 | `bar`                |   145 |      145 |           73 |  50.3% |        90.5% |
 | `barpolar`           |    11 |       11 |            6 |  54.5% |        90.5% |
 | `box`                |    41 |       41 |           20 |  48.8% |        89.7% |
@@ -787,15 +787,15 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `choropleth`         |    29 |        0 |            0 |      – |            – |
 | `choroplethmap`      |     4 |        0 |            0 |      – |            – |
 | `cone`               |    20 |       20 |           11 |  55.0% |        90.7% |
-| `contour`            |    44 |       43 |           30 |  69.8% |        94.3% |
+| `contour`            |    44 |       43 |           31 |  72.1% |        94.3% |
 | `contourcarpet`      |    35 |        0 |            0 |      – |            – |
 | `densitymap`         |     5 |        0 |            0 |      – |            – |
 | `funnel`             |    34 |       33 |           17 |  51.5% |        91.8% |
 | `funnelarea`         |    19 |       19 |           17 |  89.5% |        97.4% |
 | `heatmap`            |    70 |       69 |           54 |  78.3% |        96.0% |
-| `histogram`          |    37 |       37 |           27 |  73.0% |        96.5% |
+| `histogram`          |    37 |       37 |           28 |  75.7% |        96.8% |
 | `histogram2d`        |    10 |       10 |            8 |  80.0% |        95.4% |
-| `histogram2dcontour` |     9 |        9 |            6 |  66.7% |        93.8% |
+| `histogram2dcontour` |     9 |        9 |            6 |  66.7% |        93.9% |
 | `icicle`             |    15 |       15 |           15 | 100.0% |        99.6% |
 | `image`              |    15 |       15 |           14 |  93.3% |        98.7% |
 | `indicator`          |    12 |       12 |            9 |  75.0% |        96.7% |
@@ -808,7 +808,7 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `quiver`             |     8 |        0 |            0 |      – |            – |
 | `sankey`             |    35 |       35 |            9 |  25.7% |        46.8% |
 | `scatter`            |   388 |      379 |          174 |  45.9% |        88.8% |
-| `scatter3d`          |    51 |       50 |           13 |  26.0% |        82.6% |
+| `scatter3d`          |    51 |       50 |           13 |  26.0% |        82.8% |
 | `scattercarpet`      |     8 |        0 |            0 |      – |            – |
 | `scattergeo`         |    46 |        1 |            0 |   0.0% |        87.8% |
 | `scattergl`          |    75 |       74 |           42 |  56.8% |        93.2% |

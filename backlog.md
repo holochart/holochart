@@ -528,7 +528,7 @@ on parallel plots, `tickformatstops` and `labelalias` on colorbars.
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-25): 658 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-25): 660 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
 - 3D: what is left is mostly the upright axis labels, a known deviation (26% of `scatter3d` match,
