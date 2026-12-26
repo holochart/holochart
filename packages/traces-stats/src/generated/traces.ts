@@ -1601,7 +1601,7 @@ export interface Histogram2dTraceYbins {
  */
 export interface Histogram2dTraceTextfont {
   /**
-   * CSS font-family list. Default: `layout.font.family`.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: string;
   /**
@@ -1626,6 +1626,39 @@ export interface Histogram2dTraceTextfont {
    * Font style.
    */
   style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
 }
 
 /**
@@ -2304,17 +2337,17 @@ export interface ParcatsTraceLine {
  */
 export interface ParcatsTraceLabelfont {
   /**
-   * CSS font-family list. Default: `layout.font.family`.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: string;
   /**
-   * Font size in CSS px.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
   size?: number;
   /**
-   * Text color. Default: `layout.font.color`.
+   * Text color.
    */
   color?: string;
   /**
@@ -2328,7 +2361,36 @@ export interface ParcatsTraceLabelfont {
    */
   style?: 'normal' | 'italic';
   /**
-   * CSS `text-shadow` (first shadow only), `'none'`, or `'auto'`: a thin halo in the text's contrast color. Tick labels default to `'auto'`, so they read over the lines.
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
    */
   shadow?: string;
 }
@@ -2338,17 +2400,17 @@ export interface ParcatsTraceLabelfont {
  */
 export interface ParcatsTraceTickfont {
   /**
-   * CSS font-family list. Default: `layout.font.family`.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: string;
   /**
-   * Font size in CSS px.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
   size?: number;
   /**
-   * Text color. Default: `layout.font.color`.
+   * Text color.
    */
   color?: string;
   /**
@@ -2362,7 +2424,36 @@ export interface ParcatsTraceTickfont {
    */
   style?: 'normal' | 'italic';
   /**
-   * CSS `text-shadow` (first shadow only), `'none'`, or `'auto'`: a thin halo in the text's contrast color. Tick labels default to `'auto'`, so they read over the lines.
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
    */
   shadow?: string;
 }
@@ -2565,17 +2656,17 @@ export interface ParcoordsTraceUnselectedLine {
  */
 export interface ParcoordsTraceLabelfont {
   /**
-   * CSS font-family list. Default: `layout.font.family`.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: string;
   /**
-   * Font size in CSS px.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
   size?: number;
   /**
-   * Text color. Default: `layout.font.color`.
+   * Text color.
    */
   color?: string;
   /**
@@ -2589,7 +2680,36 @@ export interface ParcoordsTraceLabelfont {
    */
   style?: 'normal' | 'italic';
   /**
-   * CSS `text-shadow` (first shadow only), `'none'`, or `'auto'`: a thin halo in the text's contrast color. Tick labels default to `'auto'`, so they read over the lines.
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
    */
   shadow?: string;
 }
@@ -2599,17 +2719,17 @@ export interface ParcoordsTraceLabelfont {
  */
 export interface ParcoordsTraceTickfont {
   /**
-   * CSS font-family list. Default: `layout.font.family`.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: string;
   /**
-   * Font size in CSS px.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
   size?: number;
   /**
-   * Text color. Default: `layout.font.color`.
+   * Text color.
    */
   color?: string;
   /**
@@ -2623,7 +2743,36 @@ export interface ParcoordsTraceTickfont {
    */
   style?: 'normal' | 'italic';
   /**
-   * CSS `text-shadow` (first shadow only), `'none'`, or `'auto'`: a thin halo in the text's contrast color. Tick labels default to `'auto'`, so they read over the lines.
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
    */
   shadow?: string;
 }
@@ -2633,17 +2782,17 @@ export interface ParcoordsTraceTickfont {
  */
 export interface ParcoordsTraceRangefont {
   /**
-   * CSS font-family list. Default: `layout.font.family`.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: string;
   /**
-   * Font size in CSS px.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
   size?: number;
   /**
-   * Text color. Default: `layout.font.color`.
+   * Text color.
    */
   color?: string;
   /**
@@ -2657,7 +2806,36 @@ export interface ParcoordsTraceRangefont {
    */
   style?: 'normal' | 'italic';
   /**
-   * CSS `text-shadow` (first shadow only), `'none'`, or `'auto'`: a thin halo in the text's contrast color. Tick labels default to `'auto'`, so they read over the lines.
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
    */
   shadow?: string;
 }

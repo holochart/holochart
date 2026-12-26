@@ -5,9 +5,12 @@ import {
   contrastColor,
   HoverFinder,
   fontCss,
+  groupTitleStyle,
   labelStyle,
   labelText,
   truncateName,
+  unifiedRows,
+  type LabelSpec,
   type HoverEntry,
 } from './hover.ts';
 import { buildPoint } from './event-point.ts';
@@ -147,6 +150,37 @@ describe('labelText', () => {
     expect(labelText(fallback(false), P, 'closest', false, LAYOUT).text).toBe('%{nope}');
     const named = entry({ name: 'a very long trace name' }, { hovertemplate: '%{x}' });
     expect(labelText(named, P, 'closest', false, LAYOUT).extra).toBe('a very long ...');
+  });
+});
+
+describe('unified labels', () => {
+  const row = (traceIndex: number) => ({ traceIndex, text: `t${traceIndex}` }) as LabelSpec;
+  const traces = [
+    { legendgroup: 'a' },
+    {},
+    { legendgroup: 'b', legendgrouptitle: { text: 'B' } },
+    { legendgroup: 'a', legendgrouptitle: { text: 'A' } },
+  ];
+
+  it('list the rows of a legend group together, under its title', () => {
+    const rows = unifiedRows([row(3), row(2), row(1), row(0)], (i) => traces[i]);
+    expect(rows.map((r) => [r.traceIndex, r.groupTitle])).toEqual([
+      [0, 'A'],
+      [3, undefined],
+      [1, undefined],
+      [2, 'B'],
+    ]);
+  });
+
+  it('take the group title font from grouptitlefont, then hoverlabel.font', () => {
+    const layout = {
+      ...LAYOUT,
+      hoverlabel: { font: { style: 'italic' }, grouptitlefont: { size: 9, textcase: 'upper' } },
+    } as unknown as FullLayout;
+    const base = labelStyle(entry({}), P, '#fff', layout, true);
+    const style = groupTitleStyle(base, layout);
+    expect(style).toMatchObject({ fontSize: 9, fontColor: base.fontColor });
+    expect(style.fontCss).toMatchObject({ textTransform: 'uppercase', fontStyle: 'italic' });
   });
 });
 

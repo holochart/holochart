@@ -106,13 +106,7 @@ function coerceText(ctx: TraceDefaultsContext): void {
   ctx.coerce('texttemplate');
   ctx.coerce('texttemplatefallback');
   ctx.coerce('textposition');
-  const font = (ctx.fullLayout['font'] ?? {}) as Record<string, unknown>;
-  ctx.coerce('textfont.family', font['family']);
-  ctx.coerce('textfont.size', font['size']);
-  ctx.coerce('textfont.color', font['color']);
-  ctx.coerce('textfont.weight', font['weight']);
-  ctx.coerce('textfont.style', font['style']);
-  ctx.coerce('textfont.variant', font['variant']);
+  ctx.coerceContainer('textfont', { ...ctx.fullLayout.font });
 }
 
 /**

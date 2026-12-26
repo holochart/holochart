@@ -22,7 +22,7 @@ import {
   type Locale,
   type RGBAColor,
 } from '@mk7s/holochart-core';
-import { measureText, type TextFont, type TextFontWeight } from '@mk7s/holochart-render';
+import { measureText, type TextFont, textFontFrom } from '@mk7s/holochart-render';
 import { labelContent, measureLabel, type RichLabel } from '../shared/rich-text.ts';
 import { formatTemplate } from '../shared/text-template.ts';
 import { polar, sliceCenter, type PieCalc, type PieLayout, type PieSlice } from './calc.ts';
@@ -155,18 +155,7 @@ export function chain(
 }
 
 export function toFont(fonts: readonly FontContainer[], pts: readonly number[]): TextFont {
-  const family = chain(fonts, 'family', pts);
-  const size = Number(chain(fonts, 'size', pts));
-  const weight = chain(fonts, 'weight', pts);
-  const style = chain(fonts, 'style', pts);
-  return {
-    family: typeof family === 'string' ? family : 'sans-serif',
-    size: Number.isFinite(size) && size > 0 ? size : 12,
-    ...(weight === 'normal' || weight === 'bold' || typeof weight === 'number'
-      ? { weight: weight as TextFontWeight }
-      : {}),
-    ...(style === 'italic' ? { style: 'italic' as const } : {}),
-  };
+  return textFontFrom((field) => chain(fonts, field, pts));
 }
 
 export function colorOf(v: unknown): RGBAColor | null {

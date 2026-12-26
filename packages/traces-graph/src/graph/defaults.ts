@@ -228,12 +228,9 @@ export function supplyGraphDefaults(
   ctx.coerce('node.textposition');
   const font = fullLayout.font;
   ctx.coerceContainer('node.textfont', {
-    family: font.family,
-    size: font.size,
+    ...font,
     // Unset for boxes: the text takes the color that reads on its box.
-    ...(shape === 'box' ? {} : { color: font.color }),
-    weight: font.weight,
-    style: font.style,
+    ...(shape === 'box' ? { color: undefined } : {}),
     shadow: shape === 'box' ? 'none' : 'auto',
   });
   ctx.coerce('node.hoverinfo', partInfo);

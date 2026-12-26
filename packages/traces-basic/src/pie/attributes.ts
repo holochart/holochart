@@ -5,49 +5,13 @@
  *
  * `marker.pattern` is the shared pattern fill (E8.10). Slice labels support `layout.uniformtext`.
  * Deferred: `marker.pattern.path`, `automargin` (outside labels pushing the margins),
- * per-slice `showlegend` / `legend` / `legendrank` arrays, and the font `variant` / `textcase` /
- * `lineposition` / `shadow` fields.
+ * per-slice `showlegend` / `legend` / `legendrank` arrays.
  */
-import { attr } from '@mk7s/holochart-core';
+import { attr, traceFontSchema } from '@mk7s/holochart-core';
 import { patternAttributes } from '../shared/pattern.ts';
 
 /** Font of slice labels and titles. `size` and `color` may be given per slice. */
-function textFont(description: string) {
-  return attr.object(
-    {
-      family: attr.string({
-        noBlank: true,
-        strict: true,
-        editType: 'plot',
-        description: 'CSS font-family list.',
-      }),
-      size: attr.number({
-        min: 1,
-        arrayOk: true,
-        editType: 'plot',
-        description: 'Font size in CSS px, or one per slice.',
-      }),
-      color: attr.color({
-        arrayOk: true,
-        editType: 'style',
-        description: 'Text color, or one per slice.',
-      }),
-      weight: attr.integer({
-        min: 1,
-        max: 1000,
-        extras: ['normal', 'bold'],
-        editType: 'plot',
-        description: 'Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.',
-      }),
-      style: attr.enumerated({
-        values: ['normal', 'italic'],
-        editType: 'plot',
-        description: 'Font style.',
-      }),
-    },
-    { editType: 'plot', description },
-  );
-}
+const textFont = (description: string) => traceFontSchema(description, 'plot', 'style');
 
 /** The pie schema. @experimental */
 // A pure IIFE, so bundles without this trace drop the whole schema: a package ships as one file,

@@ -343,7 +343,7 @@ export type ScattergeoTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & {
     | 'bottom right'
   >;
   /**
-   * Font of the text labels (`mode` `text`). Defaults to `layout.font`.
+   * Font of the text labels (`mode` `text`), each field one value or one per point. Defaults to `layout.font`.
    */
   textfont?: ScatterTraceTextfont;
   /**

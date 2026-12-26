@@ -371,6 +371,8 @@ export interface LabelSpec {
   /** Anchor of a label placed to the left (default: `ax`). */
   ax0?: number;
   traceIndex: number;
+  /** Unified labels: the title of the trace's legend group, above the group's first row. */
+  groupTitle?: string;
 }
 
 /** Choose a WCAG AA foreground, retaining Plotly's dark gray when it has enough contrast. */
@@ -461,6 +463,46 @@ export function labelStyle(
     showarrow: get('showarrow') !== false,
     // Plotly coerces `hoverlabel.font` from `layout.font`: unset fields inherit it.
     fontCss: fontCss((field) => get(`font.${field}`) ?? font[field], fontColor),
+  };
+}
+
+/**
+ * The rows of a unified label: in trace order, those of a legend group with a title together, the
+ * first one carrying the title (Plotly lists them like the legend).
+ */
+export function unifiedRows(
+  specs: readonly LabelSpec[],
+  traceOf: (index: number) => Readonly<Record<string, unknown>> | undefined,
+): LabelSpec[] {
+  const groups = new Map<string, LabelSpec[]>();
+  for (const spec of [...specs].sort((a, b) => a.traceIndex - b.traceIndex)) {
+    const trace = traceOf(spec.traceIndex);
+    const group = str(trace?.['legendgroup']);
+    // A row without a group stands alone, where its trace comes.
+    const key = group ? `group ${group}` : `row ${groups.size}`;
+    const rows = groups.get(key);
+    if (rows) rows.push(spec);
+    else groups.set(key, [spec]);
+    const title = str((trace?.['legendgrouptitle'] as { text?: unknown } | undefined)?.text);
+    const first = groups.get(key)![0]!;
+    if (group && title) first.groupTitle ??= title;
+  }
+  return [...groups.values()].flat();
+}
+
+/** The font of unified labels' group titles: `hoverlabel.grouptitlefont` over `base`. */
+export function groupTitleStyle(base: LabelStyle, fullLayout: FullLayout): LabelStyle {
+  const label = (fullLayout['hoverlabel'] ?? {}) as Record<string, unknown>;
+  const own = (label['grouptitlefont'] ?? {}) as Record<string, unknown>;
+  const font = (label['font'] ?? {}) as Record<string, unknown>;
+  const layoutFont = (fullLayout['font'] ?? {}) as Record<string, unknown>;
+  const fontColor = cssColor(own['color']) ?? base.fontColor;
+  return {
+    ...base,
+    fontFamily: str(own['family']) ?? base.fontFamily,
+    fontSize: Number(own['size']) || base.fontSize,
+    fontColor,
+    fontCss: fontCss((field) => own[field] ?? font[field] ?? layoutFont[field], fontColor),
   };
 }
 

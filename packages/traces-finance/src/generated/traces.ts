@@ -132,6 +132,10 @@ export interface CandlestickTraceHoverlabel {
    */
   namelength?: PerPointNumber;
   /**
+   * Draw the arrow pointing at the point.
+   */
+  showarrow?: boolean;
+  /**
    * Show the open, high, low and close in separate labels, each at its price, instead of one label. `hovertemplate` is then ignored.
    *
    * @defaultValue `false`
@@ -830,11 +834,11 @@ export interface IndicatorTraceTitle {
  */
 export interface IndicatorTraceTitleFont {
   /**
-   * CSS font-family list.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: string;
   /**
-   * Font size in CSS px.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
@@ -853,6 +857,39 @@ export interface IndicatorTraceTitleFont {
    * Font style.
    */
   style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
 }
 
 /**
@@ -888,11 +925,11 @@ export interface IndicatorTraceNumber {
  */
 export interface IndicatorTraceNumberFont {
   /**
-   * CSS font-family list.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: string;
   /**
-   * Font size in CSS px.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
@@ -911,6 +948,39 @@ export interface IndicatorTraceNumberFont {
    * Font style.
    */
   style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
 }
 
 /**
@@ -1004,11 +1074,11 @@ export interface IndicatorTraceDeltaDecreasing {
  */
 export interface IndicatorTraceDeltaFont {
   /**
-   * CSS font-family list.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: string;
   /**
-   * Font size in CSS px.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
@@ -1027,6 +1097,39 @@ export interface IndicatorTraceDeltaFont {
    * Font style.
    */
   style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
 }
 
 /**
@@ -1322,11 +1425,11 @@ export interface IndicatorTraceGaugeAxisTickformatstop {
  */
 export interface IndicatorTraceGaugeAxisTickfont {
   /**
-   * CSS font-family list.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: string;
   /**
-   * Font size in CSS px.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
@@ -1345,6 +1448,39 @@ export interface IndicatorTraceGaugeAxisTickfont {
    * Font style.
    */
   style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
 }
 
 /**
@@ -1552,6 +1688,10 @@ export interface OhlcTraceHoverlabel {
    * Minimum: -1
    */
   namelength?: PerPointNumber;
+  /**
+   * Draw the arrow pointing at the point.
+   */
+  showarrow?: boolean;
   /**
    * Show the open, high, low and close in separate labels, each at its price, instead of one label. `hovertemplate` is then ignored.
    *

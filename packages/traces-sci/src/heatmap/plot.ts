@@ -13,16 +13,12 @@
  * columns as tall as their values, drawn by render's lazily loaded extrusion code
  * (`extrudeHeatmap`); the flat heatmap stays under them as their floor, the labels move in front.
  */
-import type { FullTrace } from '@mk7s/holochart-core';
 import {
   createHeatmapPrimitive,
   createTextPrimitive,
   extrudeHeatmap,
   type HeatmapData,
   type HeatmapPrimitive,
-  type TextFont,
-  type TextFontStyle,
-  type TextFontWeight,
   type TextPrimitive,
 } from '@mk7s/holochart-render';
 import type {
@@ -37,6 +33,7 @@ import {
   cellLabels,
   zColorMapping,
   type CellText,
+  labelFontOf,
 } from '@mk7s/holochart-traces-stats';
 import { heatmapSmoothing, type HeatmapCalc } from '../shared/grid/calc.ts';
 import { heatmapCellTexts } from '../shared/grid/text.ts';
@@ -78,18 +75,6 @@ export function heatmapPrimitiveData(ctx: TracePlotContext<HeatmapCalc>): Heatma
     opacity: numberOr(trace['opacity'], 1),
     // Saves the primitive a pass over large grids.
     ...(Number.isFinite(calc.zExtent[0]) ? { zRange: calc.zExtent } : {}),
-  };
-}
-
-/** The label font of a trace for a size. */
-function labelFont(trace: FullTrace, ctx: TracePlotContext<HeatmapCalc>, size: number): TextFont {
-  const font = (trace['textfont'] ?? {}) as Record<string, unknown>;
-  const layoutFont = ctx.fullLayout.font;
-  return {
-    family: typeof font['family'] === 'string' ? font['family'] : layoutFont.family,
-    size,
-    weight: (font['weight'] ?? layoutFont.weight ?? 'normal') as TextFontWeight,
-    style: (font['style'] ?? layoutFont.style ?? 'normal') as TextFontStyle,
   };
 }
 
@@ -181,7 +166,7 @@ class HeatmapView implements TraceView<HeatmapCalc> {
       return;
     }
     if (rebuild || size !== this.#fontSize || !this.#text) {
-      const labels = cellLabels(this.#texts, labelFont(trace, ctx, size));
+      const labels = cellLabels(this.#texts, labelFontOf(trace['textfont'], ctx.fullLayout, size));
       if (!this.#text) {
         this.#text = createTextPrimitive(ctx.primitives, { labels });
         ctx.add(this.#text);

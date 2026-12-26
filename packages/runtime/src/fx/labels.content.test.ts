@@ -243,6 +243,19 @@ describe('the unified box', () => {
     expect(all('.holochart-hoverlabel-row').map((r) => r.textContent)).toEqual(['A : 1', 'C : 3']);
   });
 
+  it('heads the rows of a legend group with its title, in the group title font', () => {
+    const groupTitleStyle = { ...STYLE, fontSize: 9, fontCss: { textTransform: 'uppercase' } };
+    layer.showUnified([spec('A : 1', { groupTitle: 'East' }), spec('B : 2')], {
+      ...unified,
+      groupTitleStyle,
+      title: '',
+    });
+    expect([...box().children].map((el) => el.textContent)).toEqual(['East', 'A : 1', 'B : 2']);
+    const heading = box().firstElementChild as HTMLElement;
+    expect(heading.style.fontSize).toBe('9px');
+    expect(heading.style.textTransform).toBe('uppercase');
+  });
+
   it('is one element, refilled on the next hover and hidden with the labels', () => {
     layer.showUnified([spec('A : 1'), spec('B : 2')], { ...unified, title: '1' });
     layer.showUnified([spec('A : 5')], { ...unified, title: '2' });

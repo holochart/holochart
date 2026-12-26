@@ -21,8 +21,9 @@
  *
  * The last model is cached per calc for `hoverPoints`.
  */
+import { textFontFrom } from '@mk7s/holochart-render';
 import { toRGBA, type FullLayout, type FullTrace } from '@mk7s/holochart-core';
-import type { RGBA, TextFont, TextFontWeight, TextRunLines } from '@mk7s/holochart-render';
+import type { RGBA, TextFont, TextRunLines } from '@mk7s/holochart-render';
 import { labelContent, measureLabel, rgbaToCss } from '@mk7s/holochart-traces-basic';
 import type { ChordCalc, ChordCalcLink } from './calc.ts';
 import {
@@ -222,19 +223,8 @@ const mix = (a: RGBA, b: RGBA, t: number): RGBA => [
 
 /** A defaulted font container → the text primitive's font and color. */
 export function fontOf(container: Container): { font: TextFont; color: RGBA } {
-  const size = container['size'];
-  const weight = container['weight'];
-  const shadow = container['shadow'];
   return {
-    font: {
-      family: typeof container['family'] === 'string' ? container['family'] : 'sans-serif',
-      size: typeof size === 'number' && size > 0 ? size : 12,
-      ...(weight === 'normal' || weight === 'bold' || typeof weight === 'number'
-        ? { weight: weight as TextFontWeight }
-        : {}),
-      ...(container['style'] === 'italic' ? { style: 'italic' as const } : {}),
-      ...(typeof shadow === 'string' && shadow !== 'none' ? { shadow } : {}),
-    },
+    font: textFontFrom((field) => container[field]),
     color: css(container['color']) ?? [0.27, 0.27, 0.27, 1],
   };
 }

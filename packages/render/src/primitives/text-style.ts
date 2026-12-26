@@ -7,7 +7,7 @@
  * initial bundle chunk (plan E21.5).
  */
 import type { RGBA } from '../types.ts';
-import type { TextFontTextCase, TextFontVariant } from './text-fonts.ts';
+import type { TextFont, TextFontTextCase, TextFontVariant } from './text-fonts.ts';
 
 // ---- textcase ---------------------------------------------------------------------------------
 
@@ -307,4 +307,28 @@ export function parseTextShadow(
     width: 0,
     color: color ?? textColor,
   };
+}
+
+// ---- font containers ---------------------------------------------------------------------------
+
+/**
+ * The text primitive's font from the fields `get` reads (a container's own, or one label's of a
+ * container with arrays). Fields that change nothing (`normal`, `none`) are left out.
+ * @internal
+ */
+export function textFontFrom(get: (field: string) => unknown): TextFont {
+  const family = get('family');
+  const size = Number(get('size'));
+  const font: Record<string, unknown> = {
+    family: typeof family === 'string' && family ? family : 'sans-serif',
+    size: size > 0 && size < Infinity ? size : 12,
+  };
+  const weight = get('weight');
+  if (typeof weight === 'number' || weight === 'bold' || weight === 'normal')
+    font['weight'] = weight;
+  for (const field of ['style', 'variant', 'textcase', 'lineposition', 'shadow']) {
+    const value = get(field);
+    if (value && value !== 'normal' && value !== 'none') font[field] = value;
+  }
+  return font as unknown as TextFont;
 }

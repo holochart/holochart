@@ -4497,7 +4497,7 @@ export interface LayoutHoverlabel {
    */
   font?: LayoutHoverlabelFont;
   /**
-   * Title font of unified labels (`x unified`, `y unified`).
+   * Font of the group titles (`legendgrouptitle`) in unified labels (`x unified`, `y unified`). Defaults to `hoverlabel.font`.
    */
   grouptitlefont?: LayoutHoverlabelGrouptitlefont;
   /**
@@ -4527,7 +4527,7 @@ export interface LayoutHoverlabel {
  */
 export interface LayoutHoverlabelFont {
   /**
-   * CSS font-family list.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: string;
   /**
@@ -4540,14 +4540,57 @@ export interface LayoutHoverlabelFont {
    * Text color.
    */
   color?: string;
+  /**
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
+   *
+   * Range: 1 – 1000
+   */
+  weight?: number | 'normal' | 'bold';
+  /**
+   * Font style.
+   */
+  style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
 }
 
 /**
- * Title font of unified labels (`x unified`, `y unified`).
+ * Font of the group titles (`legendgrouptitle`) in unified labels (`x unified`, `y unified`). Defaults to `hoverlabel.font`.
  */
 export interface LayoutHoverlabelGrouptitlefont {
   /**
-   * CSS font-family list.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: string;
   /**
@@ -4560,6 +4603,49 @@ export interface LayoutHoverlabelGrouptitlefont {
    * Text color.
    */
   color?: string;
+  /**
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
+   *
+   * Range: 1 – 1000
+   */
+  weight?: number | 'normal' | 'bold';
+  /**
+   * Font style.
+   */
+  style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
 }
 
 /**

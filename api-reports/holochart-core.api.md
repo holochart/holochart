@@ -692,12 +692,19 @@ export const commonTraceAttributes: {
         readonly bgcolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
         readonly bordercolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
         readonly font: ObjectNode<{
-            readonly family: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
-            readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
-            readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+            readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+            readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+            readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+            readonly shadow: AttrSpec<string, string | undefined>;
+            readonly family: AttrSpec<string, string | undefined>;
+            readonly size: AttrSpec<number, number | undefined>;
+            readonly color: AttrSpec<string, string | undefined>;
+            readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+            readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
         }>;
         readonly align: EnumeratedAttrSpec<readonly ["left", "right", "auto"], true, false, false>;
         readonly namelength: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
+        readonly showarrow: AttrSpec<boolean, boolean | undefined>;
     }>;
     readonly selectedpoints: AttrSpec<unknown, unknown>;
     readonly legendrank: AttrSpec<number, number>;
@@ -705,6 +712,10 @@ export const commonTraceAttributes: {
     readonly legendgrouptitle: ObjectNode<{
         readonly text: AttrSpec<string, string>;
         readonly font: ObjectNode<{
+            readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+            readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+            readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+            readonly shadow: AttrSpec<string, string | undefined>;
             readonly family: AttrSpec<string, string | undefined>;
             readonly size: AttrSpec<number, number | undefined>;
             readonly color: AttrSpec<string, string | undefined>;
@@ -886,6 +897,9 @@ export interface ConstraintResult {
     // (undocumented)
     ranges: Map<string, [number, number]>;
 }
+
+// @public (undocumented)
+type Container = Readonly<Record<string, unknown>>;
 
 // @internal
 export function contrastShade(css: string, light: number, dark: number): string;
@@ -3655,6 +3669,11 @@ export interface SupplyDefaultsResult {
 // @internal
 export function supplyExtrusionDefaults(ctx: ExtrusionDefaultsContext): void;
 
+// Warning: (ae-forgotten-export) The symbol "Container" needs to be exported by the entry point index.d.ts
+//
+// @internal
+export function supplyTextFonts(traceIn: Container, traceOut: FullTrace, ctx: TraceDefaultsContext, outside?: boolean): Container;
+
 // @public
 export type SupportedSubplotType = SubplotType;
 
@@ -3904,6 +3923,9 @@ export interface TraceDomain {
     y?: readonly number[];
 }
 
+// @internal
+export function traceFontSchema(description: string, editType: EditType, colorEditType?: EditType, arrayOk?: boolean): ReturnType<typeof fontSchema>;
+
 // @public
 export interface TraceHoverlabel {
     align?: PerPoint<'auto' | 'left' | 'right'>;
@@ -3911,13 +3933,20 @@ export interface TraceHoverlabel {
     bordercolor?: PerPointColor;
     font?: TraceHoverlabelFont;
     namelength?: PerPointNumber;
+    showarrow?: boolean;
 }
 
 // @public
 export interface TraceHoverlabelFont {
     color?: PerPointColor;
     family?: PerPoint<number | string>;
+    lineposition?: PerPoint<'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over'>;
+    shadow?: PerPoint<number | string>;
     size?: PerPointNumber;
+    style?: PerPoint<'italic' | 'normal'>;
+    textcase?: PerPoint<'lower' | 'normal' | 'upper' | 'word caps'>;
+    variant?: PerPoint<'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase'>;
+    weight?: PerPoint<'bold' | 'normal' | number> | TypedArray;
 }
 
 // @public
@@ -3933,8 +3962,12 @@ export interface TraceLegendgrouptitle {
 export interface TraceLegendgrouptitleFont {
     color?: string;
     family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
     size?: number;
     style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
     weight?: 'bold' | 'normal' | number;
 }
 
@@ -4608,7 +4641,14 @@ export const yaxisSchema: ObjectNode<{
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "type" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "visible" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "hoverinfo" is marked as @public, but its signature references "FlaglistAttrSpec" which is marked as @internal
+// dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "variant" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
+// dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "textcase" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
+// dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "lineposition" is marked as @public, but its signature references "FlaglistAttrSpec" which is marked as @internal
+// dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "style" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "align" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
+// dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "variant" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
+// dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "textcase" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
+// dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "lineposition" is marked as @public, but its signature references "FlaglistAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "style" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 
 // (No @packageDocumentation comment for this package)

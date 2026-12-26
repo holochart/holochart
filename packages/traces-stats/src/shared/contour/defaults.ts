@@ -56,13 +56,9 @@ export function supplyContourLevelDefaults(
  */
 function supplyLabelDefaults(ctx: TraceDefaultsContext, lineColor: string): void {
   if (!ctx.coerce<boolean>('contours.showlabels')) return;
-  const font = ctx.fullLayout.font;
   ctx.coerceContainer('contours.labelfont', {
-    family: font.family,
-    size: font.size,
+    ...ctx.fullLayout.font,
     color: lineColor || undefined,
-    weight: font.weight,
-    style: font.style,
   });
   ctx.coerce('contours.labelformat');
 }

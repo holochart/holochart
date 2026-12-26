@@ -27,6 +27,7 @@ export {
   fillGaps,
   gridA11y,
   heatmapLegendIcon,
+  labelFontOf,
   prepareContourMaybeAsync,
   recordCellValueStats,
   recordZExtent,

@@ -11,7 +11,7 @@
  * bubble sizing), with Plotly's 3D defaults (`mode: 'lines+markers'`, `marker.size: 8`,
  * `textposition: 'top center'`).
  */
-import { attr, fontSchema, type SchemaNode } from '@mk7s/holochart-core';
+import { attr, type SchemaNode } from '@mk7s/holochart-core';
 import { colorscaleAttributes, scatterAttributes } from '@mk7s/holochart-traces-basic';
 import { sceneIdAttribute } from '../scene/layout-attributes.ts';
 import {
@@ -22,7 +22,6 @@ import {
 
 const S = scatterAttributes.children;
 const M = S.marker.children;
-const FONT_VARIANTS = fontSchema('').children.variant.values!;
 
 /**
  * Plotly's 3D marker symbols (`gl3d/markers.js`), drawn with the 2D symbols of the same names.
@@ -167,29 +166,7 @@ export const scatter3dAttributes = /* @__PURE__ */ (() =>
           'Position of each text label around its point (and marker), or one per point; the labels face the camera.',
       }),
       textfont: attr.object(
-        {
-          ...S.textfont.children,
-          weight: attr.integer({
-            min: 1,
-            max: 1000,
-            extras: ['normal', 'bold'],
-            arrayOk: true,
-            editType: 'plot',
-            description: 'Font weight: a CSS numeric weight, `normal` or `bold`, or one per point.',
-          }),
-          style: attr.enumerated({
-            values: ['normal', 'italic'],
-            arrayOk: true,
-            editType: 'plot',
-            description: 'Font style, or one per point.',
-          }),
-          variant: attr.enumerated({
-            values: FONT_VARIANTS,
-            arrayOk: true,
-            editType: 'plot',
-            description: 'Capitals variant (CSS `font-variant-caps`), or one per point.',
-          }),
-        },
+        { ...S.textfont.children },
         {
           editType: 'plot',
           description: 'Font of the text labels (`mode` `text`). Defaults to `layout.font`.',

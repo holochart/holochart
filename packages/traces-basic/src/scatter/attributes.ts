@@ -13,7 +13,7 @@
  * drawn path (`line.shape`, `line.smoothing`, `connectgaps`) also declares `crossTraceCalc`: the
  * trace filled to this one redraws too.
  */
-import { attr, type EditFlag, type PrimitiveValue } from '@mk7s/holochart-core';
+import { attr, type EditFlag, type PrimitiveValue, traceFontSchema } from '@mk7s/holochart-core';
 import { isCustomSymbol, MARKER_SYMBOLS, SYMBOL_VARIANTS } from '@mk7s/holochart-render';
 import { colorscaleAttributes } from '../shared/colorscale.ts';
 import { patternAttributes } from '../shared/pattern.ts';
@@ -86,43 +86,10 @@ const X = coordinate('x');
 const Y = coordinate('y');
 
 /** Plotly's `textfont` for scatter: every field may be one value per point. */
-const textfont = attr.object(
-  {
-    family: attr.string({
-      noBlank: true,
-      strict: true,
-      arrayOk: true,
-      editType: 'plot',
-      description: 'CSS font family of the text labels, or one per point.',
-    }),
-    size: attr.number({
-      min: 1,
-      arrayOk: true,
-      editType: 'plot',
-      description: 'Font size in CSS px, or one per point.',
-    }),
-    color: attr.color({
-      arrayOk: true,
-      editType: 'style',
-      description: 'Text color, or one per point.',
-    }),
-    weight: attr.integer({
-      min: 1,
-      max: 1000,
-      extras: ['normal', 'bold'],
-      editType: 'plot',
-      description: 'Font weight: a CSS numeric weight, `normal` or `bold`.',
-    }),
-    style: attr.enumerated({
-      values: ['normal', 'italic'],
-      editType: 'plot',
-      description: 'Font style.',
-    }),
-  },
-  {
-    editType: 'plot',
-    description: 'Font of the text labels (`mode` `text`). Defaults to `layout.font`.',
-  },
+const textfont = /* @__PURE__ */ traceFontSchema(
+  'Font of the text labels (`mode` `text`), each field one value or one per point. Defaults to `layout.font`.',
+  'plot',
+  'style',
 );
 
 /** `selected` / `unselected` point styles (E6.3). */

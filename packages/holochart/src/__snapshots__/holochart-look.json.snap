@@ -901,20 +901,32 @@
     "size": 9,
     "color": "rgb(164, 167, 181)",
     "weight": "normal",
-    "style": "normal"
+    "style": "normal",
+    "variant": "normal",
+    "textcase": "normal",
+    "lineposition": "none",
+    "shadow": "none"
    },
    "insidetextfont": {
     "family": "'Helvetica Neue', Helvetica, Arial, sans-serif",
     "size": 9,
     "weight": "normal",
-    "style": "normal"
+    "style": "normal",
+    "variant": "normal",
+    "textcase": "normal",
+    "lineposition": "none",
+    "shadow": "none"
    },
    "outsidetextfont": {
     "family": "'Helvetica Neue', Helvetica, Arial, sans-serif",
     "size": 9,
     "color": "rgb(164, 167, 181)",
     "weight": "normal",
-    "style": "normal"
+    "style": "normal",
+    "variant": "normal",
+    "textcase": "normal",
+    "lineposition": "none",
+    "shadow": "none"
    },
    "insidetextanchor": "end",
    "textangle": "auto",
@@ -981,20 +993,32 @@
     "size": 9,
     "color": "rgb(164, 167, 181)",
     "weight": "normal",
-    "style": "normal"
+    "style": "normal",
+    "variant": "normal",
+    "textcase": "normal",
+    "lineposition": "none",
+    "shadow": "none"
    },
    "insidetextfont": {
     "family": "'Helvetica Neue', Helvetica, Arial, sans-serif",
     "size": 9,
     "weight": "normal",
-    "style": "normal"
+    "style": "normal",
+    "variant": "normal",
+    "textcase": "normal",
+    "lineposition": "none",
+    "shadow": "none"
    },
    "outsidetextfont": {
     "family": "'Helvetica Neue', Helvetica, Arial, sans-serif",
     "size": 9,
     "color": "rgb(164, 167, 181)",
     "weight": "normal",
-    "style": "normal"
+    "style": "normal",
+    "variant": "normal",
+    "textcase": "normal",
+    "lineposition": "none",
+    "shadow": "none"
    },
    "insidetextanchor": "end",
    "textangle": "auto",
@@ -1265,20 +1289,32 @@
     "size": 9,
     "color": "rgb(164, 167, 181)",
     "weight": "normal",
-    "style": "normal"
+    "style": "normal",
+    "variant": "normal",
+    "textcase": "normal",
+    "lineposition": "none",
+    "shadow": "none"
    },
    "insidetextfont": {
     "family": "'Helvetica Neue', Helvetica, Arial, sans-serif",
     "size": 9,
     "weight": "normal",
-    "style": "normal"
+    "style": "normal",
+    "variant": "normal",
+    "textcase": "normal",
+    "lineposition": "none",
+    "shadow": "none"
    },
    "outsidetextfont": {
     "family": "'Helvetica Neue', Helvetica, Arial, sans-serif",
     "size": 9,
     "color": "rgb(164, 167, 181)",
     "weight": "normal",
-    "style": "normal"
+    "style": "normal",
+    "variant": "normal",
+    "textcase": "normal",
+    "lineposition": "none",
+    "shadow": "none"
    },
    "insidetextorientation": "auto",
    "hole": 0,

@@ -89,14 +89,7 @@ export function supplyChordDefaults(
   ctx.coerce('textorientation');
   ctx.coerce('valueformat');
   ctx.coerce('valuesuffix');
-  const font = fullLayout.font;
-  const base = {
-    family: font.family,
-    size: font.size,
-    color: font.color,
-    weight: font.weight,
-    style: font.style,
-  };
+  const { shadow: _, ...base } = fullLayout.font as unknown as Record<string, unknown>;
   ctx.coerceContainer('textfont', base);
   if (grouped) {
     ctx.coerce('groups.visible');
@@ -105,13 +98,7 @@ export function supplyChordDefaults(
     ctx.coerce('groups.gap');
     ctx.coerce('groups.padangle', pad * 2);
     const text = (traceOut['textfont'] ?? {}) as Record<string, unknown>;
-    ctx.coerceContainer('groups.textfont', {
-      family: text['family'] ?? base.family,
-      size: text['size'] ?? base.size,
-      color: text['color'] ?? base.color,
-      weight: 'bold',
-      style: text['style'] ?? base.style,
-    });
+    ctx.coerceContainer('groups.textfont', { ...base, ...text, weight: 'bold', shadow: 'none' });
   }
   // One legend item per group; without groups the labels around the ring name the nodes.
   ctx.coerce('showlegend', grouped);

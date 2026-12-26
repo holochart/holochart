@@ -209,7 +209,6 @@ Each of them takes one value, one per column, or one per column and row (see
   not alternate past the second row.
 - **Conditional colors.** Compute a per-row array for one column's `font.color` (red for losses,
   green for gains), as in the styled example.
-- The font fields `variant`, `textcase`, `lineposition` and `shadow` are not supported yet.
 
 ## Interactivity
 
@@ -305,6 +304,5 @@ default. `layout.grid` for placing tables by row and column is in the
 - Not supported yet:
   - LaTeX: `$…$` values are shown as given.
   - The animated column-move and scrollbar fade transitions.
-  - The font fields `variant`, `textcase`, `lineposition` and `shadow`.
 - Holochart extension: rows are virtualized, so tables with hundreds of thousands of rows scroll
   smoothly.

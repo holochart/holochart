@@ -837,20 +837,32 @@
     "size": 12,
     "color": "rgb(68, 68, 68)",
     "weight": "normal",
-    "style": "normal"
+    "style": "normal",
+    "variant": "normal",
+    "textcase": "normal",
+    "lineposition": "none",
+    "shadow": "none"
    },
    "insidetextfont": {
     "family": "\"Open Sans\", verdana, arial, sans-serif",
     "size": 12,
     "weight": "normal",
-    "style": "normal"
+    "style": "normal",
+    "variant": "normal",
+    "textcase": "normal",
+    "lineposition": "none",
+    "shadow": "none"
    },
    "outsidetextfont": {
     "family": "\"Open Sans\", verdana, arial, sans-serif",
     "size": 12,
     "color": "rgb(68, 68, 68)",
     "weight": "normal",
-    "style": "normal"
+    "style": "normal",
+    "variant": "normal",
+    "textcase": "normal",
+    "lineposition": "none",
+    "shadow": "none"
    },
    "insidetextanchor": "end",
    "textangle": "auto",
@@ -917,20 +929,32 @@
     "size": 12,
     "color": "rgb(68, 68, 68)",
     "weight": "normal",
-    "style": "normal"
+    "style": "normal",
+    "variant": "normal",
+    "textcase": "normal",
+    "lineposition": "none",
+    "shadow": "none"
    },
    "insidetextfont": {
     "family": "\"Open Sans\", verdana, arial, sans-serif",
     "size": 12,
     "weight": "normal",
-    "style": "normal"
+    "style": "normal",
+    "variant": "normal",
+    "textcase": "normal",
+    "lineposition": "none",
+    "shadow": "none"
    },
    "outsidetextfont": {
     "family": "\"Open Sans\", verdana, arial, sans-serif",
     "size": 12,
     "color": "rgb(68, 68, 68)",
     "weight": "normal",
-    "style": "normal"
+    "style": "normal",
+    "variant": "normal",
+    "textcase": "normal",
+    "lineposition": "none",
+    "shadow": "none"
    },
    "insidetextanchor": "end",
    "textangle": "auto",
@@ -1196,20 +1220,32 @@
     "size": 12,
     "color": "rgb(68, 68, 68)",
     "weight": "normal",
-    "style": "normal"
+    "style": "normal",
+    "variant": "normal",
+    "textcase": "normal",
+    "lineposition": "none",
+    "shadow": "none"
    },
    "insidetextfont": {
     "family": "\"Open Sans\", verdana, arial, sans-serif",
     "size": 12,
     "weight": "normal",
-    "style": "normal"
+    "style": "normal",
+    "variant": "normal",
+    "textcase": "normal",
+    "lineposition": "none",
+    "shadow": "none"
    },
    "outsidetextfont": {
     "family": "\"Open Sans\", verdana, arial, sans-serif",
     "size": 12,
     "color": "rgb(68, 68, 68)",
     "weight": "normal",
-    "style": "normal"
+    "style": "normal",
+    "variant": "normal",
+    "textcase": "normal",
+    "lineposition": "none",
+    "shadow": "none"
    },
    "insidetextorientation": "auto",
    "hole": 0,

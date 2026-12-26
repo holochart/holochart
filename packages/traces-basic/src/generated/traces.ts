@@ -638,17 +638,17 @@ export type BaseBarTrace = CommonTraceAttributes &
  */
 export interface BarTraceTextfont {
   /**
-   * CSS font-family list.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
-  family?: string;
+  family?: PerPoint<string | number>;
   /**
-   * Font size in CSS px, or one per bar.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
   size?: PerPointNumber;
   /**
-   * Text color, or one per bar.
+   * Text color.
    */
   color?: PerPointColor;
   /**
@@ -656,11 +656,46 @@ export interface BarTraceTextfont {
    *
    * Range: 1 – 1000
    */
-  weight?: number | 'normal' | 'bold';
+  weight?: PerPoint<number | 'normal' | 'bold'> | TypedArray;
   /**
    * Font style.
    */
-  style?: 'normal' | 'italic';
+  style?: PerPoint<'normal' | 'italic'>;
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?: PerPoint<
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase'
+  >;
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: PerPoint<'normal' | 'word caps' | 'upper' | 'lower'>;
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?: PerPoint<
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none'
+  >;
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: PerPoint<string | number>;
 }
 
 /**
@@ -668,17 +703,17 @@ export interface BarTraceTextfont {
  */
 export interface BarTraceInsidetextfont {
   /**
-   * CSS font-family list.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
-  family?: string;
+  family?: PerPoint<string | number>;
   /**
-   * Font size in CSS px, or one per bar.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
   size?: PerPointNumber;
   /**
-   * Text color, or one per bar.
+   * Text color.
    */
   color?: PerPointColor;
   /**
@@ -686,11 +721,46 @@ export interface BarTraceInsidetextfont {
    *
    * Range: 1 – 1000
    */
-  weight?: number | 'normal' | 'bold';
+  weight?: PerPoint<number | 'normal' | 'bold'> | TypedArray;
   /**
    * Font style.
    */
-  style?: 'normal' | 'italic';
+  style?: PerPoint<'normal' | 'italic'>;
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?: PerPoint<
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase'
+  >;
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: PerPoint<'normal' | 'word caps' | 'upper' | 'lower'>;
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?: PerPoint<
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none'
+  >;
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: PerPoint<string | number>;
 }
 
 /**
@@ -698,17 +768,17 @@ export interface BarTraceInsidetextfont {
  */
 export interface BarTraceOutsidetextfont {
   /**
-   * CSS font-family list.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
-  family?: string;
+  family?: PerPoint<string | number>;
   /**
-   * Font size in CSS px, or one per bar.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
   size?: PerPointNumber;
   /**
-   * Text color, or one per bar.
+   * Text color.
    */
   color?: PerPointColor;
   /**
@@ -716,11 +786,46 @@ export interface BarTraceOutsidetextfont {
    *
    * Range: 1 – 1000
    */
-  weight?: number | 'normal' | 'bold';
+  weight?: PerPoint<number | 'normal' | 'bold'> | TypedArray;
   /**
    * Font style.
    */
-  style?: 'normal' | 'italic';
+  style?: PerPoint<'normal' | 'italic'>;
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?: PerPoint<
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase'
+  >;
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: PerPoint<'normal' | 'word caps' | 'upper' | 'lower'>;
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?: PerPoint<
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none'
+  >;
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: PerPoint<string | number>;
 }
 
 /**
@@ -1371,17 +1476,17 @@ export interface PieTraceMarkerPattern {
  */
 export interface PieTraceTextfont {
   /**
-   * CSS font-family list.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
-  family?: string;
+  family?: PerPoint<string | number>;
   /**
-   * Font size in CSS px, or one per slice.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
   size?: PerPointNumber;
   /**
-   * Text color, or one per slice.
+   * Text color.
    */
   color?: PerPointColor;
   /**
@@ -1389,11 +1494,46 @@ export interface PieTraceTextfont {
    *
    * Range: 1 – 1000
    */
-  weight?: number | 'normal' | 'bold';
+  weight?: PerPoint<number | 'normal' | 'bold'> | TypedArray;
   /**
    * Font style.
    */
-  style?: 'normal' | 'italic';
+  style?: PerPoint<'normal' | 'italic'>;
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?: PerPoint<
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase'
+  >;
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: PerPoint<'normal' | 'word caps' | 'upper' | 'lower'>;
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?: PerPoint<
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none'
+  >;
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: PerPoint<string | number>;
 }
 
 /**
@@ -1401,17 +1541,17 @@ export interface PieTraceTextfont {
  */
 export interface PieTraceInsidetextfont {
   /**
-   * CSS font-family list.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
-  family?: string;
+  family?: PerPoint<string | number>;
   /**
-   * Font size in CSS px, or one per slice.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
   size?: PerPointNumber;
   /**
-   * Text color, or one per slice.
+   * Text color.
    */
   color?: PerPointColor;
   /**
@@ -1419,11 +1559,46 @@ export interface PieTraceInsidetextfont {
    *
    * Range: 1 – 1000
    */
-  weight?: number | 'normal' | 'bold';
+  weight?: PerPoint<number | 'normal' | 'bold'> | TypedArray;
   /**
    * Font style.
    */
-  style?: 'normal' | 'italic';
+  style?: PerPoint<'normal' | 'italic'>;
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?: PerPoint<
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase'
+  >;
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: PerPoint<'normal' | 'word caps' | 'upper' | 'lower'>;
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?: PerPoint<
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none'
+  >;
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: PerPoint<string | number>;
 }
 
 /**
@@ -1431,17 +1606,17 @@ export interface PieTraceInsidetextfont {
  */
 export interface PieTraceOutsidetextfont {
   /**
-   * CSS font-family list.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
-  family?: string;
+  family?: PerPoint<string | number>;
   /**
-   * Font size in CSS px, or one per slice.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
   size?: PerPointNumber;
   /**
-   * Text color, or one per slice.
+   * Text color.
    */
   color?: PerPointColor;
   /**
@@ -1449,11 +1624,46 @@ export interface PieTraceOutsidetextfont {
    *
    * Range: 1 – 1000
    */
-  weight?: number | 'normal' | 'bold';
+  weight?: PerPoint<number | 'normal' | 'bold'> | TypedArray;
   /**
    * Font style.
    */
-  style?: 'normal' | 'italic';
+  style?: PerPoint<'normal' | 'italic'>;
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?: PerPoint<
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase'
+  >;
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: PerPoint<'normal' | 'word caps' | 'upper' | 'lower'>;
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?: PerPoint<
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none'
+  >;
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: PerPoint<string | number>;
 }
 
 /**
@@ -1488,17 +1698,17 @@ export interface PieTraceTitle {
  */
 export interface PieTraceTitleFont {
   /**
-   * CSS font-family list.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
-  family?: string;
+  family?: PerPoint<string | number>;
   /**
-   * Font size in CSS px, or one per slice.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
   size?: PerPointNumber;
   /**
-   * Text color, or one per slice.
+   * Text color.
    */
   color?: PerPointColor;
   /**
@@ -1506,11 +1716,46 @@ export interface PieTraceTitleFont {
    *
    * Range: 1 – 1000
    */
-  weight?: number | 'normal' | 'bold';
+  weight?: PerPoint<number | 'normal' | 'bold'> | TypedArray;
   /**
    * Font style.
    */
-  style?: 'normal' | 'italic';
+  style?: PerPoint<'normal' | 'italic'>;
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?: PerPoint<
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase'
+  >;
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: PerPoint<'normal' | 'word caps' | 'upper' | 'lower'>;
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?: PerPoint<
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none'
+  >;
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: PerPoint<string | number>;
 }
 
 /**
@@ -1637,7 +1882,7 @@ export type BaseScatterTrace = CommonTraceAttributes &
       | 'bottom right'
     >;
     /**
-     * Font of the text labels (`mode` `text`). Defaults to `layout.font`.
+     * Font of the text labels (`mode` `text`), each field one value or one per point. Defaults to `layout.font`.
      */
     textfont?: ScatterTraceTextfont;
     /**
@@ -1741,33 +1986,68 @@ export type BaseScatterTrace = CommonTraceAttributes &
   };
 
 /**
- * Font of the text labels (`mode` `text`). Defaults to `layout.font`.
+ * Font of the text labels (`mode` `text`), each field one value or one per point. Defaults to `layout.font`.
  */
 export interface ScatterTraceTextfont {
   /**
-   * CSS font family of the text labels, or one per point.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: PerPoint<string | number>;
   /**
-   * Font size in CSS px, or one per point.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
   size?: PerPointNumber;
   /**
-   * Text color, or one per point.
+   * Text color.
    */
   color?: PerPointColor;
   /**
-   * Font weight: a CSS numeric weight, `normal` or `bold`.
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
    *
    * Range: 1 – 1000
    */
-  weight?: number | 'normal' | 'bold';
+  weight?: PerPoint<number | 'normal' | 'bold'> | TypedArray;
   /**
    * Font style.
    */
-  style?: 'normal' | 'italic';
+  style?: PerPoint<'normal' | 'italic'>;
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?: PerPoint<
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase'
+  >;
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: PerPoint<'normal' | 'word caps' | 'upper' | 'lower'>;
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?: PerPoint<
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none'
+  >;
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: PerPoint<string | number>;
 }
 
 /**
@@ -3143,29 +3423,64 @@ export interface TableTraceHeaderFill {
  */
 export interface TableTraceHeaderFont {
   /**
-   * CSS font-family list, or one per column (nested arrays: per row).
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: PerPoint<string | number>;
   /**
-   * Font size in CSS px, or one per column (nested arrays: per row).
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
   size?: PerPointNumber;
   /**
-   * Text color, or one per column (nested arrays: per row).
+   * Text color.
    */
   color?: PerPointColor;
   /**
-   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`, or one per column.
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
    *
    * Range: 1 – 1000
    */
   weight?: PerPoint<number | 'normal' | 'bold'> | TypedArray;
   /**
-   * Font style, or one per column (nested arrays: per row).
+   * Font style.
    */
   style?: PerPoint<'normal' | 'italic'>;
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?: PerPoint<
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase'
+  >;
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: PerPoint<'normal' | 'word caps' | 'upper' | 'lower'>;
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?: PerPoint<
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none'
+  >;
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: PerPoint<string | number>;
 }
 
 /**
@@ -3249,29 +3564,64 @@ export interface TableTraceCellsFill {
  */
 export interface TableTraceCellsFont {
   /**
-   * CSS font-family list, or one per column (nested arrays: per row).
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: PerPoint<string | number>;
   /**
-   * Font size in CSS px, or one per column (nested arrays: per row).
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
   size?: PerPointNumber;
   /**
-   * Text color, or one per column (nested arrays: per row).
+   * Text color.
    */
   color?: PerPointColor;
   /**
-   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`, or one per column.
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
    *
    * Range: 1 – 1000
    */
   weight?: PerPoint<number | 'normal' | 'bold'> | TypedArray;
   /**
-   * Font style, or one per column (nested arrays: per row).
+   * Font style.
    */
   style?: PerPoint<'normal' | 'italic'>;
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?: PerPoint<
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase'
+  >;
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: PerPoint<'normal' | 'word caps' | 'upper' | 'lower'>;
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?: PerPoint<
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none'
+  >;
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: PerPoint<string | number>;
 }
 
 /**
