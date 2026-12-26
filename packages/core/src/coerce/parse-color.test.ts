@@ -44,7 +44,11 @@ describe('parseColor', () => {
   it('rounds whole percentages and hues as d3-color does', () => {
     for (let i = 0; i <= 100; i++) {
       check(`rgb(${i}%,${100 - i}%,50%)`);
-      for (const [h, s] of [[i * 3.6, 100 - i], [i, 50], [360 - i, 35]] as const) {
+      for (const [h, s] of [
+        [i * 3.6, 100 - i],
+        [i, 50],
+        [360 - i, 35],
+      ] as const) {
         check(`hsl(${h},${s}%,${i}%)`);
         check(`hsl(${Math.round(h)},${i}%,${s}%)`);
       }

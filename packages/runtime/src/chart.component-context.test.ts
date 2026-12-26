@@ -62,8 +62,9 @@ describe('pushMargin', () => {
       data: [XY],
       layout: { margin: { l: 10, r: 10, t: 10, b: 10 } },
     });
-    // l: 100 pushed + 60 reserved; r: 80; t: 50 reserved; b: the layout's 10.
-    expect(c.subplots.get('xy')?.rect).toEqual({ x: 160, y: 50, width: 400, height: 340 });
+    // With 10 px outside each push (the smallest margin), l: 100 pushed + 60 reserved; r: 80;
+    // t: 50 reserved; b: the layout's 10.
+    expect(c.subplots.get('xy')?.rect).toEqual({ x: 170, y: 60, width: 380, height: 330 });
   });
 
   it('sees trace modules, and calcdata from the automargin passes on', async () => {
