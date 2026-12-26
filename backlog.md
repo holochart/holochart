@@ -18,7 +18,6 @@ recorded runs and were not measured again. Live hosted services were not checked
   charts, linked charts, the Python bridge, sharing code and themes.
 - **What is missing is mostly proof and release work:** real devices, screen reader users, a Python
   release, and benchmarks from an idle machine.
-- **Unfinished split work waits on GitHub** as `wip/performance-split` and `wip/track-r` (SPLIT). See [LAND-1](#land-1--leftover-worktrees-outside-git).
 
 ## How to use this file
 
@@ -81,9 +80,8 @@ Recommendation first. The first five hold up other work.
 
 Every loose commit and worktree was sorted on 2026-12-16:
 
-- **Kept on GitHub** for the SPLIT epic: `wip/performance-split` (17 perf commits plus the
-  performance-backlog snapshot: on-demand families, posters, the custom element, an embedded Latin
-  font, selective ESM imports) and `wip/track-r` (a second module map and per-chart imports).
+- **Dropped on 2026-12-25**, when every SPLIT story had landed: `wip/performance-split` (`cc875540`) and
+  `wip/track-r` (`e6c43418`). `git branch <name> <sha>` restores them from a clone that still has them.
   `codex-minor-tick-labels` landed as CHART-1.
 - **Ported:** the render worker reply check from full-release-check (#74). Its graph test fix was
   already on `main`.
