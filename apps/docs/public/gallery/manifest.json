@@ -25621,6 +25621,41 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "polar/arrows",
+      "title": "Arrows along a polar and a ternary path",
+      "description": "The drift of a buoy around its mooring and the change of a melt’s composition, with arrows from point to point (marker.angleref, marker.standoff).",
+      "tags": ["polar", "ternary", "arrows", "line", "markers"],
+      "category": "polar",
+      "traceTypes": ["scatterpolar", "scatterternary"],
+      "size": { "width": 760, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/polar/arrows.webp",
+      "thumbnailSize": { "width": 640, "height": 337 },
+      "primaryFamily": "polar",
+      "secondaryFamilies": ["scientific"],
+      "chartTypes": ["polar-line", "scatterternary"],
+      "contentKind": "chart",
+      "features": ["arrows", "line", "markers", "ternary"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/polar", "/charts/scientific/ternary"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/polar/arrows.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/polar/arrows.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "polar/barpolar",
       "title": "Polar: bars",
       "description": "Two stacked barpolar traces on a clockwise category axis.",

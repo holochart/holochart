@@ -504,9 +504,8 @@ Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no
 **P1 · M · agent** · Was: V2-E9 · 20 charts
 
 `scattermode`, `scattergap`, the per-trace hover formats, arrows along lines, `marker.gradient` and
-`cliponaxis` are done. What is left:
+`cliponaxis` are done, on polar and ternary charts too. What is left:
 
-- `marker.angleref`, `marker.standoff` and `line.backoff` on `scatterpolar` and `scatterternary`.
 - A line that turns back on itself is drawn at half opacity; in Plotly it stays solid
   (`arrow-markers`, the lines at x = 1).
 - A 1 px zero line on the edge of the plot is missing at some chart heights: both its edges round

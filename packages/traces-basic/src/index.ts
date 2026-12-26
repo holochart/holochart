@@ -43,6 +43,7 @@ export {
 export { traceRenderOrder } from './shared/render-order.ts';
 // For the polar traces (traces-sci, M4 wave 1): scatter's line shaping (splines) and bar styles.
 export { buildLinePath, type LinePathOptions } from './scatter/line-path.ts';
+export { scatterArrows } from './scatter/arrows-loader.ts';
 export { barStyle, type BarStyle } from './bar/style.ts';
 // Pattern fills (E8.10) for pattern-capable traces in other packages (funnelarea).
 export { patternAttributes, patternFill, supplyPatternDefaults } from './shared/pattern.ts';
