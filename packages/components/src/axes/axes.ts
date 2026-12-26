@@ -49,7 +49,7 @@ import {
   type RectItem,
 } from './geometry.ts';
 import { axisMarginNeeds, marginPushOf } from './margins.ts';
-import { sliderTitleOffset } from '../rangeslider/margins.ts';
+import { sliderTitleOffset } from './slider-room.ts';
 import { AxisShifts, axisPlacement, lineCrossings, mainAxisOf, mainSubplots } from './placement.ts';
 
 /** Stages after which the axes redraw (anything that can move ticks, labels or colors). */

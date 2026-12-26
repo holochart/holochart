@@ -63,6 +63,9 @@ export function awaitsContainerSize(
   );
 }
 
+/** The four margins. */
+export const SIDES = ['l', 'r', 't', 'b'] as const;
+
 /** Scale a pair of margins down so the space between them is at least `MIN_PLOT_SIZE`. */
 function fit(a: number, b: number, total: number): [number, number] {
   const room = total - Math.min(MIN_PLOT_SIZE, total);
@@ -94,21 +97,18 @@ export function resolveMargins(
   if (margin.autoexpand !== false && pushes.length > 0) {
     const { gutter } = margin;
     const pad = gutter ?? Math.min(12, m.l, m.r, m.t, m.b);
-    for (const side of ['l', 'r', 't', 'b'] as const) {
-      const largest = (reserved: boolean, gap: number): number =>
-        pushes.reduce((max, p) => {
-          const v = p[side] ?? 0;
-          return v > 0 && (p.reserved === true) === reserved
-            ? Math.max(max, v + (p.pad ?? gap))
-            : max;
-        }, 0);
-      const reserved = largest(true, 0);
+    for (const side of SIDES) {
+      let need = 0;
+      let reserved = 0;
+      for (const p of pushes) {
+        const v = p[side] ?? 0;
+        if (v <= 0) continue;
+        if (p.reserved) reserved = Math.max(reserved, v);
+        else need = Math.max(need, v + (p.pad ?? pad));
+      }
       // A given gutter is not added where something is reserved: that sits between content and edge.
-      const need = largest(false, reserved > 0 && gutter !== undefined ? 0 : pad);
-      m[side] = Math.max(
-        m[side],
-        reserved > 0 && gutter === undefined ? Math.max(need, pad) + reserved : need + reserved,
-      );
+      if (reserved > 0) need = gutter === undefined ? Math.max(need, pad) : Math.max(0, need - pad);
+      m[side] = Math.max(m[side], need + reserved);
     }
   }
   [m.l, m.r] = fit(m.l, m.r, size.width);

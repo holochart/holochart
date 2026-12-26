@@ -170,18 +170,14 @@ export function titleLayout(
             ? 'bottom'
             : 'middle';
 
+  // The share of the block above its anchor.
+  const above = yanchor === 'top' ? 0 : yanchor === 'bottom' ? 1 : 0.5;
+
   // Top of the block, container px.
-  let top: number;
-  if (y0 === 'auto') {
-    top = margin.t / 2 - b.height / 2;
-  } else {
-    const y = paper ? plotArea.y + (1 - y0) * plotArea.height : (1 - y0) * size.height;
-    top =
-      yanchor === 'top'
-        ? y + t.pad.t
-        : yanchor === 'bottom'
-          ? y - t.pad.b - b.height
-          : y - b.height / 2;
+  let top = (margin.t - b.height) / 2;
+  if (y0 !== 'auto') {
+    top = paper ? plotArea.y + (1 - at) * plotArea.height : (1 - at) * size.height;
+    top += (above ? 0 : t.pad.t) - (above === 1 ? t.pad.b : 0) - above * b.height;
   }
 
   const labels: LabelItem[] = [];
@@ -220,12 +216,9 @@ export function titleLayout(
     const side = at > 0.5 ? 't' : 'b';
     const depth = paper
       ? b.height
-      : (side === 't' ? 1 - at : at) * size.height +
-        (yanchor === 'middle'
-          ? b.height / 2
-          : (yanchor === 'top') === (side === 't')
-            ? b.height
-            : 0);
+      : side === 't'
+        ? (1 - at) * size.height + (1 - above) * b.height
+        : at * size.height + above * b.height;
     const need = Math.ceil(depth + t.pad.t + t.pad.b);
     // Plotly leaves a margin the title fits in alone, even when a legend then lies over the title.
     const { gutter } = fullLayout.margin;

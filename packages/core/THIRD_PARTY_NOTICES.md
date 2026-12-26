@@ -1,7 +1,7 @@
 # Third-party notices
 
 `@mk7s/holochart-core` is MIT-licensed (see [LICENSE](LICENSE)). Its runtime dependencies
-(`d3-array`, `d3-color`, `d3-format`, `d3-time`, `d3-time-format` and `internmap`, all ISC) are
+(`d3-array`, `d3-format`, `d3-time`, `d3-time-format` and `internmap`, all ISC) are
 npm dependencies and ship their own license files.
 
 This package also contains data and code taken from other projects, in its sources (`src/`) and

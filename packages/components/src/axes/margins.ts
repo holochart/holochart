@@ -4,7 +4,7 @@
  */
 import type { FullLayout } from '@mk7s/holochart-core';
 import type { MarginPush } from '@mk7s/holochart-runtime';
-import { rangesliderOf } from '../rangeslider/margins.ts';
+import { rangesliderOf } from './slider-room.ts';
 import type { MeasureLine } from '../shared/text.ts';
 import { axisGeometry, axisTicks, cloneScale, type AxisLike } from './geometry.ts';
 import { AxisShifts, automarginAllows, axisMarginSide, type MarginSide } from './placement.ts';
@@ -94,12 +94,12 @@ export function axisMarginNeeds(
     // Plotly's rules, with its pad of up to 12 px outside: a title counts with its font size alone,
     // tick labels past the ends of the axis push the sides there, and so do mirrored lines and ticks.
     const { text = '', font, standoff } = f.title as FullAxisTitle;
-    const breaks = text.split(/<br/i).length - 1;
-    const fontSize = text === '' ? 0 : (font?.size ?? 0);
+    const lines = text.split(/<br/i).length;
+    const fontSize = text && font ? font.size : 0;
     const title =
       standoff !== undefined
-        ? fontSize * (0.7 + 1.3 * breaks) + (fontSize && standoff)
-        : fontSize * (breaks ? 1.3 * (breaks + 1) : 1);
+        ? fontSize && fontSize * (1.3 * lines - 0.6) + standoff
+        : fontSize * (lines > 1 ? 1.3 * lines : 1);
     need(side, geo.labelExtent + title + outward);
     const [low, high]: [MarginSide, MarginSide] = axis.letter === 'x' ? ['l', 'r'] : ['t', 'b'];
     need(low, geo.overflow[0]);

@@ -39,6 +39,8 @@ pure stages (defaults, calc, layout) and never touches the DOM.
 ### Follow-ups
 
 - List d3 (ISC) in `THIRD_PARTY_NOTICES`.
+- 2026-12-26: core reads colors with its own small parser instead of `d3-color`, which ships as one
+  file and put 2 kB (gzip) of unused color spaces in every bundle. The tests compare the two.
 - Wrap d3 scales behind our scale interface (`d2l`, `l2p`, `p2d`, E3.1) so they can be swapped per
   axis type.
 

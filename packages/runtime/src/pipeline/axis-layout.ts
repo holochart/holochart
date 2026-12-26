@@ -9,6 +9,7 @@ import {
   type Size,
   type Margins,
   resolveMargins,
+  SIDES,
   plotArea,
   domainSpan,
   splitSubplotId,
@@ -77,12 +78,7 @@ export function marginsFor(
 
 /** The largest difference between two sets of margins, px. */
 function marginChange(a: Margins, b: Margins): number {
-  return Math.max(
-    Math.abs(a.l - b.l),
-    Math.abs(a.r - b.r),
-    Math.abs(a.t - b.t),
-    Math.abs(a.b - b.b),
-  );
+  return Math.max(...SIDES.map((side) => Math.abs(a[side] - b[side])));
 }
 
 /**
@@ -98,18 +94,13 @@ export function automargin(
 ): void {
   let before: Margins | undefined;
   for (let pass = 1; pass < AUTOMARGIN_PASSES; pass++) {
-    let next = marginsFor(runtime, fullLayout, fullData, size);
+    const next = marginsFor(runtime, fullLayout, fullData, size);
     const m = runtime.margins;
     if (marginChange(next, m) < 0.5) break;
     // Back where it was a pass ago: the labels turn in one width and not in the other. Take the
     // room both ways need, so nothing is cut off and the next layout ends up the same.
     if (before && marginChange(next, before) < 0.5)
-      next = {
-        l: Math.max(next.l, m.l),
-        r: Math.max(next.r, m.r),
-        t: Math.max(next.t, m.t),
-        b: Math.max(next.b, m.b),
-      };
+      for (const side of SIDES) next[side] = Math.max(next[side], m[side]);
     before = m;
     placeSubplots(runtime, fullLayout, next, size);
     autorange(runtime, fullData);
