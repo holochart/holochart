@@ -3740,6 +3740,10 @@ export interface TickLabelLayoutInput {
     fontSize: number;
     gap?: number;
     measure: (text: string) => number;
+    plotly?: {
+        readonly pad: number;
+        readonly boundary?: number | undefined;
+    };
     positions: ArrayLike<number>;
     texts: readonly string[];
     tickangle: 'auto' | number;

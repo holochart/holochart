@@ -21,7 +21,7 @@ import { boxLegendIcon } from '../shared/distribution/style.ts';
 
 export const box: SyncTraceModule<BoxCalc, typeof boxAttributes.children> = {
   type: 'box',
-  categories: ['cartesian', 'showLegend', 'box-violin', 'boxLayout'],
+  categories: ['cartesian', 'oriented', 'showLegend', 'box-violin', 'boxLayout'],
   schema: boxAttributes,
   layoutSchema: boxLayoutAttributes,
   meta: {

@@ -332,6 +332,7 @@ export interface AxisGeometryOptions {
     mirrors?: readonly MirrorFrame[];
     onTitle?(label: LabelItem): void;
     titleOffset?: number;
+    titleRoom?: number;
     width: number;
 }
 
@@ -395,7 +396,7 @@ export type AxisRef = Pick<AxisInfo, 'end' | 'full' | 'l2c' | 'letter' | 'scale'
 export function axisTicks(axis: Pick<AxisLike, 'full' | 'scale' | 'type'>, axes?: ReadonlyMap<string, Pick<AxisLike, 'full' | 'scale' | 'type'>>): Tick[];
 
 // @internal
-export function buildAxesScene(ctx: Pick<ComponentDrawContext, 'axes' | 'fullLayout' | 'height' | 'plotArea' | 'subplots' | 'width'>, measure: MeasureLine, onTitle?: (axis: AxisInfo, label: LabelItem) => void,
+export function buildAxesScene(ctx: Pick<ComponentDrawContext, 'axes' | 'fullLayout' | 'height' | 'plotArea' | 'subplots' | 'width'> & Partial<Pick<ComponentDrawContext, 'margin'>>, measure: MeasureLine, onTitle?: (axis: AxisInfo, label: LabelItem) => void,
 allAxes?: ReadonlyMap<string, AxisInfo>): AxesScene;
 
 // @internal

@@ -1184,7 +1184,7 @@
         "showline": {
           "dflt": false,
           "editType": "layout+ticks+plot",
-          "description": "Draw the axis line.",
+          "description": "Draw the axis line. Defaults to `true` when `linecolor` or `linewidth` is set.",
           "valType": "boolean"
         },
         "linecolor": {
@@ -1210,7 +1210,7 @@
           "values": ["outside", "inside", ""],
           "dflt": "",
           "editType": "layout+ticks+plot",
-          "description": "Draw tick marks outside or inside the plot area, or not at all (`''`).",
+          "description": "Draw tick marks outside or inside the plot area, or not at all (`''`). Defaults to `outside` when `ticklen`, `tickwidth` or `tickcolor` is set and, in Plotly's look, next to heatmaps, contours and 2D histograms.",
           "valType": "enumerated"
         },
         "ticklen": {
@@ -1235,7 +1235,7 @@
         "showgrid": {
           "dflt": true,
           "editType": "ticks",
-          "description": "Draw grid lines at each tick.",
+          "description": "Draw grid lines at each tick. In Plotly's look, defaults to `false` on the axis that bars, boxes and violins stand on, unless the grid is styled.",
           "valType": "boolean"
         },
         "gridcolor": {
@@ -1260,7 +1260,7 @@
         "zeroline": {
           "dflt": true,
           "editType": "ticks",
-          "description": "Draw a line at 0 (linear axes whose range contains 0).",
+          "description": "Draw a line at 0 (linear axes whose range contains 0). In Plotly's look, defaults to `false` on the axis that bars, boxes and violins stand on, unless the line is styled.",
           "valType": "boolean"
         },
         "zerolinecolor": {
@@ -1341,7 +1341,7 @@
           "ticks": {
             "values": ["outside", "inside", ""],
             "dflt": "",
-            "description": "Draw minor tick marks outside or inside the plot area, or not at all.",
+            "description": "Draw minor tick marks outside or inside the plot area, or not at all. Defaults to `outside` when their length, width or color is set.",
             "valType": "enumerated"
           },
           "ticklen": {
@@ -1360,11 +1360,11 @@
           },
           "showgrid": {
             "dflt": false,
-            "description": "Draw minor grid lines.",
+            "description": "Draw minor grid lines. Defaults to `true` when they are styled.",
             "valType": "boolean"
           },
           "gridcolor": {
-            "description": "Minor grid color. Defaults to `gridcolor` blended halfway to the plot background.",
+            "description": "Minor grid color. Defaults to `gridcolor` blended halfway to the plot background, or two thirds of the way in Plotly's look.",
             "valType": "color"
           },
           "gridwidth": {
@@ -2330,7 +2330,7 @@
         "showline": {
           "dflt": false,
           "editType": "layout+ticks+plot",
-          "description": "Draw the axis line.",
+          "description": "Draw the axis line. Defaults to `true` when `linecolor` or `linewidth` is set.",
           "valType": "boolean"
         },
         "linecolor": {
@@ -2356,7 +2356,7 @@
           "values": ["outside", "inside", ""],
           "dflt": "",
           "editType": "layout+ticks+plot",
-          "description": "Draw tick marks outside or inside the plot area, or not at all (`''`).",
+          "description": "Draw tick marks outside or inside the plot area, or not at all (`''`). Defaults to `outside` when `ticklen`, `tickwidth` or `tickcolor` is set and, in Plotly's look, next to heatmaps, contours and 2D histograms.",
           "valType": "enumerated"
         },
         "ticklen": {
@@ -2381,7 +2381,7 @@
         "showgrid": {
           "dflt": true,
           "editType": "ticks",
-          "description": "Draw grid lines at each tick.",
+          "description": "Draw grid lines at each tick. In Plotly's look, defaults to `false` on the axis that bars, boxes and violins stand on, unless the grid is styled.",
           "valType": "boolean"
         },
         "gridcolor": {
@@ -2406,7 +2406,7 @@
         "zeroline": {
           "dflt": true,
           "editType": "ticks",
-          "description": "Draw a line at 0 (linear axes whose range contains 0).",
+          "description": "Draw a line at 0 (linear axes whose range contains 0). In Plotly's look, defaults to `false` on the axis that bars, boxes and violins stand on, unless the line is styled.",
           "valType": "boolean"
         },
         "zerolinecolor": {
@@ -2487,7 +2487,7 @@
           "ticks": {
             "values": ["outside", "inside", ""],
             "dflt": "",
-            "description": "Draw minor tick marks outside or inside the plot area, or not at all.",
+            "description": "Draw minor tick marks outside or inside the plot area, or not at all. Defaults to `outside` when their length, width or color is set.",
             "valType": "enumerated"
           },
           "ticklen": {
@@ -2506,11 +2506,11 @@
           },
           "showgrid": {
             "dflt": false,
-            "description": "Draw minor grid lines.",
+            "description": "Draw minor grid lines. Defaults to `true` when they are styled.",
             "valType": "boolean"
           },
           "gridcolor": {
-            "description": "Minor grid color. Defaults to `gridcolor` blended halfway to the plot background.",
+            "description": "Minor grid color. Defaults to `gridcolor` blended halfway to the plot background, or two thirds of the way in Plotly's look.",
             "valType": "color"
           },
           "gridwidth": {

@@ -293,6 +293,43 @@ function spikeDefaults(
   };
 }
 
+/** Whether lines follow Plotly's defaults: only Holochart's own templates set a gutter. */
+const hasPlotlyLook = (fullLayout: FullLayout): boolean => fullLayout.margin.gutter === undefined;
+
+/** The traces on an axis that change its defaults (Plotly's `outerTicks` and `noGrids`). */
+interface AxisTraces {
+  /** A heatmap, contour or image: tick marks are outside, where the cells don't cover them. */
+  readonly map: boolean;
+  /** The position axis of bars, boxes and the like: no grid lines. */
+  readonly position: boolean;
+}
+
+/**
+ * Lines and ticks an axis draws by default (Plotly's `line_grid_defaults` and
+ * `tick_mark_defaults`): giving one a color, width or length shows it. A template's style does not.
+ */
+function lineDefaults(
+  resolve: Resolver,
+  axIn: unknown,
+  { map, position }: AxisTraces,
+): Record<string, unknown> {
+  const styled = (prefix: string, ...keys: string[]): boolean =>
+    keys.some((k) => {
+      const path = prefix + k;
+      return getIn(axIn, path) != null && Boolean(resolve(path, null));
+    });
+  const ticks = ['ticklen', 'tickwidth', 'tickcolor'];
+  const grid = ['gridcolor', 'gridwidth', 'griddash'];
+  return {
+    showline: styled('', 'linecolor', 'linewidth'),
+    ticks: map || styled('', ...ticks) ? 'outside' : '',
+    showgrid: !position || styled('', ...grid),
+    zeroline: !position || styled('', 'zerolinecolor', 'zerolinewidth'),
+    'minor.ticks': styled('minor.', ...ticks) ? 'outside' : '',
+    'minor.showgrid': styled('minor.', ...grid),
+  };
+}
+
 /** Defaults of one axis that depend on other attributes (see the module comment). */
 function dependentDefaults(
   resolve: Resolver,
@@ -328,7 +365,11 @@ function dependentDefaults(
     'minor.ticklen': ticklen * 0.6,
     'minor.tickwidth': resolve('tickwidth'),
     'minor.tickcolor': tickcolor,
-    'minor.gridcolor': mixColors(gridcolor, fullLayout.plot_bgcolor, 0.5),
+    'minor.gridcolor': mixColors(
+      gridcolor,
+      fullLayout.plot_bgcolor,
+      hasPlotlyLook(fullLayout) ? 0.67 : 0.5,
+    ),
     'minor.gridwidth': resolve('gridwidth'),
     'minor.griddash': resolve('griddash'),
     ...spikeDefaults(resolve, fullLayout.hovermode, letter, color),
@@ -560,6 +601,9 @@ export function supplyCartesianAxes(
   // Axes a hint reverses, and the axes a trace without that hint is on (which keep their way).
   const hintReverse = new Set<string>();
   const hintForward = new Set<string>();
+  const mapAxes = new Set<string>();
+  const positionAxes = new Set<string>();
+  const plotlyLook = hasPlotlyLook(fullLayout);
 
   for (const trace of fullData) {
     if (trace._module?.categories.includes('cartesian') !== true) continue;
@@ -571,6 +615,9 @@ export function supplyCartesianAxes(
     if (!counterpart.x.has(x)) counterpart.x.set(x, y);
     if (!counterpart.y.has(y)) counterpart.y.set(y, x);
     if (trace.visible === false) continue;
+    if (trace._module.categories.includes('2dMap')) mapAxes.add(x).add(y);
+    if (trace._module.categories.includes('oriented'))
+      positionAxes.add(trace['orientation'] === 'h' ? y : x);
     const hints = trace._module?.axisHints?.(trace);
     if (trace.type === 'image') {
       imageAxes.add(x);
@@ -669,6 +716,10 @@ export function supplyCartesianAxes(
             // Unset unless the user sets it (see supplyOverlaying).
             overlaying: null,
             ...dependentDefaults(resolve, fullLayout, letter),
+            ...lineDefaults(resolve, axIn, {
+              map: plotlyLook && mapAxes.has(id),
+              position: plotlyLook && positionAxes.has(id),
+            }),
             ...rangeControlDefaults(
               resolve,
               fullLayout,
