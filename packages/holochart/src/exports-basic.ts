@@ -87,6 +87,7 @@ export type {
   ScatterTraceFillpattern,
   ScatterTraceLine,
   ScatterTraceMarker,
+  ScatterTraceMarkerGradient,
   ScatterTraceMarkerLine,
   ScatterTraceSelected,
   ScatterTraceSelectedMarker,
