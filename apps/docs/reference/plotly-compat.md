@@ -9,10 +9,10 @@ reviewed: 2026-12-24
 
 Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own source:
 
-- **95.0%** draw with every trace type they use. The other 66 also draw, without the traces of a
+- **95.6%** draw with every trace type they use. The other 58 also draw, without the traces of a
   type Holochart doesn't have.
-- **85.6%** draw with nothing in the figure reported as unknown or invalid.
-- **78.5%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
+- **86.2%** draw with nothing in the figure reported as unknown or invalid.
+- **78.5%** of the 1,164 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -49,8 +49,8 @@ Compared with **plotly.js 4.1.1**.
 
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
-| Trace types                             | 4          | 38      | 5       | 47    |
-| Attributes of the 42 shared trace types | 6330 (98%) | 53      | 77      | 6460  |
+| Trace types                             | 4          | 39      | 4       | 47    |
+| Attributes of the 43 shared trace types | 6485 (98%) | 54      | 77      | 6616  |
 | Top-level layout keys                   | 64         | 12      | 12      | 88    |
 | Layout attributes                       | 1555 (91%) | 17      | 128     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
@@ -91,7 +91,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `parcats`            | Partial   | 133 (99%)  | 1       | 0       | [Attributes](/reference/parcats)                                             |
 | `parcoords`          | Partial   | 143 (99%)  | 1       | 0       | [Attributes](/reference/parcoords)                                           |
 | `pie`                | Partial   | 106 (95%)  | 3       | 2       | [Attributes](/reference/pie)                                                 |
-| `quiver`             | Missing   |            |         |         |                                                                              |
+| `quiver`             | Partial   | 155 (99%)  | 1       | 0       | [Attributes](/reference/quiver)                                              |
 | `sankey`             | Supported | 117 (100%) | 0       | 0       | [Attributes](/reference/sankey)                                              |
 | `scatter`            | Partial   | 229 (96%)  | 6       | 4       | [Attributes](/reference/scatter)                                             |
 | `scatter3d`          | Partial   | 278 (97%)  | 5       | 3       | [Attributes](/reference/scatter3d)                                           |
@@ -565,10 +565,10 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 <!-- plotly-corpus-results:start -->
 
 - Reached the first frame without a render or uncaught browser error: **1308/1308 (100.0%)**.
-- Reached the first frame with every trace type registered: **1242/1308 (95.0%)**.
-- Reached the first frame without validation diagnostics: **1119/1308 (85.6%)**.
+- Reached the first frame with every trace type registered: **1250/1308 (95.6%)**.
+- Reached the first frame without validation diagnostics: **1127/1308 (86.2%)**.
 - Reached the first frame with diagnostics and all trace types registered: 123.
-- Reached the first frame with an unsupported trace type: 66.
+- Reached the first frame with an unsupported trace type: 58.
 - Render or uncaught browser error: 0.
 
 | Dropped attribute              | Mocks |
@@ -614,15 +614,15 @@ From 90% on, two charts count as the same picture. A lower score isn't always a 
 area a few pixels larger moves every mark, and in small 3D charts the upright axis labels alone
 cost 10 to 30%.
 
-The same run compared 1,156 mocks. It leaves out the 66 with unsupported trace types and 86
+The same run compared 1,164 mocks. It leaves out the 58 with unsupported trace types and 86
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 96.7%. By a strict pixel count, 770 of the 1,156 (66.6%) differ in at most 2% of all
+score is 96.7%. By a strict pixel count, 776 of the 1,164 (66.7%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1156 |          908 |  78.5% |        96.7% |
+| All mocks            |  1308 |     1164 |          914 |  78.5% |        96.7% |
 | `bar`                |   145 |      145 |          116 |  80.0% |        96.4% |
 | `barpolar`           |    11 |       11 |            8 |  72.7% |        95.8% |
 | `box`                |    41 |       41 |           29 |  70.7% |        96.6% |
@@ -649,7 +649,7 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `parcats`            |    14 |       14 |           13 |  92.9% |        95.9% |
 | `parcoords`          |    18 |       18 |           12 |  66.7% |        91.5% |
 | `pie`                |    51 |       49 |           42 |  85.7% |        98.5% |
-| `quiver`             |     8 |        0 |            0 |      – |            – |
+| `quiver`             |     8 |        8 |            6 |  75.0% |        92.4% |
 | `sankey`             |    35 |       35 |           35 | 100.0% |        99.8% |
 | `scatter`            |   388 |      379 |          274 |  72.3% |        95.8% |
 | `scatter3d`          |    51 |       50 |           22 |  44.0% |        89.1% |
@@ -785,6 +785,7 @@ The main deviations of each trace type, with a link to its full migration notes.
 - **`bar`**: No `marker.pattern.path`. Default pattern colors are computed when drawing, so they are not in `fullData` (see [patterns](/customization/markers-patterns#differences-from-plotly)). Notes: [bar](/charts/basic/bar#plotly-migration-notes).
 - **`pie`**: Hiding a slice re-flows the others without a transition. Outside labels don't push the margins. Notes: [pie](/charts/basic/pie#plotly-migration-notes).
 - **`table`**: Rows are virtualized. Cells of a wrapped row share one baseline. `columnorder` in `fullData` is normalized to display ranks. Notes: [table](/charts/basic/table#plotly-migration-notes).
+- **`quiver`**: Small vectors are not rounded to whole pixels before they are scaled, and arrows on log axes scale to the spacing in decades. Notes: [quiver](/charts/scientific/quiver#plotly-migration-notes).
 - **`histogram`**: Restyling one member of a `bingroup` re-bins that trace only, until the next full recalculation. No `xbins.adaptive`. Notes: [histogram](/charts/statistical/histogram#plotly-migration-notes).
 - **`histogram2d`**: A click point's `pointNumber` is a flat cell index, not `[row, col]`. Notes: [histogram2d](/charts/statistical/histogram2d#plotly-migration-notes).
 - **`box`, `violin`**: No `xperiod` / `yperiod`. Violin scale groups are shared within a subplot, not across the figure, and the outline is not spline-smoothed. Notes: [box](/charts/statistical/box#plotly-migration-notes), [violin](/charts/statistical/violin#plotly-migration-notes).

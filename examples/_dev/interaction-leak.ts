@@ -181,6 +181,20 @@ const FAMILIES: Record<string, Family> = {
     ],
     layout: { margin: SMALL_MARGIN, ternary: { sum: 10 } },
   }),
+  quiver: (v) => ({
+    data: [
+      {
+        type: 'quiver',
+        x: seq(5 + v, (i) => i),
+        y: seq(5 + v, (i) => i % 3),
+        u: [1, 2, 3, 2, 1],
+        v: [1, 0, -1, 1, 2],
+        text: ['a', 'b'],
+        marker: { showscale: true },
+      },
+    ],
+    layout: { margin: SMALL_MARGIN },
+  }),
   pie: (v) => ({
     data: [
       {

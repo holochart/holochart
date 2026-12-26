@@ -220,7 +220,7 @@ test('Python and the browser agree with the library on what needs an add-on', as
     { url: `${ORIGIN}/widget.js`, figures: Object.values(FIGURES), families: layout },
   );
   expect(found.needed).toEqual(needed);
-  expect(found.basic.sort()).toEqual(['bar', 'pie', 'scatter', 'table']);
+  expect(found.basic.sort()).toEqual(['bar', 'pie', 'quiver', 'scatter', 'table']);
   // Each layout attribute is unknown before its add-on is there, and known after.
   const none = Object.fromEntries(Object.keys(layout).map((name) => [name, []]));
   expect({ ...found.missing, '3d': [] }).toEqual(none);

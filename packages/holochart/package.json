@@ -296,6 +296,12 @@
       "import": "./dist/traces/pie.js",
       "default": "./dist/traces/pie.js"
     },
+    "./quiver": {
+      "source": "./src/generated/entries/quiver.ts",
+      "types": "./dist/traces/quiver.d.ts",
+      "import": "./dist/traces/quiver.js",
+      "default": "./dist/traces/quiver.js"
+    },
     "./sankey": {
       "source": "./src/generated/entries/sankey.ts",
       "types": "./dist/traces/sankey.d.ts",
@@ -629,6 +635,11 @@
         "types": "./dist/traces/pie.d.ts",
         "import": "./dist/traces/pie.js",
         "default": "./dist/traces/pie.js"
+      },
+      "./quiver": {
+        "types": "./dist/traces/quiver.d.ts",
+        "import": "./dist/traces/quiver.js",
+        "default": "./dist/traces/quiver.js"
       },
       "./sankey": {
         "types": "./dist/traces/sankey.d.ts",

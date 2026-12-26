@@ -15,7 +15,6 @@ export const UNSUPPORTED_TRACES: Readonly<Record<string, string>> = {
   carpet: 'carpet',
   scattercarpet: 'carpet',
   contourcarpet: 'carpet',
-  quiver: 'quiver',
 };
 
 /** Every format `toImage` writes. A new one doesn't compile until it is named here. */

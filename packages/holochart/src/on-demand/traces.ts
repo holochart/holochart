@@ -57,6 +57,7 @@ const TRACES: Readonly<Record<AutoTrace, () => Promise<unknown>>> = {
   parcoords: () => import('../generated/entries/parcoords.ts'),
   pie: () => import('../generated/entries/pie.ts'),
   ridgeline: distributions,
+  quiver: () => import('../generated/entries/quiver.ts'),
   sankey: () => import('../generated/entries/sankey.ts'),
   scatter: () => import('../generated/entries/scatter.ts'),
   scatter3d: () => import('../generated/entries/scatter3d.ts'),

@@ -21,7 +21,7 @@ Pick a different chart when:
 
 - you want to follow the flow rather than see it at sample points:
   [stream tubes](/charts/3d/streamtube) trace paths through the field;
-- the field is 2D: a quiver plot (planned) draws arrows on a flat plot;
+- the field is 2D: a [quiver chart](/charts/scientific/quiver) draws arrows on a flat plot;
 - only the magnitude matters: a `surface` or [heatmap](/charts/scientific/heatmap) of the norms
   is easier to read.
 

@@ -63,6 +63,7 @@ const FAMILIES = [
   'image',
   'polar',
   'ternary',
+  'quiver',
   'pie',
   'table',
   'stats',

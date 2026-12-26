@@ -72,6 +72,7 @@ import { Mesh3dTrace } from '@mk7s/holochart-traces-3d';
 import { OhlcTrace } from '@mk7s/holochart-traces-finance';
 import { ParcatsTrace } from '@mk7s/holochart-traces-stats';
 import { ParcoordsTrace } from '@mk7s/holochart-traces-stats';
+import { QuiverTrace } from '@mk7s/holochart-traces-basic';
 import { RidgelineTrace } from '@mk7s/holochart-traces-stats';
 import { SankeyTrace } from '@mk7s/holochart-traces-hier';
 import { Scatter3dTrace } from '@mk7s/holochart-traces-3d';
@@ -2097,6 +2098,8 @@ interface TraceTypes {
     //
     // (undocumented)
     pie: PieTrace;
+    // (undocumented)
+    quiver: QuiverTrace;
     // (undocumented)
     ridgeline: RidgelineTrace;
     // (undocumented)

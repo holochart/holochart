@@ -58,6 +58,7 @@ const CROSS_TYPE: Readonly<Record<string, readonly string[]>> = {
   parcats: [],
   parcoords: [],
   pie: [],
+  quiver: ['traces-basic/scatter'],
   sankey: [],
   scatter: [],
   scatter3d: ['traces-basic/scatter'],

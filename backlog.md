@@ -497,10 +497,6 @@ fixture app in CI. **Done when** it mounts, updates, resizes and unmounts withou
 
 Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no user has asked yet.
 
-### CHART-7 — Quiver
-
-**P1 · M · agent** · Was: V2-E7. Plotly's attributes; its examples render unchanged.
-
 ### CHART-8 — Time zones on date axes
 
 **P1 · M · agent** · Was: V2-E12. Correct across daylight saving in ticks and hover; UTC inside.
@@ -519,7 +515,7 @@ Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-26): 908 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-26): 914 of 1,164 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
 - 3D: what is left is mostly the upright axis labels, a known deviation (44% of `scatter3d` match,
@@ -693,6 +689,6 @@ Anything not listed was found done in the code or is under "Not planned". See al
 | PC13, PC24, PC25                  | CHART-11                                   |
 | PC17, PC29                        | FRAME                                      |
 | PC18, PC19, PC20                  | API-1, DOCS-2, REL-5                       |
-| PC22, PC23, PC26, PC28            | CHART-9, done, CHART-7, SHARE-2            |
+| PC22, PC23, PC26, PC28            | CHART-9, done, done, SHARE-2               |
 | BW-13, BW-39, BW-40               | LAND-2, REL-7, PERF-5                      |
 | Adversarial 1 to 11               | LAND, REVIEW-1, REL, PROOF, PERF-1, DOCS-1 |
