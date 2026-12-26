@@ -28,9 +28,9 @@ import {
   type RectPrimitive,
   type RGBA,
   type TextFont,
-  type TextFontWeight,
   type TextLabel,
   type TextPrimitive,
+  textFontFrom,
 } from '@mk7s/holochart-render';
 import {
   type Chart,
@@ -69,18 +69,8 @@ const orderOf = (layer: number, index: number): number => layer + Math.min(index
 /** A defaulted `textfont` → the text primitive's font and color. */
 function fontOf(container: unknown): { font: TextFont; color: RGBA } {
   const f = (container ?? {}) as Record<string, unknown>;
-  const size = Number(f['size']);
-  const weight = f['weight'];
   return {
-    font: {
-      family: typeof f['family'] === 'string' ? f['family'] : 'sans-serif',
-      size: Number.isFinite(size) && size > 0 ? size : 12,
-      ...(weight === 'normal' || weight === 'bold' || typeof weight === 'number'
-        ? { weight: weight as TextFontWeight }
-        : {}),
-      ...(f['style'] === 'italic' ? { style: 'italic' as const } : {}),
-      ...(typeof f['shadow'] === 'string' && f['shadow'] !== 'none' ? { shadow: f['shadow'] } : {}),
-    },
+    font: textFontFrom((field) => f[field]),
     color: rgba(f['color'], [0.27, 0.27, 0.27, 1]),
   };
 }

@@ -30,14 +30,8 @@ type Font = Record<string, unknown>;
 
 /** The layout font without its size (Plotly's `extendFlat({}, layout.font); size = undefined`). */
 function fontDefaults(ctx: TraceDefaultsContext, size?: number): Font {
-  const f = ctx.fullLayout.font;
-  return {
-    family: f.family,
-    color: f.color,
-    weight: f.weight,
-    style: f.style,
-    ...(size !== undefined ? { size } : {}),
-  };
+  const { size: _, ...font } = ctx.fullLayout.font;
+  return size === undefined ? font : { ...font, size };
 }
 
 /** Plotly's tick value, label and mark defaults of the gauge axis (`gauge.axis.*`). */

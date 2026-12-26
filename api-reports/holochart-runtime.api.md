@@ -1047,14 +1047,26 @@ export const fxLayoutAttributes: {
     readonly bgcolor: AttrSpec<string, string | undefined>;
     readonly bordercolor: AttrSpec<string, string | undefined>;
     readonly font: ObjectNode<    {
+    readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+    readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+    readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+    readonly shadow: AttrSpec<string, string | undefined>;
     readonly family: AttrSpec<string, string | undefined>;
     readonly size: AttrSpec<number, number | undefined>;
     readonly color: AttrSpec<string, string | undefined>;
+    readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+    readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
     }>;
     readonly grouptitlefont: ObjectNode<    {
+    readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+    readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+    readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+    readonly shadow: AttrSpec<string, string | undefined>;
     readonly family: AttrSpec<string, string | undefined>;
     readonly size: AttrSpec<number, number | undefined>;
     readonly color: AttrSpec<string, string | undefined>;
+    readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+    readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
     }>;
     readonly align: EnumeratedAttrSpec<readonly ["left", "right", "auto"], false, true, false>;
     readonly namelength: AttrSpec<number, number>;

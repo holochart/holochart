@@ -38,14 +38,7 @@ function supplyBlock(ctx: TraceDefaultsContext, which: 'header' | 'cells'): void
   ctx.coerce(`${which}.line.width`);
   ctx.coerce(`${which}.line.color`);
   ctx.coerce(`${which}.fill.color`);
-  const font = ctx.fullLayout.font;
-  ctx.coerceContainer(`${which}.font`, {
-    family: font.family,
-    size: font.size,
-    color: font.color,
-    weight: font.weight,
-    style: font.style,
-  });
+  ctx.coerceContainer(`${which}.font`, { ...ctx.fullLayout.font });
 }
 
 /**

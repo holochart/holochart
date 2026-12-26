@@ -117,7 +117,8 @@ export {
   yaxisSchema,
 } from './layout/schema.ts';
 export { configSchema } from './config/schema.ts';
-export { scaledFontSize } from './layout/font-attributes.ts';
+export { scaledFontSize, traceFontSchema } from './layout/font-attributes.ts';
+export { supplyTextFonts } from './defaults/text-font.ts';
 export { annotationItemAttributes } from './layout/annotation-attributes.ts';
 // Extrusion (2.5D) and lit material attributes (E8.9, E8.7)
 export {

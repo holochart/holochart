@@ -7,7 +7,7 @@
  * (E8.10). `marker.colorbar` configures the shared colorbar component (E5.3).
  * Deferred: `marker.pattern.path` (custom SVG tiles).
  */
-import { attr } from '@mk7s/holochart-core';
+import { attr, traceFontSchema } from '@mk7s/holochart-core';
 import { colorscaleAttributes } from '../shared/colorscale.ts';
 import { errorBarAttributes } from '../shared/error-bars/index.ts';
 import { patternAttributes } from '../shared/pattern.ts';
@@ -50,42 +50,7 @@ const X = /* @__PURE__ */ coordinate('x');
 const Y = /* @__PURE__ */ coordinate('y');
 
 /** Font of bar labels. `size` and `color` may be given per bar. */
-function textFont(description: string) {
-  return attr.object(
-    {
-      family: attr.string({
-        noBlank: true,
-        strict: true,
-        editType: 'calc',
-        description: 'CSS font-family list.',
-      }),
-      size: attr.number({
-        min: 1,
-        arrayOk: true,
-        editType: 'calc',
-        description: 'Font size in CSS px, or one per bar.',
-      }),
-      color: attr.color({
-        arrayOk: true,
-        editType: 'style',
-        description: 'Text color, or one per bar.',
-      }),
-      weight: attr.integer({
-        min: 1,
-        max: 1000,
-        extras: ['normal', 'bold'],
-        editType: 'calc',
-        description: 'Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.',
-      }),
-      style: attr.enumerated({
-        values: ['normal', 'italic'],
-        editType: 'calc',
-        description: 'Font style.',
-      }),
-    },
-    { editType: 'calc', description },
-  );
-}
+const textFont = (description: string) => traceFontSchema(description, 'calc', 'style');
 
 /** Style overrides for selected or unselected bars (E6.3). */
 function selectionStyle(which: 'selected' | 'unselected') {

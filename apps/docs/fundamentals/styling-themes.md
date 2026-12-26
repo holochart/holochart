@@ -144,6 +144,11 @@ A few notes on the last four, which Plotly added in 2.x:
 
 Layout measures text with the same transformations, so margins and legends fit what is drawn.
 
+The fonts of traces (`textfont`, `insidetextfont`, `outsidetextfont`, a table's `cells.font`, …)
+and of hover labels (`hoverlabel.font`) take the same nine attributes. The text of points, bars,
+slices, tiles and cells also takes an array with one value per label, for every attribute:
+`textfont: { weight: ['bold', 'normal'], lineposition: ['under', 'none'] }`.
+
 ### Web fonts
 
 Charts draw text on the GPU from font **files** (TTF, OTF or WOFF; not WOFF2), so a family must be

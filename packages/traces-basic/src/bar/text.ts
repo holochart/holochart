@@ -28,8 +28,8 @@ import {
   measureText,
   type DataTransform,
   type TextFont,
-  type TextFontWeight,
   type TextLabel,
+  textFontFrom,
 } from '@mk7s/holochart-render';
 import type { AxisInfo } from '@mk7s/holochart-runtime';
 import {
@@ -41,7 +41,7 @@ import {
   type RichLabel,
 } from '../shared/rich-text.ts';
 import type { BarCalc } from './calc.ts';
-import { contrastColor, numberAt } from './style.ts';
+import { contrastColor } from './style.ts';
 import { formatTemplate } from '../shared/text-template.ts';
 
 /** Plotly's `TEXTPAD`: px between a label and the bar edge. */
@@ -198,14 +198,6 @@ function moveOutside(
 
 // ---- Label content ------------------------------------------------------------------------------
 
-interface FullFont {
-  family?: unknown;
-  size?: unknown;
-  color?: unknown;
-  weight?: unknown;
-  style?: unknown;
-}
-
 function stringAt(value: unknown, i: number): string {
   const v = isArrayLike(value) ? value[i] : value;
   return v === undefined || v === null ? '' : String(v);
@@ -221,20 +213,12 @@ export function textPositionAt(trace: FullTrace, i: number): TextPosition {
   return v === 'inside' || v === 'outside' || v === 'none' ? v : 'auto';
 }
 
-/** The font of bar `i` (per-bar `size`/`color` resolved). */
+/** The font of bar `i` (per-bar fields resolved). */
 export function fontAt(font: unknown, i: number): { font: TextFont; color: RGBAColor | null } {
-  const f = (font ?? {}) as FullFont;
-  const color = valueAt(f.color, i);
-  const weight = f.weight;
+  const f = (font ?? {}) as Record<string, unknown>;
+  const color = valueAt(f['color'], i);
   return {
-    font: {
-      family: typeof f.family === 'string' ? f.family : 'sans-serif',
-      size: numberAt(f.size, i, 12),
-      ...(weight === 'normal' || weight === 'bold' || typeof weight === 'number'
-        ? { weight: weight as TextFontWeight }
-        : {}),
-      ...(f.style === 'italic' ? { style: 'italic' as const } : {}),
-    },
+    font: textFontFrom((field) => valueAt(f[field], i)),
     color: typeof color === 'string' ? toRGBA(color) : null,
   };
 }
@@ -571,7 +555,7 @@ export function planBarText(trace: FullTrace, calc: BarCalc, ctx: BarTextContext
 }
 
 function sameFace(a: TextFont, b: TextFont): boolean {
-  return a.family === b.family && a.weight === b.weight && a.style === b.style;
+  return JSON.stringify({ ...a, size: 0 }) === JSON.stringify({ ...b, size: 0 });
 }
 
 /** A planned label at its final placement, for the text primitive. */

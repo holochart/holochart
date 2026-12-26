@@ -25,12 +25,11 @@ import {
   type MarkerSet,
   type Primitive,
   type RGBA,
-  TEXT_DEFAULT_FONT,
   type TextFont,
-  type TextFontWeight,
   type TextLabel,
   type TextPrimitive,
   type Viewport,
+  textFontFrom,
 } from '@mk7s/holochart-render';
 import {
   formatTemplate,
@@ -159,14 +158,6 @@ function lineOptions(trace: FullTrace, t: Readonly<DataTransform>) {
 
 // ---- Text -------------------------------------------------------------------------------------
 
-interface FullTextfont {
-  family?: unknown;
-  size?: unknown;
-  color?: unknown;
-  weight?: unknown;
-  style?: unknown;
-}
-
 function valueAt(v: unknown, i: number): unknown {
   if (typeof v === 'string' || !isArrayLike(v)) return v;
   return (v as ArrayLike<unknown>)[i];
@@ -240,7 +231,7 @@ export function textLabels(
   selectedPoints?: readonly number[] | null,
 ): TextLabel[] {
   const labels: TextLabel[] = [];
-  const font = (trace['textfont'] ?? {}) as FullTextfont;
+  const font = (trace['textfont'] ?? {}) as Record<string, unknown>;
   const text = trace['text'];
   const template = trace['texttemplate'];
   const position = trace['textposition'];
@@ -271,39 +262,31 @@ export function textLabels(
       raw = t === undefined || t === null ? '' : String(t);
     }
     if (raw === '') continue;
-    const size = Number(valueAt(font.size, i)) || 12;
-    const family = valueAt(font.family, i);
-    const labelFont: Partial<TextFont> = {
-      ...(typeof family === 'string' ? { family } : {}),
-      size,
-      ...(font.weight !== undefined ? { weight: font.weight as TextFontWeight } : {}),
-      ...(font.style === 'italic' ? { style: 'italic' as const } : {}),
-    };
+    const labelFont = textFontFrom((field) => valueAt(font[field], i));
     // Plain strings keep the plain-text path (and label objects) exactly as before rich text.
     let rich: RichLabel | undefined;
     let richFont: TextFont | undefined;
     if (mayContainRichText(raw)) {
-      const base: TextFont = { ...TEXT_DEFAULT_FONT, ...labelFont };
-      rich = richLabel(raw, base, 'space');
-      if (rich && !rich.runs && rich.font !== base) richFont = rich.font;
+      rich = richLabel(raw, labelFont, 'space');
+      if (rich && !rich.runs && rich.font !== labelFont) richFont = rich.font;
     }
     const s = rich ? rich.text : plainText(raw);
     const radius = markers ? (typeof sizes === 'number' ? sizes : (sizes[i] ?? 0)) / 2 : 0;
     const pos = valueAt(position, i);
     const placement = textPlacement(
       typeof pos === 'string' ? pos : 'middle center',
-      size,
+      labelFont.size,
       radius,
       rich ? rich.lineCount : lineCount(s),
     );
-    let colorIn = valueAt(font.color, i);
+    let colorIn = valueAt(font['color'], i);
     if (selected) {
       const override = selected.has(i) ? selColor : unselColor;
       if (typeof override === 'string') colorIn = override;
     }
     let color: RGBA;
-    if (typeof font.color === 'string' && colorIn === font.color) {
-      fixedColor ??= toRGBA(font.color) ?? [0, 0, 0, 1];
+    if (typeof font['color'] === 'string' && colorIn === font['color']) {
+      fixedColor ??= toRGBA(font['color']) ?? [0, 0, 0, 1];
       color = fixedColor;
     } else {
       color = (typeof colorIn === 'string' ? toRGBA(colorIn) : null) ?? [0, 0, 0, 1];

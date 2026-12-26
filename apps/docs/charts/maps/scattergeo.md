@@ -345,5 +345,4 @@ reference: [`projection`](/reference/layout#geo.projection),
 - `geo.fitbounds` defaults to `'locations'`, as in plotly.js 4. A figure written for an older
   Plotly, where the default was `false`, shows the area of its data instead of the whole world:
   set `fitbounds: false`.
-- Open compatibility gaps include `marker.line.dash` and `textfont.shadow`.
-  `textfont.style` and `textfont.weight` each take a single value.
+- Not supported yet: `marker.line.dash`.

@@ -1,18 +1,14 @@
-import { attr } from '@mk7s/holochart-core';
+import { attr, traceFontSchema } from '@mk7s/holochart-core';
 
 /**
  * Cell-label font: `size` and `color` default to `'auto'` (fitted size, contrasting color).
  * @internal
  */
-export const cellTextFont = /* @__PURE__ */ (() =>
-  attr.object(
+export const cellTextFont = /* @__PURE__ */ (() => {
+  const font = traceFontSchema('Font of the cell labels (`texttemplate`).', 'plot', 'style', false);
+  return attr.object(
     {
-      family: attr.string({
-        noBlank: true,
-        strict: true,
-        editType: 'plot',
-        description: 'CSS font-family list. Default: `layout.font.family`.',
-      }),
+      ...font.children,
       size: attr.number({
         min: 1,
         extras: ['auto'],
@@ -25,18 +21,7 @@ export const cellTextFont = /* @__PURE__ */ (() =>
         editType: 'style',
         description: 'Text color. Default: black or white, whichever contrasts with the cell.',
       }),
-      weight: attr.integer({
-        min: 1,
-        max: 1000,
-        extras: ['normal', 'bold'],
-        editType: 'plot',
-        description: 'Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.',
-      }),
-      style: attr.enumerated({
-        values: ['normal', 'italic'],
-        editType: 'plot',
-        description: 'Font style.',
-      }),
     },
-    { editType: 'plot', description: 'Font of the cell labels (`texttemplate`).' },
-  ))();
+    { editType: 'plot', description: font.description },
+  );
+})();

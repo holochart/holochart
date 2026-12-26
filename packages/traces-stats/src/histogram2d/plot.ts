@@ -12,9 +12,6 @@ import {
   type HeatmapData,
   type HeatmapPrimitive,
   type HeatmapSmoothing,
-  type TextFont,
-  type TextFontStyle,
-  type TextFontWeight,
   type TextPrimitive,
 } from '@mk7s/holochart-render';
 import type {
@@ -26,7 +23,13 @@ import type {
 import type { Histogram2dCalc } from './calc.ts';
 import { heatmapRenderOrder } from '../shared/grid/presentation.ts';
 import { zColorMapping } from '../shared/grid/colorscale.ts';
-import { autoCellFontSize, cellLabels, cellTexts, type CellText } from '../shared/grid/text.ts';
+import {
+  autoCellFontSize,
+  cellLabels,
+  cellTexts,
+  type CellText,
+  labelFontOf,
+} from '../shared/grid/text.ts';
 
 /** Draw order of labels within the trace: over the cells. */
 const TEXT_LAYER = 0.5;
@@ -62,22 +65,6 @@ export function heatmapData(ctx: TracePlotContext<Histogram2dCalc>): HeatmapData
     xgap: smoothing ? 0 : numberOr(trace['xgap'], 0),
     ygap: smoothing ? 0 : numberOr(trace['ygap'], 0),
     opacity: numberOr(trace['opacity'], 1),
-  };
-}
-
-/** The label font of a trace for a size. */
-function labelFont(
-  trace: FullTrace,
-  ctx: TracePlotContext<Histogram2dCalc>,
-  size: number,
-): TextFont {
-  const font = (trace['textfont'] ?? {}) as Record<string, unknown>;
-  const layoutFont = ctx.fullLayout.font;
-  return {
-    family: typeof font['family'] === 'string' ? font['family'] : layoutFont.family,
-    size,
-    weight: (font['weight'] ?? layoutFont.weight ?? 'normal') as TextFontWeight,
-    style: (font['style'] ?? layoutFont.style ?? 'normal') as TextFontStyle,
   };
 }
 
@@ -173,7 +160,7 @@ class Histogram2dView implements TraceView<Histogram2dCalc> {
       return;
     }
     if (rebuild || size !== this.#fontSize || !this.#text) {
-      const labels = cellLabels(this.#texts, labelFont(trace, ctx, size));
+      const labels = cellLabels(this.#texts, labelFontOf(trace['textfont'], ctx.fullLayout, size));
       if (!this.#text) {
         this.#text = createTextPrimitive(ctx.primitives, { labels });
         ctx.add(this.#text);

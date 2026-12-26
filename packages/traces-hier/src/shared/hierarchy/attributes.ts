@@ -6,49 +6,12 @@
  * (`text`, `textinfo`, `texttemplate`, fonts) and hover flags. Each trace module spreads what it
  * uses into its own schema; builders are called inside the modules' pure IIFEs, so bundles without
  * a hierarchy trace drop them.
- *
- * Deferred: the font `variant` / `textcase` / `lineposition` / `shadow` fields.
  */
-import { attr, type AttrSpec } from '@mk7s/holochart-core';
+import { attr, type AttrSpec, traceFontSchema } from '@mk7s/holochart-core';
 import { colorscaleAttributes, patternAttributes } from '@mk7s/holochart-traces-basic';
 
-/** Font of node labels. `size` and `color` may be given per node. */
-export function hierarchyTextFont(description: string) {
-  return attr.object(
-    {
-      family: attr.string({
-        noBlank: true,
-        strict: true,
-        editType: 'plot',
-        description: 'CSS font-family list.',
-      }),
-      size: attr.number({
-        min: 1,
-        arrayOk: true,
-        editType: 'plot',
-        description: 'Font size in CSS px, or one per node.',
-      }),
-      color: attr.color({
-        arrayOk: true,
-        editType: 'plot',
-        description: 'Text color, or one per node.',
-      }),
-      weight: attr.integer({
-        min: 1,
-        max: 1000,
-        extras: ['normal', 'bold'],
-        editType: 'plot',
-        description: 'Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.',
-      }),
-      style: attr.enumerated({
-        values: ['normal', 'italic'],
-        editType: 'plot',
-        description: 'Font style.',
-      }),
-    },
-    { editType: 'plot', description },
-  );
-}
+/** Font of node labels. Every field may be given per node. */
+export const hierarchyTextFont = (description: string) => traceFontSchema(description, 'plot');
 
 /** The rows of a hierarchy and how their values add up. `what` names a node (`'sector'`). */
 export function hierarchyDataAttributes(what: string) {

@@ -49,6 +49,8 @@ export interface ShowLabelsOptions {
 export interface ShowUnifiedOptions extends ShowLabelsOptions {
   readonly title: string;
   readonly titleStyle: LabelStyle;
+  /** Style of the group titles. Default: the box's. */
+  readonly groupTitleStyle?: LabelStyle;
   /** Pointer position: the box sits beside it. */
   readonly x: number;
   readonly y: number;
@@ -255,6 +257,17 @@ export class HoverLayer {
       box.appendChild(title);
     }
     for (const spec of specs) {
+      if (spec.groupTitle) {
+        const heading = this.#doc.createElement('div');
+        heading.className = 'holochart-hoverlabel-group';
+        const s = options.groupTitleStyle ?? options.titleStyle;
+        heading.style.color = s.fontColor;
+        heading.style.fontFamily = s.fontFamily;
+        heading.style.fontSize = `${s.fontSize}px`;
+        applyFontCss(heading, s.fontCss);
+        appendRichText(heading, spec.groupTitle);
+        box.appendChild(heading);
+      }
       if (!spec.text) continue;
       const row = this.#doc.createElement('div');
       row.className = 'holochart-hoverlabel-row';

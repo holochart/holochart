@@ -117,7 +117,7 @@ describe('wrapping and cell layout', () => {
     expect(a.align).toBe('left');
     expect(a.fill).toEqual([0, 1, 0, 1]);
     expect(a.lineWidth).toBe(2);
-    expect(a.font).toEqual({ family: 'Mono', size: 11, weight: 700 });
+    expect(a.font).toEqual({ family: 'Mono', size: 11, weight: 'bold' });
     const b = cellStyle(spec, 1, 1);
     expect(b.align).toBe('center');
     expect(b.lineWidth).toBe(0);

@@ -37,6 +37,7 @@ import {
   measureText,
   type TextFont,
   type TextRunLines,
+  textFontFrom,
 } from '@mk7s/holochart-render';
 import type { IndicatorCalc } from './calc.ts';
 import { INDICATOR } from './defaults.ts';
@@ -154,14 +155,8 @@ const str = (v: unknown, dflt = ''): string => (typeof v === 'string' ? v : dflt
 /** A defaulted font as a text-engine font, its size times `scale`. */
 export function textFont(font: unknown, scale = 1): TextFont {
   const f = obj(font);
-  const out: TextFont = {
-    family: str(f['family'], 'sans-serif'),
-    size: num(f['size'], 12) * scale,
-  };
-  const weight = f['weight'];
-  if (typeof weight === 'number' || weight === 'normal' || weight === 'bold') out.weight = weight;
-  if (f['style'] === 'italic' || f['style'] === 'normal') out.style = f['style'];
-  return out;
+  const out = textFontFrom((field) => f[field]);
+  return { ...out, size: out.size * scale };
 }
 
 /** A text's content (rich runs for Plotly pseudo-HTML) and its SVG-like box at the origin. */

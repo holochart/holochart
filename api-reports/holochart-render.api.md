@@ -3299,6 +3299,9 @@ export interface TextFont {
     weight?: TextFontWeight;
 }
 
+// @internal
+export function textFontFrom(get: (field: string) => unknown): TextFont;
+
 // @experimental
 export type TextFontLinePosition = string;
 
