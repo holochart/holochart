@@ -141,10 +141,15 @@ const AXIS = layoutSchema.children.xaxis.children;
 /** Colorbar edits redraw the colorbar and re-run layout (the colorbar pushes the margins). */
 const COLORBAR_EDIT = ['colorbars', 'layout'] as const;
 
-function tickAttrs<K extends keyof typeof AXIS>(...keys: K[]): Pick<typeof AXIS, K> {
+/** `Pick`, in the order the axis declares: a union's order varies from one type check to another. */
+type AxisTicks<K> = {
+  [P in keyof typeof AXIS as P extends K ? P : never]: (typeof AXIS)[P];
+};
+
+function tickAttrs<K extends keyof typeof AXIS>(...keys: K[]): AxisTicks<K> {
   return Object.fromEntries(
     keys.map((key) => [key, { ...AXIS[key], editType: COLORBAR_EDIT }]),
-  ) as unknown as Pick<typeof AXIS, K>;
+  ) as unknown as AxisTicks<K>;
 }
 
 /**

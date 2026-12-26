@@ -1258,6 +1258,7 @@ interface MarginPush {
     readonly b?: number;
     // (undocumented)
     readonly l?: number;
+    readonly pad?: number;
     // (undocumented)
     readonly r?: number;
     readonly reserved?: boolean;

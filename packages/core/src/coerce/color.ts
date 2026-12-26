@@ -6,7 +6,7 @@
  * spellings of one color. The renderer consumes sRGB 0–1 RGBA floats (see render `types.ts`), which
  * {@link toRGBA} produces.
  */
-import { color as d3color } from 'd3-color';
+import { parseColor } from './parse-color.ts';
 
 /** sRGB 0–1 RGBA, alpha not premultiplied — the render layer's color format. @experimental */
 export type RGBAColor = readonly [r: number, g: number, b: number, a: number];
@@ -22,6 +22,10 @@ function remember<V>(cache: Map<string, V>, key: string, value: V): V {
   return value;
 }
 
+function unit(v: number): number {
+  return Math.min(1, Math.max(0, v));
+}
+
 /**
  * Parse any CSS color and return its canonical `rgb()`/`rgba()` string, or `null` if `value` is
  * not a valid color. `'transparent'` becomes `rgba(0, 0, 0, 0)`.
@@ -31,11 +35,20 @@ export function canonicalColor(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const hit = canonicalCache.get(value);
   if (hit !== undefined) return hit;
-  const c = d3color(value.trim());
-  return remember(canonicalCache, value, c ? c.rgb().formatRgb() : null);
+  const c = parseColor(value);
+  if (!c) return remember(canonicalCache, value, null);
+  const opacity = unit(c[3]);
+  // A color you can't see at all has no color of its own, however it was written.
+  const rgb = c.slice(0, 3).map((v) => (opacity > 0 ? Math.round(255 * unit(v / 255)) : 0));
+  const text = rgb.join(', ');
+  return remember(
+    canonicalCache,
+    value,
+    opacity < 1 ? `rgba(${text}, ${opacity})` : `rgb(${text})`,
+  );
 }
 
-/** True if `value` is a string d3-color can parse. @experimental */
+/** True if `value` is a CSS color string Holochart can read. @experimental */
 export function isValidColor(value: unknown): value is string {
   return canonicalColor(value) !== null;
 }
@@ -48,16 +61,15 @@ export function isValidColor(value: unknown): value is string {
 export function toRGBA(value: string): RGBAColor | null {
   const hit = rgbaCache.get(value);
   if (hit !== undefined) return hit;
-  const c = d3color(value.trim());
+  const c = parseColor(value);
   if (!c) return remember(rgbaCache, value, null);
-  const { r, g, b, opacity } = c.rgb();
-  // d3 parses 'transparent' with NaN channels; treat any NaN channel as 0.
-  const clamp = (v: number): number => (Number.isNaN(v) ? 0 : Math.min(1, Math.max(0, v)));
+  const opacity = unit(c[3]);
+  const channel = (v: number): number => (opacity > 0 ? unit(v / 255) : 0);
   const rgba: RGBAColor = Object.freeze([
-    clamp(r / 255),
-    clamp(g / 255),
-    clamp(b / 255),
-    clamp(Number.isNaN(opacity) ? 1 : opacity),
+    channel(c[0]),
+    channel(c[1]),
+    channel(c[2]),
+    opacity,
   ] as const);
   return remember(rgbaCache, value, rgba);
 }

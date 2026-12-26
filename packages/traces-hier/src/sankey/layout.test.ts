@@ -28,6 +28,8 @@ function columns(g: SankeyGraph): SankeyNode[][] {
 }
 
 const EPS = 1e-6;
+/** The layout leaves overlaps of up to 1e-6 as they are; the rest is room for rounding errors. */
+const SLACK = 2e-6;
 
 /** A random acyclic graph: links go from lower to higher node indices. */
 const dag = fc.integer({ min: 2, max: 12 }).chain((n) =>
@@ -106,9 +108,9 @@ describe('sankey layout: input order', () => {
         for (const node of g.nodes) (layers[node.layer] ??= []).push(node);
         for (const column of layers) {
           column?.forEach((node, i) => {
-            expect(node.y0).toBeGreaterThanOrEqual(-1e-6);
-            expect(node.y1).toBeLessThanOrEqual(height + 1e-6);
-            if (i > 0) expect(node.y0).toBeGreaterThanOrEqual(column[i - 1]!.y1 - 1e-6);
+            expect(node.y0).toBeGreaterThanOrEqual(-SLACK);
+            expect(node.y1).toBeLessThanOrEqual(height + SLACK);
+            if (i > 0) expect(node.y0).toBeGreaterThanOrEqual(column[i - 1]!.y1 - SLACK);
           });
         }
       }),
@@ -528,14 +530,14 @@ describe('sankey layout: properties', () => {
         for (const column of columns(g)) {
           for (let i = 1; i < column.length; i++) {
             for (let j = 0; j < i; j++) {
-              expect(overlap(column[i]!, column[j]!, g.padding)).toBeLessThanOrEqual(1e-6);
+              expect(overlap(column[i]!, column[j]!, g.padding)).toBeLessThanOrEqual(SLACK);
             }
           }
           for (const node of column) {
-            expect(node.y0).toBeGreaterThanOrEqual(-1e-6);
-            expect(node.y1).toBeLessThanOrEqual(height + 1e-6);
-            expect(node.x0).toBeGreaterThanOrEqual(-1e-6);
-            expect(node.x1).toBeLessThanOrEqual(width + 1e-6);
+            expect(node.y0).toBeGreaterThanOrEqual(-SLACK);
+            expect(node.y1).toBeLessThanOrEqual(height + SLACK);
+            expect(node.x0).toBeGreaterThanOrEqual(-SLACK);
+            expect(node.x1).toBeLessThanOrEqual(width + SLACK);
           }
         }
       }),

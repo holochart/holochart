@@ -119,15 +119,15 @@ describe("constrain: 'domain'", () => {
     expect(pushes[0]).toBe(110);
     expect(pushes.at(-1)).toBe(200);
     const sp = c.subplots.get('xy');
-    // Left margin 200: the plot area is x 200–620. The subplot keeps its left edge there and is
+    // Left margin 200 + 12 px outside: the plot area is x 212–620. The subplot keeps its left edge there and is
     // as wide as it is tall, so the square data is drawn square.
-    expect(sp?.rect.x).toBe(200);
+    expect(sp?.rect.x).toBe(212);
     expect(sp?.rect.height).toBe(320);
     expect(sp?.rect.width).toBeCloseTo(320, 3);
     expect(pxPerUnit(c, 'x')).toBeCloseTo(pxPerUnit(c, 'y'), 3);
     const d = c.fullLayout?.xaxis?.domain as number[];
     expect(d[0]).toBe(0);
-    expect(d[1]).toBeCloseTo(320 / 420, 3);
+    expect(d[1]).toBeCloseTo(320 / 408, 3);
   });
 });
 

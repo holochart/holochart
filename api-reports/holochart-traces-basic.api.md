@@ -694,7 +694,6 @@ export const colorbarAttributes: ObjectNode<{
         }>;
         readonly side: EnumeratedAttrSpec<readonly ["right", "top", "bottom"], false, false, false>;
     }>;
-    readonly ticks: EnumeratedAttrSpec<readonly ["outside", "inside", ""], false, true, false>;
     readonly tickmode: EnumeratedAttrSpec<readonly ["auto", "linear", "array", "sync"], false, false, false>;
     readonly nticks: AttrSpec<number, number>;
     readonly tick0: AttrSpec<unknown, unknown>;
@@ -720,6 +719,7 @@ export const colorbarAttributes: ObjectNode<{
     readonly separatethousands: AttrSpec<boolean, boolean>;
     readonly ticklabelstep: AttrSpec<number, number>;
     readonly labelalias: AttrSpec<unknown, unknown>;
+    readonly ticks: EnumeratedAttrSpec<readonly ["outside", "inside", ""], false, true, false>;
     readonly ticklen: AttrSpec<number, number>;
     readonly tickwidth: AttrSpec<number, number>;
     readonly orientation: EnumeratedAttrSpec<readonly ["h", "v"], false, true, false>;

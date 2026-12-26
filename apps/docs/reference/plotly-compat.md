@@ -12,7 +12,7 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 - **95.0%** draw with every trace type they use. The other 66 also draw, without the traces of a
   type Holochart doesn't have.
 - **84.9%** draw with nothing in the figure reported as unknown or invalid.
-- **59.3%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
+- **78.0%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -770,60 +770,60 @@ cost 10 to 30%.
 
 The same run compared 1,156 mocks. It leaves out the 66 with unsupported trace types and 86
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 93.3%. By a strict pixel count, 544 of the 1,156 (47.1%) differ in at most 2% of all
+score is 96.7%. By a strict pixel count, 772 of the 1,156 (66.8%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1156 |          686 |  59.3% |        93.3% |
-| `bar`                |   145 |      145 |           73 |  50.3% |        90.5% |
-| `barpolar`           |    11 |       11 |            6 |  54.5% |        90.5% |
-| `box`                |    41 |       41 |           20 |  48.8% |        89.7% |
-| `candlestick`        |    12 |       12 |            5 |  41.7% |        83.1% |
+| All mocks            |  1308 |     1156 |          902 |  78.0% |        96.7% |
+| `bar`                |   145 |      145 |          114 |  78.6% |        96.4% |
+| `barpolar`           |    11 |       11 |            8 |  72.7% |        95.8% |
+| `box`                |    41 |       41 |           29 |  70.7% |        96.6% |
+| `candlestick`        |    12 |       12 |            7 |  58.3% |        92.7% |
 | `carpet`             |    49 |        0 |            0 |      – |            – |
 | `choropleth`         |    29 |        0 |            0 |      – |            – |
 | `choroplethmap`      |     4 |        0 |            0 |      – |            – |
-| `cone`               |    20 |       20 |           11 |  55.0% |        90.7% |
-| `contour`            |    44 |       43 |           31 |  72.1% |        94.3% |
+| `cone`               |    20 |       20 |           14 |  70.0% |        91.5% |
+| `contour`            |    44 |       43 |           32 |  74.4% |        97.0% |
 | `contourcarpet`      |    35 |        0 |            0 |      – |            – |
 | `densitymap`         |     5 |        0 |            0 |      – |            – |
-| `funnel`             |    34 |       33 |           17 |  51.5% |        91.8% |
-| `funnelarea`         |    19 |       19 |           17 |  89.5% |        97.4% |
-| `heatmap`            |    70 |       69 |           54 |  78.3% |        96.0% |
-| `histogram`          |    37 |       37 |           28 |  75.7% |        96.8% |
-| `histogram2d`        |    10 |       10 |            8 |  80.0% |        95.4% |
-| `histogram2dcontour` |     9 |        9 |            6 |  66.7% |        93.9% |
-| `icicle`             |    15 |       15 |           15 | 100.0% |        99.6% |
-| `image`              |    15 |       15 |           14 |  93.3% |        98.7% |
+| `funnel`             |    34 |       33 |           29 |  87.9% |        96.9% |
+| `funnelarea`         |    19 |       19 |           18 |  94.7% |        98.0% |
+| `heatmap`            |    70 |       69 |           63 |  91.3% |        98.5% |
+| `histogram`          |    37 |       37 |           33 |  89.2% |        97.6% |
+| `histogram2d`        |    10 |       10 |            8 |  80.0% |        97.7% |
+| `histogram2dcontour` |     9 |        9 |            7 |  77.8% |        97.0% |
+| `icicle`             |    15 |       15 |           15 | 100.0% |        99.7% |
+| `image`              |    15 |       15 |           15 | 100.0% |        98.7% |
 | `indicator`          |    12 |       12 |            9 |  75.0% |        96.7% |
-| `isosurface`         |    19 |       19 |           16 |  84.2% |        95.2% |
-| `mesh3d`             |    23 |       23 |           12 |  52.2% |        90.6% |
-| `ohlc`               |     8 |        8 |            3 |  37.5% |        77.5% |
-| `parcats`            |    14 |       14 |           13 |  92.9% |        95.7% |
-| `parcoords`          |    18 |       18 |            8 |  44.4% |        89.3% |
-| `pie`                |    51 |       49 |           33 |  67.3% |        91.8% |
+| `isosurface`         |    19 |       19 |           17 |  89.5% |        97.6% |
+| `mesh3d`             |    23 |       23 |           15 |  65.2% |        93.6% |
+| `ohlc`               |     8 |        8 |            5 |  62.5% |        94.0% |
+| `parcats`            |    14 |       14 |           13 |  92.9% |        95.8% |
+| `parcoords`          |    18 |       18 |           12 |  66.7% |        91.8% |
+| `pie`                |    51 |       49 |           41 |  83.7% |        98.5% |
 | `quiver`             |     8 |        0 |            0 |      – |            – |
 | `sankey`             |    35 |       35 |           35 | 100.0% |        99.8% |
-| `scatter`            |   388 |      379 |          174 |  45.9% |        88.8% |
-| `scatter3d`          |    51 |       50 |           13 |  26.0% |        82.8% |
+| `scatter`            |   388 |      379 |          273 |  72.0% |        95.7% |
+| `scatter3d`          |    51 |       50 |           22 |  44.0% |        89.1% |
 | `scattercarpet`      |     8 |        0 |            0 |      – |            – |
-| `scattergeo`         |    46 |        1 |            0 |   0.0% |        87.8% |
-| `scattergl`          |    75 |       74 |           42 |  56.8% |        93.2% |
+| `scattergeo`         |    46 |        1 |            1 | 100.0% |        96.8% |
+| `scattergl`          |    75 |       74 |           63 |  85.1% |        98.1% |
 | `scattermap`         |    27 |        1 |            1 | 100.0% |        98.8% |
-| `scatterpolar`       |    27 |       22 |           16 |  72.7% |        97.3% |
-| `scatterpolargl`     |     5 |        5 |            3 |  60.0% |        97.8% |
+| `scatterpolar`       |    27 |       22 |           18 |  81.8% |        97.8% |
+| `scatterpolargl`     |     5 |        5 |            5 | 100.0% |        97.8% |
 | `scattersmith`       |    11 |        0 |            0 |      – |            – |
-| `scatterternary`     |    19 |       12 |            7 |  58.3% |        95.9% |
-| `splom`              |    19 |       19 |            6 |  31.6% |        88.5% |
-| `streamtube`         |    13 |       13 |            6 |  46.2% |        84.7% |
+| `scatterternary`     |    19 |       12 |           10 |  83.3% |        97.8% |
+| `splom`              |    19 |       19 |            9 |  47.4% |        89.6% |
+| `streamtube`         |    13 |       13 |            7 |  53.8% |        90.4% |
 | `sunburst`           |    26 |       26 |           26 | 100.0% |        99.8% |
-| `surface`            |    40 |       39 |           15 |  38.5% |        86.2% |
-| `table`              |     5 |        4 |            1 |  25.0% |        82.1% |
-| `treemap`            |    28 |       28 |           26 |  92.9% |        99.8% |
-| `violin`             |    25 |       25 |           16 |  64.0% |        97.4% |
-| `volume`             |     8 |        8 |            7 |  87.5% |        95.7% |
-| `waterfall`          |    36 |       35 |           18 |  51.4% |        90.4% |
+| `surface`            |    40 |       39 |           21 |  53.8% |        90.6% |
+| `table`              |     5 |        4 |            1 |  25.0% |        87.0% |
+| `treemap`            |    28 |       28 |           28 | 100.0% |        99.8% |
+| `violin`             |    25 |       25 |           19 |  76.0% |        98.2% |
+| `volume`             |     8 |        8 |            7 |  87.5% |        97.0% |
+| `waterfall`          |    36 |       35 |           32 |  91.4% |        96.4% |
 
 ## Known deviations
 
@@ -865,7 +865,7 @@ here.
   [registered](/fundamentals/styling-themes#web-fonts) is drawn with the built-in font, TeX Gyre
   Heros, on every platform, where Plotly uses the fonts installed on the computer.
 - LaTeX (`$…$`) is not rendered. Unknown tags in text are shown literally. In titles,
-  annotations, legends and axis labels a newline breaks the line, where Plotly shows a space.
+  annotations, legend titles and axis labels a newline breaks the line, where Plotly shows a space.
   See [Text](/fundamentals/hover-text-templates#differences-from-plotly).
 - In the default `en-US` locale, `%x`, `%X` and `%c` follow d3's US English (`3/5/2024`,
   `12:30:00 PM`); Plotly writes `03/05/2024` and `12:30:00`. See
@@ -880,6 +880,9 @@ here.
   `RdBu` or Viridis gets the template's scale unless it sets `colorscale`.
 - Margins shrink to leave a plot area of at least 64 px, also those the figure sets. Plotly keeps the
   figure's own margins, however little room they leave, and limits only automatic ones.
+- A vertical legend or colorbar with only `yref: 'container'` makes room beside the plot, where it is,
+  and a horizontal one with only `xref: 'container'` above or below it. Plotly makes room above or
+  below the vertical one.
 
 ### Layout and interaction
 

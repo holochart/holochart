@@ -2,6 +2,7 @@ import type { FullLayout, FullTrace } from '@mk7s/holochart-core';
 import type { ColorbarSpec } from '@mk7s/holochart-runtime';
 import { describe, expect, it } from 'vitest';
 import { measure } from '../__testing__/fixtures.ts';
+import { LABEL_GAP } from '../axes/geometry.ts';
 import {
   colorbarEntries,
   colorbarMarginPush,
@@ -227,8 +228,16 @@ describe('layoutColorbar', () => {
     const margin = { l: 80, r: 80, t: 100, b: 100 };
     const push = colorbarMarginPush(spec(), ENV, margin);
     const width = layoutColorbar(spec(), ENV).box.width;
-    expect(push?.r).toBe(Math.ceil((0.02 * (700 - 80) + width) / 1.02));
+    // Like Plotly, the outline and the gap between bar and labels don't count.
+    expect(push?.r).toBe(Math.ceil((0.02 * (700 - 80) + width - 1 - LABEL_GAP) / 1.02));
+    const all = colorbarMarginPush(spec(), ENV, { ...margin, gutter: 4 });
+    expect(all?.r).toBe(Math.ceil((0.02 * (700 - 80) + width) / 1.02));
     expect(push?.l).toBeUndefined();
-    expect(colorbarMarginPush(spec({ xref: 'container', x: 1 }), ENV, margin)).toBeUndefined();
+    // Placed in the container it reserves its room at the figure edge.
+    expect(
+      colorbarMarginPush(spec({ xref: 'container', x: 1, xanchor: 'right' }), ENV, margin),
+    ).toMatchObject({ reserved: true });
+    // Beside the plot, with only its height in the container, it pushes sideways as usual.
+    expect(colorbarMarginPush(spec({ yref: 'container' }), ENV, margin)).toEqual({ r: push?.r });
   });
 });

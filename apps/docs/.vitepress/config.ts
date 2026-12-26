@@ -159,7 +159,6 @@ export default defineConfig({
         'monaco-editor/languages/definitions/javascript/register',
         'monaco-editor/languages/features/typescript/register',
         '@mk7s/holochart-runtime > fflate',
-        '@mk7s/holochart-core > d3-color',
         '@mk7s/holochart-core > d3-format',
         '@mk7s/holochart-core > d3-time-format',
         'three',

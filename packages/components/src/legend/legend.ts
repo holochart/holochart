@@ -42,6 +42,7 @@ import {
   legendMarginPush,
   legendOrigin,
   legendShown,
+  SCROLLBAR_ROOM,
   type LegendBoxes,
   type LegendEntry,
   type LegendLayoutOptions,
@@ -487,7 +488,13 @@ export const legendComponent: ComponentModule = {
         figureHeight: ctx.height,
         plotHeight: Math.max(1, ctx.height - m.t - m.b),
       });
-      const push = legendMarginPush(legend, ctx, m, boxes);
+      // Plotly makes no room for the scrollbar of a legend taller than its space.
+      const scrollbar =
+        m.gutter === undefined && boxes.contentHeight !== undefined ? SCROLLBAR_ROOM : 0;
+      const push = legendMarginPush(legend, ctx, m, {
+        width: boxes.width - scrollbar,
+        height: boxes.height,
+      });
       const lift = legendTitleLift(legend, ctx.fullLayout, oracleMeasure);
       if (push)
         pushes.push(lift > 0 && push.t !== undefined ? { ...push, t: push.t + lift } : push);

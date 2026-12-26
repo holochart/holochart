@@ -4,9 +4,16 @@
  */
 import type { FullLayout } from '@mk7s/holochart-core';
 import type { MarginPush } from '@mk7s/holochart-runtime';
+import { rangesliderOf } from './slider-room.ts';
 import type { MeasureLine } from '../shared/text.ts';
 import { axisGeometry, axisTicks, cloneScale, type AxisLike } from './geometry.ts';
 import { AxisShifts, automarginAllows, axisMarginSide, type MarginSide } from './placement.ts';
+
+interface FullAxisTitle {
+  readonly text?: string;
+  readonly font?: { readonly size: number };
+  readonly standoff?: number;
+}
 
 /** One axis' margin requirement. @internal */
 export interface AxisMarginNeed {
@@ -30,7 +37,8 @@ export function axisMarginNeeds(
   lengthHint?: (axis: AxisLike) => number,
 ): AxisMarginNeed[] {
   const out: AxisMarginNeed[] = [];
-  const pad = fullLayout.margin.pad;
+  const { pad, gutter } = fullLayout.margin;
+  const plotly = gutter === undefined;
   const shifts = new AxisShifts(axes.values());
   for (const axis of axes.values()) {
     const f = axis.full;
@@ -67,13 +75,40 @@ export function axisMarginNeeds(
           : -1;
     const geo = axisGeometry(subject, { cross: 0, sgn: outwardSgn }, axisTicks(subject, axes), {
       measure,
-      width: size.width,
+      // Room is made for labels past the figure edge before they are hidden.
+      width: plotly ? Infinity : size.width,
       height: size.height,
     });
     shifts.end(axis, geo.extent);
     if (!wanted || side === undefined) continue;
-    const reach = geo.extent + outwardSgn * shift;
-    if (reach > 0) out.push({ axis: axis.id, side, need: Math.ceil(pad + reach) });
+    const need = (at: MarginSide, reach: number): void => {
+      if (reach > 0 && automarginAllows(f.automargin, at))
+        out.push({ axis: axis.id, side: at, need: Math.ceil(pad + reach) });
+    };
+    const outward = outwardSgn * shift;
+    if (!plotly) {
+      // The title of an axis with a range slider is under the slider, which has its own push.
+      need(side, (rangesliderOf(f) ? geo.labelExtent : geo.extent) + outward);
+      continue;
+    }
+    // Plotly's rules, with its pad of up to 12 px outside: a title counts with its font size alone,
+    // tick labels past the ends of the axis push the sides there, and so do mirrored lines and ticks.
+    const { text = '', font, standoff } = f.title as FullAxisTitle;
+    const lines = text.split(/<br/i).length;
+    const fontSize = text && font ? font.size : 0;
+    const title =
+      standoff !== undefined
+        ? fontSize && fontSize * (1.3 * lines - 0.6) + standoff
+        : fontSize * (lines > 1 ? 1.3 * lines : 1);
+    need(side, geo.labelExtent + title + outward);
+    const [low, high]: [MarginSide, MarginSide] = axis.letter === 'x' ? ['l', 'r'] : ['t', 'b'];
+    need(low, geo.overflow[0]);
+    need(high, geo.overflow[1]);
+    if (f.mirror && f.anchor !== 'free')
+      need(
+        ({ l: 'r', r: 'l', t: 'b', b: 't' } as const)[side],
+        f.linewidth + (f.mirror !== true && f.ticks === 'outside' ? f.ticklen : 0),
+      );
   }
   return out;
 }

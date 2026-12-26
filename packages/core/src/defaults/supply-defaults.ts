@@ -354,13 +354,14 @@ export function supplyDefaults(
     if (AXIS_KEY.test(key) && isPlainObject(axis)) axis['_locale'] = locale;
   }
 
-  // Pie-like traces count twice (Plotly): one pie shows its per-label legend by default. Counted
+  // Pie-like traces and those that ask for an entry count twice (Plotly): one shows its legend. Counted
   // per legend (`trace.legend`): the main legend needs two entries, `legend2`, … one.
   const legendEntries = new Map<unknown, number>();
   for (const t of fullData) {
     if (t.visible === false || t['showlegend'] === false) continue;
     if (t._module?.categories.includes('showLegend') !== true) continue;
-    const n = t._module.categories.includes('pie-like') ? 2 : 1;
+    const twice = t._module.categories.includes('pie-like') || t._input['showlegend'] === true;
+    const n = twice ? 2 : 1;
     legendEntries.set(t['legend'], (legendEntries.get(t['legend']) ?? 0) + n);
   }
   const showlegend =

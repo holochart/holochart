@@ -606,7 +606,7 @@ const layoutSchema: ObjectNode<{
         readonly b: AttrSpec<number, number>;
         readonly pad: AttrSpec<number, number>;
         readonly autoexpand: AttrSpec<boolean, boolean>;
-        readonly gutter: AttrSpec<number, number>;
+        readonly gutter: AttrSpec<number, number | undefined>;
     }>;
     readonly paper_bgcolor: AttrSpec<string, string>;
     readonly plot_bgcolor: AttrSpec<string, string>;

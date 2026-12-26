@@ -49,6 +49,7 @@ import {
   type RectItem,
 } from './geometry.ts';
 import { axisMarginNeeds, marginPushOf } from './margins.ts';
+import { sliderTitleOffset } from './slider-room.ts';
 import { AxisShifts, axisPlacement, lineCrossings, mainAxisOf, mainSubplots } from './placement.ts';
 
 /** Stages after which the axes redraw (anything that can move ticks, labels or colors). */
@@ -141,6 +142,7 @@ export function buildAxesScene(
       height: ctx.height,
       mirrors: placement.mirrors,
       lineOverhang: placement.overhang,
+      titleOffset: sliderTitleOffset(axis.full, ctx.fullLayout.margin, ctx.height),
       onTitle: onTitle && ((label) => onTitle(axis, label)),
     });
     labels.push(...geo.labels);

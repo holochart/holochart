@@ -98,7 +98,7 @@ export function anchoredMarginPush(a: AnchoredBox, size: {
 }, box: {
     width: number;
     height: number;
-}): MarginPush | undefined;
+}, orientation?: string): MarginPush | undefined;
 
 // @internal
 export function anchoredOrigin(a: AnchoredBox, size: {
@@ -313,7 +313,9 @@ export interface AxisGeometry {
     angle: number;
     extent: number;
     insideExtent: number;
+    labelExtent: number;
     labels: LabelItem[];
+    overflow: [low: number, high: number];
     rects: RectItem[];
 }
 
@@ -329,6 +331,7 @@ export interface AxisGeometryOptions {
     measure: MeasureLine;
     mirrors?: readonly MirrorFrame[];
     onTitle?(label: LabelItem): void;
+    titleOffset?: number;
     width: number;
 }
 
@@ -473,6 +476,7 @@ export function colorbarMarginPush(spec: ColorbarSpec, env: ColorbarEnv, margin:
     r: number;
     t: number;
     b: number;
+    gutter?: number;
 }): MarginPush | undefined;
 
 // @internal
@@ -1422,7 +1426,7 @@ readonly itemclick: EnumeratedAttrSpec<readonly ["toggle", "toggleothers", false
 readonly itemdoubleclick: EnumeratedAttrSpec<readonly ["toggle", "toggleothers", false], false, true, false>;
 readonly groupclick: EnumeratedAttrSpec<readonly ["toggleitem", "togglegroup"], false, true, false>;
 readonly x: AttrSpec<number, number | undefined>;
-readonly xanchor: EnumeratedAttrSpec<readonly ["auto", "left", "center", "right"], false, true, false>;
+readonly xanchor: EnumeratedAttrSpec<readonly ["auto", "left", "center", "right"], false, false, false>;
 readonly xref: EnumeratedAttrSpec<readonly ["container", "paper"], false, true, false>;
 readonly y: AttrSpec<number, number | undefined>;
 readonly yanchor: EnumeratedAttrSpec<readonly ["auto", "top", "middle", "bottom"], false, false, false>;
@@ -2547,6 +2551,12 @@ export function sliderMarginPush(opts: {
     readonly marginT: number;
     readonly figureHeight: number;
     readonly bottom: number;
+    readonly title?: {
+        readonly text?: string;
+        readonly font?: {
+            readonly size: number;
+        };
+    };
 }): MarginPush | undefined;
 
 // @internal

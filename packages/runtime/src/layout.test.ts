@@ -59,7 +59,18 @@ describe('resolveMargins', () => {
       width: 700,
       height: 450,
     });
-    expect(m).toEqual({ l: 120, r: 80, t: 100, b: 95 });
+    // With Plotly's 12 px outside each push.
+    expect(m).toEqual({ l: 132, r: 80, t: 100, b: 107 });
+  });
+
+  it('leaves min(12, smallest margin) px outside a push, or its own `pad` (Plotly)', () => {
+    const size = { width: 700, height: 450 };
+    expect(resolveMargins({ l: 40, r: 5, t: 16, b: 32 }, [{ l: 50 }], size).l).toBe(55);
+    expect(resolveMargins({ l: 0, r: 0, t: 0, b: 0 }, [{ l: 50 }], size).l).toBe(50);
+    expect(resolveMargins(MARGIN, [{ b: 107, pad: 0 }], size).b).toBe(107);
+    // A push that fits with its padding changes nothing.
+    expect(resolveMargins(MARGIN, [{ l: 68 }], size).l).toBe(80);
+    expect(resolveMargins(MARGIN, [{ l: 69 }], size).l).toBe(81);
   });
 
   it('ignores pushes without autoexpand', () => {
@@ -72,7 +83,7 @@ describe('resolveMargins', () => {
 
   it('stacks reserved pushes on top of the others (title over a top legend)', () => {
     const size = { width: 700, height: 450 };
-    const base = { l: 40, r: 16, t: 16, b: 32 };
+    const base = { l: 40, r: 16, t: 16, b: 32, gutter: 0 };
     // Legend push 50 (two rows) and a reserved title of 25: 75, not max(50, 25).
     expect(resolveMargins(base, [{ t: 50 }, { t: 25, reserved: true }], size).t).toBe(75);
     // Alone, the reserved title only needs its own room.
@@ -94,7 +105,7 @@ describe('resolveMargins', () => {
     expect(m).toEqual({ l: 56, r: 16, t: 16, b: 34 });
     // Not where a reserved component already sits between the content and the edge.
     expect(resolveMargins(base, [{ t: 30 }, { t: 20, reserved: true }], size).t).toBe(50);
-    // No gutter by default (Plotly).
+    // `gutter: 0` lets content touch the edge.
     expect(resolveMargins({ ...base, gutter: 0 }, [{ l: 52 }], size).l).toBe(52);
   });
 
