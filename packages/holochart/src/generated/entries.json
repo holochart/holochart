@@ -119,6 +119,11 @@
       "source": "./src/generated/entries/pie.ts"
     },
     {
+      "type": "quiver",
+      "family": "@mk7s/holochart-traces-basic",
+      "source": "./src/generated/entries/quiver.ts"
+    },
+    {
       "type": "sankey",
       "family": "@mk7s/holochart-traces-hier",
       "source": "./src/generated/entries/sankey.ts"

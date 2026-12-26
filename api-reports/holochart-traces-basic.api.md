@@ -7,6 +7,7 @@
 
 ```ts
 
+import { AttrRole } from '@mk7s/holochart-core';
 import { AttrSpec } from '@mk7s/holochart-core';
 import { AxisInfo } from '@mk7s/holochart-runtime';
 import { AxisType } from '@mk7s/holochart-core';
@@ -21,6 +22,7 @@ import { CommonTraceAttributes } from '@mk7s/holochart-core';
 import { DataArray } from '@mk7s/holochart-core';
 import { DataColumn } from '@mk7s/holochart-core';
 import { DomainTraceAttributes } from '@mk7s/holochart-core';
+import { EditType } from '@mk7s/holochart-core';
 import { EnumeratedAttrSpec } from '@mk7s/holochart-core';
 import { extrudeRects } from '@mk7s/holochart-render';
 import { FlaglistAttrSpec } from '@mk7s/holochart-core';
@@ -1259,6 +1261,212 @@ export function prepareScatterInteraction(calc: ScatterCalc, trace: FullTrace, c
 // @internal
 export function prepareScatterMarkers(trace: FullTrace): Promise<unknown> | undefined;
 
+// @experimental
+export const quiver: SyncTraceModule<QuiverCalc, typeof quiverAttributes.children>;
+
+// @experimental
+export const quiverAttributes: ObjectNode<    {
+readonly x: AttrSpec<DataArray, DataArray | undefined>;
+readonly x0: AttrSpec<unknown, unknown>;
+readonly dx: AttrSpec<number, number>;
+readonly y: AttrSpec<DataArray, DataArray | undefined>;
+readonly y0: AttrSpec<unknown, unknown>;
+readonly dy: AttrSpec<number, number>;
+readonly u: AttrSpec<DataArray, DataArray | undefined>;
+readonly v: AttrSpec<DataArray, DataArray | undefined>;
+readonly arrowref: EnumeratedAttrSpec<readonly ["paper", "data"], false, true, false>;
+readonly lengthmode: EnumeratedAttrSpec<readonly ["scaled", "raw"], false, true, false>;
+readonly lengthfactor: AttrSpec<number, number>;
+readonly anchor: EnumeratedAttrSpec<readonly ["tip", "tail", "center"], false, true, false>;
+readonly uhoverformat: AttrSpec<string, string>;
+readonly vhoverformat: AttrSpec<string, string>;
+readonly hoverinfo: FlaglistAttrSpec<readonly ["x", "y", "u", "v", "text", "name"], readonly ["all", "none", "skip"], true, false>;
+readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly textposition: EnumeratedAttrSpec<readonly ["top left", "top center", "top right", "middle left", "middle center", "middle right", "bottom left", "bottom center", "bottom right"], true, true, false>;
+readonly textfont: {
+readonly examples: readonly [{
+readonly size: 12;
+readonly color: "#444444";
+}];
+readonly kind: "object";
+readonly children: {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+};
+readonly subplot?: string;
+readonly editType?: EditType;
+readonly description?: string;
+readonly since?: string;
+readonly deprecated?: string;
+readonly plotlyPath?: string;
+readonly animatable?: boolean;
+readonly role?: AttrRole;
+};
+readonly marker: ObjectNode<    {
+readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
+readonly autocolorscale: AttrSpec<boolean, boolean | undefined>;
+readonly reversescale: AttrSpec<boolean, boolean>;
+readonly cauto: AttrSpec<boolean, boolean | undefined>;
+readonly cmin: AttrSpec<number, number | undefined>;
+readonly cmax: AttrSpec<number, number | undefined>;
+readonly cmid: AttrSpec<number, number | undefined>;
+readonly showscale: AttrSpec<boolean, boolean>;
+readonly colorbar: typeof colorbarAttributes;
+readonly coloraxis: AttrSpec<string, string | undefined>;
+readonly arrowsize: AttrSpec<number, number>;
+readonly line: ObjectNode<    {
+readonly width: AttrSpec<number, number>;
+readonly dash: AttrSpec<string, string>;
+}>;
+readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+}>;
+readonly selected: ObjectNode<    {
+readonly marker: ObjectNode<    {
+readonly color: AttrSpec<string, string | undefined>;
+readonly line: ObjectNode<    {
+readonly width: AttrSpec<number, number | undefined>;
+}>;
+}>;
+readonly textfont: ObjectNode<    {
+readonly color: AttrSpec<string, string | undefined>;
+}>;
+}>;
+readonly unselected: ObjectNode<    {
+readonly marker: ObjectNode<    {
+readonly color: AttrSpec<string, string | undefined>;
+readonly line: ObjectNode<    {
+readonly width: AttrSpec<number, number | undefined>;
+}>;
+}>;
+readonly textfont: ObjectNode<    {
+readonly color: AttrSpec<string, string | undefined>;
+}>;
+}>;
+}>;
+
+// @experimental
+export interface QuiverCalc {
+    readonly factor: number;
+    readonly points: ScatterCalc;
+    // (undocumented)
+    readonly u: Float64Array;
+    // (undocumented)
+    readonly v: Float64Array;
+}
+
+// @public
+export type QuiverTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & CartesianTraceAttributes & {
+    type: 'quiver';
+    hoverinfo?: PerPoint<'all' | 'name' | 'none' | 'skip' | 'text' | 'u' | 'v' | 'x' | 'y' | `${'name' | 'text' | 'u' | 'v' | 'x' | 'y'}+${string}`>;
+    x?: DataColumn;
+    x0?: unknown;
+    dx?: number;
+    y?: DataColumn;
+    y0?: unknown;
+    dy?: number;
+    u?: DataColumn;
+    v?: DataColumn;
+    arrowref?: 'data' | 'paper';
+    lengthmode?: 'raw' | 'scaled';
+    lengthfactor?: number;
+    anchor?: 'center' | 'tail' | 'tip';
+    uhoverformat?: string;
+    vhoverformat?: string;
+    text?: PerPoint<number | string>;
+    textposition?: PerPoint<'bottom center' | 'bottom left' | 'bottom right' | 'middle center' | 'middle left' | 'middle right' | 'top center' | 'top left' | 'top right'>;
+    textfont?: QuiverTraceTextfont;
+    marker?: QuiverTraceMarker;
+    selected?: QuiverTraceSelected;
+    unselected?: QuiverTraceUnselected;
+};
+
+// @public
+export interface QuiverTraceMarker {
+    arrowsize?: number;
+    autocolorscale?: boolean;
+    cauto?: boolean;
+    cmax?: number;
+    cmid?: number;
+    cmin?: number;
+    color?: PerPointColor;
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    colorbar?: Colorbar;
+    colorscale?: ColorScale | readonly (readonly (number | string)[])[] | readonly string[];
+    line?: QuiverTraceMarkerLine;
+    reversescale?: boolean;
+    showscale?: boolean;
+}
+
+// @public
+export interface QuiverTraceMarkerLine {
+    dash?: string;
+    width?: number;
+}
+
+// @public
+export interface QuiverTraceSelected {
+    marker?: QuiverTraceSelectedMarker;
+    textfont?: QuiverTraceSelectedTextfont;
+}
+
+// @public
+export interface QuiverTraceSelectedMarker {
+    color?: string;
+    line?: QuiverTraceSelectedMarkerLine;
+}
+
+// @public
+export interface QuiverTraceSelectedMarkerLine {
+    width?: number;
+}
+
+// @public
+export interface QuiverTraceSelectedTextfont {
+    color?: string;
+}
+
+// @public
+export interface QuiverTraceTextfont {
+    color?: PerPointColor;
+    family?: PerPoint<number | string>;
+    lineposition?: PerPoint<'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over'>;
+    shadow?: PerPoint<number | string>;
+    size?: PerPointNumber;
+    style?: PerPoint<'italic' | 'normal'>;
+    textcase?: PerPoint<'lower' | 'normal' | 'upper' | 'word caps'>;
+    variant?: PerPoint<'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase'>;
+    weight?: PerPoint<'bold' | 'normal' | number> | TypedArray;
+}
+
+// @public
+export interface QuiverTraceUnselected {
+    marker?: QuiverTraceUnselectedMarker;
+    textfont?: QuiverTraceUnselectedTextfont;
+}
+
+// @public
+export interface QuiverTraceUnselectedMarker {
+    color?: string;
+    line?: QuiverTraceUnselectedMarkerLine;
+}
+
+// @public
+export interface QuiverTraceUnselectedMarkerLine {
+    width?: number;
+}
+
+// @public
+export interface QuiverTraceUnselectedTextfont {
+    color?: string;
+}
+
 // @internal
 export function releaseUniformText(scope: object, type: string, view: object, settleOthers?: boolean): void;
 
@@ -2052,7 +2260,7 @@ export interface TimelineFigureOptions {
 export function traceRenderOrder(trace: FullTrace, index: number): number;
 
 // @public
-export type TracesBasic = BaseBarTrace | BasePieTrace | BaseScatterTrace | TableTrace;
+export type TracesBasic = BaseBarTrace | BasePieTrace | BaseScatterTrace | QuiverTrace | TableTrace;
 
 // Warning: (ae-forgotten-export) The symbol "TextBox" needs to be exported by the entry point index.d.ts
 //

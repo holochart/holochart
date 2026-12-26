@@ -5,6 +5,7 @@
 import type { Registrable } from '@mk7s/holochart-runtime';
 import { bar } from './bar/index.ts';
 import { pie } from './pie/index.ts';
+import { quiver } from './quiver/index.ts';
 import { scatter } from './scatter/index.ts';
 import { table } from './table/index.ts';
 
@@ -23,10 +24,12 @@ export { prepareScatterInteraction, prepareScatterMarkers } from './scatter/prep
 export * from './bar/index.ts';
 export * from './pie/index.ts';
 export * from './table/index.ts';
+export { quiver, quiverAttributes } from './quiver/index.ts';
+export type { QuiverCalc } from './quiver/index.ts';
 export * from './timeline.ts';
 
 /** Every trace module in this package, in registration order (the full bundle registers these). */
-export const basicTraces: readonly Registrable[] = [scatter, bar, pie, table];
+export const basicTraces: readonly Registrable[] = [scatter, bar, pie, table, quiver];
 // Colorscale and colorbar helpers for colorscaled trace types in other packages (histogram2d,
 // histogram2dcontour; later heatmap and contour).
 export {

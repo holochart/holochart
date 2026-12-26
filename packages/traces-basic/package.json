@@ -1,7 +1,7 @@
 {
   "name": "@mk7s/holochart-traces-basic",
   "version": "0.1.0-alpha.2",
-  "description": "Basic trace types: scatter, bar, pie, table.",
+  "description": "Basic trace types: scatter, bar, pie, table, quiver.",
   "keywords": [
     "charts",
     "plotly",
@@ -12,7 +12,8 @@
     "line-chart",
     "bar-chart",
     "pie-chart",
-    "table"
+    "table",
+    "quiver"
   ],
   "license": "MIT",
   "author": "sanjee",

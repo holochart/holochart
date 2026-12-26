@@ -37,6 +37,7 @@ import type {
   BaseScatterTrace,
   ColorbarTickfont,
   ColorbarTitle,
+  QuiverTrace,
   TableTrace,
 } from '@mk7s/holochart-traces-basic';
 
@@ -222,6 +223,7 @@ export type HeatmapTrace = BaseHeatmapTrace &
 export interface TraceTypes {
   bar: BarTrace;
   pie: PieTrace;
+  quiver: QuiverTrace;
   scatter: ScatterTrace;
   table: TableTrace;
   bar3d: Bar3dTrace;

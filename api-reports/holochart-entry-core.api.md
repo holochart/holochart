@@ -397,6 +397,7 @@ import { PricesInsight } from '@mk7s/holochart-runtime';
 import { PrimitiveValue } from '@mk7s/holochart-core';
 import { purge } from '@mk7s/holochart-runtime';
 import { QUALITATIVE } from '@mk7s/holochart-core';
+import { QuiverTrace } from '@mk7s/holochart-traces-basic';
 import { rangeselectorComponent } from '@mk7s/holochart-components';
 import { rangesliderComponent } from '@mk7s/holochart-components';
 import { ReducedMotion } from '@mk7s/holochart-core';
@@ -3329,6 +3330,8 @@ export interface TraceTypes {
     parcoords: ParcoordsTrace;
     // (undocumented)
     pie: PieTrace;
+    // (undocumented)
+    quiver: QuiverTrace;
     // (undocumented)
     ridgeline: RidgelineTrace;
     // (undocumented)

@@ -1,7 +1,7 @@
 # @mk7s/holochart-traces-basic
 
-The basic trace types of Holochart: `scatter` (lines, markers, areas, bubbles), `bar`, `pie` and
-`table`. Part of [Holochart](https://github.com/holochart/holochart), declarative GPU charts on
+The basic trace types of Holochart: `scatter` (lines, markers, areas, bubbles), `bar`, `pie`,
+`table` and `quiver` (arrows). Part of [Holochart](https://github.com/holochart/holochart), declarative GPU charts on
 three.js.
 
 > **Alpha.** Released as `0.1.0-alpha` on the npm `alpha` tag; APIs can change between 0.x
@@ -21,9 +21,9 @@ newer can also `require()` it.
 ## What it exports
 
 - **`basicTraces`:** every trace module below, to register at once
-- **Trace modules:** `scatter`, `bar`, `pie`, `table`
+- **Trace modules:** `scatter`, `bar`, `pie`, `table`, `quiver`
 - **Attribute schemas** (experimental): `scatterAttributes`, `barAttributes`, `pieAttributes`,
-  `tableAttributes`
+  `tableAttributes`, `quiverAttributes`
 - **`timeline`:** builds a Gantt figure (horizontal bars on a date axis) from a table
 - Shared helpers (colorscales, bar stacking, slice labels) that the other trace packages build on.
   These are tagged `@internal`: not API, and not exported by `@mk7s/holochart`.
@@ -46,10 +46,12 @@ Register single modules (`register(scatter, bar)`) to bundle only those.
 
 - [Chart types](https://mk7s.dev/holochart/charts/): [scatter](https://mk7s.dev/holochart/charts/basic/scatter),
   [bar](https://mk7s.dev/holochart/charts/basic/bar), [pie](https://mk7s.dev/holochart/charts/basic/pie),
-  [table](https://mk7s.dev/holochart/charts/basic/table)
+  [table](https://mk7s.dev/holochart/charts/basic/table),
+  [quiver](https://mk7s.dev/holochart/charts/scientific/quiver)
 - Attribute reference: [scatter](https://mk7s.dev/holochart/reference/scatter),
   [bar](https://mk7s.dev/holochart/reference/bar), [pie](https://mk7s.dev/holochart/reference/pie),
-  [table](https://mk7s.dev/holochart/reference/table)
+  [table](https://mk7s.dev/holochart/reference/table),
+  [quiver](https://mk7s.dev/holochart/reference/quiver)
 - [API reference](https://mk7s.dev/holochart/reference/api/)
 
 ## License

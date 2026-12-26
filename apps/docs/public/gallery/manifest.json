@@ -26111,6 +26111,181 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "quiver/anchors",
+      "title": "Quiver: anchors",
+      "description": "The same vectors from their points (tail), centered on them, and up to them (tip).",
+      "tags": ["quiver", "anchor", "subplots"],
+      "category": "quiver",
+      "traceTypes": ["quiver", "scatter"],
+      "size": { "width": 840, "height": 340 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/quiver/anchors.webp",
+      "thumbnailSize": { "width": 640, "height": 259 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": ["relationships"],
+      "chartTypes": ["quiver", "scatter"],
+      "contentKind": "chart",
+      "features": ["anchor", "subplots"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/quiver", "/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/quiver/anchors.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/quiver/anchors.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "quiver/basic",
+      "title": "Quiver: a rotating flow",
+      "description": "One arrow per grid point of a flow that turns around the origin.",
+      "tags": ["quiver", "vector field", "arrows"],
+      "category": "quiver",
+      "traceTypes": ["quiver"],
+      "size": { "width": 560, "height": 520 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/quiver/basic.webp",
+      "thumbnailSize": { "width": 560, "height": 520 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["quiver"],
+      "contentKind": "chart",
+      "features": ["arrows", "vector field"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/quiver"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/quiver/basic.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/quiver/basic.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "quiver/gradient",
+      "title": "Quiver: a gradient over contours",
+      "description": "Arrows that point uphill, across the contour lines of the same function.",
+      "tags": ["quiver", "gradient", "contour", "vector field"],
+      "category": "quiver",
+      "traceTypes": ["contour", "quiver"],
+      "size": { "width": 640, "height": 520 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/quiver/gradient.webp",
+      "thumbnailSize": { "width": 640, "height": 520 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["contour", "quiver"],
+      "contentKind": "chart",
+      "features": ["gradient", "vector field"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/contour", "/charts/scientific/quiver"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/quiver/gradient.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/quiver/gradient.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "quiver/raw-lengths",
+      "title": "Quiver: displacements in axis units",
+      "description": "A walk whose steps are drawn at their real length, with labels at the stops.",
+      "tags": ["quiver", "lengthmode", "displacement", "text"],
+      "category": "quiver",
+      "traceTypes": ["quiver", "scatter"],
+      "size": { "width": 640, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/quiver/raw-lengths.webp",
+      "thumbnailSize": { "width": 640, "height": 440 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": ["relationships"],
+      "chartTypes": ["quiver", "scatter"],
+      "contentKind": "chart",
+      "features": ["displacement", "lengthmode", "text"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/quiver", "/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/quiver/raw-lengths.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/quiver/raw-lengths.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "quiver/wind",
+      "title": "Quiver: wind speed by color",
+      "description": "Wind around a low, colored by speed because the trace has a colorscale.",
+      "tags": ["quiver", "vector field", "wind", "colorscale", "colorbar"],
+      "category": "quiver",
+      "traceTypes": ["quiver"],
+      "size": { "width": 720, "height": 480 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/quiver/wind.webp",
+      "thumbnailSize": { "width": 640, "height": 427 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["quiver"],
+      "contentKind": "chart",
+      "features": ["colorbar", "colorscale", "vector field", "wind"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/quiver"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/quiver/wind.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/quiver/wind.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "recipes/candlestick-volume",
       "title": "Recipe: candlesticks with volume, moving averages and signals",
       "description": "Daily candles with 20/50-day moving averages, crossover buy and sell markers, and a volume subplot on a shared date axis.",

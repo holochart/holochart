@@ -155,14 +155,14 @@ the figure set.
 
 A trace names the subplot it is drawn in. Which attribute does that depends on the trace type:
 
-| Trace types                                                                                                                                                      | Placed by                                               | Default             |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------- |
-| `scatter`, `bar`, `histogram`, `histogram2d`, `histogram2dcontour`, `box`, `violin`, `heatmap`, `image`, `contour`, `ohlc`, `candlestick`, `waterfall`, `funnel` | `xaxis` and `yaxis`                                     | `'x'`, `'y'`        |
-| `scatter3d`, `surface`, `mesh3d`, `cone`, `streamtube`, `isosurface`, `volume`, `bar3d`                                                                          | `scene`                                                 | `'scene'`           |
-| `scatterpolar`, `barpolar`                                                                                                                                       | `subplot`                                               | `'polar'`           |
-| `scatterternary`                                                                                                                                                 | `subplot`                                               | `'ternary'`         |
-| `pie`, `table`, `parcoords`, `parcats`, `funnelarea`, `indicator`, `sunburst`, `treemap`, `icicle`, `sankey`                                                     | `domain`                                                | the whole plot area |
-| `splom`                                                                                                                                                          | `xaxes` and `yaxes`: one x and one y axis per dimension |                     |
+| Trace types                                                                                                                                                                | Placed by                                               | Default             |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------- |
+| `scatter`, `bar`, `histogram`, `histogram2d`, `histogram2dcontour`, `box`, `violin`, `heatmap`, `image`, `contour`, `quiver`, `ohlc`, `candlestick`, `waterfall`, `funnel` | `xaxis` and `yaxis`                                     | `'x'`, `'y'`        |
+| `scatter3d`, `surface`, `mesh3d`, `cone`, `streamtube`, `isosurface`, `volume`, `bar3d`                                                                                    | `scene`                                                 | `'scene'`           |
+| `scatterpolar`, `barpolar`                                                                                                                                                 | `subplot`                                               | `'polar'`           |
+| `scatterternary`                                                                                                                                                           | `subplot`                                               | `'ternary'`         |
+| `pie`, `table`, `parcoords`, `parcats`, `funnelarea`, `indicator`, `sunburst`, `treemap`, `icicle`, `sankey`                                                               | `domain`                                                | the whole plot area |
+| `splom`                                                                                                                                                                    | `xaxes` and `yaxes`: one x and one y axis per dimension |                     |
 
 An axis is named by its id: `'x2'` is `layout.xaxis2`, `'y3'` is `layout.yaxis3`. Scenes and polar
 subplots work the same way: `scene: 'scene2'` is `layout.scene2`, and `subplot: 'polar2'` is
@@ -268,7 +268,7 @@ Each trace package exports its trace types one by one, and a list of all of them
 
 | Package                          | Trace types                                                                                        | List                           |
 | -------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------ |
-| `@mk7s/holochart-traces-basic`   | `scatter`, `bar`, `pie`, `table`                                                                   | `basicTraces`                  |
+| `@mk7s/holochart-traces-basic`   | `scatter`, `bar`, `pie`, `table`, `quiver`                                                         | `basicTraces`                  |
 | `@mk7s/holochart-traces-stats`   | `histogram`, `histogram2d`, `histogram2dcontour`, `box`, `violin`, `splom`, `parcoords`, `parcats` | `statsTraces`                  |
 | `@mk7s/holochart-traces-sci`     | `heatmap`, `image`, `contour`, `scatterpolar`, `barpolar`, `scatterternary`                        | `sciTraces`                    |
 | `@mk7s/holochart-traces-finance` | `ohlc`, `candlestick`, `waterfall`, `funnel`, `funnelarea`, `indicator`                            | `financeTraces`                |
