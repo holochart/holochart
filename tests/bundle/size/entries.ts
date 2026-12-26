@@ -1726,7 +1726,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
   {
     id: 'iife-sankey',
     name: '@mk7s/holochart Sankey trace renderer companion IIFE (on demand)',
-    limit: '13.5 kB',
+    limit: '8.5 kB',
     file: 'packages/holochart/dist/holochart-sankey.iife.min.js',
   },
   {

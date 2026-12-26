@@ -139,7 +139,8 @@ createChart(document.getElementById('chart')!, {
 Links that close a cycle — material going back into production, a user returning to an earlier
 step — are routed as loops: out of the source's right side, around a corner, along a lane below
 (or above) the nodes and back into the target's left side. Loops whose spans overlap get stacked
-lanes, and room is reserved for them inside the domain:
+lanes. The nodes of a cycle sit at the side their loops run along, and the diagram is drawn smaller
+to leave room for the loops:
 
 <ExampleLink id="sankey/circular" />
 
@@ -357,12 +358,10 @@ default.
   `direction`, `arrangement`,
   `valueformat`, `valuesuffix`, `textfont`, `domain`, `hoverinfo` and `hoverlabel`. The layout,
   node and link hover labels and event fields follow Plotly.
-- Cycles are laid out with d3-sankey's relaxation (circular links left out) and routed as loops
-  after d3-sankey-circular; node placement in cyclic graphs can differ from Plotly's.
+- Node and link positions are Plotly's, also in diagrams with cycles: both use the same versions of
+  d3-sankey and d3-sankey-circular.
 - Default node colors cover every node, including nodes without a label and group nodes; a group
   without a label of its own is labeled with its members' labels.
-- In a vertical sankey, `node.x` / `node.y` are fractions of the domain's height / width (along /
-  across the flow); Plotly scales both by the width and the height as in a horizontal one.
 - `'snap'` drags push the other nodes of the column aside deterministically instead of Plotly's
   animated force simulation. Event node objects list their links by index (`sourceLinks`,
   `targetLinks`), so events serialize.
