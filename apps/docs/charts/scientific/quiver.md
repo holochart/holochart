@@ -23,7 +23,7 @@ Pick a different chart when:
 - the field is in 3D: use [cones](/charts/3d/cone) or [streamtubes](/charts/3d/streamtube);
 - only the strength matters: use a [heatmap](/charts/scientific/heatmap);
 - you count directions, not places: use a [wind rose](/charts/scientific/barpolar);
-- a few arrows point at things: use [annotations](/customization/annotations).
+- a few arrows point at things: use [annotations](/reference/layout#annotations).
 
 ## Minimal example
 
