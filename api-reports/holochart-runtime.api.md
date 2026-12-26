@@ -1320,6 +1320,10 @@ export interface LegendGlyph {
         readonly lineWidth?: number;
         readonly opacity?: number;
         readonly angle?: number;
+        readonly gradient?: {
+            readonly type: string;
+            readonly color?: string;
+        };
     };
     readonly parts?: readonly LegendGlyphPart[];
 }
@@ -2065,6 +2069,8 @@ export interface TracePlotContext<Calc = unknown> {
     subplotViewport?(key: string, options: SubplotViewportOptions): Viewport;
     readonly trace: FullTrace;
     readonly transform: Readonly<DataTransform>;
+    // @experimental
+    readonly unclipped?: Viewport;
     readonly viewport: Viewport;
     // (undocumented)
     readonly xaxis: AxisInfo | undefined;

@@ -112,6 +112,17 @@ describe('projected polar interaction preparation', () => {
     expect(scatterpolar.hoverPoints!(f.calc, f.trace, f.query(1), f.hover)[0]?.pointIndex).toBe(1);
     expect(seen[0]?.built).toBe(true);
   });
+  it('waits for the gradient code without a worker, and only then', async () => {
+    const f = fixture();
+    const ctx = { ...f.ctx, worker: undefined } as unknown as CalcContext;
+    expect(prepareScatterpolarInteraction(f.calc, f.trace, ctx, full)).toBeUndefined();
+    const marker = { ...(f.trace['marker'] as object), gradient: { type: 'radial' } };
+    const trace = { ...f.trace, marker };
+    const wait = prepareScatterpolarInteraction(f.calc, trace, ctx, full);
+    expect(wait).toBeInstanceOf(Promise);
+    await wait;
+    expect(prepareScatterpolarInteraction(f.calc, trace, ctx, full)).toBeUndefined();
+  });
   it('does no work before layout and respects cancellation before publishing a tree', async () => {
     const f = fixture();
     expect(

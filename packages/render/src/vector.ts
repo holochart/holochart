@@ -1,3 +1,4 @@
+import type { VectorGradient } from './markers/gradient.ts';
 import type { ArcData } from './primitives/arc.ts';
 import type { FillData, FillTriangulation } from './primitives/fill.ts';
 import type { LineData } from './primitives/line.ts';
@@ -63,6 +64,8 @@ export interface VectorMarkers {
   /** Resolve registered path symbols. A missing path may be an image or a glyph. */
   readonly customPath?: (code: number) => VectorMarkerPath | undefined;
   readonly stroke: Uint8Array;
+  /** Gradients of the fills (`setMarkerGradient`), when the markers have any. */
+  readonly gradient?: (index: number, fill: RGBA) => VectorGradient | undefined;
   readonly transform: DataTransform;
 }
 

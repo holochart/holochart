@@ -39,5 +39,5 @@ export function scatterArrows(trace: FullTrace) {
 }
 
 export function loadScatterArrows(trace: FullTrace): Promise<unknown> | undefined {
-  return !arrows.code && wantsArrows(trace) ? arrows.load() : undefined;
+  return arrows.need(wantsArrows(trace));
 }

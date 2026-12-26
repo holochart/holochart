@@ -32,6 +32,7 @@ import { PrimitiveValue } from '@mk7s/holochart-core';
 import { Registrable } from '@mk7s/holochart-runtime';
 import { RGBA } from '@mk7s/holochart-render';
 import { ScatterCalc } from '@mk7s/holochart-traces-basic';
+import { ScatterTraceMarkerGradient } from '@mk7s/holochart-traces-basic';
 import { ScatterTraceMarkerLine } from '@mk7s/holochart-traces-basic';
 import { ScatterTraceSelected } from '@mk7s/holochart-traces-basic';
 import { ScatterTraceTextfont } from '@mk7s/holochart-traces-basic';
@@ -981,6 +982,10 @@ symbol: EnumeratedAttrSpec<readonly PrimitiveValue[], true, true, true>;
 image: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 angle: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+gradient: ObjectNode<    {
+readonly type: EnumeratedAttrSpec<readonly ["radial", "horizontal", "vertical", "none"], true, true, false>;
+readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+}>;
 aggregate: EnumeratedAttrSpec<readonly ["auto", "density", "hexbin", "kde", false], false, true, false>;
 aggregatesize: AttrSpec<number, number>;
 aggregatethreshold: AttrSpec<number, number>;
@@ -1107,6 +1112,7 @@ export interface ScattergeoTraceMarker {
     coloraxis?: 'coloraxis' | `coloraxis${number}`;
     colorbar?: Colorbar;
     colorscale?: ColorScale | readonly (readonly (number | string)[])[] | readonly string[];
+    gradient?: ScatterTraceMarkerGradient;
     image?: PerPoint<number | string>;
     line?: ScatterTraceMarkerLine;
     opacity?: PerPointNumber;

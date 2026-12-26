@@ -1587,6 +1587,10 @@ export interface LegendScene {
         lineColor: RGBA;
         lineWidth: number;
         angle: number;
+        gradient: null | {
+            type: string;
+            color: RGBA;
+        };
         opacity: number;
     }[];
     // (undocumented)

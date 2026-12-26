@@ -50,6 +50,33 @@ describe('SVG drawing primitives', () => {
     ]);
   });
 
+  it('writes marker gradients over the box of the symbol, with the marker color last', () => {
+    const emitter = sink();
+    emitter.markers({
+      count: 3,
+      positions: Float32Array.of(0, 0, 0, 5, 0, 0, 10, 0, 0),
+      size: Float32Array.of(10, 10, 10),
+      style: Float32Array.of(0, 0, 0.5, 0, 0, 1, 1, 0, 0, 1, 1, 0),
+      fill: Uint8Array.of(255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255),
+      stroke: new Uint8Array(12),
+      gradient: (i, fill) => {
+        const stops = [[0, [0, 0, 1, 1]] as const, [1, fill] as const];
+        if (i === 0) return ['radialGradient', '', stops];
+        return i === 1 ? ['linearGradient', 'x2="0" y1="1"', stops] : undefined;
+      },
+      transform: IDENTITY_TRANSFORM,
+    });
+    const svg = emitter.parts.join('');
+    expect(svg).toContain('<radialGradient');
+    expect(svg).toContain(
+      '<stop offset="0" stop-color="rgb(0,0,255)" stop-opacity="0.5"/><stop offset="1" stop-color="rgb(255,0,0)" stop-opacity="0.5"/>',
+    );
+    expect(svg).toContain('x2="0" y1="1"');
+    // A marker without a gradient keeps its color.
+    expect(svg.match(/fill="url\(/g)).toHaveLength(2);
+    expect(svg).toContain('fill="rgb(255,0,0)"');
+  });
+
   it('breaks on gaps unless the GPU line connects them, and flips y about the viewport', () => {
     const line: LineData = {
       x: [0, 1, NaN, 2, 3],

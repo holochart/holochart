@@ -35,6 +35,7 @@ import {
 } from './calc.ts';
 import { offLog } from './off-log.ts';
 import { LinePathStream } from './line-stream.ts';
+import { appendMarkers } from './marker-stream.ts';
 import { windowChange } from './stream-window.ts';
 
 /**
@@ -56,6 +57,8 @@ const PER_POINT = [
   'marker.opacity',
   'marker.angle',
   'marker.standoff',
+  'marker.gradient.type',
+  'marker.gradient.color',
   'line.backoff',
   'marker.line.color',
   'marker.line.width',
@@ -221,7 +224,7 @@ export function calcScatterAppend(
     errorX: calcErrorBars(trace, 'x', x, ctx.xaxis.type),
     errorY: calcErrorBars(trace, 'y', y, ctx.yaxis.type),
     stream: next,
-    appendOf: { previous, append, createLinePath, spliceLine },
+    appendOf: { previous, append, createLinePath, spliceLine, appendMarkers },
   };
 }
 

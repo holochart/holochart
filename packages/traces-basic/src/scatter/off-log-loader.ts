@@ -9,5 +9,5 @@ export function scatterOffLog(calc: ScatterCalc) {
 }
 
 export function loadScatterOffLog(calc: ScatterCalc): Promise<unknown> | undefined {
-  return (calc.stack ?? calc).offLog && !offLogPath.code ? offLogPath.load() : undefined;
+  return offLogPath.need((calc.stack ?? calc).offLog);
 }

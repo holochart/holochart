@@ -32,7 +32,7 @@ import {
 import { encodeBase64 } from './binary.ts';
 import { svgArcPath, svgInsetArcPath } from './svg-arc.ts';
 import { pdfLineDashes, svgStyledLine, type SvgLinePoint } from './svg-line.ts';
-import { gradientStop, n, paint, rgbaAt, unit } from './svg-paint.ts';
+import { gradientDef, n, paint, rgbaAt, unit } from './svg-paint.ts';
 import { svgPatterns } from './svg-pattern.ts';
 
 export function xml(text: string): string {
@@ -512,11 +512,22 @@ export class SvgEmitter implements VectorEmitter {
         return [i / (count - 1), rgbaAt(bytes, i * 4)] as const;
       });
     }
-    const markup = stops.map(([offset, color]) => gradientStop(offset, color, opacity));
-    const id = `hc-gradient-${this.fonts.nextId()}`;
-    this.parts.push(
-      `<defs><${element} id="${id}" gradientUnits="userSpaceOnUse" ${geometry}>${markup.join('')}</${element}></defs>`,
+    return this.#writeGradient(
+      opacity,
+      element,
+      `gradientUnits="userSpaceOnUse" ${geometry}`,
+      stops,
     );
+  }
+
+  #writeGradient(
+    opacity: number,
+    element: string,
+    geometry: string,
+    stops: readonly (readonly [number, RGBA])[],
+  ): string {
+    const id = `hc-gradient-${this.fonts.nextId()}`;
+    this.parts.push(gradientDef(id, element, geometry, stops, opacity));
     return `fill="url(#${id})"`;
   }
 
@@ -546,7 +557,13 @@ export class SvgEmitter implements VectorEmitter {
       const fillColor = scaled ? scaled(i) : rgbaAt(data.fill, k);
       const strokeColor = open ? fillColor : rgbaAt(data.stroke, k);
       const angle = data.style[k + 3]!;
-      const fill = open || def?.noFill ? 'fill="none"' : paint('fill', fillColor, opacity);
+      const gradient = data.gradient?.(i, fillColor);
+      const fill =
+        open || def?.noFill
+          ? 'fill="none"'
+          : gradient
+            ? this.#writeGradient(opacity, ...gradient)
+            : paint('fill', fillColor, opacity);
       const scale = path ? r * path.frame.radiusScale : 1;
       const stroke =
         lw > 0

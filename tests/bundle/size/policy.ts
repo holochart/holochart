@@ -1957,6 +1957,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'PERF-5 moves the streaming edit of a drawn line out of the line primitive into an optional render subpath that scatter loads on the first append. It takes about 0.8 kB off core + scatter, basic and core + geo, which pays for exact positions at extreme zoom.',
   },
   {
+    id: 'render-marker-gradient',
+    from: 'new',
+    to: '3 kB',
+    date: '2026-12-25',
+    cause:
+      'CHART-4 adds marker.gradient: the shader change and its attributes sit in an optional render subpath that scatter and the legend load for figures that use it. About 1.4 kB of it is the marker shape table, which this entry counts and charts with markers have loaded already.',
+  },
+  {
     id: 'modebar-view-lazy',
     from: 'new',
     to: '7.1 kB',

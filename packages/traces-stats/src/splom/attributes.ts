@@ -13,6 +13,7 @@ const {
   maxdisplayed: _maxdisplayed,
   angleref: _angleref,
   standoff: _standoff,
+  gradient: _gradient,
   ...markerChildren
 } = scatterMarker;
 

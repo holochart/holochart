@@ -999,6 +999,9 @@
     "angle": 0,
     "angleref": "up",
     "standoff": 0,
+    "gradient": {
+     "type": "none"
+    },
     "color": "rgb(44, 160, 44)",
     "maxdisplayed": 0,
     "aggregate": false,
@@ -1007,6 +1010,7 @@
      "width": 0
     }
    },
+   "cliponaxis": true,
    "fill": "none",
    "hoveron": "points",
    "error_y": {
@@ -1060,6 +1064,9 @@
     "angle": 0,
     "angleref": "up",
     "standoff": 0,
+    "gradient": {
+     "type": "none"
+    },
     "color": [
      1,
      2,
@@ -1119,6 +1126,7 @@
      "width": 0
     }
    },
+   "cliponaxis": true,
    "fill": "none",
    "hoveron": "points",
    "error_y": {

@@ -22,7 +22,8 @@ import { hasFill, hasLines, hasMarkers, hasText, isBubble } from './defaults.ts'
 import { hoverDensity, usesPagedDensity } from './density-loader.ts';
 import { scatterFill } from './fill-loader.ts';
 import { coordinateValue } from '../shared/data.ts';
-import { markerOf, pointColor } from './style.ts';
+import { hasGradient } from './gradient-loader.ts';
+import { markerOf, pointColor, type FullMarker } from './style.ts';
 
 /** Plotly's minimum hover radius (px): small markers still catch the pointer this far out. */
 const MIN_RADIUS = 3;
@@ -301,6 +302,12 @@ function mean(v: unknown, fallback: number): number {
   return n > 0 ? sum / n : fallback;
 }
 
+/** The first point's gradient. */
+function legendGradient({ type, color }: NonNullable<FullMarker['gradient']>) {
+  const c = first(color);
+  return { type: String(first(type)), ...(typeof c === 'string' ? { color: c } : {}) };
+}
+
 /**
  * Legend glyph (plan E5.2), as Plotly's legend style: the first point's symbol and color, the mean
  * marker size clamped to 2–16 px (bubbles: 12), outline width ≤ 2 px, line width ≤ 10 px.
@@ -339,6 +346,7 @@ export function scatterLegendIcon(trace: FullTrace, ctx?: LegendIconContext): Le
       lineWidth: clamp(Number(first(m.line?.width)) || 0, 0, 2),
       opacity: (typeof mo === 'number' ? mo : 1) * opacity,
       ...(angle ? { angle } : {}),
+      ...(hasGradient(trace) ? { gradient: legendGradient(m.gradient!) } : {}),
     };
   } else if (!lines && hasText(mode)) {
     const font = trace['textfont'] as Record<string, unknown> | undefined;

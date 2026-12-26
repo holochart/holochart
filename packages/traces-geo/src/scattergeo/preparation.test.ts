@@ -57,6 +57,15 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 describe('geo projected interaction preparation', () => {
+  it('waits for the gradient code without a worker', async () => {
+    const { calc, trace, ctx } = fixture();
+    const plain = { ...ctx, worker: undefined } as unknown as CalcContext;
+    expect(prepareScattergeoInteraction(calc, trace, plain, full)).toBeUndefined();
+    const marker = { ...(trace['marker'] as object), gradient: { type: 'radial' } };
+    const wait = prepareScattergeoInteraction(calc, { ...trace, marker }, plain, full);
+    expect(wait).toBeInstanceOf(Promise);
+    await wait;
+  });
   it('retains default/false/small-auto native lazy construction', () => {
     const f = fixture();
     for (const worker of [undefined, false, 'auto'] as const)

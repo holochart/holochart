@@ -1,6 +1,6 @@
 import type { FullTrace } from '@mk7s/holochart-core';
 import type { CalcContext, HoverContext, TraceUpdatePlan } from '@mk7s/holochart-runtime';
-import { prepareScatterInteraction } from '@mk7s/holochart-traces-basic';
+import { prepareScatterInteraction, prepareScatterMarkers } from '@mk7s/holochart-traces-basic';
 import type { ScattergeoCalc } from './calc.ts';
 import { geoPositions, type GeoPositions } from './positions.ts';
 
@@ -47,14 +47,16 @@ function prepareIndex(
   return pending.done;
 }
 
-/** Build only after projection/location layout resolves; pure pan/zoom reuses base positions. */
+/** Marker code before the view draws. Build only after projection/location layout resolves; pure pan/zoom reuses base positions. */
 export function prepareScattergeoInteraction(
   calc: ScattergeoCalc,
   trace: FullTrace,
   ctx: CalcContext,
   plan: TraceUpdatePlan,
 ): void | Promise<void> {
-  if (!calc.subplot?.view?.valid || calc.unresolved || !usesWorker(ctx.worker, calc.length)) return;
+  if (!calc.subplot?.view?.valid || calc.unresolved || !usesWorker(ctx.worker, calc.length)) {
+    return prepareScatterMarkers(trace)?.then(() => undefined);
+  }
   const prepare = async (): Promise<void> => {
     while (calc.subplot && !calc.unresolved) {
       ctx.signal?.throwIfAborted();

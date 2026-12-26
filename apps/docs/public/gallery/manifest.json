@@ -26991,6 +26991,41 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "scatter/cliponaxis",
+      "title": "Scatter: points on the edge of the plot",
+      "description": "The same chart with cliponaxis true and false: markers and labels at 0% and 100% are cut off, or drawn whole.",
+      "tags": ["scatter", "markers", "text", "cliponaxis", "axes"],
+      "category": "scatter",
+      "traceTypes": ["scatter"],
+      "size": { "width": 760, "height": 380 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/scatter/cliponaxis.webp",
+      "thumbnailSize": { "width": 640, "height": 320 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter"],
+      "contentKind": "chart",
+      "features": ["axes", "cliponaxis", "markers", "text"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/scatter/cliponaxis.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/scatter/cliponaxis.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "scatter/clusters",
       "title": "Scatter: three clusters",
       "description": "Three seeded clusters as marker traces: colorway colors, a diamond symbol with an outline, and open circles with per-point sizes and colors.",
@@ -27188,6 +27223,41 @@
             "method": "Fresh kernels in actual JupyterLab 4.6.4 and Notebook 7.6.3 widget managers; exact output counts, source and executable-cell hashes match distributed artifacts. Notebook startup schema warning is separately recorded; no bridge errors. Slider retains canvas during update and rerun removes the old view.",
             "artifact": "docs/site/wave3/notebooks/README.md",
             "artifactBase": "repo"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "scatter/gradients",
+      "title": "Scatter: marker gradients",
+      "description": "Bubbles and shapes filled with radial, horizontal and vertical gradients (marker.gradient), for a trace and per point.",
+      "tags": ["scatter", "markers", "gradient"],
+      "category": "scatter",
+      "traceTypes": ["scatter"],
+      "size": { "width": 720, "height": 420 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/scatter/gradients.webp",
+      "thumbnailSize": { "width": 640, "height": 373 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter"],
+      "contentKind": "chart",
+      "features": ["gradient", "markers"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/scatter/gradients.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/scatter/gradients.webp"
           }
         }
       ],

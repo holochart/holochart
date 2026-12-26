@@ -5,10 +5,19 @@ import { loadScatterArrows } from './arrows-loader.ts';
 import { loadErrorBars } from '../shared/error-bars/loader.ts';
 import { loadScatterFill } from './fill-loader.ts';
 import { fillMode } from './fill-mode.ts';
+import { loadScatterGradient } from './gradient-loader.ts';
 import { loadScatterOffLog } from './off-log-loader.ts';
 import { usesPagedDensity } from './density-loader.ts';
 import { prepareBasicSignal } from '../worker/shared.ts';
 import { clearSpatial, hasPreparedSpatial, adoptSpatial } from './spatial.ts';
+
+/**
+ * Load the code that the markers of `trace` need, for polar, ternary and geo traces, which draw
+ * them with scatter's view: `undefined` when there is nothing to wait for. @internal
+ */
+export function prepareScatterMarkers(trace: FullTrace): Promise<unknown> | undefined {
+  return loadScatterGradient(trace);
+}
 
 /** Final stacked/category/stream coordinates, before views become interactive. @internal */
 export function prepareScatterInteraction(
@@ -17,12 +26,12 @@ export function prepareScatterInteraction(
   ctx: CalcContext,
   plan: TraceUpdatePlan,
 ): void | Promise<void> {
-  const fill = fillMode(trace) === 'none' ? undefined : loadScatterFill();
   const work = [
-    fill,
+    loadScatterFill(fillMode(trace) !== 'none'),
     loadErrorBars(calc),
     loadScatterOffLog(calc),
     loadScatterArrows(trace),
+    loadScatterGradient(trace),
     prepareSpatial(calc, trace, ctx, plan),
   ].filter(Boolean);
   return work.length > 0 ? Promise.all(work).then(() => undefined) : undefined;

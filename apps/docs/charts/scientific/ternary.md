@@ -153,5 +153,5 @@ and [`ternary`](/reference/layout#ternary) in the layout reference for the subpl
 - `cliponaxis` is accepted, but markers at the edge are always drawn whole.
 - Plotly leaves the room for the corner titles to its large default margins. Holochart's margins
   are smaller and grow for them.
-- Not supported yet: `line.backoff`, `marker.gradient`, and ternary contours
+- Not supported yet: `line.backoff`, and ternary contours
   (`figure_factory.create_ternary_contour`).

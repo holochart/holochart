@@ -160,6 +160,7 @@ const SUBPATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     'line-append': 'dist/line-append.d.ts',
     'line-geometry': 'dist/line-geometry.d.ts',
     'line-splice': 'dist/line-splice.d.ts',
+    'marker-gradient': 'dist/marker-gradient.d.ts',
     picking: 'dist/picking.d.ts',
   },
   '@mk7s/holochart-runtime': {

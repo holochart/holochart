@@ -12,8 +12,7 @@
  * that the container has. Like the 2.5D `depth` of the cartesian traces it is an extra that one
  * way of drawing uses: on a flat projection it is ignored, without a warning.
  *
- * Not declared (deferred): `marker.gradient`,
- * `marker.line.dash`, `texttemplatefallback` and `hovertemplatefallback`. `marker.maxdisplayed` is
+ * Not declared (deferred): `marker.line.dash`, `texttemplatefallback` and `hovertemplatefallback`. `marker.maxdisplayed` is
  * scatter's alone, as in Plotly.
  */
 import { attr } from '@mk7s/holochart-core';
