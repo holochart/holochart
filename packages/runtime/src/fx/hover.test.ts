@@ -142,7 +142,7 @@ describe('labelText', () => {
     const e = entry({}, { hovertemplate: ['', '%{y} %{nope}<extra></extra>'] });
     expect(labelText(e, P, 'closest', true, LAYOUT)).toEqual({ text: '4.00 -', extra: '' });
     const fallback = (value: unknown) =>
-      entry({}, { hovertemplate: '%{nope}', hovertemplatefallback: value });
+      entry({ hovertemplatefallback: value }, { hovertemplate: '%{nope}' });
     expect(labelText(fallback('n/a'), P, 'closest', false, LAYOUT).text).toBe('n/a');
     expect(labelText(fallback(false), P, 'closest', false, LAYOUT).text).toBe('%{nope}');
     const named = entry({ name: 'a very long trace name' }, { hovertemplate: '%{x}' });
