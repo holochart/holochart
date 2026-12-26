@@ -12,6 +12,9 @@ describe('pinned versions', () => {
     expect(pin('https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0/dist/x.js')).toBe(
       'https://cdn.jsdelivr.net/npm/@mk7s/holochart@1.2.0-beta.3/dist/x.js',
     );
+    expect(pin('docker pull ghcr.io/holochart/holochart-render:0.1.0-alpha.0')).toBe(
+      'docker pull ghcr.io/holochart/holochart-render:1.2.0-beta.3',
+    );
     expect(pin('{ "holochart": "0.1.0-alpha.0" }')).toBe('{ "holochart": "1.2.0-beta.3" }');
     expect(pin('`0.1.0-alpha.0` is on\nnpm.')).toBe('`1.2.0-beta.3` is on\nnpm.');
     expect(pin('`0.1.0-alpha.0` is on npm.')).toBe('`1.2.0-beta.3` is on npm.');

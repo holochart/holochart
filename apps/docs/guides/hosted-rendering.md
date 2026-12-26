@@ -17,21 +17,14 @@ There is no public service to call: you run your own copy. The same server also 
 
 ## Run it
 
-The container image is not in a registry yet, so build it once from a clone of the repository:
+Each release publishes a container image for x86-64 and ARM machines. Start it with Docker:
 
 ```sh
-git clone https://github.com/holochart/holochart.git
-cd holochart
-docker build -f deploy/render/Dockerfile -t holochart-render .
+docker run --init -p 127.0.0.1:5193:5193 -v holochart-charts:/data \
+  ghcr.io/holochart/holochart-render:0.1.0-alpha.2
 ```
 
-The build takes a few minutes and downloads about 1 GB. The image itself takes a little over 1 GB on disk.
-
-Then start it:
-
-```sh
-docker run --init -p 127.0.0.1:5193:5193 -v holochart-charts:/data holochart-render
-```
+The first start downloads just under 400 MB, and the image takes about 1.4 GB on disk.
 
 The service listens on port 5193 of your machine only. It has no TLS and, without a
 [key](#settings), no password. Keep it on a private network.
@@ -125,7 +118,8 @@ when you add your own, for example to count
 publications and preview downloads per day:
 
 ```sh
-docker run --init -p 127.0.0.1:5193:5193 -v holochart-charts:/data holochart-render \
+docker run --init -p 127.0.0.1:5193:5193 -v holochart-charts:/data \
+  ghcr.io/holochart/holochart-render:0.1.0-alpha.2 \
   --listen 0.0.0.0 --self-hosted --stats-dir /data/counts
 ```
 

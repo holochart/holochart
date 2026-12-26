@@ -599,15 +599,6 @@ tests with Bootstrap and Bokeh variables, and a Binder image.
 Links that carry the whole chart need only the docs site (REL-7). Everything hosted waits for
 decision 4.
 
-### SHARE-2 — Use the published render container
-
-**P1 · XS · owner, agent** · Was: V4-R4, V2-D3. Releases publish
-`ghcr.io/holochart/holochart-render` (amd64 and arm64). Waits for the first release after
-`0.1.0-alpha.1`. Then: the owner makes the package public if GitHub created it private
-([releasing.md](docs/release/releasing.md#maintainer-setup-one-time)), and the build step in
-`guides/hosted-rendering.md` is replaced with the published image, its version filled in by
-`gen:release`.
-
 ### SHARE-3 — Policies for a hosted service
 
 **P2 until decision 4 is yes, then P0 · S · owner** · Was: V4-R5. Limits, cost and funding, terms,
@@ -689,7 +680,7 @@ Anything not listed was found done in the code or is under "Not planned". See al
 | V2-B2, C2 to C7                   | PERF                                       |
 | V2-B8, V3-C3, V3-D2               | API-1                                      |
 | V2-C1, J1                         | PROOF-3                                    |
-| V2-D3, D4, D5                     | SHARE-2, done, CHART-11                    |
+| V2-D3, D4, D5                     | Done, done, CHART-11                       |
 | V2-E1 to E19                      | CHART                                      |
 | V2-F2, F5, F7                     | PERF-5, PROOF-4, INTL                      |
 | V2-G2, G4                         | FRAME, done                                |
@@ -711,6 +702,6 @@ Anything not listed was found done in the code or is under "Not planned". See al
 | PC13, PC24, PC25                  | CHART-11                                   |
 | PC17, PC29                        | FRAME                                      |
 | PC18, PC19, PC20                  | API-1, DOCS-2, REL-5                       |
-| PC22, PC23, PC26, PC28            | CHART-9, done, CHART-7, SHARE-2            |
+| PC22, PC23, PC26, PC28            | CHART-9, done, CHART-7, done               |
 | BW-13, BW-39, BW-40               | LAND-2, REL-7, PERF-5                      |
 | Adversarial 1 to 11               | LAND, REVIEW-1, REL, PROOF, PERF-1, DOCS-1 |
