@@ -1108,8 +1108,6 @@
      "ticks": "",
      "ticklen": 5,
      "tickwidth": 1,
-     "tickcolor": "rgb(68, 68, 68)",
-     "ticklabeloverflow": "hide past div",
      "ticklabelstep": 1,
      "showticklabels": true,
      "tickangle": "auto",
@@ -1123,6 +1121,8 @@
      "exponentformat": "B",
      "minexponent": 3,
      "showexponent": "all",
+     "tickcolor": "rgb(68, 68, 68)",
+     "ticklabeloverflow": "hide past div",
      "title": {
       "text": "",
       "side": "top"

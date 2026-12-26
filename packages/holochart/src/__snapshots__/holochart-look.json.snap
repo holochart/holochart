@@ -1171,14 +1171,8 @@
      "ticks": "outside",
      "ticklen": 3,
      "tickwidth": 1,
-     "tickcolor": "rgb(44, 44, 56)",
-     "ticklabeloverflow": "hide past div",
      "ticklabelstep": 1,
      "showticklabels": true,
-     "tickfont": {
-      "size": 8,
-      "color": "rgb(128, 131, 143)"
-     },
      "tickangle": "auto",
      "tickformat": "",
      "tickformatstops": [],
@@ -1190,6 +1184,12 @@
      "exponentformat": "B",
      "minexponent": 3,
      "showexponent": "all",
+     "tickcolor": "rgb(44, 44, 56)",
+     "ticklabeloverflow": "hide past div",
+     "tickfont": {
+      "size": 8,
+      "color": "rgb(128, 131, 143)"
+     },
      "title": {
       "text": "",
       "side": "top"

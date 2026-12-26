@@ -201,7 +201,7 @@ export function coerceAtPath(
       spec,
       getIn(input, path),
       getIn(template, path),
-      getIn(template, path.replace(/[^.]*$/, `${spec.itemName}defaults`)),
+      getIn(template, `${path.slice(0, path.lastIndexOf('.') + 1)}${spec.itemName}defaults`),
     );
     setIn(output, path, items);
     return items;
