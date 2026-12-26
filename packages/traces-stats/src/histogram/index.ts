@@ -29,7 +29,7 @@ const barModule = bar as unknown as Required<
 
 export const histogram: SyncTraceModule<HistogramCalc, typeof histogramAttributes.children> = {
   type: 'histogram',
-  categories: ['cartesian', 'bar-like', 'histogram', 'showLegend', 'errorBarsOK'],
+  categories: ['cartesian', 'oriented', 'bar-like', 'histogram', 'showLegend', 'errorBarsOK'],
   schema: histogramAttributes,
   layoutSchema: barModule.layoutSchema,
   meta: {

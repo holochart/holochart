@@ -119,14 +119,19 @@ Without a [`range`](/reference/layout#xaxis.range), an axis fits its data (`auto
   On a linear or date axis, `ticklabelindex: -1` <Since inline version="0.1.0-alpha.1" />
   labels the minor tick before each major
   tick. Pass `[-1, 0]` to label both. Minor tick marks can stay hidden while their labels appear.
-- **Tick marks.** `ticks: 'outside'` or `'inside'` draws them, `''` (the default) does not; the
-  default look draws them outside. `minor` adds minor ticks and grid lines between the major ones.
-- **Grid and zero line.** `showgrid` and `zeroline` are `true` by default. The zero line shows on
-  linear axes whose range contains 0. `gridcolor`, `gridwidth` and `griddash` style the grid.
-- **Axis line.** `showline: true` draws it (`false` by default; the default look draws it).
+- **Tick marks.** `ticks: 'outside'` or `'inside'` draws them, and `''` does not. The default look
+  draws them outside. In Plotly's look they appear when `ticklen`, `tickwidth` or `tickcolor` is
+  set, and next to heatmaps, contours and 2D histograms. `minor` adds minor ticks and grid lines
+  between the major ones.
+- **Grid and zero line.** `showgrid` and `zeroline` are `true` by default. In Plotly's look the axis
+  that bars, boxes and violins stand on has neither. The zero line shows on linear axes whose range
+  contains 0. `gridcolor`, `gridwidth` and `griddash` style the grid.
+- **Axis line.** `showline: true` draws it. The default look draws it, and so does setting
+  `linecolor` or `linewidth`.
   `mirror: true` repeats it on the opposite side of the plot area.
 - **Title.** [`title.text`](/reference/layout#xaxis.title), in `title.font`; `title.standoff` is
-  the distance in px from the tick labels.
+  the distance in px from the tick labels. Without it the title follows the labels in the default
+  look, and sits at a fixed distance from the axis in Plotly's look.
 - `visible: false` hides the line, ticks, labels, grid and title. The axis still maps its data.
 
 ```ts

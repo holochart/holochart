@@ -648,6 +648,7 @@ export interface ComponentDrawContext {
         readonly r: number;
         readonly t: number;
         readonly b: number;
+        readonly reserved?: Partial<Readonly<Record<'b' | 'l' | 'r' | 't', number>>>;
     };
     mirrorSubplot?(subplot: string, options: SubplotMirrorOptions): SubplotMirror | undefined;
     readonly overlay: Viewport;

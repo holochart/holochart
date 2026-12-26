@@ -1,6 +1,6 @@
 import { createChart, type Chart, type LayoutAnnotation, type ScatterTrace } from '@mk7s/holochart';
 import type { ExampleHandle, ExampleMeta } from '../../_lib/types.ts';
-import { COLOR, LABEL, rollingCorr, type Ticker } from './analysis.mts';
+import { COLOR, LABEL, rollingCorr, WINDOW, type Ticker } from './analysis.mts';
 import { chartConfig, frame, halfLabels, halfShapes, isNarrow, LOOK, settled } from './ui.mts';
 
 /**
@@ -85,7 +85,8 @@ export function run(el: HTMLElement): ExampleHandle {
       hovermode: 'x unified',
       margin: { r: narrow ? 56 : 80 },
       legend: { orientation: 'h', x: 0, y: 1.02, yanchor: 'bottom' },
-      xaxis: { type: 'date' },
+      // The labels at the line ends stand in the margin: the axis doesn't widen for them.
+      xaxis: { type: 'date', range: [WINDOW[0], WINDOW.at(-1)] },
       yaxis: {
         title: { text: 'Correlation of daily returns' },
         range: [-0.75, 1.08],

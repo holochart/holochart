@@ -1027,7 +1027,7 @@ export interface LayoutXaxis {
    */
   dividerwidth?: number;
   /**
-   * Draw the axis line.
+   * Draw the axis line. Defaults to `true` when `linecolor` or `linewidth` is set.
    *
    * @defaultValue `false`
    */
@@ -1051,7 +1051,7 @@ export interface LayoutXaxis {
    */
   mirror?: true | 'ticks' | false | 'all' | 'allticks';
   /**
-   * Draw tick marks outside or inside the plot area, or not at all (`''`).
+   * Draw tick marks outside or inside the plot area, or not at all (`''`). Defaults to `outside` when `ticklen`, `tickwidth` or `tickcolor` is set and, in Plotly's look, next to heatmaps, contours and 2D histograms.
    *
    * @defaultValue `""`
    */
@@ -1077,7 +1077,7 @@ export interface LayoutXaxis {
    */
   tickcolor?: string;
   /**
-   * Draw grid lines at each tick.
+   * Draw grid lines at each tick. In Plotly's look, defaults to `false` on the axis that bars, boxes and violins stand on, unless the grid is styled.
    *
    * @defaultValue `true`
    */
@@ -1103,7 +1103,7 @@ export interface LayoutXaxis {
    */
   griddash?: string;
   /**
-   * Draw a line at 0 (linear axes whose range contains 0).
+   * Draw a line at 0 (linear axes whose range contains 0). In Plotly's look, defaults to `false` on the axis that bars, boxes and violins stand on, unless the line is styled.
    *
    * @defaultValue `true`
    */
@@ -1389,7 +1389,7 @@ export interface LayoutXaxisMinor {
    */
   tickvals?: DataArray;
   /**
-   * Draw minor tick marks outside or inside the plot area, or not at all.
+   * Draw minor tick marks outside or inside the plot area, or not at all. Defaults to `outside` when their length, width or color is set.
    *
    * @defaultValue `""`
    */
@@ -1411,13 +1411,13 @@ export interface LayoutXaxisMinor {
    */
   tickcolor?: string;
   /**
-   * Draw minor grid lines.
+   * Draw minor grid lines. Defaults to `true` when they are styled.
    *
    * @defaultValue `false`
    */
   showgrid?: boolean;
   /**
-   * Minor grid color. Defaults to `gridcolor` blended halfway to the plot background.
+   * Minor grid color. Defaults to `gridcolor` blended halfway to the plot background, or two thirds of the way in Plotly's look.
    */
   gridcolor?: string;
   /**
@@ -2184,7 +2184,7 @@ export interface LayoutYaxis {
    */
   dividerwidth?: number;
   /**
-   * Draw the axis line.
+   * Draw the axis line. Defaults to `true` when `linecolor` or `linewidth` is set.
    *
    * @defaultValue `false`
    */
@@ -2208,7 +2208,7 @@ export interface LayoutYaxis {
    */
   mirror?: true | 'ticks' | false | 'all' | 'allticks';
   /**
-   * Draw tick marks outside or inside the plot area, or not at all (`''`).
+   * Draw tick marks outside or inside the plot area, or not at all (`''`). Defaults to `outside` when `ticklen`, `tickwidth` or `tickcolor` is set and, in Plotly's look, next to heatmaps, contours and 2D histograms.
    *
    * @defaultValue `""`
    */
@@ -2234,7 +2234,7 @@ export interface LayoutYaxis {
    */
   tickcolor?: string;
   /**
-   * Draw grid lines at each tick.
+   * Draw grid lines at each tick. In Plotly's look, defaults to `false` on the axis that bars, boxes and violins stand on, unless the grid is styled.
    *
    * @defaultValue `true`
    */
@@ -2260,7 +2260,7 @@ export interface LayoutYaxis {
    */
   griddash?: string;
   /**
-   * Draw a line at 0 (linear axes whose range contains 0).
+   * Draw a line at 0 (linear axes whose range contains 0). In Plotly's look, defaults to `false` on the axis that bars, boxes and violins stand on, unless the line is styled.
    *
    * @defaultValue `true`
    */
@@ -2538,7 +2538,7 @@ export interface LayoutYaxisMinor {
    */
   tickvals?: DataArray;
   /**
-   * Draw minor tick marks outside or inside the plot area, or not at all.
+   * Draw minor tick marks outside or inside the plot area, or not at all. Defaults to `outside` when their length, width or color is set.
    *
    * @defaultValue `""`
    */
@@ -2560,13 +2560,13 @@ export interface LayoutYaxisMinor {
    */
   tickcolor?: string;
   /**
-   * Draw minor grid lines.
+   * Draw minor grid lines. Defaults to `true` when they are styled.
    *
    * @defaultValue `false`
    */
   showgrid?: boolean;
   /**
-   * Minor grid color. Defaults to `gridcolor` blended halfway to the plot background.
+   * Minor grid color. Defaults to `gridcolor` blended halfway to the plot background, or two thirds of the way in Plotly's look.
    */
   gridcolor?: string;
   /**

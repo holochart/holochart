@@ -296,6 +296,8 @@ export interface ZColorMapping {
   readonly reversescale: boolean;
   /** Use the axis domain even when the trace would normally rescale its colors to local levels. */
   readonly shared?: true;
+  /** The trace gives both ends of the domain, which limits the levels a contour colors. */
+  readonly given?: true;
 }
 
 function autoScale(min: number, max: number, fullLayout: FullLayout): Colorscale {
@@ -326,7 +328,10 @@ export function zColorMapping(
     zmin,
     zmax,
     reversescale: source['reversescale'] === true,
-    ...(axis ? { shared: true } : {}),
+    ...(axis
+      ? { shared: true }
+      : typeof trace._input?.['zmin'] === 'number' &&
+        typeof trace._input['zmax'] === 'number' && { given: true }),
   };
 }
 

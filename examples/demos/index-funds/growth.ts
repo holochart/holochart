@@ -68,7 +68,8 @@ export function run(el: HTMLElement): ExampleHandle {
       hovermode: 'x unified',
       margin: { r: narrow ? 64 : 96 },
       legend: { orientation: 'h', x: 0, y: 1.02, yanchor: 'bottom' },
-      xaxis: { type: 'date' },
+      // The labels at the line ends stand in the margin: the axis doesn't widen for them.
+      xaxis: { type: 'date', range: [paths[0]?.dates[0], paths[0]?.dates.at(-1)] },
       yaxis: { title: { text: 'Value (USD)' }, tickprefix: '$', tickformat: ',.0f' },
       shapes: halfShapes(),
       annotations: [...halves, ...ends],

@@ -526,27 +526,31 @@ on parallel plots, `tickformatstops` and `labelalias` on colorbars.
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-26): 902 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-26): 944 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
 - 3D: what is left is mostly the upright axis labels, a known deviation (44% of `scatter3d` match,
   median 89%). Still wrong: only one colorbar when a line and its markers both have a colorscale
   (`gl3d_scatter3d-colorscale-marker-and-line`), dash lengths (`gl3d_line_rectangle_render`) and
   overlapping see-through surfaces (`gl3d_opacity-surface`).
-- Axis titles without a `standoff` sit 10 px from the tick labels. Plotly's sit at a fixed distance
-  from the axis, about 10 px further out on an x axis. **Owner decides:** the change moves the titles
-  of every chart.
-- Annotations don't widen an autoranged axis, so on a subplot without traces they pile up
-  (`annotations-autorange`).
-- A log axis less than about a decade long skips every other tick label, and sometimes the `1`,
-  where Plotly labels all of them (`axes_range_type`, `stacked_area_log`).
 - Legend and margin leftovers: wrapped horizontal legends don't line up in columns
   (`legend_horizontal_autowrap`), `title.side: 'right'` on horizontal colorbars, legends pushed far
   outside the plot (`legend_scroll_beyond_plotarea`), `pie.automargin`, `minreducedwidth` and
   `minreducedheight`, `showlegend` and `legend` lists on pies (`pie-slice-legend`).
-- Tick labels turn to another angle than Plotly's on some crowded axes (`long_axis_labels`,
-  `multicategory2`), and `%{meta}` in trace names and layout text is not filled in
-  (`trace_metatext`, `layout_metatext`).
+- Bars and stacks: `alignmentgroup` across matching axes (`groups-over-matching-axes`), stacks with
+  their own `base` (`bar-like_traces_no-tozero_stack`), bars without a height
+  (`bar_nonnumeric_sizes`, `bar_display_height_zero`).
+- Scatter: fill and marker opacity with the legend turned around by `tonexty`
+  (`scatter_fill_no_opacity`), fills on a category axis (`fake_violins`), points outside a set range
+  (`axes_range_manual`), `textfont.shadow` and `lineposition`, `%{…}` colors in `ticktext`
+  (`axes_enumerated_ticks`).
+- Axes: fewer ticks than Plotly with `rangebreaks` (`axes_breaks-*`), one list of categories for
+  matching axes (`matching-categories`), world calendars (`world-cals`), empty polar subplots
+  (`polar_blank`), `margin.pad` moves axis titles.
+- Shapes on many axes (`multi_axis_shapes`, `shapes`) and images (`layout_image`).
+- Old names that Plotly still reads: `scl`, `reversescl`, the colorscales `YIGnBu` and `YIOrRd`,
+  and `textposition` words in any order (`text_chart_single-string`). Decide whether to read them
+  or to list them under "Known deviations".
 
 **Done when** each is fixed or listed under "Known deviations" in `plotly-compat.md`.
 

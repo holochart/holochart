@@ -12,7 +12,7 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 - **95.0%** draw with every trace type they use. The other 66 also draw, without the traces of a
   type Holochart doesn't have.
 - **84.7%** draw with nothing in the figure reported as unknown or invalid.
-- **78.0%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
+- **81.7%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -772,60 +772,60 @@ cost 10 to 30%.
 
 The same run compared 1,156 mocks. It leaves out the 66 with unsupported trace types and 86
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 96.7%. By a strict pixel count, 772 of the 1,156 (66.8%) differ in at most 2% of all
+score is 97.6%. By a strict pixel count, 788 of the 1,156 (68.2%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1156 |          902 |  78.0% |        96.7% |
-| `bar`                |   145 |      145 |          114 |  78.6% |        96.4% |
-| `barpolar`           |    11 |       11 |            8 |  72.7% |        95.8% |
-| `box`                |    41 |       41 |           29 |  70.7% |        96.6% |
-| `candlestick`        |    12 |       12 |            7 |  58.3% |        92.7% |
+| All mocks            |  1308 |     1156 |          944 |  81.7% |        97.6% |
+| `bar`                |   145 |      145 |          121 |  83.4% |        97.1% |
+| `barpolar`           |    11 |       11 |            8 |  72.7% |        96.1% |
+| `box`                |    41 |       41 |           33 |  80.5% |        98.3% |
+| `candlestick`        |    12 |       12 |            8 |  66.7% |        94.7% |
 | `carpet`             |    49 |        0 |            0 |      – |            – |
 | `choropleth`         |    29 |        0 |            0 |      – |            – |
 | `choroplethmap`      |     4 |        0 |            0 |      – |            – |
 | `cone`               |    20 |       20 |           14 |  70.0% |        91.5% |
-| `contour`            |    44 |       43 |           32 |  74.4% |        97.0% |
+| `contour`            |    44 |       43 |           33 |  76.7% |        98.0% |
 | `contourcarpet`      |    35 |        0 |            0 |      – |            – |
 | `densitymap`         |     5 |        0 |            0 |      – |            – |
-| `funnel`             |    34 |       33 |           29 |  87.9% |        96.9% |
+| `funnel`             |    34 |       33 |           29 |  87.9% |        97.9% |
 | `funnelarea`         |    19 |       19 |           18 |  94.7% |        98.0% |
-| `heatmap`            |    70 |       69 |           63 |  91.3% |        98.5% |
-| `histogram`          |    37 |       37 |           33 |  89.2% |        97.6% |
-| `histogram2d`        |    10 |       10 |            8 |  80.0% |        97.7% |
-| `histogram2dcontour` |     9 |        9 |            7 |  77.8% |        97.0% |
+| `heatmap`            |    70 |       69 |           63 |  91.3% |        98.8% |
+| `histogram`          |    37 |       37 |           33 |  89.2% |        98.1% |
+| `histogram2d`        |    10 |       10 |            8 |  80.0% |        98.7% |
+| `histogram2dcontour` |     9 |        9 |            7 |  77.8% |        97.4% |
 | `icicle`             |    15 |       15 |           15 | 100.0% |        99.7% |
-| `image`              |    15 |       15 |           15 | 100.0% |        98.7% |
+| `image`              |    15 |       15 |           15 | 100.0% |        99.3% |
 | `indicator`          |    12 |       12 |            9 |  75.0% |        96.7% |
 | `isosurface`         |    19 |       19 |           17 |  89.5% |        97.6% |
 | `mesh3d`             |    23 |       23 |           15 |  65.2% |        93.6% |
-| `ohlc`               |     8 |        8 |            5 |  62.5% |        94.0% |
+| `ohlc`               |     8 |        8 |            6 |  75.0% |        96.0% |
 | `parcats`            |    14 |       14 |           13 |  92.9% |        95.8% |
 | `parcoords`          |    18 |       18 |           12 |  66.7% |        91.8% |
-| `pie`                |    51 |       49 |           41 |  83.7% |        98.5% |
+| `pie`                |    51 |       49 |           42 |  85.7% |        98.5% |
 | `quiver`             |     8 |        0 |            0 |      – |            – |
 | `sankey`             |    35 |       35 |           35 | 100.0% |        99.8% |
-| `scatter`            |   388 |      379 |          273 |  72.0% |        95.7% |
+| `scatter`            |   388 |      379 |          296 |  78.1% |        97.1% |
 | `scatter3d`          |    51 |       50 |           22 |  44.0% |        89.1% |
 | `scattercarpet`      |     8 |        0 |            0 |      – |            – |
 | `scattergeo`         |    46 |        1 |            1 | 100.0% |        96.8% |
-| `scattergl`          |    75 |       74 |           63 |  85.1% |        98.1% |
+| `scattergl`          |    75 |       74 |           66 |  89.2% |        98.5% |
 | `scattermap`         |    27 |        1 |            1 | 100.0% |        98.8% |
-| `scatterpolar`       |    27 |       22 |           18 |  81.8% |        97.8% |
+| `scatterpolar`       |    27 |       22 |           19 |  86.4% |        97.8% |
 | `scatterpolargl`     |     5 |        5 |            5 | 100.0% |        97.8% |
 | `scattersmith`       |    11 |        0 |            0 |      – |            – |
-| `scatterternary`     |    19 |       12 |           10 |  83.3% |        97.8% |
-| `splom`              |    19 |       19 |            9 |  47.4% |        89.6% |
+| `scatterternary`     |    19 |       12 |           11 |  91.7% |        97.8% |
+| `splom`              |    19 |       19 |           17 |  89.5% |        98.2% |
 | `streamtube`         |    13 |       13 |            7 |  53.8% |        90.4% |
 | `sunburst`           |    26 |       26 |           26 | 100.0% |        99.8% |
-| `surface`            |    40 |       39 |           21 |  53.8% |        90.6% |
-| `table`              |     5 |        4 |            1 |  25.0% |        87.0% |
+| `surface`            |    40 |       39 |           22 |  56.4% |        91.0% |
+| `table`              |     5 |        4 |            1 |  25.0% |        87.1% |
 | `treemap`            |    28 |       28 |           28 | 100.0% |        99.8% |
-| `violin`             |    25 |       25 |           19 |  76.0% |        98.2% |
+| `violin`             |    25 |       25 |           20 |  80.0% |        98.9% |
 | `volume`             |     8 |        8 |            7 |  87.5% |        97.0% |
-| `waterfall`          |    36 |       35 |           32 |  91.4% |        96.4% |
+| `waterfall`          |    36 |       35 |           34 |  97.1% |        97.6% |
 
 ## Known deviations
 
@@ -891,6 +891,8 @@ here.
 - Shapes and images `above` the traces are drawn below axis lines, tick labels, the legend and
   annotations; Plotly draws them over axis lines and tick labels. See
   [Shapes](/fundamentals/shapes-images#differences-from-plotly).
+- On a category axis, a shape, annotation or range given as the string `'2'` means the category of
+  that name when there is one. Plotly reads it as the index 2, as both do with the number `2`.
 - Value-based `categoryorder` sorts `median` numerically (Plotly compares strings), and has no
   `'geometric mean …'` orders.
 - `xperiod` and `yperiod` alignment also works on linear axes; in Plotly it applies to date axes

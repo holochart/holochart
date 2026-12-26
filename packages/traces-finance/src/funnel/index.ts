@@ -23,7 +23,7 @@ import { funnelBarTrace } from './style.ts';
 
 export const funnel: SyncTraceModule<FunnelCalc, typeof funnelAttributes.children> = {
   type: 'funnel',
-  categories: ['cartesian', 'funnel', 'showLegend'],
+  categories: ['cartesian', 'oriented', 'funnel', 'showLegend'],
   schema: funnelAttributes,
   layoutSchema: funnelLayoutAttributes,
   meta: {

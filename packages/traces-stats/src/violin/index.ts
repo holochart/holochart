@@ -18,7 +18,7 @@ import { violinRenderer } from './plot.ts';
 
 export const violin: SyncTraceModule<ViolinCalc, typeof violinAttributes.children> = {
   type: 'violin',
-  categories: ['cartesian', 'showLegend', 'box-violin', 'violinLayout'],
+  categories: ['cartesian', 'oriented', 'showLegend', 'box-violin', 'violinLayout'],
   schema: violinAttributes,
   layoutSchema: violinLayoutAttributes,
   meta: {

@@ -670,7 +670,8 @@ function axisSchema<const L extends 'x' | 'y'>(letter: L) {
       showline: attr.boolean({
         dflt: false,
         editType: rangeEdit,
-        description: 'Draw the axis line.',
+        description:
+          'Draw the axis line. Defaults to `true` when `linecolor` or `linewidth` is set.',
       }),
       linecolor: attr.color({
         editType: 'ticks',
@@ -693,7 +694,8 @@ function axisSchema<const L extends 'x' | 'y'>(letter: L) {
         values: TICK_PLACEMENTS,
         dflt: '',
         editType: rangeEdit,
-        description: "Draw tick marks outside or inside the plot area, or not at all (`''`).",
+        description:
+          "Draw tick marks outside or inside the plot area, or not at all (`''`). Defaults to `outside` when `ticklen`, `tickwidth` or `tickcolor` is set and, in Plotly's look, next to heatmaps, contours and 2D histograms.",
       }),
       ticklen: attr.number({
         min: 0,
@@ -714,7 +716,8 @@ function axisSchema<const L extends 'x' | 'y'>(letter: L) {
       showgrid: attr.boolean({
         dflt: true,
         editType: 'ticks',
-        description: 'Draw grid lines at each tick.',
+        description:
+          "Draw grid lines at each tick. In Plotly's look, defaults to `false` on the axis that bars, boxes and violins stand on, unless the grid is styled.",
       }),
       gridcolor: attr.color({
         dflt: '#eee',
@@ -735,7 +738,8 @@ function axisSchema<const L extends 'x' | 'y'>(letter: L) {
       zeroline: attr.boolean({
         dflt: true,
         editType: 'ticks',
-        description: 'Draw a line at 0 (linear axes whose range contains 0).',
+        description:
+          "Draw a line at 0 (linear axes whose range contains 0). In Plotly's look, defaults to `false` on the axis that bars, boxes and violins stand on, unless the line is styled.",
       }),
       zerolinecolor: attr.color({
         editType: 'ticks',
@@ -804,7 +808,8 @@ function axisSchema<const L extends 'x' | 'y'>(letter: L) {
           ticks: attr.enumerated({
             values: TICK_PLACEMENTS,
             dflt: '',
-            description: 'Draw minor tick marks outside or inside the plot area, or not at all.',
+            description:
+              'Draw minor tick marks outside or inside the plot area, or not at all. Defaults to `outside` when their length, width or color is set.',
           }),
           ticklen: attr.number({
             min: 0,
@@ -815,10 +820,13 @@ function axisSchema<const L extends 'x' | 'y'>(letter: L) {
             description: 'Minor tick width in px. Defaults to `tickwidth`.',
           }),
           tickcolor: attr.color({ description: 'Minor tick color. Defaults to `tickcolor`.' }),
-          showgrid: attr.boolean({ dflt: false, description: 'Draw minor grid lines.' }),
+          showgrid: attr.boolean({
+            dflt: false,
+            description: 'Draw minor grid lines. Defaults to `true` when they are styled.',
+          }),
           gridcolor: attr.color({
             description:
-              'Minor grid color. Defaults to `gridcolor` blended halfway to the plot background.',
+              "Minor grid color. Defaults to `gridcolor` blended halfway to the plot background, or two thirds of the way in Plotly's look.",
           }),
           gridwidth: attr.number({
             min: 0,

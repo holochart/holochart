@@ -9,6 +9,7 @@ import {
   labelBounds,
   tickLabelAnchor,
   TITLE_STANDOFF,
+  type AxisFrame,
   type AxisLike,
 } from './geometry.ts';
 
@@ -208,6 +209,41 @@ describe('axisGeometry', () => {
     const ty = gy.labels.find((l) => l.text === 'Value');
     expect(ty).toMatchObject({ angle: -90, anchorX: 'center', anchorY: 'bottom', y: 200 });
     expect(ty?.x).toBeCloseTo(100 - LABEL_GAP - 12 - 4);
+  });
+
+  describe("in Plotly's look", () => {
+    const base = { measure, ...SIZE, titleRoom: 400 };
+    const title = (axis: AxisLike, options: object = {}, frame: AxisFrame = BOTTOM) => {
+      const geo = axisGeometry(axis, frame, axisTicks(axis), { ...base, ...options });
+      return { ...geo.labels.at(-1)!, extent: geo.extent };
+    };
+
+    it('puts the title at a fixed distance from the axis', () => {
+      // The first baseline is 10 + 1.5 + 1.5 font sizes out, one font size into the box.
+      const size = 14;
+      const font = { size };
+      const x = xAxis({ title: { text: 'T', font } });
+      expect(title(x)).toMatchObject({ y: 350 + 10 + 2 * size, anchorY: 'top', angle: 0 });
+      const bare = xAxis({ showticklabels: false, title: { text: 'T', font } });
+      expect(title(bare).y).toBe(350 + 10 + size);
+      const y = yAxis({ title: { text: 'T', font } });
+      expect(title(y, {}, LEFT)).toMatchObject({ angle: -90, anchorY: 'top' });
+      expect(title(y, {}, LEFT).x).toBeLessThanOrEqual(100 - 10 - 3 * size);
+    });
+
+    it('moves the title off the labels and back into the figure', () => {
+      const x = xAxis({ tickangle: 90, tickformat: '.9f', title: { text: 'Longer title' } });
+      const free = title(x).y;
+      expect(free).toBeGreaterThan(title(xAxis({ title: { text: 'Longer title' } })).y);
+      const kept = title(x, { titleRoom: 50 });
+      expect(kept.y).toBeLessThan(free);
+      expect(kept.y).toBeGreaterThan(350);
+    });
+
+    it('follows the labels with a standoff', () => {
+      const near = title(xAxis({ title: { text: 'T', standoff: 0 } })).y;
+      expect(title(xAxis({ title: { text: 'T', standoff: 20 } })).y).toBeCloseTo(near + 20);
+    });
   });
 
   it('draws bold titles for fully bold text', () => {

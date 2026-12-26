@@ -1431,7 +1431,7 @@ export interface LayoutColoraxisColorbar {
    */
   ticktext?: DataArray;
   /**
-   * Draw tick marks outside or inside the plot area, or not at all (`''`).
+   * Draw tick marks outside or inside the plot area, or not at all (`''`). Defaults to `outside` when `ticklen`, `tickwidth` or `tickcolor` is set and, in Plotly's look, next to heatmaps, contours and 2D histograms.
    *
    * @defaultValue `""`
    */
@@ -2323,7 +2323,7 @@ export interface LayoutPolarRadialaxis {
    */
   ticktext?: DataArray;
   /**
-   * Draw tick marks outside or inside the plot area, or not at all (`''`).
+   * Draw tick marks outside or inside the plot area, or not at all (`''`). Defaults to `outside` when `ticklen`, `tickwidth` or `tickcolor` is set and, in Plotly's look, next to heatmaps, contours and 2D histograms.
    *
    * @defaultValue `""`
    */
@@ -2841,7 +2841,7 @@ export interface LayoutPolarAngularaxis {
    */
   ticktext?: DataArray;
   /**
-   * Draw tick marks outside or inside the plot area, or not at all (`''`).
+   * Draw tick marks outside or inside the plot area, or not at all (`''`). Defaults to `outside` when `ticklen`, `tickwidth` or `tickcolor` is set and, in Plotly's look, next to heatmaps, contours and 2D histograms.
    *
    * @defaultValue `""`
    */
@@ -3276,7 +3276,7 @@ export interface LayoutTernaryAaxis {
    */
   ticktext?: DataArray;
   /**
-   * Draw tick marks outside or inside the plot area, or not at all (`''`).
+   * Draw tick marks outside or inside the plot area, or not at all (`''`). Defaults to `outside` when `ticklen`, `tickwidth` or `tickcolor` is set and, in Plotly's look, next to heatmaps, contours and 2D histograms.
    *
    * @defaultValue `""`
    */
@@ -3705,7 +3705,7 @@ export interface LayoutTernaryBaxis {
    */
   ticktext?: DataArray;
   /**
-   * Draw tick marks outside or inside the plot area, or not at all (`''`).
+   * Draw tick marks outside or inside the plot area, or not at all (`''`). Defaults to `outside` when `ticklen`, `tickwidth` or `tickcolor` is set and, in Plotly's look, next to heatmaps, contours and 2D histograms.
    *
    * @defaultValue `""`
    */
@@ -4134,7 +4134,7 @@ export interface LayoutTernaryCaxis {
    */
   ticktext?: DataArray;
   /**
-   * Draw tick marks outside or inside the plot area, or not at all (`''`).
+   * Draw tick marks outside or inside the plot area, or not at all (`''`). Defaults to `outside` when `ticklen`, `tickwidth` or `tickcolor` is set and, in Plotly's look, next to heatmaps, contours and 2D histograms.
    *
    * @defaultValue `""`
    */
@@ -7018,7 +7018,7 @@ export interface LayoutSceneXaxis {
    */
   ticktext?: DataArray;
   /**
-   * Draw tick marks outside or inside the plot area, or not at all (`''`).
+   * Draw tick marks outside or inside the plot area, or not at all (`''`). Defaults to `outside` when `ticklen`, `tickwidth` or `tickcolor` is set and, in Plotly's look, next to heatmaps, contours and 2D histograms.
    *
    * @defaultValue `""`
    */
@@ -7130,7 +7130,7 @@ export interface LayoutSceneXaxis {
    */
   tickformatstops?: readonly LayoutSceneXaxisTickformatstop[];
   /**
-   * Draw the axis line.
+   * Draw the axis line. Defaults to `true` when `linecolor` or `linewidth` is set.
    *
    * @defaultValue `false`
    */
@@ -7148,7 +7148,7 @@ export interface LayoutSceneXaxis {
    */
   linewidth?: number;
   /**
-   * Draw grid lines at each tick.
+   * Draw grid lines at each tick. In Plotly's look, defaults to `false` on the axis that bars, boxes and violins stand on, unless the grid is styled.
    *
    * @defaultValue `true`
    */
@@ -7168,7 +7168,7 @@ export interface LayoutSceneXaxis {
    */
   gridwidth?: number;
   /**
-   * Draw a line at 0 (linear axes whose range contains 0).
+   * Draw a line at 0 (linear axes whose range contains 0). In Plotly's look, defaults to `false` on the axis that bars, boxes and violins stand on, unless the line is styled.
    *
    * @defaultValue `true`
    */

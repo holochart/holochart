@@ -16,6 +16,8 @@ export interface Margins {
   r: number;
   t: number;
   b: number;
+  /** Of these, px at the figure's edge that a reserved push takes. */
+  reserved?: { l?: number; r?: number; t?: number; b?: number };
 }
 
 /**
@@ -109,6 +111,7 @@ export function resolveMargins(
       // A given gutter is not added where something is reserved: that sits between content and edge.
       if (reserved > 0) need = gutter === undefined ? Math.max(need, pad) : Math.max(0, need - pad);
       m[side] = Math.max(m[side], need + reserved);
+      if (reserved > 0) (m.reserved ??= {})[side] = reserved;
     }
   }
   [m.l, m.r] = fit(m.l, m.r, size.width);

@@ -37,6 +37,7 @@ import { gridAxisOverrides, supplyGridSizing } from './grid.ts';
 import { supplySelectionDefaults } from './selections.ts';
 import { splomAxisOverrides, splomGridFallback } from './splom-axes.ts';
 import type { AnyFigure, FigureInput, FullConfig, FullLayout, FullTrace } from './types.ts';
+import { supplyTexts } from './text.ts';
 
 /** Options for {@link supplyDefaults}. */
 export interface SupplyDefaultsOptions {
@@ -365,5 +366,6 @@ export function supplyDefaults(
     overrides: { showlegend },
   });
 
+  supplyTexts(fullLayout, fullData);
   return { fullData, fullLayout, fullConfig, issues };
 }
