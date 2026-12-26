@@ -25,6 +25,7 @@ import {
 import { describe, expect, it, vi } from 'vitest';
 import { traceRenderOrder } from '../shared/render-order.ts';
 import { bar, type BarCalc } from './index.ts';
+import { errorBarCode } from '../shared/error-bars/loader.ts';
 import { barGeometry } from './plot.ts';
 import { barStyle, contrastColor, cornerRadiusPx, cssColor } from './style.ts';
 
@@ -485,7 +486,8 @@ describe('bar view', () => {
 
   const PLAN: TraceUpdatePlan = { calc: false, plot: false, style: false, transform: false };
 
-  it('adds error-bar layers above the bars', () => {
+  it('adds error-bar layers above the bars', async () => {
+    await errorBarCode.load();
     const { ctx, added } = plotContext([{ x: ['a', 'b'], y: [1, 3], error_y: { value: 10 } }]);
     bar.plot!.create(ctx);
     // Rects, then the error-bar stems and caps.

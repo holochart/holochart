@@ -38,6 +38,7 @@ export interface FullMarker {
   symbol?: unknown;
   opacity?: unknown;
   angle?: unknown;
+  angleref?: unknown;
   image?: unknown;
   maxdisplayed?: unknown;
   line?: { color?: unknown; width?: unknown };

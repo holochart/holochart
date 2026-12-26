@@ -191,6 +191,7 @@ export interface LegendScene {
     image: string | null;
     lineColor: RGBA;
     lineWidth: number;
+    angle: number;
     opacity: number;
   }[];
   labels: LabelItem[];
@@ -401,6 +402,7 @@ export function buildLegendScene(
         image: m.image ?? null,
         lineColor: rgba(m.lineColor),
         lineWidth: Math.min(m.lineWidth ?? 0, MAX_LINE_WIDTH),
+        angle: m.angle ?? 0,
         opacity: (m.opacity ?? 1) * (hidden ? HIDDEN_ALPHA : 1),
       });
     }

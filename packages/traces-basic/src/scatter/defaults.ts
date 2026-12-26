@@ -119,6 +119,8 @@ function coerceMarker(
   ctx.coerce('marker.opacity', bubble ? 0.7 : 1);
   ctx.coerce('marker.size');
   ctx.coerce('marker.angle');
+  ctx.coerce('marker.angleref');
+  ctx.coerce('marker.standoff');
   ctx.coerce('marker.image');
   const color = ctx.coerce('marker.color', defaultColor);
   if (hasColorscale(markerIn)) {
@@ -167,6 +169,7 @@ function coerceLine(traceIn: Readonly<Record<string, unknown>>, ctx: TraceDefaul
   ctx.coerce('line.color', dflt);
   ctx.coerce('line.width');
   ctx.coerce('line.dash');
+  ctx.coerce('line.backoff');
   const shape = ctx.coerce('line.shape');
   if (shape === 'spline') ctx.coerce('line.smoothing');
   ctx.coerce('line.simplify');

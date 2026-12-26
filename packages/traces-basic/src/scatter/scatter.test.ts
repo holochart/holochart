@@ -17,6 +17,7 @@ import {
   type TraceUpdatePlan,
 } from '@mk7s/holochart-runtime';
 import { describe, expect, it, vi } from 'vitest';
+import { errorBarCode } from '../shared/error-bars/loader.ts';
 import { scatter, type ScatterCalc } from './index.ts';
 import { textLabels, traceRenderOrder } from './plot.ts';
 import { rgbaToCss } from '../shared/colorscale.ts';
@@ -108,6 +109,7 @@ describe('scatter defaults', () => {
       color: 'rgb(31, 119, 180)',
       width: 2,
       dash: 'solid',
+      backoff: 'auto',
       shape: 'linear',
       simplify: true,
     });
@@ -530,7 +532,8 @@ describe('scatter view', () => {
     expect(Math.floor(markers.object.renderOrder)).toBe(traceRenderOrder(trace!, 3));
   });
 
-  it('draws error bars, line, markers and text as one primitive each, layered in that order', () => {
+  it('draws error bars, line, markers and text as one primitive each, layered in that order', async () => {
+    await errorBarCode.load();
     const [trace] = defaults([
       {
         x: [1, 2, 3],

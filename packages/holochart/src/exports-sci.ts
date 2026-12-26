@@ -34,6 +34,7 @@ export type {
   ImageTrace,
   ScatterpolarCalc,
   ScatterpolarTrace,
+  ScatterpolarTraceMarker,
   ScatterpolarTraceLine,
   ScatterternaryTrace,
   TracesSci,
