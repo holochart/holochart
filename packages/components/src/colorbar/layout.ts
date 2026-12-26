@@ -33,6 +33,7 @@ import type { ColorbarSpec, MarginPush, TraceModule } from '@mk7s/holochart-runt
 import {
   axisGeometry,
   axisTicks,
+  LABEL_GAP,
   type AxisLike,
   type LabelItem,
   type RectItem,
@@ -498,9 +499,24 @@ export function layoutColorbar(spec: ColorbarSpec, env: ColorbarEnv): ColorbarSc
 export function colorbarMarginPush(
   spec: ColorbarSpec,
   env: ColorbarEnv,
-  margin: { l: number; r: number; t: number; b: number },
+  margin: { l: number; r: number; t: number; b: number; gutter?: number },
 ): MarginPush | undefined {
   const cb = fullColorbar(spec.attributes);
-  const sized = sizeColorbar(spec, cb, env);
-  return anchoredMarginPush(anchored(cb), env.size, margin, sized);
+  let { width, height } = sizeColorbar(spec, cb, env);
+  if (margin.gutter === undefined && cb.showticklabels) {
+    // Plotly measures the bar and its tick labels, but not the gap and outline between them.
+    const gap = cb.outlinewidth + (cb.ticks === 'outside' ? 0 : LABEL_GAP);
+    if (cb.orientation === 'h') height -= gap;
+    else width -= gap;
+  }
+  // Plotly leaves half the height again above a titled bar over the plot area, for the figure title.
+  if (
+    margin.gutter === undefined &&
+    cb.orientation === 'h' &&
+    cb.title.text &&
+    cb.yanchor === 'bottom' &&
+    cb.y >= 1
+  )
+    height *= 1.5;
+  return anchoredMarginPush(anchored(cb), env.size, margin, { width, height }, cb.orientation);
 }

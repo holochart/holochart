@@ -33,8 +33,9 @@ title and the legend go:
 - `pad`: px between the plot area and the axis lines (default 0).
 - `autoexpand` (default `true`): lets the legend, colorbars, the range slider and axes with
   `automargin` grow the margins. With `false`, the margins are exactly `l`, `r`, `t` and `b`.
-- `gutter`: px kept between the figure edge and whatever grew a margin (default 0; 4 in the
-  default look). Plotly has no `gutter`.
+- `gutter`: px kept between the figure edge and whatever grew a margin (4 in the default look).
+  Unset, it is 12, or the smallest of the four margins if that is less, as in Plotly, which has no
+  `gutter`.
 
 An axis with [`automargin: true`](/reference/layout#xaxis.automargin) grows its margin until its
 tick labels and title fit. `automargin` is `false` by default; the default look turns it on for
@@ -609,11 +610,11 @@ What to know:
   only, `relayouting` events); releasing commits it with one `relayout` of `xaxis.range[0]` and
   `xaxis.range[1]`. Plotly relayouts on every move.
 - **The margin grows.** The bottom margin makes room for the axis labels, a 15 px gap, the slider
-  (`thickness` × the height inside the layout's own margins, default 0.15) and `margin.b` again
-  below it.
+  (`thickness` × the height inside the layout's own margins, default 0.15) and below it `margin.b`,
+  or the axis title if that needs more.
 - **Y axes stay put.** A y axis anchored to an axis with a range slider defaults to
   `fixedrange: true`, as in Plotly: zoom along x with the slider or the selector.
-- **The axis title stays with the axis**, above the slider (Plotly moves it below the slider).
+- **The axis title is below the slider**, as in Plotly.
 - **Selector buttons are real `<button>`s** over the chart (like the modebar): focusable, operable
   with the keyboard and announced with their span ("6m (Last 6 months)"). They are not part of
   image exports, and they are disabled with `config.staticPlot`. The default look puts them at the
@@ -751,7 +752,9 @@ one trace has an item; [`showlegend`](/reference/layout#showlegend) forces it on
   for `xref` and `yref`) or of the figure (`'container'`), and `xanchor` / `yanchor` say which
   side of the legend sits there. `orientation` is `'v'` (default, a column at `x: 1.02`, `y: 1`:
   right of the plot) or `'h'` (rows, by default at `x: 0`, `y: -0.1`: under the plot). A legend
-  outside the plot area grows the margin on that side.
+  outside the plot area grows the margin on that side, and one placed in the figure gets a margin
+  of its own: `xref: 'container'` puts a column at the right edge, `yref: 'container'` puts rows at
+  the bottom edge.
 - **The default look** draws a horizontal legend above the plot area (`orientation: 'h'`, `x: 0`,
   `y: 1`, `yanchor: 'bottom'`). For a column at the right, set all of
   `legend: { orientation: 'v', x: 1.02, y: 1, yanchor: 'top' }`.

@@ -63,18 +63,6 @@ export function awaitsContainerSize(
   );
 }
 
-function normalizePushes(pushes: readonly MarginPush[], reserved: boolean): Margins {
-  const out: Margins = { l: 0, r: 0, t: 0, b: 0 };
-  for (const p of pushes) {
-    if ((p.reserved === true) !== reserved) continue;
-    for (const side of ['l', 'r', 't', 'b'] as const) {
-      const v = p[side];
-      if (typeof v === 'number' && v > out[side]) out[side] = v;
-    }
-  }
-  return out;
-}
-
 /** Scale a pair of margins down so the space between them is at least `MIN_PLOT_SIZE`. */
 function fit(a: number, b: number, total: number): [number, number] {
   const room = total - Math.min(MIN_PLOT_SIZE, total);
@@ -92,9 +80,10 @@ function fit(a: number, b: number, total: number): [number, number] {
  * Per side, ordinary pushes compete (the largest wins) and reserved pushes (Plotly's
  * `_reservedMargin`: a container-referenced title with `automargin`) stack on top of them, so
  * the side becomes `max(margin, push + reserved)` — Plotly's `doAutoMargin`, where the requested
- * margin's slack beyond the pushes absorbs the reserved room. `margin.gutter` (a Holochart
- * extension, 0 in Plotly's look) keeps pushed content that far from the figure edge; it is not
- * added where something is reserved, since the reserved component sits between the two.
+ * margin's slack beyond the pushes absorbs the reserved room.
+ *
+ * Pushed content keeps `margin.gutter` px (a Holochart extension) to the figure edge. Unset, it
+ * keeps Plotly's `autoMargin` pad: 12 px, or the smallest margin when that is less.
  */
 export function resolveMargins(
   margin: Readonly<Margins> & { readonly autoexpand?: boolean; readonly gutter?: number },
@@ -103,14 +92,23 @@ export function resolveMargins(
 ): Margins {
   const m: Margins = { l: margin.l, r: margin.r, t: margin.t, b: margin.b };
   if (margin.autoexpand !== false && pushes.length > 0) {
-    const pushed = normalizePushes(pushes, false);
-    const reserved = normalizePushes(pushes, true);
-    const g = typeof margin.gutter === 'number' && margin.gutter > 0 ? margin.gutter : 0;
+    const { gutter } = margin;
+    const pad = gutter ?? Math.min(12, m.l, m.r, m.t, m.b);
     for (const side of ['l', 'r', 't', 'b'] as const) {
-      const p = pushed[side];
-      const r = reserved[side];
-      const need = p > 0 && r === 0 ? p + g : p + r;
-      m[side] = Math.max(m[side], need);
+      const largest = (reserved: boolean, gap: number): number =>
+        pushes.reduce((max, p) => {
+          const v = p[side] ?? 0;
+          return v > 0 && (p.reserved === true) === reserved
+            ? Math.max(max, v + (p.pad ?? gap))
+            : max;
+        }, 0);
+      const reserved = largest(true, 0);
+      // A given gutter is not added where something is reserved: that sits between content and edge.
+      const need = largest(false, reserved > 0 && gutter !== undefined ? 0 : pad);
+      m[side] = Math.max(
+        m[side],
+        reserved > 0 && gutter === undefined ? Math.max(need, pad) + reserved : need + reserved,
+      );
     }
   }
   [m.l, m.r] = fit(m.l, m.r, size.width);

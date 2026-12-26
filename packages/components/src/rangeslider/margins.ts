@@ -44,8 +44,25 @@ export function sliderHeight(
 }
 
 /**
- * How far an axis reaches below (or beyond) its plot edge: `margin.pad`, ticks, tick labels and
- * title (the axes component's outward extent). A scale not laid out yet is measured at
+ * Room between the tick labels of an axis and its title that its range slider takes, px: the title
+ * is drawn under the slider, as in Plotly. 0 without a slider, and for a top axis, whose title is
+ * on the other side.
+ * @internal
+ */
+export function sliderTitleOffset(
+  full: unknown,
+  margin: { readonly t: number; readonly b: number },
+  figureHeight: number,
+): number {
+  const rs = rangesliderOf(full);
+  if (!rs || String((full as { side?: unknown }).side) === 'top') return 0;
+  const border = 2 * Math.floor(Math.max(0, rs.borderwidth) / 2);
+  return RANGESLIDER_PAD + sliderHeight(figureHeight, margin, rs.thickness) + border;
+}
+
+/**
+ * How far an axis reaches below (or beyond) its plot edge, up to its range slider: `margin.pad`,
+ * ticks and tick labels. The title is under the slider. A scale not laid out yet is measured at
  * `lengthHint` px on a copy.
  * @internal
  */
@@ -76,14 +93,15 @@ export function axisDepth(
     width: size.width,
     height: size.height,
   });
-  return fullLayout.margin.pad + geo.extent;
+  return fullLayout.margin.pad + geo.labelExtent;
 }
 
 /**
- * The bottom margin a slider needs (Plotly's `autoMarginOpts`): the axis depth (bottom axes),
- * the gap, the slider and its border, then the layout's `margin.b` again below it. `bottom` is
- * the paper fraction of the lowest subplot edge on the axis (0 at the plot-area bottom); room the
- * plot area already has below it counts, solved like Plotly for the plot height the margin leaves.
+ * The bottom margin a slider needs (Plotly's `autoMarginOpts`): the axis depth (bottom axes), the
+ * gap, the slider and its border, then below it the layout's `margin.b` or the axis title, if that
+ * needs more. `bottom` is the paper fraction of the lowest subplot edge on the axis (0 at the
+ * plot-area bottom); room the plot area already has below it counts, solved like Plotly for the
+ * plot height the margin leaves.
  * @internal
  */
 export function sliderMarginPush(opts: {
@@ -94,10 +112,17 @@ export function sliderMarginPush(opts: {
   readonly marginT: number;
   readonly figureHeight: number;
   readonly bottom: number;
+  /** The title under the slider. */
+  readonly title?: { readonly text?: string; readonly font?: { readonly size: number } };
 }): MarginPush | undefined {
   const shift = Math.floor(Math.max(0, opts.borderwidth) / 2);
-  const size = opts.height + opts.depth + opts.marginB + RANGESLIDER_PAD + 2 * shift;
+  const { text = '', font } = opts.title ?? {};
+  const breaks = text.split(/<br(?:\s[^<>]*)?\/?>/i).length - 1;
+  const title = text !== '' && font ? font.size * (1.5 + 1.3 * breaks) + 10 + shift : 0;
+  const size =
+    opts.height + opts.depth + Math.max(opts.marginB, title) + RANGESLIDER_PAD + 2 * shift;
   const y = Math.min(Math.max(opts.bottom, 0), 0.99);
   const need = y > 0 ? (size - y * (opts.figureHeight - opts.marginT)) / (1 - y) : size;
-  return need > 0 ? { b: Math.ceil(need) } : undefined;
+  // The margin below the slider is in `size` already.
+  return need > 0 ? { b: Math.ceil(need), pad: 0 } : undefined;
 }

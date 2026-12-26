@@ -64,7 +64,6 @@ describe('supplyDefaults: layout', () => {
       b: 80,
       pad: 0,
       autoexpand: true,
-      gutter: 0,
     });
     expect(fullLayout.paper_bgcolor).toBe('rgb(255, 255, 255)');
     expect(fullLayout.font.color).toBe('rgb(68, 68, 68)');
@@ -246,6 +245,8 @@ describe('supplyDefaults: traces', () => {
     expect(run({ data: [{ y: [1] }, { y: [2], showlegend: false }] }).fullLayout.showlegend).toBe(
       false,
     );
+    // A single trace that asks for it.
+    expect(run({ data: [{ y: [1], showlegend: true }] }).fullLayout.showlegend).toBe(true);
     expect(run({ data: [{ y: [1] }], layout: { showlegend: true } }).fullLayout.showlegend).toBe(
       true,
     );

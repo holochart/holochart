@@ -540,7 +540,8 @@ describe('components', () => {
     await c.ready;
     await c.restyle({ color: 'red' });
     await c.relayout({ 'xaxis.range': [1, 2] });
-    expect(draws).toEqual(['create 150 xy', 'update 150 false', 'update 150 true']);
+    // The push of 150 plus the 12 px outside it.
+    expect(draws).toEqual(['create 162 xy', 'update 162 false', 'update 162 true']);
   });
 });
 
@@ -713,6 +714,26 @@ describe('automargin', () => {
     await c.ready;
     // First pass on the default range, second on the autoranged one, third confirms it settled.
     expect(seen).toEqual([21, 80, 80]);
-    expect(c.subplots.get('xy')?.rect.x).toBe(80);
+    // 10 px outside the push: the smallest margin, up to 12.
+    expect(c.subplots.get('xy')?.rect.x).toBe(90);
+  });
+
+  it('keeps the larger margins when the pushes alternate between two layouts', async () => {
+    const axes: ComponentModule = {
+      name: 'axes',
+      // Wide labels fit side by side only without the right margin their overflow asks for.
+      pushMargin: ({ axes }) =>
+        (axes.get('x')?.scale.length ?? 0) > 500 ? { r: 150, b: 30 } : { b: 120 },
+    };
+    const margin = { l: 20, r: 20, t: 20, b: 20, gutter: 0 };
+    const c = chart(
+      { data: [XY], layout: { margin } },
+      setup({ width: 640, height: 400, components: [axes] }),
+    );
+    await c.ready;
+    const rect = { x: 20, width: 640 - 20 - 150, height: 400 - 20 - 120 };
+    expect(c.subplots.get('xy')?.rect).toMatchObject(rect);
+    await c.relayout({ 'xaxis.range': [1, 2] });
+    expect(c.subplots.get('xy')?.rect).toMatchObject(rect);
   });
 });

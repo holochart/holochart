@@ -293,7 +293,9 @@ export function layoutLegend(
   const textOffset = legend.indentation + ITEM_GAP + glyphW + ITEM_GAP;
   const fontOf = (e: LegendEntry): TextFont => (e.groupTitle ? textFont(e.groupTitle.font) : font);
   const texts = entries.map((e) =>
-    e.markup !== undefined ? styledText(e.markup, fontOf(e)) : { text: e.name, font: fontOf(e) },
+    e.markup !== undefined
+      ? styledText(e.markup, fontOf(e))
+      : { text: e.name.replace(/\r\n?|\n/g, ' '), font: fontOf(e) },
   );
   const measured = texts.map((t) => measureStyled(t, options.measure));
   const heightOf = (i: number): number =>
@@ -482,7 +484,7 @@ export function legendOrigin(
 }
 
 /**
- * Margin the legend needs to stay inside the figure (paper-referenced legends only), solving
+ * Margin the legend needs to stay inside the figure, solving
  * Plotly-style for the plot size the pushed margin leaves: e.g. a legend at `x = 1.02` anchored
  * left needs `r = (0.02·(W − l) + w) / 1.02`. `margin` holds the figure's base margins.
  * @internal
@@ -506,6 +508,7 @@ export function legendMarginPush(
     size,
     margin,
     box,
+    legend.orientation,
   );
 }
 

@@ -541,7 +541,7 @@ on parallel plots, `tickformatstops` and `labelalias` on colorbars.
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-26): 684 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-26): 900 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
 - 3D: what is left is mostly the upright axis labels, a known deviation (26% of `scatter3d` match,
@@ -555,9 +555,13 @@ and no warning. Compare one with `--mock <id> --compare`. Worst first:
   (`annotations-autorange`).
 - A log axis less than about a decade long skips every other tick label, and sometimes the `1`,
   where Plotly labels all of them (`axes_range_type`, `stacked_area_log`).
-- Automargin for titles and range sliders (`automargin-title-paper-multiline-bottom`,
-  `automargin-rangeslider-and-sidepush`), and for colorbars, where Plotly keeps more room
-  (`marker_colorscale_template`).
+- Legend and margin leftovers: wrapped horizontal legends don't line up in columns
+  (`legend_horizontal_autowrap`), `title.side: 'right'` on horizontal colorbars, legends pushed far
+  outside the plot (`legend_scroll_beyond_plotarea`), `pie.automargin`, `minreducedwidth` and
+  `minreducedheight`, `showlegend` and `legend` lists on pies (`pie-slice-legend`).
+- Tick labels turn to another angle than Plotly's on some crowded axes (`long_axis_labels`,
+  `multicategory2`), and `%{meta}` in trace names and layout text is not filled in
+  (`trace_metatext`, `layout_metatext`).
 
 **Done when** each is fixed or listed under "Known deviations" in `plotly-compat.md`.
 

@@ -151,18 +151,31 @@ export function titleLayout(
   if (xanchor === 'left') x += t.pad.l;
   else if (xanchor === 'right') x -= t.pad.r;
 
-  // Plotly: with `automargin`, a container-referenced title has no `y: 'auto'`; it sits at the top.
-  const y0 = t.y === 'auto' && t.automargin && t.yref === 'container' ? 1 : t.y;
+  // Plotly: with `automargin` the title has a fixed place. A paper-referenced one sits right above
+  // (`y: 1`) or below (`y: 0`) the plot area; a container-referenced one is at the top by default.
+  const paper = t.yref === 'paper';
+  const y0 = !t.automargin ? t.y : paper ? (t.y === 0 ? 0 : 1) : t.y === 'auto' ? 1 : t.y;
+
+  const at = Number(y0);
+  const yanchor =
+    t.yanchor !== 'auto'
+      ? t.yanchor
+      : t.automargin
+        ? (paper ? at > 0 : at < 0.5)
+          ? 'bottom'
+          : 'top'
+        : at > 2 / 3
+          ? 'top'
+          : at < 1 / 3
+            ? 'bottom'
+            : 'middle';
 
   // Top of the block, container px.
   let top: number;
   if (y0 === 'auto') {
-    if (t.automargin && t.yref === 'paper') top = plotArea.y - t.pad.b - b.height;
-    else top = margin.t / 2 - b.height / 2;
+    top = margin.t / 2 - b.height / 2;
   } else {
-    const y = t.yref === 'paper' ? plotArea.y + (1 - y0) * plotArea.height : (1 - y0) * size.height;
-    const yanchor =
-      t.yanchor !== 'auto' ? t.yanchor : y0 > 2 / 3 ? 'top' : y0 < 1 / 3 ? 'bottom' : 'middle';
+    const y = paper ? plotArea.y + (1 - y0) * plotArea.height : (1 - y0) * size.height;
     top =
       yanchor === 'top'
         ? y + t.pad.t
@@ -201,13 +214,23 @@ export function titleLayout(
 
   let push: MarginPush | undefined;
   if (t.automargin) {
-    const need = Math.ceil(b.height + t.pad.t + t.pad.b);
     // Plotly's `applyTitleAutoMargin`: a container-referenced title reserves its room on its side
-    // (top unless it sits in the lower half), on top of what other components push there, so a
-    // top legend stacks under it; a paper-referenced one pushes like any other component.
-    if (t.yref === 'container')
-      push = y0 === 'auto' || y0 >= 0.5 ? { t: need, reserved: true } : { b: need, reserved: true };
-    else push = { t: need };
+    // (the upper or lower half it is in), on top of what other components push there, so a top
+    // legend stacks under it; a paper-referenced one pushes like any other component.
+    const side = at > 0.5 ? 't' : 'b';
+    const depth = paper
+      ? b.height
+      : (side === 't' ? 1 - at : at) * size.height +
+        (yanchor === 'middle'
+          ? b.height / 2
+          : (yanchor === 'top') === (side === 't')
+            ? b.height
+            : 0);
+    const need = Math.ceil(depth + t.pad.t + t.pad.b);
+    // Plotly leaves a margin the title fits in alone, even when a legend then lies over the title.
+    const { gutter } = fullLayout.margin;
+    if (gutter !== undefined || need > fullLayout.margin[side])
+      push = paper ? { [side]: need } : { [side]: need, reserved: true };
   }
   return { labels, push };
 }

@@ -332,7 +332,7 @@ With `uniformtext` on, a click on a sunburst, treemap or icicle drills down with
 - Unknown tags (`<img>`, `<script>`, `<div>`) are shown literally, never interpreted. A closing
   tag closes the innermost open tag, and stray closing tags are dropped, like Plotly.
 - `<strong>` is bold and `<br/>` breaks the line; Plotly shows both as written.
-- In layout text (titles, annotations, legend, axes) and in bar and pie labels, a raw newline
+- In layout text (titles, legend titles, annotations, axes) and in bar and pie labels, a raw newline
   (`\n`) breaks the line; Plotly shows it as a space. Scatter text labels, table cells and hover
   labels follow Plotly and only break lines at `<br>`.
 - Update menu buttons, slider labels and range selector buttons show plain text: tags are removed.

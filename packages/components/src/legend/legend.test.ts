@@ -48,7 +48,8 @@ describe('legend defaults', () => {
       {},
     ]);
     expect(legend.font.size).toBe(13);
-    expect(legend.title.font.size).toBe(13);
+    // 1.2 times the legend font, like Plotly.
+    expect(legend.title.font.size).toBe(16);
     expect(legend.bgcolor).toBe('rgb(250, 250, 250)');
     expect(legend.traceorder).toBe('grouped');
   });
@@ -162,7 +163,7 @@ describe('layoutLegend', () => {
       plotWidth: 400,
       figureHeight: 450,
     });
-    const top = 2 + ITEM_GAP + 12 * 1.3 + ITEM_GAP;
+    const top = 2 + ITEM_GAP + 14 * 1.3 + ITEM_GAP;
     expect(boxes.items.map((i) => i.y)).toEqual([top, top + ROW, top + 2 * ROW + 9]);
     expect(boxes.title).toMatchObject({ text: 'Title', x: 2 + ITEM_GAP, y: 2 + ITEM_GAP });
   });
@@ -175,7 +176,7 @@ describe('layoutLegend', () => {
     ]);
     const entries = legendEntries(fullData, legend.traceorder, glyph);
     const itemW = 40 + 24 + 2 * ITEM_GAP;
-    const titleW = ITEM_GAP + 6 + ITEM_GAP;
+    const titleW = ITEM_GAP + 7 + ITEM_GAP;
     const boxes = layoutLegend(legend, entries, {
       measure,
       maxWidth: titleW + 2 * itemW + 1,
@@ -267,12 +268,22 @@ describe('legend position and margins', () => {
     expect(push).toEqual({ b: Math.ceil((30 + 0.1 * (450 - 100)) / 1.1) });
   });
 
-  it('pushes nothing for a legend inside the plot or in container coordinates', () => {
+  it('pushes nothing for a legend inside the plot, and reserves a container legend', () => {
     const inside = setup({ legend: { x: 0.02, y: 0.98 } }, [{}, {}]).legend;
     const margin = { l: 80, r: 80, t: 100, b: 80 };
     expect(legendMarginPush(inside, SIZE, margin, { width: 100, height: 40 })).toBeUndefined();
     const container = setup({ legend: { xref: 'container', yref: 'container' } }, [{}, {}]).legend;
-    expect(legendMarginPush(container, SIZE, margin, { width: 100, height: 40 })).toBeUndefined();
+    expect(container).toMatchObject({ x: 1, xanchor: 'right' });
+    expect(legendMarginPush(container, SIZE, margin, { width: 100, height: 40 })).toEqual({
+      r: 100,
+      reserved: true,
+    });
+    const below = setup({ legend: { orientation: 'h', yref: 'container' } }, [{}, {}]).legend;
+    expect(below).toMatchObject({ y: 0, yanchor: 'bottom' });
+    expect(legendMarginPush(below, SIZE, margin, { width: 100, height: 40 })).toEqual({
+      b: 40,
+      reserved: true,
+    });
   });
 
   it('pushMargin measures the legend like the draw does', () => {

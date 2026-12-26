@@ -60,10 +60,8 @@ export const rangesliderComponent: ComponentModule = {
       if (!rs) continue;
       const d = axis.full.domain as readonly number[];
       const hint = Math.abs((d[1] ?? 1) - (d[0] ?? 0)) * (ctx.width - m.l - m.r);
-      const depth =
-        String(axis.full.side) === 'top'
-          ? 0
-          : axisDepth(axis, ctx.fullLayout, ctx, oracleMeasure, hint);
+      const top = String(axis.full.side) === 'top';
+      const depth = top ? 0 : axisDepth(axis, ctx.fullLayout, ctx, oracleMeasure, hint);
       const push = sliderMarginPush({
         height: sliderHeight(ctx.height, m, rs.thickness),
         depth,
@@ -72,6 +70,7 @@ export const rangesliderComponent: ComponentModule = {
         marginT: m.t,
         figureHeight: ctx.height,
         bottom: counterBottom(ctx.axes, axis.id),
+        ...(top ? {} : { title: axis.full.title as never }),
       });
       if (push) pushes.push(push);
     }

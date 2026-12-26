@@ -129,6 +129,10 @@ export interface AxisGeometry {
   labels: LabelItem[];
   /** How far past `frame.cross` (outward) the outermost element reaches, in px (≥ 0). */
   extent: number;
+  /** The same without the title: line, ticks and tick labels. */
+  labelExtent: number;
+  /** How far the tick labels reach past the low and high end of the axis along it, px (≥ 0). */
+  overflow: [low: number, high: number];
   /** How far into the plot the inside tick labels reach, in px. */
   insideExtent: number;
   /** The tick-label angle in use (after `tickangle: 'auto'`). */
@@ -313,13 +317,15 @@ function inRange(axis: AxisLike, p: number): boolean {
 /** Options for {@link axisGeometry}. @internal */
 export interface AxisGeometryOptions {
   measure: MeasureLine;
-  /** Figure size (for `ticklabeloverflow: 'hide past div'`). */
+  /** Figure size (for `ticklabeloverflow: 'hide past div'`); infinite: keep every label. */
   width: number;
   height: number;
   /** Mirrors of the axis line (`mirror`). */
   mirrors?: readonly MirrorFrame[];
   /** Extend the main axis line past both ends by this many px (to join the counter axis line). */
   lineOverhang?: number;
+  /** Px between the tick labels and the title that something else takes (a range slider). */
+  titleOffset?: number;
   /** Receive the title's geometry when the axis draws one. */
   onTitle?(label: LabelItem): void;
 }
@@ -479,7 +485,7 @@ export function axisGeometry(
     const base = startCross + labelSgn * f.ticklabelstandoff;
     const color = rgba(tickfont.color);
     const limits: [number, number] =
-      f.ticklabeloverflow === 'allow'
+      f.ticklabeloverflow === 'allow' || options.width === Infinity
         ? [-Infinity, Infinity]
         : f.ticklabeloverflow === 'hide past domain'
           ? [lo - 0.5, hi + 0.5]
@@ -562,9 +568,14 @@ export function axisGeometry(
       if (placed.length > 0) insideExtent = Math.max(0, labelSgn * (rowsEnd - cross));
     } else labelOuter = rowsEnd;
   }
+  const overflow: [number, number] = [0, 0];
   for (const p of placed) {
     if (!inside) bump(reach(p, letter, cross, sgn));
+    const [s0, s1] = alongSpan(p, letter);
+    overflow[0] = Math.max(overflow[0], lo - s0);
+    overflow[1] = Math.max(overflow[1], s1 - hi);
   }
+  const labelExtent = Math.max(0, extent);
 
   // Title.
   const title = f.title as { text?: string; font?: FullFont; standoff?: number };
@@ -574,7 +585,10 @@ export function axisGeometry(
     const font = styled.font;
     const runs = styled.runs ? { runs: styled.runs } : {};
     const box = measureStyled(styled, options.measure);
-    const standoff = title.standoff ?? TITLE_STANDOFF;
+    const offset = options.titleOffset ?? 0;
+    // Under a range slider Plotly's title is half a font size further out.
+    const standoff =
+      offset + (title.standoff ?? TITLE_STANDOFF + (offset > 0 ? title.font.size / 2 : 0));
     const outer = sgn * Math.max(sgn * labelOuter, sgn * (cross + sgn * (lw + outsideTicks)));
     const c = outer + sgn * standoff;
     const mid = (axis.start + axis.end) / 2;
@@ -607,7 +621,7 @@ export function axisGeometry(
     bump(reach(pl, letter, cross, sgn));
     options.onTitle?.(item);
   }
-  return { rects, labels, extent: Math.max(0, extent), insideExtent, angle };
+  return { rects, labels, extent: Math.max(0, extent), labelExtent, overflow, insideExtent, angle };
 }
 
 /** Grid lines, minor grid lines and the zero line of an axis across one subplot. @internal */

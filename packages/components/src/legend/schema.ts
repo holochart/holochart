@@ -88,12 +88,13 @@ export const legendAttributes = attr.subplotObject(
     x: attr.number({
       min: -2,
       max: 3,
-      description: 'Horizontal position (`xref` fraction). Defaults to 1.02 (`v`) or 0 (`h`).',
+      description:
+        'Horizontal position (`xref` fraction). Defaults to 1.02 (`v`; 1 with `xref: container`) or 0 (`h`).',
     }),
     xanchor: attr.enumerated({
       values: ['auto', 'left', 'center', 'right'],
-      dflt: 'left',
-      description: 'Which side of the legend sits at `x`.',
+      description:
+        'Which side of the legend sits at `x`. Defaults to `left`, or `right` for a vertical legend with `xref: container`.',
     }),
     xref: attr.enumerated({
       values: ['container', 'paper'],
@@ -103,11 +104,13 @@ export const legendAttributes = attr.subplotObject(
     y: attr.number({
       min: -2,
       max: 3,
-      description: 'Vertical position (`yref` fraction). Defaults to 1 (`v`) or −0.1 (`h`).',
+      description:
+        'Vertical position (`yref` fraction). Defaults to 1 (`v`) or −0.1 (`h`; 0 with `yref: container`).',
     }),
     yanchor: attr.enumerated({
       values: ['auto', 'top', 'middle', 'bottom'],
-      description: 'Which side sits at `y`. Defaults to `auto` (`v`) or `top` (`h`).',
+      description:
+        'Which side sits at `y`. Defaults to `auto` (`v`) or `top` (`h`; `bottom` with `yref: container`).',
     }),
     yref: attr.enumerated({
       values: ['container', 'paper'],
@@ -249,9 +252,13 @@ export function fillLegendDefaults(
   const legend = layoutOut[id] as Partial<FullLegend> | undefined;
   if (!legend) return;
   const h = legend.orientation === 'h';
-  legend.x ??= h ? 0 : 1.02;
-  legend.y ??= h ? -0.1 : 1;
-  legend.yanchor ??= h ? 'top' : 'auto';
+  // Beside or below the plot area; in the container, at its right or bottom edge.
+  const right = !h && legend.xref === 'container';
+  const bottom = h && legend.yref === 'container';
+  legend.x ??= h ? 0 : right ? 1 : 1.02;
+  legend.xanchor ??= right ? 'right' : 'left';
+  legend.y ??= h ? (bottom ? 0 : -0.1) : 1;
+  legend.yanchor ??= h ? (bottom ? 'bottom' : 'top') : 'auto';
   legend.bgcolor ??= layoutOut.paper_bgcolor;
   const base = layoutOut.font as FullFont;
   legend.font = inheritFont(legend.font, base);
@@ -261,7 +268,12 @@ export function fillLegendDefaults(
     size: scaledFontSize(base.size, 1.1),
   });
   const title = (legend.title ??= { text: '', font: legend.font, side: h ? 'left' : 'top' });
-  title.font = inheritFont(title.font, legend.font);
+  // Plotly's title is 20% larger than the entries; the `holochart` look (it has a gutter) keeps one size.
+  const larger = layoutOut.margin.gutter === undefined ? 1.2 : 1;
+  title.font = inheritFont(title.font, {
+    ...legend.font,
+    size: scaledFontSize(legend.font.size, larger),
+  });
   title.side ??= h ? 'left' : 'top';
   if (legend.traceorder === undefined) {
     const grouped =

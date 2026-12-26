@@ -95,8 +95,11 @@ export function anchoredOrigin(
 /**
  * Margin a paper-anchored box needs to stay inside the figure, solving Plotly-style for the plot
  * size the pushed margin leaves: e.g. a box at `x = 1.02` anchored left needs
- * `r = (0.02·(W − l) + w) / 1.02`. `margin` holds the figure's base margins. Container-referenced
- * directions push nothing.
+ * `r = (0.02·(W − l) + w) / 1.02`. `margin` holds the figure's base margins.
+ *
+ * With an `orientation`, a container-referenced box reserves the room up to its inner edge on one
+ * side, as in Plotly: the vertical direction when only `yref` is the container, or for a horizontal
+ * box; else the horizontal one. Without it, container-referenced directions push nothing.
  * @internal
  */
 export function anchoredMarginPush(
@@ -104,8 +107,21 @@ export function anchoredMarginPush(
   size: { width: number; height: number },
   margin: { l: number; r: number; t: number; b: number },
   box: { width: number; height: number },
+  orientation?: string,
 ): MarginPush | undefined {
   if (box.width <= 0 || box.height <= 0) return undefined;
+  if (orientation !== undefined && (a.xref === 'container' || a.yref === 'container')) {
+    const { left, top } = anchoredOrigin(a, size, { x: 0, y: 0, ...size }, box);
+    const vertical = a.xref === 'paper' || (a.yref === 'container' && orientation === 'h');
+    const room = vertical
+      ? a.y < 0.5
+        ? { b: size.height - top }
+        : { t: top + box.height }
+      : a.x < 0.5
+        ? { l: left + box.width }
+        : { r: size.width - left };
+    return { ...room, reserved: true };
+  }
   const push: { l?: number; r?: number; t?: number; b?: number } = {};
   if (a.xref === 'paper') {
     const fx = anchorFraction(a.xanchor);
