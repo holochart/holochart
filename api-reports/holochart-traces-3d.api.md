@@ -891,6 +891,7 @@ readonly z: AttrSpec<DataArray, DataArray | undefined>;
 readonly mode: FlaglistAttrSpec<readonly ["lines", "markers", "text"], readonly ["none"], false, true>;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
 readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly texttemplatefallback: AttrSpec<unknown, unknown>;
 readonly textposition: EnumeratedAttrSpec<readonly PrimitiveValue[], true, true, false>;
 readonly textfont: ObjectNode<    {
 readonly weight: AttrSpec<"bold" | "normal" | StyleFunction<"bold" | "normal" | number> | TypedArray | number | readonly number[], "bold" | "normal" | TypedArray | number | readonly number[] | undefined>;
@@ -1042,6 +1043,7 @@ export type Scatter3dTrace = CommonTraceAttributes & {
     mode?: 'lines' | 'lines+markers' | 'lines+markers+text' | 'lines+text' | 'lines+text+markers' | 'markers' | 'markers+lines' | 'markers+lines+text' | 'markers+text' | 'markers+text+lines' | 'none' | 'text' | 'text+lines' | 'text+lines+markers' | 'text+markers' | 'text+markers+lines';
     text?: PerPoint<number | string>;
     texttemplate?: PerPoint<number | string>;
+    texttemplatefallback?: unknown;
     textposition?: PerPoint<'bottom center' | 'bottom left' | 'bottom right' | 'middle center' | 'middle left' | 'middle right' | 'top center' | 'top left' | 'top right'>;
     textfont?: Scatter3dTraceTextfont;
     xhoverformat?: string;

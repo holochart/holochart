@@ -235,7 +235,7 @@ reference.
   `alphahull`, `delaunayaxis`, `intensity`, `intensitymode`, `vertexcolor`, `facecolor`, `color`,
   the colorscale attributes, `opacity`, `flatshading`, `contour`, `lighting`, `lightposition`,
   `text`, `hovertext`, `hovertemplate`, `hoverinfo` and the hover formats.
-- Not supported yet: `xcalendar` / `ycalendar` / `zcalendar`, `hovertemplatefallback`, and the
+- Not supported yet: `xcalendar` / `ycalendar` / `zcalendar`, and the
   mesh file loaders (STL, OBJ, PLY, glTF).
 - Differences:
   - Triangles derived with `alphahull` scale each axis by the trace's own data span; Plotly uses

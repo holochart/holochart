@@ -389,6 +389,12 @@ export type BaseFunnelTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      */
     texttemplate?: PerPoint<string | number>;
     /**
+     * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+     *
+     * @defaultValue `"-"`
+     */
+    texttemplatefallback?: unknown;
+    /**
      * What bar labels show, in a fixed order (label, text, value, then the percentages of the first stage, the previous stage and the trace's total), one per line. Default `'value'`, or `'text+value'` when `text` is an array. Percentages are computed per trace.
      */
     textinfo?:
@@ -597,6 +603,12 @@ export type FunnelareaTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      * @defaultValue `""`
      */
     texttemplate?: PerPoint<string | number>;
+    /**
+     * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+     *
+     * @defaultValue `"-"`
+     */
+    texttemplatefallback?: unknown;
     /**
      * Where stage labels go: `inside` (centered in the stage, shrunk to fit) or `none`.
      *
@@ -1811,6 +1823,12 @@ export type BaseWaterfallTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      * @defaultValue `""`
      */
     texttemplate?: PerPoint<string | number>;
+    /**
+     * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+     *
+     * @defaultValue `"-"`
+     */
+    texttemplatefallback?: unknown;
     /**
      * What bar labels show, in a fixed order (label, text, initial, delta, final), one per line, formatted like the axes. Unset: `text`. Totals are computed per trace.
      */

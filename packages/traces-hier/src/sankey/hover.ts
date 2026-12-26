@@ -142,13 +142,15 @@ function labelText(
   lines: string[],
 ): { text: string; extra: string | undefined } {
   if (partHoverinfo(trace, part) === 'none') return { text: '', extra: undefined };
-  const template = pick(
-    ((trace[part] ?? {}) as Record<string, unknown>)['hovertemplate'],
-    Number(fields['pointNumber']),
-  );
+  const container = (trace[part] ?? {}) as Record<string, unknown>;
+  const template = pick(container['hovertemplate'], Number(fields['pointNumber']));
   if (typeof template === 'string' && template !== '') {
     const filled = splitExtra(
-      formatTemplate(template, { values: fields, labels: { value }, fullData: trace }),
+      formatTemplate(
+        template,
+        { values: fields, labels: { value }, fullData: trace },
+        { fallback: container['hovertemplatefallback'] },
+      ),
     );
     return { text: filled.text, extra: filled.extra ?? value };
   }

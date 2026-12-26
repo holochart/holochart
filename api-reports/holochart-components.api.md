@@ -976,6 +976,7 @@ export interface FullShape {
     label: {
         text: string;
         texttemplate: string;
+        texttemplatefallback?: unknown;
         font: FullFont;
         textposition: ShapeLabelPosition;
         textangle: 'auto' | number;
@@ -2332,6 +2333,7 @@ export const shapeItemAttributes: {
     readonly label: ObjectNode<    {
     readonly text: AttrSpec<string, string>;
     readonly texttemplate: AttrSpec<string, string>;
+    readonly texttemplatefallback: AttrSpec<unknown, unknown>;
     readonly font: ObjectNode<    {
     readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
     readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
@@ -2404,6 +2406,7 @@ readonly legendrank: AttrSpec<number, number>;
 readonly label: ObjectNode<    {
 readonly text: AttrSpec<string, string>;
 readonly texttemplate: AttrSpec<string, string>;
+readonly texttemplatefallback: AttrSpec<unknown, unknown>;
 readonly font: ObjectNode<    {
 readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
 readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;

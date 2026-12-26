@@ -6,7 +6,7 @@
  * pies). `marker.pattern` is the shared pattern fill (E8.10), as pie's. `domain` comes from the
  * registry (the trace is in the `domain` category).
  *
- * Deferred: `texttemplatefallback` / `hovertemplatefallback`, the extruded 3D pyramid (`depth` /
+ * Deferred: the extruded 3D pyramid (`depth` /
  * `shape`, P2).
  */
 import { attr } from '@mk7s/holochart-core';
@@ -83,6 +83,12 @@ export const funnelareaAttributes = /* @__PURE__ */ (() => {
         editType: 'plot',
         description:
           'Template for stage labels, overriding `textinfo`: `%{label}`, `%{value}`, `%{percent}`, `%{text}`, `%{color}`, `%{customdata}`, `%{meta}`, with optional d3 formats (`%{percent:.1%}`). Without a format, `value` and `percent` are formatted like `textinfo`.',
+      }),
+      texttemplatefallback: attr.any({
+        dflt: '-',
+        editType: 'plot',
+        description:
+          'Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).',
       }),
       textposition: attr.enumerated({
         values: ['inside', 'none'],

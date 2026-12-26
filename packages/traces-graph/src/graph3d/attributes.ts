@@ -103,6 +103,7 @@ export const graph3dAttributes = /* @__PURE__ */ (() => {
             description:
               'Template of the node hover labels: `%{label}`, `%{degree}`, `%{indegree}`, `%{outdegree}`, `%{group}`, `%{size}`, `%{color}`, `%{x}`, `%{y}`, `%{z}`, `%{customdata}`. `<extra>…</extra>` replaces the trace name.',
           }),
+          hovertemplatefallback: N.hovertemplatefallback,
         },
         { editType: 'calc', description: 'The nodes.' },
       ),
@@ -162,6 +163,7 @@ export const graph3dAttributes = /* @__PURE__ */ (() => {
           customdata: L.customdata,
           hoverinfo: L.hoverinfo,
           hovertemplate: L.hovertemplate,
+          hovertemplatefallback: L.hovertemplatefallback,
         },
         { editType: 'calc', description: 'The links.' },
       ),

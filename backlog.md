@@ -501,8 +501,8 @@ Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no
 
 **P1 · M · agent** · Was: V2-E11 · 11 charts
 
-Template fallbacks, the remaining font properties (the renderer already supports most), `coloraxis`
-on parallel plots, `tickformatstops` and `labelalias` on colorbars.
+The remaining font properties (the renderer already supports most) and `coloraxis` on parallel
+plots.
 
 ### CHART-7 — Quiver
 

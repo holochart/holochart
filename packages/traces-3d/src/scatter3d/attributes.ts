@@ -157,6 +157,7 @@ export const scatter3dAttributes = /* @__PURE__ */ (() =>
       }),
       text: S.text,
       texttemplate: S.texttemplate,
+      texttemplatefallback: S.texttemplatefallback,
       textposition: attr.enumerated({
         values: S.textposition.values ?? [],
         dflt: 'top center',

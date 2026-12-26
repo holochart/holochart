@@ -209,6 +209,12 @@ export const scatterAttributes = attr.object(
       description:
         "Template for the text labels, e.g. `'%{y:.2f}'` or `'%{x|%b %d}'` (d3-format / d3-time-format after `:` / `|`). Keys: `x`, `y`, `text`, `customdata`, `marker.size`, `marker.color`, `meta`. Overrides `text`.",
     }),
+    texttemplatefallback: attr.any({
+      dflt: '-',
+      editType: 'plot',
+      description:
+        'Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).',
+    }),
     textposition: attr.enumerated({
       values: TEXT_POSITIONS,
       dflt: 'middle center',

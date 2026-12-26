@@ -22,7 +22,7 @@
  * every hover, so `style`: the view must see the trace that holds it), `node.draggable` (`plot`,
  * like `tree.collapsible`) and `force.start` (`calc`: the layout reads it).
  */
-import { attr } from '@mk7s/holochart-core';
+import { attr, commonTraceAttributes } from '@mk7s/holochart-core';
 import { colorscaleAttributes, scatterAttributes } from '@mk7s/holochart-traces-basic';
 import { GRAPH_ARRANGEMENTS } from '../layout/registry.ts';
 
@@ -786,6 +786,7 @@ export const graphAttributes = /* @__PURE__ */ (() =>
             description:
               'Template of the node hover labels: `%{label}`, `%{degree}`, `%{indegree}`, `%{outdegree}`, `%{neighbors}` (the number of nodes it is linked to), `%{group}`, `%{value}`, `%{size}`, `%{color}`, `%{x}`, `%{y}`, `%{customdata}`. `<extra>…</extra>` replaces the trace name.',
           }),
+          hovertemplatefallback: commonTraceAttributes.hovertemplatefallback,
         },
         { editType: 'calc', description: 'The nodes.' },
       ),
@@ -956,6 +957,7 @@ export const graphAttributes = /* @__PURE__ */ (() =>
             description:
               'Template of the link hover labels: `%{label}`, `%{value}`, `%{source.label}`, `%{target.label}`, `%{source.index}`, `%{target.index}`, `%{customdata}`. `<extra>…</extra>` replaces the trace name.',
           }),
+          hovertemplatefallback: commonTraceAttributes.hovertemplatefallback,
         },
         { editType: 'calc', description: 'The links.' },
       ),

@@ -72,7 +72,7 @@ export function heatmapCellTexts(
           },
           fullData: trace,
         },
-        { fallback: '', locale },
+        { fallback: trace['texttemplatefallback'], locale },
       );
       if (!text) continue;
       let color: RGBAColor;

@@ -103,6 +103,7 @@ export function supplyBarStyleDefaults(
 ): void {
   ctx.coerce('text');
   ctx.coerce('texttemplate');
+  ctx.coerce('texttemplatefallback');
   const textposition = ctx.coerce('textposition');
   if (mayShowText(textposition)) {
     const font = ctx.fullLayout.font;

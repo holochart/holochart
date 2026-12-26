@@ -178,6 +178,7 @@ readonly width: AttrSpec<StyleFunction<number> | TypedArray | number | readonly 
 }>;
 readonly hoverinfo: EnumeratedAttrSpec<readonly ["all", "none", "skip"], false, true, false>;
 readonly hovertemplate: AttrSpec<string, string | undefined>;
+readonly hovertemplatefallback: AttrSpec<unknown, unknown>;
 }>;
 readonly link: ObjectNode<    {
 readonly source: AttrSpec<DataArray, DataArray | undefined>;
@@ -195,6 +196,7 @@ readonly targetgap: AttrSpec<number, number | undefined>;
 readonly arrowlen: AttrSpec<number, number>;
 readonly hoverinfo: EnumeratedAttrSpec<readonly ["all", "none", "skip"], false, true, false>;
 readonly hovertemplate: AttrSpec<string, string | undefined>;
+readonly hovertemplatefallback: AttrSpec<unknown, unknown>;
 }>;
 readonly groups: ObjectNode<    {
 readonly visible: AttrSpec<boolean, boolean>;
@@ -372,6 +374,7 @@ export interface ChordTraceLink {
     hovercolor?: PerPointColor;
     hoverinfo?: 'all' | 'none' | 'skip';
     hovertemplate?: string;
+    hovertemplatefallback?: unknown;
     label?: DataColumn;
     opacity?: number;
     sort?: 'input' | 'position' | 'value';
@@ -388,6 +391,7 @@ export interface ChordTraceNode {
     group?: DataColumn;
     hoverinfo?: 'all' | 'none' | 'skip';
     hovertemplate?: string;
+    hovertemplatefallback?: unknown;
     label?: DataColumn;
     line?: ChordTraceNodeLine;
     thickness?: number;
@@ -788,6 +792,7 @@ readonly shadow: AttrSpec<string, string | undefined>;
 }>;
 readonly hoverinfo: EnumeratedAttrSpec<readonly ["all", "none", "skip"], false, true, false>;
 readonly hovertemplate: AttrSpec<string, string | undefined>;
+readonly hovertemplatefallback: AttrSpec<unknown, unknown>;
 readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
 readonly autocolorscale: AttrSpec<boolean, boolean | undefined>;
 readonly reversescale: AttrSpec<boolean, boolean>;
@@ -828,6 +833,7 @@ readonly opacity: AttrSpec<number, number>;
 readonly customdata: AttrSpec<DataArray, DataArray | undefined>;
 readonly hoverinfo: EnumeratedAttrSpec<readonly ["all", "none", "skip"], false, true, false>;
 readonly hovertemplate: AttrSpec<string, string | undefined>;
+readonly hovertemplatefallback: AttrSpec<unknown, unknown>;
 }>;
 readonly force: ObjectNode<Omit<{
 readonly algorithm: EnumeratedAttrSpec<readonly ["spring", "forceatlas2"], false, true, false>;
@@ -959,6 +965,7 @@ export interface Graph3dTraceLink {
     dash?: string;
     hoverinfo?: 'all' | 'none' | 'skip';
     hovertemplate?: string;
+    hovertemplatefallback?: unknown;
     label?: DataColumn;
     opacity?: number;
     render?: 'auto' | 'line' | 'tube';
@@ -992,6 +999,7 @@ export interface Graph3dTraceNode {
     group?: DataColumn;
     hoverinfo?: 'all' | 'none' | 'skip';
     hovertemplate?: string;
+    hovertemplatefallback?: unknown;
     label?: DataColumn;
     line?: Graph3dTraceNodeLine;
     opacity?: PerPointNumber;
@@ -1120,6 +1128,7 @@ readonly shadow: AttrSpec<string, string | undefined>;
 readonly draggable: AttrSpec<boolean, boolean | undefined>;
 readonly hoverinfo: EnumeratedAttrSpec<readonly ["all", "none", "skip"], false, true, false>;
 readonly hovertemplate: AttrSpec<string, string | undefined>;
+readonly hovertemplatefallback: AttrSpec<unknown, unknown>;
 readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
 readonly autocolorscale: AttrSpec<boolean, boolean | undefined>;
 readonly reversescale: AttrSpec<boolean, boolean>;
@@ -1168,6 +1177,7 @@ readonly compatibility: AttrSpec<number, number>;
 readonly customdata: AttrSpec<DataArray, DataArray | undefined>;
 readonly hoverinfo: EnumeratedAttrSpec<readonly ["all", "none", "skip"], false, true, false>;
 readonly hovertemplate: AttrSpec<string, string | undefined>;
+readonly hovertemplatefallback: AttrSpec<unknown, unknown>;
 }>;
 readonly highlight: ObjectNode<    {
 readonly mode: FlaglistAttrSpec<readonly ["neighbors", "path"], readonly ["none"], false, true>;
@@ -1524,6 +1534,7 @@ export interface GraphTraceLink {
     dash?: string;
     hoverinfo?: 'all' | 'none' | 'skip';
     hovertemplate?: string;
+    hovertemplatefallback?: unknown;
     label?: DataColumn;
     opacity?: number;
     secondary?: GraphTraceLinkSecondary;
@@ -1572,6 +1583,7 @@ export interface GraphTraceNode {
     group?: DataColumn;
     hoverinfo?: 'all' | 'none' | 'skip';
     hovertemplate?: string;
+    hovertemplatefallback?: unknown;
     label?: DataColumn;
     line?: GraphTraceNodeLine;
     opacity?: PerPointNumber;

@@ -157,11 +157,15 @@ export function labelText(
   if (typeof template === 'string' && template !== '') {
     const value = fields['value'];
     const filled = splitExtra(
-      formatTemplate(template, {
-        values: fields,
-        labels: labels ?? (typeof value === 'number' ? { value: valueText(value) } : {}),
-        fullData: trace,
-      }),
+      formatTemplate(
+        template,
+        {
+          values: fields,
+          labels: labels ?? (typeof value === 'number' ? { value: valueText(value) } : {}),
+          fullData: trace,
+        },
+        { fallback: part(trace, key)['hovertemplatefallback'] },
+      ),
     );
     return { text: filled.text, extra: filled.extra };
   }

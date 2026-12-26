@@ -183,6 +183,12 @@ export interface ChordTraceNode {
    * Template of the node hover labels: `%{label}`, `%{value}` (the width of the arc: outgoing plus incoming flow, formatted with `valueformat` and `valuesuffix`), `%{out}`, `%{in}`, `%{percent}` (share of the ring), `%{group}`, `%{color}`, `%{customdata}`. `<extra>…</extra>` replaces the value box.
    */
   hovertemplate?: string;
+  /**
+   * Shown in place of a `hovertemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+   *
+   * @defaultValue `"-"`
+   */
+  hovertemplatefallback?: unknown;
 }
 
 /**
@@ -287,6 +293,12 @@ export interface ChordTraceLink {
    * Template of the link hover labels: `%{label}`, `%{value}` (formatted with `valueformat` and `valuesuffix`), `%{reverse}` (the flow back, for a pair of matrix cells drawn as one ribbon), `%{percent}` (share of the total flow), `%{source.label}`, `%{target.label}`, `%{color}`, `%{customdata}`. `<extra>…</extra>` replaces the value box.
    */
   hovertemplate?: string;
+  /**
+   * Shown in place of a `hovertemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+   *
+   * @defaultValue `"-"`
+   */
+  hovertemplatefallback?: unknown;
 }
 
 /**
@@ -1853,6 +1865,12 @@ export interface GraphTraceNode {
    * Template of the node hover labels: `%{label}`, `%{degree}`, `%{indegree}`, `%{outdegree}`, `%{neighbors}` (the number of nodes it is linked to), `%{group}`, `%{value}`, `%{size}`, `%{color}`, `%{x}`, `%{y}`, `%{customdata}`. `<extra>…</extra>` replaces the trace name.
    */
   hovertemplate?: string;
+  /**
+   * Shown in place of a `hovertemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+   *
+   * @defaultValue `"-"`
+   */
+  hovertemplatefallback?: unknown;
 }
 
 /**
@@ -1997,6 +2015,12 @@ export interface GraphTraceLink {
    * Template of the link hover labels: `%{label}`, `%{value}`, `%{source.label}`, `%{target.label}`, `%{source.index}`, `%{target.index}`, `%{customdata}`. `<extra>…</extra>` replaces the trace name.
    */
   hovertemplate?: string;
+  /**
+   * Shown in place of a `hovertemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+   *
+   * @defaultValue `"-"`
+   */
+  hovertemplatefallback?: unknown;
 }
 
 /**
@@ -3058,6 +3082,12 @@ export interface Graph3dTraceNode {
    * Template of the node hover labels: `%{label}`, `%{degree}`, `%{indegree}`, `%{outdegree}`, `%{group}`, `%{size}`, `%{color}`, `%{x}`, `%{y}`, `%{z}`, `%{customdata}`. `<extra>…</extra>` replaces the trace name.
    */
   hovertemplate?: string;
+  /**
+   * Shown in place of a `hovertemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+   *
+   * @defaultValue `"-"`
+   */
+  hovertemplatefallback?: unknown;
 }
 
 /**
@@ -3166,6 +3196,12 @@ export interface Graph3dTraceLink {
    * Template of the link hover labels: `%{label}`, `%{value}`, `%{source.label}`, `%{target.label}`, `%{source.index}`, `%{target.index}`, `%{customdata}`. `<extra>…</extra>` replaces the trace name.
    */
   hovertemplate?: string;
+  /**
+   * Shown in place of a `hovertemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+   *
+   * @defaultValue `"-"`
+   */
+  hovertemplatefallback?: unknown;
 }
 
 /**

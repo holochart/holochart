@@ -338,7 +338,7 @@ function shapeLabel(
           l.texttemplate,
           { values: templateValues(s, src, x, y, ends) },
           // The chart's locale (plan E17.6), carried by the axes.
-          { locale: localeOf((x.owner ?? y.owner)?.full) },
+          { fallback: l.texttemplatefallback, locale: localeOf((x.owner ?? y.owner)?.full) },
         )
       : l.text;
   if (!raw) return undefined;

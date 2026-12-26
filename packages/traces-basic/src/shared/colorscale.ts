@@ -141,8 +141,15 @@ const AXIS = layoutSchema.children.xaxis.children;
 /** Colorbar edits redraw the colorbar and re-run layout (the colorbar pushes the margins). */
 const COLORBAR_EDIT = ['colorbars', 'layout'] as const;
 
-function tickAttr<S extends object>(spec: S, dflt?: unknown): S {
-  return { ...spec, editType: COLORBAR_EDIT, ...(dflt !== undefined ? { dflt } : {}) };
+/** `Pick`, in the order the axis declares: a union's order varies from one type check to another. */
+type AxisTicks<K> = {
+  [P in keyof typeof AXIS as P extends K ? P : never]: (typeof AXIS)[P];
+};
+
+function tickAttrs<K extends keyof typeof AXIS>(...keys: K[]): AxisTicks<K> {
+  return Object.fromEntries(
+    keys.map((key) => [key, { ...AXIS[key], editType: COLORBAR_EDIT }]),
+  ) as unknown as AxisTicks<K>;
 }
 
 /**
@@ -210,16 +217,32 @@ export const colorbarAttributes = attr.object(
     bordercolor: attr.color({ dflt: '#444', description: 'Border color of the colorbar box.' }),
     borderwidth: attr.number({ min: 0, dflt: 0, description: 'Border width of the box, px.' }),
     bgcolor: attr.color({ dflt: 'rgba(0,0,0,0)', description: 'Background of the box.' }),
-    tickmode: tickAttr(AXIS.tickmode),
-    nticks: tickAttr(AXIS.nticks),
-    tick0: tickAttr(AXIS.tick0),
-    dtick: tickAttr(AXIS.dtick),
-    tickvals: tickAttr(AXIS.tickvals),
-    ticktext: tickAttr(AXIS.ticktext),
-    ticks: tickAttr(AXIS.ticks),
-    ticklen: tickAttr(AXIS.ticklen),
-    tickwidth: tickAttr(AXIS.tickwidth),
-    tickcolor: tickAttr(AXIS.tickcolor, '#444'),
+    ...tickAttrs(
+      'tickmode',
+      'nticks',
+      'tick0',
+      'dtick',
+      'tickvals',
+      'ticktext',
+      'ticks',
+      'ticklen',
+      'tickwidth',
+      'ticklabelstep',
+      'showticklabels',
+      'tickangle',
+      'tickformat',
+      'tickformatstops',
+      'labelalias',
+      'tickprefix',
+      'showtickprefix',
+      'ticksuffix',
+      'showticksuffix',
+      'separatethousands',
+      'exponentformat',
+      'minexponent',
+      'showexponent',
+    ),
+    tickcolor: attr.color({ dflt: '#444', description: 'Tick color.' }),
     ticklabelposition: attr.enumerated({
       values: [
         'outside',
@@ -242,19 +265,7 @@ export const colorbarAttributes = attr.object(
       description:
         'Hide labels past the figure or past the bar. Defaults to `hide past domain` for inside labels, else `hide past div`.',
     }),
-    ticklabelstep: tickAttr(AXIS.ticklabelstep),
-    showticklabels: tickAttr(AXIS.showticklabels),
     tickfont: fontSchema('Tick-label font. Defaults to `layout.font`.'),
-    tickangle: tickAttr(AXIS.tickangle),
-    tickformat: tickAttr(AXIS.tickformat),
-    tickprefix: tickAttr(AXIS.tickprefix),
-    showtickprefix: tickAttr(AXIS.showtickprefix),
-    ticksuffix: tickAttr(AXIS.ticksuffix),
-    showticksuffix: tickAttr(AXIS.showticksuffix),
-    separatethousands: tickAttr(AXIS.separatethousands),
-    exponentformat: tickAttr(AXIS.exponentformat),
-    minexponent: tickAttr(AXIS.minexponent),
-    showexponent: tickAttr(AXIS.showexponent),
     title: attr.object(
       {
         text: attr.string({ dflt: '', description: 'Colorbar title.' }),
@@ -273,7 +284,7 @@ export const colorbarAttributes = attr.object(
   { editType: COLORBAR_EDIT, description: 'The colorbar of this colorscale.' },
 );
 
-/** Coerce every leaf of `node` at `prefix` (object nodes recurse), with per-path defaults. */
+/** Coerce every leaf and item list of `node` at `prefix`, with per-path defaults. */
 function coerceLeaves(
   node: ObjectNode,
   coerce: Coerce,
@@ -284,7 +295,7 @@ function coerceLeaves(
   for (const [key, child] of Object.entries(node.children)) {
     const path = rel === '' ? key : `${rel}.${key}`;
     if (child.kind === 'object') coerceLeaves(child, coerce, prefix, overrides, path);
-    else if (child.kind === 'attr') coerce(`${prefix}${path}`, overrides[path]);
+    else coerce(`${prefix}${path}`, overrides[path]);
   }
 }
 

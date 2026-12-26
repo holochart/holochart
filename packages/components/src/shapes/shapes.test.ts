@@ -236,6 +236,8 @@ describe('shapeGeometry', () => {
       label: { texttemplate: 'dx=%{dx} slope=%{slope:.1f}' },
     });
     expect(g.label?.text).toBe('dx=10 slope=10.0');
+    const label = { texttemplate: '%{x0} %{width}', texttemplatefallback: 'n/a' };
+    expect(geom({ type: 'line', x0: 0, x1: 10, y0: 0, y1: 1, label }).label?.text).toBe('0 n/a');
     // Screen angle of the line: up and to the right.
     expect(g.label?.angle).toBeCloseTo((Math.atan2(-200, 400) * 180) / Math.PI);
     expect(g.label?.anchorY).toBe('bottom');

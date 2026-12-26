@@ -46,6 +46,12 @@ export const histogram2dAttributes = /* @__PURE__ */ (() =>
         description:
           'Label drawn in every cell: `%{z}` (the bin value), `%{x}`, `%{y}` (bin centers), with optional d3 formats (`%{z:.1f}`). Empty: no labels.',
       }),
+      texttemplatefallback: attr.any({
+        dflt: '-',
+        editType: 'plot',
+        description:
+          'Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).',
+      }),
       textfont: cellTextFont,
       zorder: attr.integer({
         dflt: 0,

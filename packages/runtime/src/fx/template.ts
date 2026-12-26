@@ -50,10 +50,10 @@ export interface TemplateContext {
 /** Options for {@link formatTemplate}. @experimental */
 export interface TemplateOptions {
   /**
-   * Text for variables with no value (Plotly's `hovertemplatefallback`). Default: keep the
-   * `%{…}` placeholder as written, so typos stay visible.
+   * Text for variables with no value (Plotly's `hovertemplatefallback` and
+   * `texttemplatefallback`), `'-'` by default. `false` keeps the `%{…}` placeholder as written.
    */
-  readonly fallback?: string;
+  readonly fallback?: unknown;
   /**
    * Locale of `%{v:…}` numbers and `%{v|…}` dates (plan E17.6): the chart's (`localeOf(fullLayout)`).
    * Default en-US.
@@ -168,7 +168,7 @@ export function formatTemplate(
     ) {
       const label = ctx.labels?.[name];
       if (label !== undefined && spec === undefined && dateSpec === undefined) return label;
-      return options.fallback ?? match;
+      return options.fallback === false ? match : String(options.fallback ?? '-');
     }
     if (spec === undefined && dateSpec === undefined) {
       const label = ctx.labels?.[name];

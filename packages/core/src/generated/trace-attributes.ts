@@ -64,6 +64,12 @@ export type CommonTraceAttributes = {
    */
   hovertemplate?: PerPoint<string | number>;
   /**
+   * Shown in place of a `hovertemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+   *
+   * @defaultValue `"-"`
+   */
+  hovertemplatefallback?: unknown;
+  /**
    * Hover label style for this trace. Unset fields fall back to `layout.hoverlabel` (so there are no trace-level defaults).
    */
   hoverlabel?: TraceHoverlabel;

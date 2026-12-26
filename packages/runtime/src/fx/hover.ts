@@ -538,7 +538,7 @@ export function labelText(
         pointIndex: i,
       },
       {
-        fallback: String(traceAttr(trace, entry.input, 'hovertemplatefallback') ?? '-'),
+        fallback: trace['hovertemplatefallback'],
         locale: localeOf(fullLayout),
       },
     );

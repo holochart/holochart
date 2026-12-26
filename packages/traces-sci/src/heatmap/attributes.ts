@@ -125,6 +125,12 @@ export const heatmapAttributes = /* @__PURE__ */ (() =>
         description:
           'Label drawn in every cell: `%{z}`, `%{x}`, `%{y}` (cell centers), `%{text}`, with optional d3 formats (`%{z:.1f}`). Empty: no labels.',
       }),
+      texttemplatefallback: attr.any({
+        dflt: '-',
+        editType: 'plot',
+        description:
+          'Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).',
+      }),
       textfont: cellTextFont,
       zhoverformat: attr.string({
         dflt: '',

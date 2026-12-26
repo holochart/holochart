@@ -194,6 +194,12 @@ export const barAttributes = /* @__PURE__ */ (() =>
         description:
           'Template for bar labels, overriding `text`: `%{value}` (bar length), `%{label}` (position), `%{x}`, `%{y}`, `%{text}`, `%{customdata}`, `%{meta}`, with optional d3 formats (`%{value:.1f}`) or date formats (`%{x|%b %Y}`).',
       }),
+      texttemplatefallback: attr.any({
+        dflt: '-',
+        editType: 'calc',
+        description:
+          'Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).',
+      }),
       textposition: attr.enumerated({
         values: ['inside', 'outside', 'auto', 'none'],
         dflt: 'auto',

@@ -99,6 +99,16 @@ function nodeCountOf(link: Record<string, unknown>): number {
   return Number.isFinite(max) ? Math.floor(max) + 1 : 0;
 }
 
+/** Attributes nodes and links share. */
+const PART_KEYS = [
+  'line.color',
+  'line.width',
+  'hovertemplate',
+  'hovertemplatefallback',
+  'sort',
+  'customdata',
+];
+
 export function supplySankeyDefaults(
   traceIn: Readonly<Record<string, unknown>>,
   traceOut: FullTrace,
@@ -110,17 +120,11 @@ export function supplySankeyDefaults(
   ctx.coerce('hoverinfo');
 
   // Links first: the node count (for default node colors) comes from them.
-  ctx.coerce('link.label');
-  ctx.coerce('link.arrowlen');
-  ctx.coerce('link.source');
-  ctx.coerce('link.target');
-  ctx.coerce('link.value');
-  ctx.coerce('link.line.color');
-  ctx.coerce('link.line.width');
+  for (const key of ['label', 'arrowlen', 'source', 'target', 'value', ...PART_KEYS]) {
+    ctx.coerce(`link.${key}`);
+  }
   ctx.coerce('link.hoverinfo', partInfo);
-  ctx.coerce('link.hovertemplate');
   ctx.coerceContainer('link.hoverlabel');
-  ctx.coerce('link.sort');
   const dark = darkBackground(fullLayout['paper_bgcolor']);
   const linkColor = ctx.coerce(
     'link.color',
@@ -132,7 +136,6 @@ export function supplySankeyDefaults(
       ? Array.from(linkColor, (c) => defaultHoverColor(c, dark))
       : defaultHoverColor(linkColor, dark),
   );
-  ctx.coerce('link.customdata');
   const flow = ((traceIn['link'] ?? {}) as Record<string, unknown>)['flow'];
   if (flow !== null && typeof flow === 'object') {
     for (const key of ['density', 'speed', 'size', 'color', 'opacity', 'time']) {
@@ -153,15 +156,9 @@ export function supplySankeyDefaults(
   const groups = ctx.coerce<unknown[]>('node.groups') ?? [];
   const x = ctx.coerce<ArrayLike<unknown> | undefined>('node.x');
   const y = ctx.coerce<ArrayLike<unknown> | undefined>('node.y');
-  ctx.coerce('node.pad');
-  ctx.coerce('node.thickness');
-  ctx.coerce('node.line.color');
-  ctx.coerce('node.line.width');
+  for (const key of ['pad', 'thickness', 'align', ...PART_KEYS]) ctx.coerce(`node.${key}`);
   ctx.coerce('node.hoverinfo', partInfo);
-  ctx.coerce('node.hovertemplate');
   ctx.coerceContainer('node.hoverlabel');
-  ctx.coerce('node.sort');
-  ctx.coerce('node.align');
   const colorway = Array.isArray(fullLayout['colorway'])
     ? (fullLayout['colorway'] as unknown[]).map(String)
     : [ctx.defaultColor];
@@ -170,7 +167,6 @@ export function supplySankeyDefaults(
     'node.color',
     Array.from({ length: count }, (_, i) => withOpacity(colorway[i % colorway.length]!, 0.8)),
   );
-  ctx.coerce('node.customdata');
 
   ctx.coerce('orientation');
   ctx.coerce('direction');
@@ -179,13 +175,5 @@ export function supplySankeyDefaults(
   const fixed = isArrayLike(x) && x.length > 0 && isArrayLike(y) && y.length > 0;
   ctx.coerce('arrangement', fixed ? 'freeform' : undefined);
 
-  const font = fullLayout.font;
-  ctx.coerceContainer('textfont', {
-    family: font.family,
-    size: font.size,
-    color: font.color,
-    weight: font.weight,
-    style: font.style,
-    shadow: 'auto',
-  });
+  ctx.coerceContainer('textfont', { ...fullLayout.font, shadow: 'auto' });
 }

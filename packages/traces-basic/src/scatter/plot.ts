@@ -262,9 +262,8 @@ export function textLabels(
     const tpl = valueAt(template, i);
     let raw: string;
     if (typeof tpl === 'string' && tpl !== '') {
-      // texttemplate drops unknown variables (hovertemplate keeps them visible).
       raw = formatTemplate(tpl, pointTemplateContext(trace, calc, i, tpl, labelers), {
-        fallback: '',
+        fallback: trace['texttemplatefallback'],
         locale,
       });
     } else {

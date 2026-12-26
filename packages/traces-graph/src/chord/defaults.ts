@@ -71,6 +71,7 @@ export function supplyChordDefaults(
   ctx.coerce('node.line.width');
   ctx.coerce('node.hoverinfo', partInfo);
   ctx.coerce('node.hovertemplate');
+  ctx.coerce('node.hovertemplatefallback');
 
   ctx.coerce('link.color');
   ctx.coerce('link.colorsource');
@@ -83,6 +84,7 @@ export function supplyChordDefaults(
   }
   ctx.coerce('link.hoverinfo', partInfo);
   ctx.coerce('link.hovertemplate');
+  ctx.coerce('link.hovertemplatefallback');
 
   ctx.coerce('textorientation');
   ctx.coerce('valueformat');

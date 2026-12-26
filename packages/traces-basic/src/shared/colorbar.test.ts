@@ -45,6 +45,34 @@ describe('colorbar attributes and defaults', () => {
     expect((cb as { title: { side: string } }).title.side).toBe('right');
   });
 
+  it('coerces tick format stops, with the template’s, and label aliases', () => {
+    const stop = { dtickrange: [null, 1], value: '.2f' };
+    const { fullData, fullLayout } = run(
+      [
+        {
+          type: 'scatter',
+          y: [1, 2],
+          marker: {
+            color: [1, 2],
+            showscale: true,
+            colorbar: { tickformatstops: [stop], labelalias: { 1: 'low' } },
+          },
+        },
+        { type: 'scatter', y: [1, 2], marker: { color: [3, 9], coloraxis: 'coloraxis' } },
+      ],
+      {
+        template: {
+          layout: { coloraxis: { colorbar: { tickformatstops: [{ name: 'fine', ...stop }] } } },
+        },
+      },
+    );
+    const own = (fullData[0]?.['marker'] as { colorbar: Record<string, unknown> }).colorbar;
+    expect(own['tickformatstops']).toMatchObject([{ enabled: true, ...stop }]);
+    expect(own['labelalias']).toEqual({ 1: 'low' });
+    const shared = (fullLayout['coloraxis'] as { colorbar: Record<string, unknown> }).colorbar;
+    expect(shared['tickformatstops']).toMatchObject([stop]);
+  });
+
   it('declares the colorbar on layout color axes', () => {
     const { fullLayout } = run(
       [{ type: 'scatter', y: [1, 2], marker: { color: [3, 9], coloraxis: 'coloraxis' } }],

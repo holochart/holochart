@@ -182,7 +182,11 @@ function labelText(
   const template = kind === 'group' ? undefined : part(trace, kind)['hovertemplate'];
   if (typeof template === 'string' && template !== '') {
     const filled = splitExtra(
-      formatTemplate(template, { values: fields, labels, fullData: trace }),
+      formatTemplate(
+        template,
+        { values: fields, labels, fullData: trace },
+        { fallback: part(trace, kind)['hovertemplatefallback'] },
+      ),
     );
     return { text: filled.text, extra: filled.extra ?? box };
   }
