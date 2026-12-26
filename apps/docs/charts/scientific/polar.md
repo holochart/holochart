@@ -319,4 +319,4 @@ reference: [`sector`](/reference/layout#polar.sector), [`hole`](/reference/layou
 - Transitions don't interpolate polar traces; Plotly doesn't either.
 - Selection events have no `range` / `lassoPoints` for polar subplots (Plotly reports them in
   its internal pixel axes), and the box or lasso outline goes away when the drag ends.
-- Not supported yet: `line.backoff`, `marker.gradient` and `fillpattern`.
+- Not supported yet: `line.backoff` and `fillpattern`.

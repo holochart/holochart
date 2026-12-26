@@ -4,7 +4,7 @@
  * subplot, and scatter's modes, markers, lines (`linear` or `spline`), text and fills (`toself`,
  * `tonext`). Marker, text and selection attributes are scatter's own declarations.
  *
- * Not declared (deferred): `line.backoff`, `marker.gradient`, `fillpattern`.
+ * Not declared (deferred): `line.backoff`, `fillpattern`.
  */
 import { attr } from '@mk7s/holochart-core';
 import { scatterAttributes } from '@mk7s/holochart-traces-basic';

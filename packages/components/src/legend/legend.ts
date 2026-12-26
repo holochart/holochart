@@ -192,6 +192,8 @@ export interface LegendScene {
     lineColor: RGBA;
     lineWidth: number;
     angle: number;
+    /** Gradient (`marker.gradient`), and the color it starts with. */
+    gradient: { type: string; color: RGBA } | null;
     opacity: number;
   }[];
   labels: LabelItem[];
@@ -403,6 +405,9 @@ export function buildLegendScene(
         lineColor: rgba(m.lineColor),
         lineWidth: Math.min(m.lineWidth ?? 0, MAX_LINE_WIDTH),
         angle: m.angle ?? 0,
+        gradient: m.gradient
+          ? { type: m.gradient.type, color: rgba(m.gradient.color, [0, 0, 0, 1]) }
+          : null,
         opacity: (m.opacity ?? 1) * (hidden ? HIDDEN_ALPHA : 1),
       });
     }

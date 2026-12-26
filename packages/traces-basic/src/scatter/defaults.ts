@@ -122,6 +122,7 @@ function coerceMarker(
   ctx.coerce('marker.angleref');
   ctx.coerce('marker.standoff');
   ctx.coerce('marker.image');
+  if (ctx.coerce('marker.gradient.type') !== 'none') ctx.coerce('marker.gradient.color');
   const color = ctx.coerce('marker.color', defaultColor);
   if (hasColorscale(markerIn)) {
     supplyColorscaleDefaults(markerIn, ctx.coerce, 'marker.', { inTrace: true, showscale: true });
@@ -367,7 +368,9 @@ export function supplyScatterDefaults(
   if (hasMarkers(mode)) coerceMarker(traceIn, traceOut, ctx);
   if (hasText(mode)) coerceText(ctx);
 
-  const hoverOn: string[] = hasMarkers(mode) || hasText(mode) ? ['points'] : [];
+  const points = hasMarkers(mode) || hasText(mode);
+  if (points) ctx.coerce('cliponaxis');
+  const hoverOn: string[] = points ? ['points'] : [];
   // A later trace of the stack group may still change this default (see `coerceStack`).
   const fill = ctx.coerce<string>('fill', stack ? stack.fillDflt : 'none');
   if (fill !== 'none') {

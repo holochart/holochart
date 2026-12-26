@@ -1213,6 +1213,10 @@ interface LegendGlyph {
         readonly lineWidth?: number;
         readonly opacity?: number;
         readonly angle?: number;
+        readonly gradient?: {
+            readonly type: string;
+            readonly color?: string;
+        };
     };
     // Warning: (ae-forgotten-export) The symbol "LegendGlyphPart" needs to be exported by the entry point share.d.ts
     readonly parts?: readonly LegendGlyphPart[];
@@ -1747,6 +1751,8 @@ interface TracePlotContext<Calc = unknown> {
     subplotViewport?(key: string, options: SubplotViewportOptions): Viewport;
     readonly trace: FullTrace;
     readonly transform: Readonly<DataTransform>;
+    // @experimental
+    readonly unclipped?: Viewport;
     readonly viewport: Viewport;
     // (undocumented)
     readonly xaxis: AxisInfo | undefined;

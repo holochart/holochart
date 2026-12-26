@@ -89,6 +89,7 @@ const [main] = libraryConfig() as [Record<string, unknown>];
 const publicEntries = {
   index: 'src/index.ts',
   geometry: 'src/geometry.ts',
+  'marker-gradient': 'src/marker-gradient.ts',
   picking: 'src/picking.ts',
 };
 const pickerLazy = lazyChunk(

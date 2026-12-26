@@ -3,7 +3,7 @@
 The three.js layer: the renderer and its backend interface, viewports, GPU primitives (markers,
 lines, meshes, text), picking, geometry helpers, colorscale textures, capability checks and the
 built-in fonts. Subpath entries: `./geometry`, `./line-append`, `./line-geometry`, `./line-splice`,
-`./picking`, `./fonts/*`.
+`./marker-gradient`, `./picking`, `./fonts/*`.
 
 General rules: [root AGENTS.md](../../AGENTS.md). Background:
 [ARCHITECTURE.md § Rendering pipeline](../../ARCHITECTURE.md#rendering-pipeline).

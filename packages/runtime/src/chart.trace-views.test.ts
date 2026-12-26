@@ -51,10 +51,14 @@ function probe(type: string, calls: string[], hooks: Hooks = {}): TraceModule<nu
   return {
     type,
     categories: ['cartesian'],
-    schema: attr.object({ label: attr.string({ dflt: '', editType: 'plot' }) }),
+    schema: attr.object({
+      label: attr.string({ dflt: '', editType: 'plot' }),
+      cliponaxis: attr.boolean({ dflt: true, editType: 'plot' }),
+    }),
     meta: { description: `Test ${type}.` },
     supplyDefaults(_in, _out, ctx) {
       ctx.coerce('label');
+      ctx.coerce('cliponaxis');
     },
     calc: () => null,
     plot: {
@@ -109,6 +113,48 @@ const TWO_PANELS = {
   xaxis2: { domain: [0.55, 1], anchor: 'y2' },
   yaxis2: { anchor: 'x2' },
 };
+
+describe('cliponaxis: false', () => {
+  it('gives the trace an unclipped viewport above its subplot, and a new view when it goes', async () => {
+    const calls: string[] = [];
+    const seen: TracePlotContext[] = [];
+    const over = primitive();
+    t.registry.register(
+      probe('p', calls, {
+        create: (ctx) => {
+          seen.push(ctx);
+          ctx.add(ctx.unclipped ? over : primitive(), ctx.unclipped);
+        },
+        update: (ctx) => seen.push(ctx),
+      }),
+    );
+    const c = await chart([{ type: 'p', cliponaxis: false }, { type: 'p' }]);
+    const [first, second] = seen;
+    const viewport = first!.unclipped!;
+    expect(second!.unclipped).toBeUndefined();
+    expect(viewport.clip).toBe(false);
+    expect(viewport.rect).toEqual(first!.viewport.rect);
+    expect(viewport.order).toBeGreaterThan(first!.viewport.order);
+    expect(viewport.order).toBeLessThan(first!.viewport.order + 1);
+    expect(viewport.scene.children).toContain(over.object);
+
+    // Updates that don't touch the trace keep the viewport, and it follows the subplot.
+    await c.restyle({ label: 'b' }, 1);
+    await c.relayout({ 'margin.l': 100 });
+    expect(viewport.disposed).toBe(false);
+    expect(viewport.rect.x).toBe(100);
+
+    await c.restyle({ cliponaxis: true }, 0);
+    expect(calls.filter((call) => /create|dispose/.test(call))).toEqual([
+      'create p0@subplot-xy',
+      'create p1@subplot-xy',
+      'dispose p0@subplot-xy',
+      'create p0@subplot-xy',
+    ]);
+    expect(over.dispose).toHaveBeenCalledTimes(1);
+    expect(viewport.disposed).toBe(true);
+  });
+});
 
 describe('primitives of a trace view', () => {
   it('remove() takes one out of the subplot and disposes it; the rest go with the view', async () => {

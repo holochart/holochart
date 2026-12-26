@@ -49,7 +49,11 @@ export function plotTrace(
     return;
   }
   const viewport = subplot?.viewport ?? (requireRoot(runtime).overlay as Viewport);
-  if (slot.view && slot.viewport !== viewport) disposeView(runtime, slot);
+  const unclipped = unclippedViewport(runtime, trace, subplot);
+  if (slot.view && (slot.viewport !== viewport || slot.unclipped !== unclipped)) {
+    disposeView(runtime, slot);
+  }
+  slot.unclipped = unclipped;
   const ctx = plotContext(runtime, index, trace, slot, subplot, viewport);
   const measured = textMeasurementCount();
   try {
@@ -90,6 +94,7 @@ export function plotContext(
     yaxis: subplot?.yaxis,
     transform: subplot?.transform ?? IDENTITY_TRANSFORM,
     viewport,
+    ...optional('unclipped', slot.unclipped),
     ...optional('domain', domain),
     plotArea: runtime.plotArea,
     primitives: root.context,
@@ -115,6 +120,24 @@ export function plotContext(
     domLayer: () => (slot.domLayer ??= createDomLayer(runtime.element, layerRect)).element,
     selectedPoints: selectionOf(runtime, index),
   };
+}
+
+/** See `TracePlotContext.unclipped`. */
+function unclippedViewport(
+  runtime: ChartState,
+  trace: FullTrace,
+  subplot: SubplotSlot | undefined,
+): Viewport | undefined {
+  const view3d = runtime.full?.fullLayout['view3d'] as { enabled?: boolean } | undefined;
+  if (trace['cliponaxis'] !== false || !subplot || view3d?.enabled) return undefined;
+  const vp = subplotViewport(runtime, `${subplot.id}-unclipped`, {
+    kind: '2d',
+    rect: subplot.rect,
+  });
+  if (vp.clip) vp.setClip(false);
+  // Above the traces of its subplot, below those of the next one.
+  vp.order = subplot.viewport.order + 0.5;
+  return vp;
 }
 
 /** See `TracePlotContext.subplotViewport`: one viewport per key, kept while asked for. */

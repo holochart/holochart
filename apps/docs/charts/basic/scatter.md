@@ -98,6 +98,23 @@ as a percentage, a constant, or the square root of the value.
 
 <ExampleLink id="scatter/error-bars" />
 
+### Marker gradients
+
+`marker.gradient.type` fills markers with a gradient. It starts with `gradient.color` at the center
+(`'radial'`), the right (`'horizontal'`) or the bottom (`'vertical'`), and ends with
+`marker.color`. Both attributes take one value or one per point, and the legend shows the gradient
+too.
+
+<ExampleLink id="scatter/gradients" />
+
+### Points on the edge of the plot
+
+Markers and labels are cut off at the edge of the plot. With `cliponaxis: false` they show whole,
+which suits a range that ends exactly at the data, such as 0% to 100%. Points outside the axis
+ranges stay hidden, also while you zoom. Lines, fills and error bars are always clipped.
+
+<ExampleLink id="scatter/cliponaxis" />
+
 ### Grouped points
 
 `layout.scattermode: 'group'` puts the points of several traces side by side at each position, as
@@ -137,6 +154,8 @@ A lollipop is a marker on a stem from zero. The stem is a capless, one-sided err
 - `marker.size`: size in pixels, or one per point (bubbles), with `sizemode`, `sizeref`, and
   `sizemin`.
 - `marker.color`: one color, one per point, or numbers mapped through `marker.colorscale`.
+- `marker.gradient` fills each marker with a gradient from `gradient.color` to `marker.color`:
+  `type` is `'radial'`, `'horizontal'` or `'vertical'` (see [below](#marker-gradients)).
 - `marker.opacity`, `marker.angle`, and `marker.line.color` / `marker.line.width` for the outline.
 - `opacity` fades the whole trace; `zorder` changes the drawing order.
 - `layout.colorway` sets the colors traces take in turn.
@@ -229,8 +248,7 @@ default, for example [`marker.size`](/reference/scatter#marker.size) and
 - The default `mode` follows Plotly: `'lines+markers'` for fewer than 20 points, `'lines'`
   otherwise.
 - Attribute names and the `hovertemplate` / `texttemplate` syntax match Plotly.
-- Not supported yet: `marker.gradient`.
-  `fill`, `stackgroup`, and `hoveron` are covered on the [area page](/charts/basic/area), and
+- `fill`, `stackgroup`, and `hoveron` are covered on the [area page](/charts/basic/area), and
   bubble sizing on the [bubble page](/charts/basic/bubble).
 - Draw order matches Plotly: traces with a higher `zorder` draw on top; at equal `zorder`, bars
   draw below scatter traces whatever their order in `data`; then trace order.

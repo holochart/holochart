@@ -100,6 +100,7 @@ export {
   pieLayoutAttributes,
   placeBarText,
   prepareScatterInteraction,
+  prepareScatterMarkers,
   releaseUniformText,
   resolveColorMapping,
   resolveColorscale,

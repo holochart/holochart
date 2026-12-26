@@ -86,6 +86,8 @@ export interface LegendGlyph {
     readonly opacity?: number;
     /** Rotation in degrees, clockwise. */
     readonly angle?: number;
+    /** A gradient from `color` here to the marker's own (Plotly `marker.gradient`). */
+    readonly gradient?: { readonly type: string; readonly color?: string };
   };
   readonly line?: { readonly color?: string; readonly width?: number; readonly dash?: string };
   readonly fill?: {

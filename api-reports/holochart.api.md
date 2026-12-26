@@ -716,6 +716,7 @@ import { ScatterTraceFillgradient } from '@mk7s/holochart-traces-basic';
 import { ScatterTraceFillpattern } from '@mk7s/holochart-traces-basic';
 import { ScatterTraceLine } from '@mk7s/holochart-traces-basic';
 import { ScatterTraceMarker } from '@mk7s/holochart-traces-basic';
+import { ScatterTraceMarkerGradient } from '@mk7s/holochart-traces-basic';
 import { ScatterTraceMarkerLine } from '@mk7s/holochart-traces-basic';
 import { ScatterTraceSelected } from '@mk7s/holochart-traces-basic';
 import { ScatterTraceSelectedMarker } from '@mk7s/holochart-traces-basic';
@@ -4128,6 +4129,8 @@ export { ScatterTraceFillpattern }
 export { ScatterTraceLine }
 
 export { ScatterTraceMarker }
+
+export { ScatterTraceMarkerGradient }
 
 export { ScatterTraceMarkerLine }
 

@@ -591,7 +591,7 @@ export type BaseBarTrace = CommonTraceAttributes &
      */
     zorder?: number;
     /**
-     * Labels are always clipped to the subplot. Compatibility only: `false` is accepted and ignored.
+     * Clip labels to the subplot. With `false`, labels can run past the edge of the plot, and those of bars that end outside the axis ranges are hidden. In the 2.5D view labels are always clipped.
      *
      * @defaultValue `true`
      */
@@ -1700,6 +1700,12 @@ export type BaseScatterTrace = CommonTraceAttributes &
      */
     error_y?: ScatterTraceErrorY;
     /**
+     * Clip markers and text to the subplot. With `false`, those at the edge of the plot show whole, above the other traces of the subplot, and points outside the axis ranges are hidden. Lines, fills and error bars are always clipped, and so is everything in the 2.5D view.
+     *
+     * @defaultValue `true`
+     */
+    cliponaxis?: boolean;
+    /**
      * Stacking order among the traces of a subplot: higher is drawn on top. At equal `zorder`, scatter traces draw above bars (Plotly’s layer order), then in trace order.
      *
      * @defaultValue `0`
@@ -2642,6 +2648,10 @@ export interface ScatterTraceMarker {
    */
   standoff?: PerPointNumber;
   /**
+   * A gradient that fills the markers. Open symbols and images have none.
+   */
+  gradient?: ScatterTraceMarkerGradient;
+  /**
    * Draw at most this many markers (evenly strided over the data); 0 draws all.
    *
    * Minimum: 0
@@ -2675,6 +2685,27 @@ export interface ScatterTraceMarker {
    * Marker outline.
    */
   line?: ScatterTraceMarkerLine;
+}
+
+/**
+ * A gradient that fills the markers. Open symbols and images have none.
+ *
+ * @example
+ * ```ts
+ * const value: ScatterTraceMarkerGradient = {"type":"radial","color":"#ffffff"};
+ * ```
+ */
+export interface ScatterTraceMarkerGradient {
+  /**
+   * Direction of the gradient, or one per point. `color` is at the center (`radial`), the right (`horizontal`) or the bottom (`vertical`).
+   *
+   * @defaultValue `"none"`
+   */
+  type?: PerPoint<'radial' | 'horizontal' | 'vertical' | 'none'>;
+  /**
+   * Color the gradient starts with, or one per point. It ends with `marker.color`. Default black.
+   */
+  color?: PerPointColor;
 }
 
 /**

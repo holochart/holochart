@@ -90,6 +90,10 @@ type ScrollModule = typeof import('./legend-scroll.ts');
 let scrollModule: ScrollModule | undefined;
 let scrollLoad: Promise<ScrollModule> | undefined;
 
+type GradientModule = typeof import('@mk7s/holochart-render/marker-gradient');
+/** The code of marker gradients, once loaded (by any chart). */
+let gradientModule: GradientModule | undefined;
+
 /** Where one legend's DOM (its keyboard toolbar) goes in the chart: see {@link LegendView}. */
 type Mount = (legend: OneLegend, node: ChildNode) => void;
 
@@ -239,6 +243,7 @@ class OneLegend {
       } else {
         this.#markers.update(data);
       }
+      this.#syncGradient(m);
     }
     this.#markerKey = markerKey;
     this.#transform();
@@ -291,6 +296,46 @@ class OneLegend {
             legendEditFields(this.#ctx, this.id, box, this.#editItems, offset, movable)
         : [],
     );
+  }
+
+  /** Give the drawn markers the gradients of `items`, once their code is here. */
+  #syncGradient(items: LegendScene['markers']): void {
+    const markers = this.#markers;
+    if (!markers) return;
+    const any = items.some((d) => d.gradient);
+    if (gradientModule) {
+      gradientModule.setMarkerGradient(
+        markers,
+        any
+          ? {
+              type: items.map((d) => d.gradient?.type ?? 'none'),
+              color: Float32Array.from(items.flatMap((d) => [...(d.gradient?.color ?? d.color)])),
+            }
+          : undefined,
+      );
+      return;
+    }
+    if (!any) return;
+    // Chart readiness waits for the code, and the last markers drawn get their gradients.
+    const done = (): void => {
+      this.#ctx.remove(wait);
+      if (this.#markers !== markers || this.#markerKey !== JSON.stringify(items)) return;
+      this.#syncGradient(items);
+      this.#ctx.invalidate();
+    };
+    const wait = new PendingViewPrimitive(
+      import('@mk7s/holochart-render/marker-gradient').then(
+        (m) => {
+          gradientModule = m;
+          done();
+        },
+        (error: unknown) => {
+          this.#ctx.remove(wait);
+          console.warn('holochart: loading marker gradients failed', error);
+        },
+      ),
+    );
+    this.#ctx.add(wait);
   }
 
   /** Load the scrolling code, then redraw; chart readiness waits for it meanwhile. */

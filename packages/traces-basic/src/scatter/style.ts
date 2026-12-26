@@ -40,6 +40,7 @@ export interface FullMarker {
   angle?: unknown;
   angleref?: unknown;
   image?: unknown;
+  gradient?: { type?: unknown; color?: unknown };
   maxdisplayed?: unknown;
   line?: { color?: unknown; width?: unknown };
 }

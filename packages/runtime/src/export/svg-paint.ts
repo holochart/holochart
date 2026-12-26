@@ -15,12 +15,19 @@ export function paint(key: string, c: Readonly<ArrayLike<number>>, opacity = 1):
   return `${key}="${rgb(c)}"${alpha < 1 ? ` ${key}-opacity="${n(alpha)}"` : ''}`;
 }
 
-export function gradientStop(
-  offset: number,
-  color: Readonly<ArrayLike<number>>,
+/** The definition of a gradient, for `fill="url(#id)"`. */
+export function gradientDef(
+  id: string,
+  element: string,
+  geometry: string,
+  stops: readonly (readonly [offset: number, color: Readonly<ArrayLike<number>>])[],
   opacity: number,
 ): string {
-  return `<stop offset="${offset}" stop-color="${rgb(color)}" stop-opacity="${n(unit(color[3]! * opacity))}"/>`;
+  const markup = stops.map(
+    ([offset, color]) =>
+      `<stop offset="${offset}" stop-color="${rgb(color)}" stop-opacity="${n(unit(color[3]! * opacity))}"/>`,
+  );
+  return `<defs><${element} id="${id}" ${geometry}>${markup.join('')}</${element}></defs>`;
 }
 
 /** The color whose four bytes start at `k`. */

@@ -125,6 +125,7 @@ export interface ScatterCalc {
         readonly append: TraceAppend;
         readonly createLinePath: () => import('./line-stream.ts').LinePathStream;
         readonly spliceLine: typeof import('@mk7s/holochart-render/line-splice').spliceLine;
+        readonly appendMarkers: typeof import('./marker-stream.ts').appendMarkers;
       }
     | undefined;
   /** Stacking (E9.4), set by `crossTraceCalc` for traces in a `stackgroup`. */
