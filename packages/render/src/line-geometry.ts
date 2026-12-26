@@ -3,6 +3,7 @@ export { dashDistance } from './primitives/line-dash.ts';
 export {
   END_BEVEL,
   END_BUTT,
+  END_MITER,
   END_ROUND,
   END_SQUARE,
   OWN_EPS,

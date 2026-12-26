@@ -284,6 +284,17 @@ describe('gridGeometry', () => {
     expect(g.rects.length).toBeGreaterThan(2);
   });
 
+  it('keeps a pixel of a zero line on the edge of the plot inside it', () => {
+    const covers = (range: [number, number]) => {
+      const axis = xAxis({}, range);
+      const [line] = gridGeometry(axis, axisTicks(axis), 350, 50).zero;
+      return [line!.x0, line!.x1];
+    };
+    const { start, end } = xAxis({}, [0, 10]);
+    expect(covers([0, 10])).toEqual([start - 0.5, start + 1]);
+    expect(covers([-10, 0])).toEqual([end - 1, end + 0.5]);
+  });
+
   it('skips grid lines under counter-axis lines and draws dashes separately', () => {
     const axis = xAxis({ griddash: 'dash', zeroline: false }, [0, 10]);
     const g = gridGeometry(axis, axisTicks(axis), 350, 50, [100]);

@@ -25,7 +25,8 @@
  *   1 valid / 0 sentinel); `aDist` is the dash phase at A (mod period, px) and the screen length
  *   of A→B when the phase was computed. `uJoin`: 0 miter, 1 round, 2 bevel; `uCap`: 0 butt, 1
  *   round, 2 square.
- * - **Varyings** (all flat): `vAB` = a.xy, b.xy in screen px; `vFrame` = dir.xy, len, half width;
+ * - **Varyings** (all flat): `vAB` = a.xy, b.xy in screen px (at a turn straight back, b is the
+ *   point the line returns to); `vFrame` = dir.xy, len, half width;
  *   `vTangents` = bisector tangent at A (xy) and B (zw), zero for caps; `vEndA` / `vEndB` = outer
  *   normal xy, bevel distance, end mode; `vDash` = phase at A, dash px per screen px, alpha scale
  *   for hairlines.
@@ -44,7 +45,7 @@
  *   the next vertex.
  */
 import { SCREEN_GLSL, TRANSFORM_GLSL } from './common.glsl.ts';
-import { QUAD_FRINGE, QUAD_SLACK } from './line-join.ts';
+import { QUAD_FRINGE, QUAD_SLACK, TURN_BACK } from './line-join.ts';
 
 /** Maximum dash entries; must match `MAX_DASH_ENTRIES` in `line-dash.ts`. */
 const DASH_N = 16;
@@ -100,13 +101,16 @@ float computeEnd(
 ) {
   float fringe = QUAD_FRINGE * aa;
   former = hw + aa;
-  if (!isJoin) {
+  vec2 sum = dIn + dOut;
+  bool back = isJoin && length(sum) < ${TURN_BACK.toFixed(4)};
+  if (back || !isJoin) {
     tangent = vec2(0.0);
     float mode = uCap < 0.5 ? END_BUTT : (uCap < 1.5 ? END_ROUND : END_SQUARE);
-    info = vec4(0.0, 0.0, 0.0, mode);
+    if (back) mode = uJoin < 0.5 || uJoin > 1.5 ? END_BEVEL : END_ROUND;
+    info = vec4(dIn, 0.0, mode);
     return (mode == END_BUTT && (uJoin < 0.5 || uJoin > 1.5) ? 0.0 : hw) + fringe;
   }
-  tangent = safeNormalize(dIn + dOut, dOut);
+  tangent = safeNormalize(sum, dOut);
   float c = clamp(dot(dIn, dOut), -1.0, 1.0);
   float cosHalf = sqrt(0.5 * (1.0 + c));
   float mode = uJoin < 0.5 ? END_MITER : (uJoin < 1.5 ? END_ROUND : END_BEVEL);
@@ -145,7 +149,8 @@ void main() {
 
   vec2 dir = safeNormalize(b - a, vec2(1.0, 0.0));
   vec2 dIn = hasPrev ? safeNormalize(a - hcClipToScreen(cP), dir) : dir;
-  vec2 dOut = hasNext ? safeNormalize(hcClipToScreen(cN) - b, dir) : dir;
+  vec2 next = hcClipToScreen(cN);
+  vec2 dOut = hasNext ? safeNormalize(next - b, dir) : dir;
   float len = length(b - a);
 
   // Hairlines: draw at least one device pixel wide and fade by coverage instead.
@@ -182,6 +187,12 @@ void main() {
   float z = mix(cA.z / cA.w, cB.z / cB.w, f);
   gl_Position = hcScreenToClip(screen, z);
 
+  // Straight back: the next segment draws everything after the point it returns to.
+  if (hasNext && tB == vec2(0.0)) {
+    b = next;
+    tB = dir;
+    endB.w = END_MITER;
+  }
   vAB = vec4(a, b);
   vFrame = vec4(dir, len, hw);
   vTangents = vec4(tA, tB);

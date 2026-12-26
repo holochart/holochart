@@ -3084,6 +3084,7 @@ export interface SegmentFrame {
     halfWidth: number;
     // (undocumented)
     len: number;
+    split: number;
     // (undocumented)
     startEnd: SegmentEnd;
 }
@@ -3531,6 +3532,9 @@ export interface TransformUniforms {
 
 // @experimental
 export function triangulateFills(input: FillGeometryInput, origin?: Readonly<Vec3>): FillTriangulation;
+
+// @experimental
+export const TURN_BACK = 0.001;
 
 // @experimental
 export const UNIT_QUAD_KEY = "holochart:primitives:unit-quad";
