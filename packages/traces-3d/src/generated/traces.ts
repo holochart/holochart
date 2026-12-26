@@ -8,9 +8,10 @@ import type {
   PerPoint,
   PerPointColor,
   PerPointNumber,
+  TypedArray,
 } from '@mk7s/holochart-core';
 
-import type { Colorbar, ScatterTraceTextfont } from '@mk7s/holochart-traces-basic';
+import type { Colorbar } from '@mk7s/holochart-traces-basic';
 
 /**
  * True 3D bars on an x/y grid (a Holochart extension): lit boxes of height `z` at (`x`, `y`), categorical or numeric, stacked across traces with `stackgroup`, colored per bar or by height through a colorscale, one instanced draw call per trace.
@@ -1558,7 +1559,7 @@ export type Scatter3dTrace = CommonTraceAttributes & {
   /**
    * Font of the text labels (`mode` `text`). Defaults to `layout.font`.
    */
-  textfont?: ScatterTraceTextfont;
+  textfont?: Scatter3dTraceTextfont;
   /**
    * d3-format (or d3-time-format on date axes) of the x values in hover labels, overriding the scene axis' `hoverformat`.
    *
@@ -1620,6 +1621,47 @@ export type Scatter3dTrace = CommonTraceAttributes & {
 };
 
 /**
+ * Font of the text labels (`mode` `text`). Defaults to `layout.font`.
+ *
+ * @example
+ * ```ts
+ * const value: Scatter3dTraceTextfont = {"size":14,"weight":["bold","normal"]};
+ * ```
+ */
+export interface Scatter3dTraceTextfont {
+  /**
+   * CSS font family of the text labels, or one per point.
+   */
+  family?: PerPoint<string | number>;
+  /**
+   * Font size in CSS px, or one per point.
+   *
+   * Minimum: 1
+   */
+  size?: PerPointNumber;
+  /**
+   * Text color, or one per point.
+   */
+  color?: PerPointColor;
+  /**
+   * Font weight: a CSS numeric weight, `normal` or `bold`, or one per point.
+   *
+   * Range: 1 – 1000
+   */
+  weight?: PerPoint<number | 'normal' | 'bold'> | TypedArray;
+  /**
+   * Font style, or one per point.
+   */
+  style?: PerPoint<'normal' | 'italic'>;
+  /**
+   * Capitals variant (CSS `font-variant-caps`), or one per point.
+   */
+  variant?: PerPoint<
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase'
+  >;
+}
+
+/**
  * Line style (`mode` `lines`).
  */
 export interface Scatter3dTraceLine {
@@ -1674,7 +1716,7 @@ export interface Scatter3dTraceLine {
    */
   coloraxis?: 'coloraxis' | `coloraxis${number}`;
   /**
-   * Line width in CSS px, at every depth (screen-space lines).
+   * Line width at every depth (screen-space lines). Drawn at half this many CSS px, as in Plotly.
    *
    * Minimum: 0
    *
@@ -1868,7 +1910,7 @@ export interface Scatter3dTraceMarker {
    */
   coloraxis?: 'coloraxis' | `coloraxis${number}`;
   /**
-   * Marker diameter in CSS px, or one value per point (scaled by `sizeref`/`sizemode`).
+   * Marker size, or one per point (bubbles). As in Plotly one size draws a circle 1.75 times as wide in CSS px, and sizes per point one 0.875 times as wide (before `sizeref`, `sizemin` and `sizemode`).
    *
    * Minimum: 0
    *

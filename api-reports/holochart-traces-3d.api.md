@@ -43,7 +43,6 @@ import { PickTarget } from '@mk7s/holochart-render';
 import { PrimitiveValue } from '@mk7s/holochart-core';
 import { Registrable } from '@mk7s/holochart-runtime';
 import { Scale } from '@mk7s/holochart-core';
-import { ScatterTraceTextfont } from '@mk7s/holochart-traces-basic';
 import { Scene } from 'three';
 import { SchemaNode } from '@mk7s/holochart-core';
 import { StyleFunction } from '@mk7s/holochart-core';
@@ -251,7 +250,7 @@ export interface Bar3dTraceMaterial {
 }
 
 // @internal
-export function buildSceneLayout(fullLayout: FullLayout, id: string, plotArea: Readonly<ViewportRect>, extremes: readonly SceneExtremes[]): SceneLayout | undefined;
+export function buildSceneLayout(fullLayout: FullLayout, id: string, plotArea: Readonly<ViewportRect>, extremes: readonly SceneExtremes[], dataExtremes?: readonly SceneExtremes[]): SceneLayout | undefined;
 
 // @internal
 export interface CameraTargetInput {
@@ -894,11 +893,12 @@ readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, read
 readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
 readonly textposition: EnumeratedAttrSpec<readonly PrimitiveValue[], true, true, false>;
 readonly textfont: ObjectNode<    {
+readonly weight: AttrSpec<"bold" | "normal" | StyleFunction<"bold" | "normal" | number> | TypedArray | number | readonly number[], "bold" | "normal" | TypedArray | number | readonly number[] | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], true, false, false>;
+readonly variant: EnumeratedAttrSpec<readonly PrimitiveValue[], true, false, false>;
 readonly family: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
-readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
 readonly xhoverformat: AttrSpec<string, string>;
 readonly yhoverformat: AttrSpec<string, string>;
@@ -1043,7 +1043,7 @@ export type Scatter3dTrace = CommonTraceAttributes & {
     text?: PerPoint<number | string>;
     texttemplate?: PerPoint<number | string>;
     textposition?: PerPoint<'bottom center' | 'bottom left' | 'bottom right' | 'middle center' | 'middle left' | 'middle right' | 'top center' | 'top left' | 'top right'>;
-    textfont?: ScatterTraceTextfont;
+    textfont?: Scatter3dTraceTextfont;
     xhoverformat?: string;
     yhoverformat?: string;
     zhoverformat?: string;
@@ -1216,6 +1216,16 @@ export interface Scatter3dTraceProjectionZ {
     opacity?: number;
     scale?: number;
     show?: boolean;
+}
+
+// @public
+export interface Scatter3dTraceTextfont {
+    color?: PerPointColor;
+    family?: PerPoint<number | string>;
+    size?: PerPointNumber;
+    style?: PerPoint<'italic' | 'normal'>;
+    variant?: PerPoint<'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase'>;
+    weight?: PerPoint<'bold' | 'normal' | number> | TypedArray;
 }
 
 // @experimental
@@ -1437,6 +1447,7 @@ export interface SceneAxis {
     readonly letter: SceneLetter;
     readonly range: readonly [number, number];
     readonly scale: Scale;
+    readonly span?: number;
 }
 
 // @internal
@@ -1474,6 +1485,7 @@ export interface SceneCalc {
     // (undocumented)
     scene?: SceneLayout | undefined;
     readonly sceneCrossTrace?: SceneCrossTrace;
+    readonly sceneDataExtremes?: SceneExtremes;
     // (undocumented)
     readonly sceneExtremes: SceneExtremes;
 }

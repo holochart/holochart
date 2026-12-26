@@ -205,6 +205,7 @@ export function calcStreamtube(trace: FullTrace, ctx: CalcContext): StreamtubeCa
     tubeScale,
     normMin,
     normMax,
+    sceneDataExtremes: { x: extents[0], y: extents[1], z: extents[2] },
     sceneExtremes: sampled
       ? { x: pad(sceneExtent(x), 0), y: pad(sceneExtent(y), 1), z: pad(sceneExtent(z), 2) }
       : { x: extents[0], y: extents[1], z: extents[2] },

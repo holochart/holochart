@@ -11,8 +11,8 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 
 - **95.0%** draw with every trace type they use. The other 66 also draw, without the traces of a
   type Holochart doesn't have.
-- **84.4%** draw with nothing in the figure reported as unknown or invalid.
-- **55.7%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
+- **84.6%** draw with nothing in the figure reported as unknown or invalid.
+- **56.9%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -50,7 +50,7 @@ Compared with **plotly.js 4.1.1**.
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
 | Trace types                             | 0          | 42      | 5       | 47    |
-| Attributes of the 42 shared trace types | 5326 (82%) | 146     | 988     | 6460  |
+| Attributes of the 42 shared trace types | 5329 (82%) | 144     | 987     | 6460  |
 | Top-level layout keys                   | 63         | 13      | 12      | 88    |
 | Layout attributes                       | 1535 (90%) | 17      | 148     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
@@ -94,7 +94,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `quiver`             | Missing |           |         |         |                                                                              |
 | `sankey`             | Partial | 87 (74%)  | 0       | 30      | [Attributes](/reference/sankey)                                              |
 | `scatter`            | Partial | 204 (85%) | 8       | 27      | [Attributes](/reference/scatter)                                             |
-| `scatter3d`          | Partial | 250 (87%) | 7       | 29      | [Attributes](/reference/scatter3d)                                           |
+| `scatter3d`          | Partial | 253 (88%) | 5       | 28      | [Attributes](/reference/scatter3d)                                           |
 | `scattercarpet`      | Missing |           |         |         | No carpet axes.                                                              |
 | `scattergeo`         | Partial | 150 (85%) | 3       | 24      | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'`    |
 | `scattergl`          | Partial | 181 (88%) | 3       | 22      | [Attributes](/reference/scatter). Alias of `scatter`                         |
@@ -125,18 +125,18 @@ Partial:
 
 - `marker.colorbar.exponentformat`, `colorbar.exponentformat`: without `'SI extended'`
 
-Missing: `hoverlabel.font.lineposition`, `hoverlabel.font.shadow`, `hoverlabel.font.style`, `hoverlabel.font.textcase`, `hoverlabel.font.variant`, `hoverlabel.font.weight`, `hoverlabel.showarrow`, `hovertemplatefallback`, `insidetextfont.lineposition`, `insidetextfont.shadow`, `insidetextfont.textcase`, `insidetextfont.variant`, `legendgrouptitle.font.lineposition`, `legendgrouptitle.font.shadow`, `legendgrouptitle.font.textcase`, `legendgrouptitle.font.variant`, `marker.colorbar.labelalias`, `marker.colorbar.tickformatstops.*` (5), `marker.pattern.path`, `outsidetextfont.lineposition`, `outsidetextfont.shadow`, `outsidetextfont.textcase`, `outsidetextfont.variant`, `textfont.lineposition`, `textfont.textcase`, `textfont.variant`, `texttemplatefallback`, `xcalendar`, `ycalendar`, `colorbar.labelalias`, `colorbar.tickformatstops.*` (5)
+Missing: `hoverlabel.font.lineposition`, `hoverlabel.font.shadow`, `hoverlabel.font.style`, `hoverlabel.font.textcase`, `hoverlabel.font.variant`, `hoverlabel.font.weight`, `hoverlabel.showarrow`, `hovertemplatefallback`, `insidetextfont.lineposition`, `insidetextfont.shadow`, `insidetextfont.textcase`, `insidetextfont.variant`, `legendgrouptitle.font.lineposition`, `legendgrouptitle.font.shadow`, `legendgrouptitle.font.textcase`, `legendgrouptitle.font.variant`, `marker.colorbar.labelalias`, `marker.colorbar.tickformatstops.*` (5), `marker.pattern.path`, `outsidetextfont.lineposition`, `outsidetextfont.shadow`, `outsidetextfont.textcase`, `outsidetextfont.variant`, `textfont.lineposition`, `textfont.textcase`, `texttemplatefallback`, `xcalendar`, `ycalendar`, `colorbar.labelalias`, `colorbar.tickformatstops.*` (5)
 
 ### By trace type
 
 <details>
-<summary><code>bar</code>: 9 partial, 1 missing</summary>
+<summary><code>bar</code>: 9 partial, 2 missing</summary>
 
 Partial:
 
 - `insidetextfont.family`, `insidetextfont.style`, `insidetextfont.weight`, `outsidetextfont.family`, `outsidetextfont.style`, `outsidetextfont.weight`, `textfont.family`, `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `textfont.shadow`
+Missing: `textfont.shadow`, `textfont.variant`
 
 </details>
 
@@ -159,9 +159,9 @@ Missing: `autocolorscale`, `marker.line.*` (2), `text`, `zauto`, `zmid`
 </details>
 
 <details>
-<summary><code>contour</code>: 1 missing</summary>
+<summary><code>contour</code>: 2 missing</summary>
 
-Missing: `textfont.shadow`
+Missing: `textfont.shadow`, `textfont.variant`
 
 </details>
 
@@ -173,63 +173,63 @@ Missing: `autocolorscale`, `below`, `zauto`, `zmid`, `zmin`
 </details>
 
 <details>
-<summary><code>funnel</code>: 9 partial, 1 missing</summary>
+<summary><code>funnel</code>: 9 partial, 2 missing</summary>
 
 Partial:
 
 - `insidetextfont.family`, `insidetextfont.style`, `insidetextfont.weight`, `outsidetextfont.family`, `outsidetextfont.style`, `outsidetextfont.weight`, `textfont.family`, `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `textfont.shadow`
+Missing: `textfont.shadow`, `textfont.variant`
 
 </details>
 
 <details>
-<summary><code>funnelarea</code>: 9 partial, 5 missing</summary>
+<summary><code>funnelarea</code>: 9 partial, 6 missing</summary>
 
 Partial:
 
 - `insidetextfont.family`, `insidetextfont.style`, `insidetextfont.weight`, `textfont.family`, `textfont.style`, `textfont.weight`, `title.font.family`, `title.font.style`, `title.font.weight`: one value only, no array
 
-Missing: `textfont.shadow`, `title.font.lineposition`, `title.font.shadow`, `title.font.textcase`, `title.font.variant`
+Missing: `textfont.shadow`, `textfont.variant`, `title.font.lineposition`, `title.font.shadow`, `title.font.textcase`, `title.font.variant`
 
 </details>
 
 <details>
-<summary><code>heatmap</code>: 1 missing</summary>
+<summary><code>heatmap</code>: 2 missing</summary>
 
-Missing: `textfont.shadow`
-
-</details>
-
-<details>
-<summary><code>histogram</code>: 1 missing</summary>
-
-Missing: `textfont.shadow`
+Missing: `textfont.shadow`, `textfont.variant`
 
 </details>
 
 <details>
-<summary><code>histogram2d</code>: 1 missing</summary>
+<summary><code>histogram</code>: 2 missing</summary>
 
-Missing: `textfont.shadow`
-
-</details>
-
-<details>
-<summary><code>histogram2dcontour</code>: 1 missing</summary>
-
-Missing: `textfont.shadow`
+Missing: `textfont.shadow`, `textfont.variant`
 
 </details>
 
 <details>
-<summary><code>icicle</code>: 12 partial, 5 missing</summary>
+<summary><code>histogram2d</code>: 2 missing</summary>
+
+Missing: `textfont.shadow`, `textfont.variant`
+
+</details>
+
+<details>
+<summary><code>histogram2dcontour</code>: 2 missing</summary>
+
+Missing: `textfont.shadow`, `textfont.variant`
+
+</details>
+
+<details>
+<summary><code>icicle</code>: 12 partial, 6 missing</summary>
 
 Partial:
 
 - `insidetextfont.family`, `insidetextfont.style`, `insidetextfont.weight`, `outsidetextfont.family`, `outsidetextfont.style`, `outsidetextfont.weight`, `pathbar.textfont.family`, `pathbar.textfont.style`, `pathbar.textfont.weight`, `textfont.family`, `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `pathbar.textfont.lineposition`, `pathbar.textfont.shadow`, `pathbar.textfont.textcase`, `pathbar.textfont.variant`, `textfont.shadow`
+Missing: `pathbar.textfont.lineposition`, `pathbar.textfont.shadow`, `pathbar.textfont.textcase`, `pathbar.textfont.variant`, `textfont.shadow`, `textfont.variant`
 
 </details>
 
@@ -274,65 +274,66 @@ Missing: `labelfont.lineposition`, `labelfont.textcase`, `labelfont.variant`, `l
 </details>
 
 <details>
-<summary><code>pie</code>: 15 partial, 6 missing</summary>
+<summary><code>pie</code>: 15 partial, 7 missing</summary>
 
 Partial:
 
 - `insidetextfont.family`, `insidetextfont.style`, `insidetextfont.weight`, `legend`, `legendrank`, `outsidetextfont.family`, `outsidetextfont.style`, `outsidetextfont.weight`, `showlegend`, `textfont.family`, `textfont.style`, `textfont.weight`, `title.font.family`, `title.font.style`, `title.font.weight`: one value only, no array
 
-Missing: `automargin`, `textfont.shadow`, `title.font.lineposition`, `title.font.shadow`, `title.font.textcase`, `title.font.variant`
+Missing: `automargin`, `textfont.shadow`, `textfont.variant`, `title.font.lineposition`, `title.font.shadow`, `title.font.textcase`, `title.font.variant`
 
 </details>
 
 <details>
-<summary><code>sankey</code>: 16 missing</summary>
+<summary><code>sankey</code>: 17 missing</summary>
 
-Missing: `link.hoverlabel.font.lineposition`, `link.hoverlabel.font.shadow`, `link.hoverlabel.font.style`, `link.hoverlabel.font.textcase`, `link.hoverlabel.font.variant`, `link.hoverlabel.font.weight`, `link.hoverlabel.showarrow`, `link.hovertemplatefallback`, `node.hoverlabel.font.lineposition`, `node.hoverlabel.font.shadow`, `node.hoverlabel.font.style`, `node.hoverlabel.font.textcase`, `node.hoverlabel.font.variant`, `node.hoverlabel.font.weight`, `node.hoverlabel.showarrow`, `node.hovertemplatefallback`
+Missing: `link.hoverlabel.font.lineposition`, `link.hoverlabel.font.shadow`, `link.hoverlabel.font.style`, `link.hoverlabel.font.textcase`, `link.hoverlabel.font.variant`, `link.hoverlabel.font.weight`, `link.hoverlabel.showarrow`, `link.hovertemplatefallback`, `node.hoverlabel.font.lineposition`, `node.hoverlabel.font.shadow`, `node.hoverlabel.font.style`, `node.hoverlabel.font.textcase`, `node.hoverlabel.font.variant`, `node.hoverlabel.font.weight`, `node.hoverlabel.showarrow`, `node.hovertemplatefallback`, `textfont.variant`
 
 </details>
 
 <details>
-<summary><code>scatter</code>: 7 partial, 3 missing</summary>
+<summary><code>scatter</code>: 7 partial, 4 missing</summary>
 
 Partial:
 
 - `fillpattern.bgcolor`, `fillpattern.fgcolor`, `fillpattern.shape`, `fillpattern.size`, `fillpattern.solidity`, `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `fillpattern.path`, `marker.line.dash`, `textfont.shadow`
+Missing: `fillpattern.path`, `marker.line.dash`, `textfont.shadow`, `textfont.variant`
 
 </details>
 
 <details>
-<summary><code>scatter3d</code>: 6 partial, 7 missing</summary>
+<summary><code>scatter3d</code>: 4 partial, 7 missing</summary>
 
 Partial:
 
 - `error_x.width`, `error_y.width`, `error_z.width`: Accepted for Plotly compatibility: 3D error bars are drawn without caps (Plotly draws them with a width of 0 by default)
 - `line.colorbar.exponentformat`: without `'SI extended'`
-- `textfont.style`, `textfont.weight`: one value only, no array
 
 Missing: `line.colorbar.labelalias`, `line.colorbar.tickformatstops.*` (5), `zcalendar`
 
 </details>
 
 <details>
-<summary><code>scattergeo</code>: 2 partial, 2 missing</summary>
+<summary><code>scattergeo</code>: 2 partial, 3 missing</summary>
 
 Partial:
 
 - `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `marker.line.dash`, `textfont.shadow`
+Missing: `marker.line.dash`, `textfont.shadow`, `textfont.variant`
 
 </details>
 
 <details>
-<summary><code>scattergl</code>: 2 partial</summary>
+<summary><code>scattergl</code>: 2 partial, 1 missing</summary>
 
 Partial:
 
 - `textfont.style`: one value only, no array
 - `textfont.weight`: value type `integer` (Plotly: `enumerated`); one value only, no array
+
+Missing: `textfont.variant`
 
 </details>
 
@@ -348,18 +349,18 @@ Missing: `cluster.*` (6), `marker.allowoverlap`, `marker.angle`, `marker.sizemin
 </details>
 
 <details>
-<summary><code>scatterpolar</code>: 2 partial, 5 missing</summary>
+<summary><code>scatterpolar</code>: 2 partial, 6 missing</summary>
 
 Partial:
 
 - `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `line.backoff`, `marker.angleref`, `marker.line.dash`, `marker.standoff`, `textfont.shadow`
+Missing: `line.backoff`, `marker.angleref`, `marker.line.dash`, `marker.standoff`, `textfont.shadow`, `textfont.variant`
 
 </details>
 
 <details>
-<summary><code>scatterpolargl</code>: 3 partial</summary>
+<summary><code>scatterpolargl</code>: 3 partial, 1 missing</summary>
 
 Partial:
 
@@ -367,17 +368,19 @@ Partial:
 - `textfont.style`: one value only, no array
 - `textfont.weight`: value type `integer` (Plotly: `enumerated`); one value only, no array
 
+Missing: `textfont.variant`
+
 </details>
 
 <details>
-<summary><code>scatterternary</code>: 3 partial, 5 missing</summary>
+<summary><code>scatterternary</code>: 3 partial, 6 missing</summary>
 
 Partial:
 
 - `cliponaxis`: Accepted for Plotly compatibility: markers and text at the edge are drawn whole, also with `true`
 - `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `line.backoff`, `marker.angleref`, `marker.line.dash`, `marker.standoff`, `textfont.shadow`
+Missing: `line.backoff`, `marker.angleref`, `marker.line.dash`, `marker.standoff`, `textfont.shadow`, `textfont.variant`
 
 </details>
 
@@ -391,13 +394,13 @@ Partial:
 </details>
 
 <details>
-<summary><code>sunburst</code>: 9 partial, 1 missing</summary>
+<summary><code>sunburst</code>: 9 partial, 2 missing</summary>
 
 Partial:
 
 - `insidetextfont.family`, `insidetextfont.style`, `insidetextfont.weight`, `outsidetextfont.family`, `outsidetextfont.style`, `outsidetextfont.weight`, `textfont.family`, `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `textfont.shadow`
+Missing: `textfont.shadow`, `textfont.variant`
 
 </details>
 
@@ -420,13 +423,13 @@ Missing: `cells.font.lineposition`, `cells.font.shadow`, `cells.font.textcase`, 
 </details>
 
 <details>
-<summary><code>treemap</code>: 12 partial, 5 missing</summary>
+<summary><code>treemap</code>: 12 partial, 6 missing</summary>
 
 Partial:
 
 - `insidetextfont.family`, `insidetextfont.style`, `insidetextfont.weight`, `outsidetextfont.family`, `outsidetextfont.style`, `outsidetextfont.weight`, `pathbar.textfont.family`, `pathbar.textfont.style`, `pathbar.textfont.weight`, `textfont.family`, `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `pathbar.textfont.lineposition`, `pathbar.textfont.shadow`, `pathbar.textfont.textcase`, `pathbar.textfont.variant`, `textfont.shadow`
+Missing: `pathbar.textfont.lineposition`, `pathbar.textfont.shadow`, `pathbar.textfont.textcase`, `pathbar.textfont.variant`, `textfont.shadow`, `textfont.variant`
 
 </details>
 
@@ -438,13 +441,13 @@ Missing: `selected.marker.size`, `unselected.marker.size`
 </details>
 
 <details>
-<summary><code>waterfall</code>: 9 partial, 1 missing</summary>
+<summary><code>waterfall</code>: 9 partial, 2 missing</summary>
 
 Partial:
 
 - `insidetextfont.family`, `insidetextfont.style`, `insidetextfont.weight`, `outsidetextfont.family`, `outsidetextfont.style`, `outsidetextfont.weight`, `textfont.family`, `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `textfont.shadow`
+Missing: `textfont.shadow`, `textfont.variant`
 
 </details>
 
@@ -719,8 +722,8 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 
 - Reached the first frame without a render or uncaught browser error: **1308/1308 (100.0%)**.
 - Reached the first frame with every trace type registered: **1242/1308 (95.0%)**.
-- Reached the first frame without validation diagnostics: **1104/1308 (84.4%)**.
-- Reached the first frame with diagnostics and all trace types registered: 138.
+- Reached the first frame without validation diagnostics: **1106/1308 (84.6%)**.
+- Reached the first frame with diagnostics and all trace types registered: 136.
 - Reached the first frame with an unsupported trace type: 66.
 - Render or uncaught browser error: 0.
 
@@ -731,7 +734,6 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 | `data[].zmin`                 |     7 |
 | `data[].marker.angleref`      |     5 |
 | `layout.shapes[].fill`        |     5 |
-| `data[].textfont.variant`     |     4 |
 | `data[].xcalendar`            |     4 |
 | `data[].ycalendar`            |     4 |
 | `data[].zmax`                 |     4 |
@@ -741,6 +743,7 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 | `data[].marker.standoff`      |     3 |
 | `data[].scl`                  |     3 |
 | `data[].t`                    |     3 |
+| `data[].textfont.variant`     |     3 |
 | `data[].zmid`                 |     3 |
 | `data[].autobinx`             |     2 |
 | `data[].autobiny`             |     2 |
@@ -764,17 +767,18 @@ It counts the marks of both pictures, which are the pixels that differ from the 
 the share of them that have a mark of a similar color within 3 px in the other picture. Empty
 space doesn't count, so a missing trace lowers the score even in a chart that is mostly white.
 From 90% on, two charts count as the same picture. A lower score isn't always a defect: a plot
-area a few pixels larger or a different 3D camera distance moves every mark.
+area a few pixels larger moves every mark, and in small 3D charts the upright axis labels alone
+cost 10 to 30%.
 
 The same run compared 1,156 mocks. It leaves out the 66 with unsupported trace types and 86
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 92.1%. By a strict pixel count, 506 of the 1,156 (43.8%) differ in at most 2% of all
+score is 92.5%. By a strict pixel count, 517 of the 1,156 (44.7%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1156 |          644 |  55.7% |        92.1% |
+| All mocks            |  1308 |     1156 |          658 |  56.9% |        92.5% |
 | `bar`                |   145 |      145 |           73 |  50.3% |        90.5% |
 | `barpolar`           |    11 |       11 |            6 |  54.5% |        90.5% |
 | `box`                |    41 |       41 |           20 |  48.8% |        89.7% |
@@ -782,29 +786,29 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `carpet`             |    49 |        0 |            0 |      – |            – |
 | `choropleth`         |    29 |        0 |            0 |      – |            – |
 | `choroplethmap`      |     4 |        0 |            0 |      – |            – |
-| `cone`               |    20 |       20 |            7 |  35.0% |        84.7% |
+| `cone`               |    20 |       20 |           11 |  55.0% |        90.7% |
 | `contour`            |    44 |       43 |           30 |  69.8% |        94.3% |
 | `contourcarpet`      |    35 |        0 |            0 |      – |            – |
 | `densitymap`         |     5 |        0 |            0 |      – |            – |
 | `funnel`             |    34 |       33 |           17 |  51.5% |        91.8% |
 | `funnelarea`         |    19 |       19 |           17 |  89.5% |        97.4% |
-| `heatmap`            |    70 |       69 |           53 |  76.8% |        95.0% |
+| `heatmap`            |    70 |       69 |           54 |  78.3% |        96.0% |
 | `histogram`          |    37 |       37 |           27 |  73.0% |        96.5% |
 | `histogram2d`        |    10 |       10 |            8 |  80.0% |        95.4% |
 | `histogram2dcontour` |     9 |        9 |            6 |  66.7% |        93.8% |
 | `icicle`             |    15 |       15 |           15 | 100.0% |        99.6% |
 | `image`              |    15 |       15 |           14 |  93.3% |        98.7% |
 | `indicator`          |    12 |       12 |            9 |  75.0% |        96.7% |
-| `isosurface`         |    19 |       19 |           15 |  78.9% |        94.9% |
-| `mesh3d`             |    23 |       23 |           10 |  43.5% |        87.4% |
+| `isosurface`         |    19 |       19 |           16 |  84.2% |        95.2% |
+| `mesh3d`             |    23 |       23 |           12 |  52.2% |        90.6% |
 | `ohlc`               |     8 |        8 |            3 |  37.5% |        77.5% |
 | `parcats`            |    14 |       14 |           13 |  92.9% |        95.7% |
 | `parcoords`          |    18 |       18 |            8 |  44.4% |        89.3% |
 | `pie`                |    51 |       49 |           33 |  67.3% |        91.8% |
 | `quiver`             |     8 |        0 |            0 |      – |            – |
 | `sankey`             |    35 |       35 |            9 |  25.7% |        46.8% |
-| `scatter`            |   388 |      379 |          173 |  45.6% |        88.3% |
-| `scatter3d`          |    51 |       50 |            6 |  12.0% |        68.1% |
+| `scatter`            |   388 |      379 |          174 |  45.9% |        88.8% |
+| `scatter3d`          |    51 |       50 |           13 |  26.0% |        82.6% |
 | `scattercarpet`      |     8 |        0 |            0 |      – |            – |
 | `scattergeo`         |    46 |        1 |            0 |   0.0% |        87.8% |
 | `scattergl`          |    75 |       74 |           42 |  56.8% |        93.2% |
@@ -814,13 +818,13 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `scattersmith`       |    11 |        0 |            0 |      – |            – |
 | `scatterternary`     |    19 |       12 |            7 |  58.3% |        95.9% |
 | `splom`              |    19 |       19 |            6 |  31.6% |        88.5% |
-| `streamtube`         |    13 |       13 |            4 |  30.8% |        84.0% |
+| `streamtube`         |    13 |       13 |            6 |  46.2% |        84.7% |
 | `sunburst`           |    26 |       26 |           26 | 100.0% |        99.8% |
-| `surface`            |    40 |       39 |           12 |  30.8% |        84.0% |
+| `surface`            |    40 |       39 |           15 |  38.5% |        86.2% |
 | `table`              |     5 |        4 |            1 |  25.0% |        82.1% |
 | `treemap`            |    28 |       28 |           26 |  92.9% |        99.8% |
 | `violin`             |    25 |       25 |           16 |  64.0% |        97.4% |
-| `volume`             |     8 |        8 |            6 |  75.0% |        95.3% |
+| `volume`             |     8 |        8 |            7 |  87.5% |        95.7% |
 | `waterfall`          |    36 |       35 |           18 |  51.4% |        90.4% |
 
 ## Known deviations
@@ -950,7 +954,7 @@ The main deviations of each trace type, with a link to its full migration notes.
 - **`sankey`**: Cyclic graphs are laid out and drawn with loops, so node placement can differ. `'snap'` drags have no force simulation. Notes: [sankey](/charts/hierarchical/sankey#plotly-migration-notes).
 - **`scattergeo`**: `'ISO-3'` codes match in any case. Unmatched locations are named in one warning. A `toself` fill takes the smaller of the two regions its path bounds. No `marker.line.dash`. Notes: [scattergeo](/charts/maps/scattergeo#plotly-migration-notes).
 - **`choropleth`**: A `geojson` wound the RFC 7946 way is rewound, with a warning. With `'geojson-id'`, a location given twice is drawn twice. The hover label falls back to the pointer when the region's label point is hidden. Notes: [choropleth](/charts/maps/choropleth#plotly-migration-notes).
-- **`scatter3d`**: Projections are camera-facing sprites on the walls; Plotly flattens them onto the wall. The error bars' `width` is ignored. Notes: [scatter3d](/charts/3d/scatter3d#plotly-migration-notes).
+- **`scatter3d`**: Projections are camera-facing sprites on the walls; Plotly flattens them onto the wall. The error bars' `width` is ignored. Dashes have the lengths of 2D lines. Crosses are thicker and diamonds smaller than Plotly's glyphs, and markers' outlines have the width given, as do error bars (always 1 px in Plotly). When both the line and the markers have a colorscale, only the markers' colorbar is shown. Notes: [scatter3d](/charts/3d/scatter3d#plotly-migration-notes).
 - **`surface`**: The grid is drawn as given; Plotly resamples small grids for smoother shading. Contour levels don't follow the camera. Hover reports `pointNumber` as `[row, column]`. Notes: [surface](/charts/3d/surface#plotly-migration-notes).
 - **`mesh3d`, `cone`**: Cone sizes and `alphahull` scale by the trace's own data span, not by the span of every trace in the scene. A mesh's `contour.width` is honored. Notes: [mesh3d](/charts/3d/mesh3d#plotly-migration-notes), [cone](/charts/3d/cone#plotly-migration-notes).
 - **`streamtube`**: Tubes are integrated with Runge–Kutta (RK4) steps instead of Euler steps, so curved flow is followed accurately. Colors use each sample's own norm. Notes: [streamtube](/charts/3d/streamtube#plotly-migration-notes).

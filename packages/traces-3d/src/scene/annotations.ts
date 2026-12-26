@@ -93,6 +93,12 @@ const SHARED = [
   'captureevents',
 ] as const;
 
+/** An annotated point's coordinate: like `range`, an exponent on a log axis (Plotly). */
+const position = (letter: string) =>
+  attr.any({
+    description: `The ${letter} of the annotated point, in the scene ${letter} axis' data (on a log axis its base-10 exponent, like \`range\`).`,
+  });
+
 /** `scene.annotations[]` (declared in the scene attributes). */
 export const sceneAnnotationsAttributes = /* @__PURE__ */ (() => {
   const shared: Record<string, (typeof A)[keyof typeof A]> = {};
@@ -100,9 +106,9 @@ export const sceneAnnotationsAttributes = /* @__PURE__ */ (() => {
   return attr.items(
     {
       ...shared,
-      x: attr.any({ description: "The x of the annotated point, in the scene x axis' data." }),
-      y: attr.any({ description: "The y of the annotated point, in the scene y axis' data." }),
-      z: attr.any({ description: "The z of the annotated point, in the scene z axis' data." }),
+      x: position('x'),
+      y: position('y'),
+      z: position('z'),
       ax: attr.number({
         description: 'Arrow tail (the text) x offset from the point, px. Default −10.',
       }),
@@ -363,7 +369,7 @@ export function sceneAnnotationAnchor(
   const values = [a.x, a.y, a.z];
   for (let d = 0; d < 3; d++) {
     const axis = scene.layout.axes[d]!;
-    const v = axis.scale.d2l(values[d]);
+    const v = axis.scale.r2l(values[d]);
     const [r0, r1] = axis.range;
     const tol = Math.abs(r1 - r0) * 1e-9;
     if (!Number.isFinite(v) || v < Math.min(r0, r1) - tol || v > Math.max(r0, r1) + tol) {

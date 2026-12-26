@@ -164,18 +164,22 @@ export function sceneTransform(
 
 /**
  * The ticks of a scene axis drawn `lengthPx` long on screen (Plotly's `tick_marks.js`): in `auto`
- * mode about one tick per 40 px, between 4 and 9, unless `nticks` is set. Date labels are one line
+ * mode about one tick per 20 px, between 4 and 9, unless `nticks` is set (Plotly counts one per
+ * 40 px of its WebGL canvas, which has 2 px per CSS px by default,
+ * and scales the length by the data's `span`, so axes with small values get fewer). Date labels are one line
  * (`<br>` → space). `scale` keeps the axis' range; its length is set to `lengthPx`.
  */
 export function sceneTicks(
   scale: Scale,
   axis: Readonly<Record<string, unknown>>,
   lengthPx: number,
+  span = 1,
 ): Tick[] {
   const len = Number.isFinite(lengthPx) && lengthPx > 1 ? lengthPx : 1;
   scale.setLength(len);
   const n = axis['nticks'];
-  const nticks = typeof n === 'number' && n > 0 ? n : Math.min(9, Math.max(4, len / 40));
+  const nticks =
+    typeof n === 'number' && n > 0 ? n : Math.min(9, Math.max(4, (len * (span || 1)) / 20));
   const ticks = computeTicks(scale, { ...axis, nticks } as unknown as FullAxis);
   if (scale.type === 'date') for (const t of ticks) t.text = t.text.replace(/<br>/g, ' ');
   return ticks.filter((t) => !t.minor);

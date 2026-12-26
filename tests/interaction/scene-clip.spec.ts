@@ -5,7 +5,7 @@ type Hook = {
   family(name: string, offset?: number): Promise<void>;
   range(range: [number, number]): Promise<void>;
   project(x: number, y: number, z: number): { x: number; y: number };
-  boundary(name: string, perspective: boolean, translucent?: boolean): Promise<void>;
+  boundary(name: string, perspective: boolean, translucent?: boolean, x?: number): Promise<void>;
   resize(width: number, height: number): Promise<void>;
 };
 
@@ -90,71 +90,38 @@ for (const family of [
   });
 }
 
+// As in Plotly, a marker is drawn whole while its point is inside the ranges, and not at all outside.
 for (const family of ['sprite', 'sphere']) {
-  test(`${family}: boundary fragments and cropped picks follow orthographic and perspective cameras`, async ({
-    page,
-  }) => {
-    await page.goto('/?example=_dev/interaction-scene-clip&size=meta');
-    await page.waitForFunction(() =>
-      Boolean((window as unknown as { __sceneClip?: Hook }).__sceneClip),
-    );
-    for (const perspective of [false, true]) {
-      await page.evaluate(
-        ([name, camera]) =>
-          (window as unknown as { __sceneClip: Hook }).__sceneClip.boundary(name, camera),
-        [family, perspective] as const,
+  for (const translucent of [false, true]) {
+    test(`${family}: ${translucent ? 'translucent ' : ''}markers at the edge are whole, those past it are gone`, async ({
+      page,
+    }) => {
+      await page.goto('/?example=_dev/interaction-scene-clip&size=meta');
+      await page.waitForFunction(() =>
+        Boolean((window as unknown as { __sceneClip?: Hook }).__sceneClip),
       );
-      const [inside, outside] = await page.evaluate((perspective) => {
-        const h = (window as unknown as { __sceneClip: Hook }).__sceneClip;
-        // In perspective a sphere's front surface projects past its center-depth boundary.
-        // Project the near box face so the outside ray misses the entire clipped volume.
-        return [h.project(0.97, 0, 0), h.project(1.17, 0, perspective ? 1 : 0)];
-      }, perspective);
-      const image = PNG.sync.read(await page.screenshot());
-      const red = (at: { x: number; y: number }) => {
-        const i = (Math.round(at.y) * image.width + Math.round(at.x)) * 4;
-        return image.data[i]! > image.data[i + 1]! * 1.4;
-      };
-      expect(red(inside!)).toBe(true);
-      expect(red(outside!), `outside ${family}, perspective=${perspective}`).toBe(false);
-      await page.mouse.move(inside!.x, inside!.y);
-      await expect(page.locator('.holochart-hoverlabel').filter({ visible: true })).toHaveCount(1);
-      await page.mouse.move(outside!.x, outside!.y);
-      await expect(page.locator('.holochart-hoverlabel').filter({ visible: true })).toHaveCount(0);
-    }
-  });
-  test(`${family}: sorted translucent clipping survives viewport resize and camera changes`, async ({
-    page,
-  }) => {
-    await page.goto('/?example=_dev/interaction-scene-clip&size=meta');
-    await page.waitForFunction(() =>
-      Boolean((window as unknown as { __sceneClip?: Hook }).__sceneClip),
-    );
-    const labels = page.locator('.holochart-hoverlabel').filter({ visible: true });
-    for (const perspective of [false, true]) {
-      await page.evaluate(
-        async ([name, camera]) => {
-          const h = (window as unknown as { __sceneClip: Hook }).__sceneClip;
-          await h.boundary(name, camera, true);
-          await h.resize(camera ? 620 : 420, camera ? 460 : 580);
-        },
-        [family, perspective] as const,
-      );
-      const [inside, outside] = await page.evaluate((perspective) => {
-        const h = (window as unknown as { __sceneClip: Hook }).__sceneClip;
-        return [h.project(0.97, 0, 0), h.project(1.17, 0, perspective ? 1 : 0)];
-      }, perspective);
-      await page.mouse.move(outside!.x, outside!.y);
-      await expect(labels).toHaveCount(0);
-      const image = PNG.sync.read(await page.screenshot());
-      const red = (at: { x: number; y: number }) => {
-        const i = (Math.round(at.y) * image.width + Math.round(at.x)) * 4;
-        return image.data[i]! > image.data[i + 1]! * 1.4;
-      };
-      expect(red(inside!)).toBe(true);
-      expect(red(outside!)).toBe(false);
-      await page.mouse.move(inside!.x, inside!.y);
-      await expect(labels).toHaveCount(1);
-    }
-  });
+      const labels = page.locator('.holochart-hoverlabel').filter({ visible: true });
+      for (const perspective of [false, true]) {
+        for (const x of [0.95, 1.05]) {
+          const drawn = x < 1;
+          const points = await page.evaluate(
+            async ([name, camera, faded, at]) => {
+              const h = (window as unknown as { __sceneClip: Hook }).__sceneClip;
+              await h.boundary(name, camera, faded, at);
+              if (faded) await h.resize(camera ? 620 : 420, camera ? 460 : 580);
+              return [h.project(0.97, 0, 0), h.project(1.1, 0, 0)];
+            },
+            [family, perspective, translucent, x] as const,
+          );
+          const image = PNG.sync.read(await page.screenshot());
+          for (const at of points) {
+            const i = (Math.round(at.y) * image.width + Math.round(at.x)) * 4;
+            expect(image.data[i]! > image.data[i + 1]! * 1.4, `x=${x}`).toBe(drawn);
+            await page.mouse.move(at.x, at.y);
+            await expect(labels).toHaveCount(drawn ? 1 : 0);
+          }
+        }
+      }
+    });
+  }
 }

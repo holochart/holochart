@@ -75,7 +75,7 @@ function axisTicks(scene: Scene3D, a: 0 | 1 | 2): number[] {
   scale.setRange(axis.range[0], axis.range[1]);
   // A nominal on-screen length (the drawn axes' ticks follow the camera; the levels don't).
   const r = scene.layout.rect;
-  const ticks = sceneTicks(scale, axis.full, Math.min(r.width, r.height) * 0.75);
+  const ticks = sceneTicks(scale, axis.full, Math.min(r.width, r.height) * 0.75, axis.span);
   return ticks.map((t) => t.l).sort((p, q) => p - q);
 }
 

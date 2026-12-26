@@ -6,7 +6,6 @@ import {
   Scene,
   ShaderMaterial,
   Vector4,
-  type Material,
   type WebGLRenderer,
 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
@@ -25,13 +24,13 @@ function compile(material: ShaderMaterial | MeshBasicMaterial) {
 }
 
 describe('scatter3d fragment clipping', () => {
-  it('wraps main so early returns cannot bypass clipping and uses the sphere hit depth', () => {
-    const wrapped = clippedFragment(fragment, 'gl_FragDepth');
+  it('wraps main so early returns cannot bypass clipping', () => {
+    const wrapped = clippedFragment(fragment);
     expect(wrapped).toContain('void hcSceneUnclippedMain()');
     expect(wrapped).toContain('hcSceneUnclippedMain();');
-    expect(wrapped).toContain('vec4(gl_FragCoord.xy, gl_FragDepth, 1.0)');
-    expect(() => clippedFragment('missing main', 'gl_FragCoord.z')).toThrow('fragment main');
-    expect(clippedFragment(fragment, 'gl_FragCoord.z', 2)).toContain('p[2] = 0.0;');
+    expect(wrapped).toContain('vec4(gl_FragCoord.xyz, 1.0)');
+    expect(() => clippedFragment('missing main')).toThrow('fragment main');
+    expect(clippedFragment(fragment, 2)).toContain('p[2] = 0.0;');
     expect(wrapped).not.toContain('p[2] = 0.0;');
   });
 
@@ -39,7 +38,7 @@ describe('scatter3d fragment clipping', () => {
     it(`reconstructs world positions from ${cropped ? 'a cropped pick target' : 'the full GL viewport'}`, () => {
       const clip = new ScatterClip();
       const material = new ShaderMaterial();
-      clip.material(material, 'gl_FragCoord.z');
+      clip.material(material);
       const shader = compile(material);
       const camera = new PerspectiveCamera(55, 4 / 3, 0.1, 100);
       camera.position.set(1, 2, 3);
@@ -74,11 +73,10 @@ describe('scatter3d fragment clipping', () => {
       expect(material.uniformsNeedUpdate).toBe(true);
       clip.update([2, 4, 6]);
       expect(shader.uniforms.uHcHalfExtent.value.toArray()).toEqual([1, 2, 3]);
-      clip.dispose();
     });
   }
 
-  it('binds tree material arrays and picks, preserves callbacks, and restores them on teardown', () => {
+  it('binds tree material arrays and picks, preserves callbacks, once', () => {
     const clip = new ScatterClip();
     const material = new MeshBasicMaterial();
     const shader = new ShaderMaterial();
@@ -110,57 +108,25 @@ describe('scatter3d fragment clipping', () => {
     expect(compile(primitive.createPickMaterial().material).fragmentShader).toContain(
       'hcSceneUnclippedMain',
     );
-    const replaced = () => 'caller';
-    shader.customProgramCacheKey = replaced;
-    clip.dispose();
-    clip.dispose();
-    expect(primitive.createPickMaterial).toBe(create);
-    expect(material.onBeforeCompile).toBe(compileBefore);
-    expect(material.onBeforeRender).toBe(before);
-    expect(shader.customProgramCacheKey).toBe(replaced);
-    const clean = new ShaderMaterial();
-    clip.material(clean, 'gl_FragCoord.z');
-    clip.tree(new Mesh(undefined, clean));
-    expect(clean.defines).not.toHaveProperty('HC_SCENE_CLIP');
   });
 
-  it('adds an accessor-backed compiler hook after built-in work and restores the previous hook', () => {
-    const material = new ShaderMaterial() as ShaderMaterial & {
-      userHook?: Material['onBeforeCompile'];
-    };
-    const builtIn = vi.fn();
+  it("runs after the material's own compiler hook", () => {
+    const material = new ShaderMaterial();
     const user = vi.fn();
-    material.userHook = user;
-    const compiler: Material['onBeforeCompile'] = (shader, renderer) => {
-      builtIn();
-      material.userHook?.(shader, renderer);
-    };
-    Object.defineProperty(material, 'onBeforeCompile', {
-      get: () => compiler,
-      set: (fn) => {
-        material.userHook = fn;
-      },
-    });
-    material.defines['HC_SCENE_CLIP'] = 'caller';
+    material.onBeforeCompile = user;
     const clip = new ScatterClip();
-    clip.material(material, 'gl_FragCoord.z');
+    clip.material(material);
     expect(compile(material).fragmentShader).toContain('hcSceneUnclippedMain');
-    expect(builtIn).toHaveBeenCalledOnce();
     expect(user).toHaveBeenCalledOnce();
-    clip.dispose();
-    expect(material.userHook).toBe(user);
-    expect(material.defines['HC_SCENE_CLIP']).toBe('caller');
-    expect(material.onBeforeCompile).toBe(compiler);
   });
 
   it('separates wall projection programs while clipping both axes along each wall', () => {
     const clip = new ScatterClip();
     for (const axis of [0, 1, 2]) {
       const material = new ShaderMaterial();
-      clip.material(material, 'gl_FragCoord.z', axis);
+      clip.material(material, axis);
       expect(material.defines['HC_SCENE_CLIP']).toBe(axis);
       expect(compile(material).fragmentShader).toContain(`p[${axis}] = 0.0;`);
     }
-    clip.dispose();
   });
 });

@@ -692,6 +692,7 @@ import { Scatter3dTraceProjection } from '@mk7s/holochart-traces-3d';
 import { Scatter3dTraceProjectionX } from '@mk7s/holochart-traces-3d';
 import { Scatter3dTraceProjectionY } from '@mk7s/holochart-traces-3d';
 import { Scatter3dTraceProjectionZ } from '@mk7s/holochart-traces-3d';
+import { Scatter3dTraceTextfont } from '@mk7s/holochart-traces-3d';
 import { scatterAttributes } from '@mk7s/holochart-traces-basic';
 import { ScatterCalc } from '@mk7s/holochart-traces-basic';
 import { ScattergeoTrace } from '@mk7s/holochart-traces-geo';
@@ -4081,6 +4082,8 @@ export { Scatter3dTraceProjectionX }
 export { Scatter3dTraceProjectionY }
 
 export { Scatter3dTraceProjectionZ }
+
+export { Scatter3dTraceTextfont }
 
 export { scatterAttributes }
 

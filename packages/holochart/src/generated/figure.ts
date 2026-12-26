@@ -7678,15 +7678,15 @@ export interface LayoutSceneAnnotation {
    */
   captureevents?: boolean;
   /**
-   * The x of the annotated point, in the scene x axis' data.
+   * The x of the annotated point, in the scene x axis' data (on a log axis its base-10 exponent, like `range`).
    */
   x?: unknown;
   /**
-   * The y of the annotated point, in the scene y axis' data.
+   * The y of the annotated point, in the scene y axis' data (on a log axis its base-10 exponent, like `range`).
    */
   y?: unknown;
   /**
-   * The z of the annotated point, in the scene z axis' data.
+   * The z of the annotated point, in the scene z axis' data (on a log axis its base-10 exponent, like `range`).
    */
   z?: unknown;
   /**

@@ -280,6 +280,25 @@ describe('3D annotations', () => {
     expect(sceneAnnotationAnchor(scene, { x: 'a', y: 5, z: 5 })).toBeUndefined();
   });
 
+  it('take exponents on a log axis, like its range, and make room for themselves', () => {
+    const data = [{ x: [1, 100], y: [0, 10], z: [0, 10] }];
+    const { scene } = build(data, {
+      scene: { xaxis: { type: 'log' }, annotations: [{ x: 4, y: 5, z: 5, text: 'a' }] },
+    });
+    const { scene: hidden } = build(data, {
+      scene: {
+        xaxis: { type: 'log' },
+        annotations: [{ x: 4, y: 5, z: 5, text: 'a', visible: false }],
+      },
+    });
+    const w = scene.toWorld(4, 5, 5);
+    const s = scene.project(w[0], w[1], w[2]);
+    const head = sceneAnnotationAnchor(scene, { x: 4, y: 5, z: 5 })!;
+    expect(head.x).toBeCloseTo(s.x);
+    expect(head.y).toBeCloseTo(s.y);
+    expect(sceneAnnotationAnchor(hidden, { x: 4, y: 5, z: 5 })).toBeUndefined();
+  });
+
   it('put the text ax / ay px from the head, the arrow between them', () => {
     const a = {
       _index: 0,
