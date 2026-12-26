@@ -20,20 +20,19 @@ import { sankeyRenderer } from './renderer.ts';
 beforeAll(() => sankeyRenderer.preload());
 import { hasCycle, type SankeyCalc } from './calc.ts';
 import { defaultHoverColor, darkBackground } from './defaults.ts';
-import { dragPositions, restylePayload, SankeyDrag, type SankeyDragHost } from './drag.ts';
 import {
-  eventPoint,
-  highlightOf,
-  hitTest,
-  hoverLabels,
-  sankeyHoverPoints,
-  valueLabel,
-} from './hover.ts';
+  dragPositions,
+  restylePayload,
+  SankeyDrag,
+  flowDelta,
+  type SankeyDragHost,
+} from './drag.ts';
+import { eventPoint, highlightOf } from './highlight.ts';
+import { hitTest, hoverLabels, sankeyHoverPoints, valueLabel } from './hover.ts';
 import { sankey } from './index.ts';
 import {
   buildModel,
   snapToColumns,
-  toFlow,
   toScreen,
   type NodeOverrides,
   type SankeyModel,
@@ -381,7 +380,9 @@ describe('sankey model', () => {
         );
         expect(hitTest(model, l.ax, l.ay)).toEqual({ kind: 'link', i: k });
       });
-      close(toFlow(model, ...toScreen(model, 120, 30)), [120, 30]);
+      const [ax, ay] = toScreen(model, 100, 50);
+      const [bx, by] = toScreen(model, 120, 30);
+      close(flowDelta(model, bx - ax, by - ay), [20, -20]);
     },
   );
 
@@ -401,8 +402,11 @@ describe('sankey model', () => {
       node: { ...BASIC.node, x: [0.5, 0.52, 0.9, 0.9, 0.9], y: [0.25, 0.3, 0.5, 0.2, 0.8] },
     };
     const free = modelOf(fixed).model;
-    expect(center(free, 0)).toEqual([50 + 200, 20 + 50]);
     expect(center(free, 1)[0]).toBeCloseTo(50 + 208, 9);
+    expect(center(free, 2)).toEqual([50 + 360, expect.closeTo(20 + 100, 9)]);
+    // A is 120 px tall: centered at 50 px it would stick out, so it is kept inside the domain.
+    expect(center(free, 0)[0]).toBe(50 + 200);
+    expect(free.nodes[0]!.y0).toBeCloseTo(20, 9);
     const snapped = modelOf({ ...fixed, arrangement: 'snap' }).model;
     // A and B overlap in x: B joins A's column, and their overlap is resolved.
     expect(snapped.nodes[1]!.x0).toBe(snapped.nodes[0]!.x0);
@@ -415,6 +419,23 @@ describe('sankey model', () => {
     );
     expect(snapToColumns(nodes, 20).map((c) => c.map((n) => n.index))).toEqual([[0, 1], [2]]);
     expect(nodes.map((n) => n.x0)).toEqual([0, 0, 60]);
+  });
+
+  it('outlines links up to 1 px thick in their own color, others by link.line', () => {
+    const links = {
+      source: [0, 1],
+      target: [2, 2],
+      value: [1000, 1],
+      color: ['#ff0000', '#00ff00'],
+    };
+    const { model } = modelOf({ node: { label: ['A', 'B', 'C'] }, link: links });
+    expect(model.links.map((l) => l.lineWidth)).toEqual([0, 1]);
+    expect(model.links[1]!.lineColor).toEqual([0, 1, 0, 1]);
+    const lined = modelOf({ link: { ...links, line: { width: 2, color: '#0000ff' } } }).model;
+    expect(lined.links.map((l) => [l.lineWidth, l.lineColor])).toEqual([
+      [2, [0, 0, 1, 1]],
+      [2, [0, 0, 1, 1]],
+    ]);
   });
 
   it('colors links by concentration, other links by link.color', () => {
@@ -618,7 +639,7 @@ describe('sankey hover', () => {
 
   it('builds click points like the runtime', () => {
     const { model } = modelOf();
-    const p = eventPoint(model, { kind: 'node', i: 1 }, 3, { type: 'sankey' });
+    const p = eventPoint(model, { kind: 'node', i: 1 }, 3, { type: 'sankey' })!;
     expect(p).toMatchObject({
       curveNumber: 3,
       pointNumber: 1,

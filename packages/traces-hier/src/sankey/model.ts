@@ -22,8 +22,8 @@ import { darkBackground } from './defaults.ts';
 import { bandOutline, loopOutline, outlineBounds, type Outline } from './geometry.ts';
 import {
   cloneGraph,
-  resolveCollisions,
   sankeyLayout,
+  shiftNode,
   updateSankey,
   type SankeyGraph,
   type SankeyNode,
@@ -33,8 +33,6 @@ import {
 export const ITERATIONS = 50;
 /** Plotly's node hover zone: 10 px either side along the flow (`nodePadAcross`), half the pad across. */
 export const NODE_ZONE = 10;
-/** Label offset from the node outline (Plotly's `TEXTPAD`). */
-export const TEXT_PAD = 3;
 
 export interface Rect {
   readonly x: number;
@@ -86,6 +84,7 @@ export interface LinkBox {
   readonly hover: RGBA;
   /** Colored by a concentration colorscale (hover leaves it as is, as Plotly). */
   readonly scaled: boolean;
+  /** Outline: `link.line`, or 1 px in the link's own color to keep a hair-thin link visible. */
   readonly lineColor: RGBA;
   readonly lineWidth: number;
   readonly customdata: unknown;
@@ -142,6 +141,22 @@ export function snapToColumns(nodes: readonly SankeyNode[], thickness: number): 
   return columns;
 }
 
+/** Push overlapping nodes of a snapped column down, then back up from the bottom. */
+export function separate(column: SankeyNode[], height: number, padding: number): void {
+  column.sort((a, b) => a.y0 - b.y0);
+  let y = 0;
+  for (const node of column) {
+    if (y - node.y0 > 1e-6) shiftNode(node, y - node.y0);
+    y = node.y1 + padding;
+  }
+  y = height;
+  for (let i = column.length - 1; i >= 0; i--) {
+    const node = column[i]!;
+    if (node.y1 - y > 1e-6) shiftNode(node, y - node.y1);
+    y = node.y0 - padding;
+  }
+}
+
 /** Fixed `node.x` / `node.y` positions (and the snap to columns), then the link breadths. */
 function applyFixed(graph: SankeyGraph, calc: SankeyCalc): void {
   const t = calc.thickness;
@@ -151,8 +166,9 @@ function applyFixed(graph: SankeyGraph, calc: SankeyCalc): void {
     any = true;
     const node = graph.nodes[i]!;
     const x = n.fixed[0] * graph.width;
-    const y = n.fixed[1] * graph.height;
     const h = node.y1 - node.y0;
+    // Kept inside the domain, as Plotly does.
+    const y = Math.max(h / 2, Math.min(graph.height - h / 2, n.fixed[1] * graph.height));
     node.x0 = x - t / 2;
     node.x1 = x + t / 2;
     node.y0 = y - h / 2;
@@ -161,7 +177,7 @@ function applyFixed(graph: SankeyGraph, calc: SankeyCalc): void {
   if (!any) return;
   if (calc.arrangement === 'snap') {
     for (const column of snapToColumns(graph.nodes, t)) {
-      resolveCollisions(column, 0, graph.height, graph.padding);
+      separate(column, graph.height, calc.pad);
     }
   }
   updateSankey(graph);
@@ -322,6 +338,8 @@ export function buildModel(
     const color = scaled ?? rgba(pick(link['color'], idx), linkFallback);
     const hover = scaled ?? rgba(pick(link['hovercolor'], idx), color);
     const lw = Number(pick(linkLine['width'], idx));
+    const lined = Number.isFinite(lw) && lw > 0;
+    const thin = !lined && g.width <= 1;
     // Plotly anchors link hover labels mid-gap on the center line; loops on their lane.
     const fx = g.path ? (g.path.sourceX + g.path.targetX) / 2 : (g.source.x1 + g.target.x0) / 2;
     const fy = g.path ? g.path.extent : (g.y0 + g.y1) / 2;
@@ -341,8 +359,8 @@ export function buildModel(
       css: rgbaToCss(color),
       hover,
       scaled: scaled !== undefined,
-      lineColor: rgba(pick(linkLine['color'], idx), [0, 0, 0, 0]),
-      lineWidth: Number.isFinite(lw) && lw > 0 ? lw : 0,
+      lineColor: thin ? color : rgba(pick(linkLine['color'], idx), [0, 0, 0, 0]),
+      lineWidth: lined ? lw : thin ? 1 : 0,
       customdata: pick(link['customdata'], idx),
     };
   });
@@ -401,12 +419,6 @@ export function modelFor(
   return model;
 }
 
-/** Plotly-style flow-frame center of node `i` (for drags). */
-export function nodeCenter(model: SankeyModel, i: number): [number, number] {
-  const n = model.graph.nodes[i]!;
-  return [(n.x0 + n.x1) / 2, (n.y0 + n.y1) / 2];
-}
-
 /** Flow frame → screen point, container px. */
 export function toScreen(
   frame: Pick<SankeyModel, 'rect' | 'horizontal' | 'reversed' | 'along'>,
@@ -416,12 +428,4 @@ export function toScreen(
   const { rect, horizontal, reversed, along } = frame;
   const x = reversed ? along - fx : fx;
   return horizontal ? [rect.x + x, rect.y + fy] : [rect.x + fy, rect.y + x];
-}
-
-/** Screen point → flow frame. */
-export function toFlow(model: SankeyModel, x: number, y: number): [number, number] {
-  const dx = x - model.rect.x;
-  const dy = y - model.rect.y;
-  const [fx, fy]: [number, number] = model.horizontal ? [dx, dy] : [dy, dx];
-  return [model.reversed ? model.along - fx : fx, fy];
 }

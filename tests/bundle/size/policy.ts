@@ -2196,6 +2196,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'CHART-3 adds the ternary subplot and scatterternary, which reuse the drawing, hover and selection of scatterpolar. The rest is their own schema, defaults, axes, zoom and pan, needed for the first frame of a ternary chart. Measured 30.95 to 36.06 kB.',
   },
+  {
+    id: 'iife-sankey',
+    from: '13.5 kB',
+    to: '8.5 kB',
+    date: '2026-12-26',
+    cause:
+      'The companion takes the layout, screen model and hover labels from the hierarchy add-on instead of carrying its own copy (`scripts/build/iife-sankey-shared.ts`): 8.08 kB minified plus level-9 gzip, against 13.13 kB.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

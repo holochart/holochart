@@ -46,24 +46,12 @@ import { chartOf } from '../shared/hierarchy/view.ts';
 import type { SankeyCalc } from './calc.ts';
 import { SankeyDrag } from './drag.ts';
 import type { FlowParticles, FlowState } from './flow.ts';
-import {
-  eventPoint,
-  highlightOf,
-  hitTest,
-  hoverLabels,
-  partHoverinfo,
-  toHoverPoints,
-  traceRect,
-  type SankeyHit,
-} from './hover.ts';
-import {
-  modelFor,
-  rgba,
-  TEXT_PAD,
-  type NodeOverrides,
-  type Rect,
-  type SankeyModel,
-} from './model.ts';
+import { eventPoint, highlightOf } from './highlight.ts';
+import { hitTest, hoverLabels, toHoverPoints, traceRect, type SankeyHit } from './hover.ts';
+import { modelFor, rgba, type NodeOverrides, type Rect, type SankeyModel } from './model.ts';
+
+/** Label offset from the node outline (Plotly's `TEXTPAD`). */
+const TEXT_PAD = 3;
 
 type Ctx = TracePlotContext<SankeyCalc>;
 
@@ -215,9 +203,9 @@ class SankeyView implements TraceView<SankeyCalc> {
       const model = this.#model;
       const chart = this.#chart;
       if (!ctx || !model || !chart || chart.fullLayout?.['hovermode'] === false) return;
-      if (partHoverinfo(ctx.trace, 'node') === 'skip') return;
       const data = chart.data[ctx.index];
-      chart.emit('click', { points: [eventPoint(model, hit, ctx.index, data)] });
+      const point = eventPoint(model, hit, ctx.index, data);
+      if (point) chart.emit('click', { points: [point] });
     },
   });
 
@@ -333,9 +321,10 @@ class SankeyView implements TraceView<SankeyCalc> {
     const [still, moving] = this.#split(model);
     const stillKey = `${H}|${still.map((k) => model.links[k]!.key).join('|')}`;
     if (!this.#links || stillKey !== this.#linksKey) {
-      this.#links = this.#fill(
+      this.#links = put(
         ctx,
         this.#links,
+        createLazyFillPrimitive,
         fillData(model, still, H, this.#colors(still)),
         LAYER.links,
       );
@@ -344,9 +333,10 @@ class SankeyView implements TraceView<SankeyCalc> {
     if (moving.length > 0) {
       const key = `${H}|${moving.map((k) => model.links[k]!.key).join('|')}`;
       if (!this.#movingFill || key !== this.#movingKey) {
-        this.#movingFill = this.#fill(
+        this.#movingFill = put(
           ctx,
           this.#movingFill,
+          createLazyFillPrimitive,
           fillData(model, moving, H, this.#colors(moving)),
           LAYER.moving,
         );
@@ -415,12 +405,7 @@ class SankeyView implements TraceView<SankeyCalc> {
       width: Float32Array.from(width),
       join: 'miter',
     };
-    if (!this.#lines) {
-      this.#lines = new LinePrimitive(ctx.primitives, data);
-      ctx.add(this.#lines);
-    } else this.#lines.update(data);
-    this.#lines.object.renderOrder = orderOf(LAYER.lines, ctx.index);
-    this.#lines.setTransform(IDENTITY_TRANSFORM);
+    this.#lines = put(ctx, this.#lines, (c, d) => new LinePrimitive(c, d), data, LAYER.lines);
   }
 
   #drawNodes(ctx: Ctx, model: SankeyModel, H: number): void {
@@ -445,12 +430,7 @@ class SankeyView implements TraceView<SankeyCalc> {
       (data.borderColor as Float32Array).set(b.lineColor, k * 4);
       (data.borderWidth as Float32Array)[k] = b.lineWidth;
     });
-    if (!this.#nodes) {
-      this.#nodes = createRectPrimitive(ctx.primitives, data);
-      ctx.add(this.#nodes);
-    } else this.#nodes.update(data);
-    this.#nodes.object.renderOrder = orderOf(LAYER.nodes, ctx.index);
-    this.#nodes.setTransform(IDENTITY_TRANSFORM);
+    this.#nodes = put(ctx, this.#nodes, createRectPrimitive, data, LAYER.nodes);
   }
 
   /**
@@ -479,29 +459,24 @@ class SankeyView implements TraceView<SankeyCalc> {
     const key = JSON.stringify(labels);
     if (this.#text && key === this.#textKey) return;
     this.#textKey = key;
-    if (!this.#text) {
-      this.#text = createTextPrimitive(ctx.primitives, { labels });
-      ctx.add(this.#text);
-    } else this.#text.update({ labels });
-    this.#text.object.renderOrder = orderOf(LAYER.text, ctx.index);
-    this.#text.setTransform(IDENTITY_TRANSFORM);
+    this.#text = put(ctx, this.#text, createTextPrimitive, { labels }, LAYER.text);
   }
+}
 
-  #fill(
-    ctx: Ctx,
-    current: LazyFillPrimitive | undefined,
-    data: FillData,
-    layer: number,
-  ): LazyFillPrimitive {
-    let fill = current;
-    if (!fill) {
-      fill = createLazyFillPrimitive(ctx.primitives, data);
-      ctx.add(fill);
-    } else fill.update(data);
-    fill.object.renderOrder = orderOf(layer, ctx.index);
-    fill.setTransform(IDENTITY_TRANSFORM);
-    return fill;
-  }
+/** Create a primitive of the view, or update it, in its drawing layer. */
+function put<D, P extends Primitive<D>>(
+  ctx: Ctx,
+  current: P | undefined,
+  create: (context: PrimitiveContext, data: D) => P,
+  data: D,
+  layer: number,
+): P {
+  const primitive = current ?? create(ctx.primitives, data);
+  if (current) current.update(data as Partial<D>);
+  else ctx.add(primitive);
+  primitive.object.renderOrder = orderOf(layer, ctx.index);
+  primitive.setTransform(IDENTITY_TRANSFORM);
+  return primitive;
 }
 
 /** Fill data of the ribbons of links `ks` (world px), one polygon each. */

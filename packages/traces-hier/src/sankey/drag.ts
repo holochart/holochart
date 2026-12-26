@@ -19,8 +19,14 @@
 import { isArrayLike } from '@mk7s/holochart-core';
 import type { ComponentPointerEvent } from '@mk7s/holochart-runtime';
 import { hitTest, type SankeyHit } from './hover.ts';
-import { toFlow, type NodeOverrides, type SankeyModel } from './model.ts';
+import type { NodeOverrides, SankeyModel } from './model.ts';
 import type { SankeyGraph, SankeyNode } from './layout.ts';
+
+/** A movement on the screen in the flow frame. */
+export function flowDelta(model: SankeyModel, dx: number, dy: number): [number, number] {
+  const [along, across] = model.horizontal ? [dx, dy] : [dy, dx];
+  return [model.reversed ? -along : along, across];
+}
 
 /** The runtime's click tolerance (px): a press that moves less is a click. */
 export const DRAG_TOLERANCE = 3;
@@ -157,6 +163,17 @@ interface Gesture {
   moved: boolean;
 }
 
+/** Node positions with the pointer of gesture `g` at `event`. */
+function positionsAt(
+  g: Gesture,
+  event: ComponentPointerEvent,
+  release: boolean,
+): Map<number, { x0: number; y0: number }> {
+  const { model, node } = g;
+  const [dx, dy] = flowDelta(model, event.x - g.x0, event.y - g.y0);
+  return dragPositions(model.graph, node, g.cx + dx, g.cy + dy, model.calc.arrangement, release);
+}
+
 /** Pointer state machine of one sankey view (see the module comment). */
 export class SankeyDrag {
   readonly #host: SankeyDragHost;
@@ -199,17 +216,7 @@ export class SankeyDrag {
         g.moved = true;
         this.#host.begin(g.node);
       }
-      const [fx, fy] = toFlow(g.model, event.x, event.y);
-      const [sx, sy] = toFlow(g.model, g.x0, g.y0);
-      this.#host.show(
-        dragPositions(
-          g.model.graph,
-          g.node,
-          g.cx + fx - sx,
-          g.cy + fy - sy,
-          g.model.calc.arrangement,
-        ),
-      );
+      this.#host.show(positionsAt(g, event, false));
       event.cursor =
         g.model.calc.arrangement === 'perpendicular'
           ? g.model.horizontal
@@ -230,16 +237,7 @@ export class SankeyDrag {
         this.#host.click({ kind: 'node', i: g.node }, event);
         return true;
       }
-      const [fx, fy] = toFlow(g.model, event.x, event.y);
-      const [sx, sy] = toFlow(g.model, g.x0, g.y0);
-      const positions = dragPositions(
-        g.model.graph,
-        g.node,
-        g.cx + fx - sx,
-        g.cy + fy - sy,
-        g.model.calc.arrangement,
-        true,
-      );
+      const positions = positionsAt(g, event, true);
       this.#host.drop(positions, restylePayload(g.model, positions));
       return true;
     }
