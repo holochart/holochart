@@ -322,7 +322,8 @@ test('static catalogs create no WebGL contexts and previews dispose each context
   for (let i = 0; i < 16; i++) {
     await button.click();
     const dialog = page.getByRole('dialog');
-    await expect(dialog.locator('canvas').first()).toBeVisible();
+    // The first preview also loads the chart's code, which takes close to 5 s on a CI runner.
+    await expect(dialog.locator('canvas').first()).toBeVisible({ timeout: 15_000 });
     await expect(dialog.locator('.hc-example-status')).toHaveCount(0, { timeout: 15_000 });
     expect((await page.evaluate(() => window.__siteReadGL())).chartActive).toBe(1);
     await page.keyboard.press('Escape');
