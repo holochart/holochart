@@ -837,9 +837,6 @@ type ColorscaleChildren<O extends ColorscaleAttributeOptions> = BaseColorscaleCh
 // @internal
 export function colorscaleInterpolation(fullLayout: FullLayout | undefined): ColorscaleInterpolation;
 
-// @public (undocumented)
-type Container = Readonly<Record<string, unknown>>;
-
 // @public
 interface ErrorBarCalc {
     readonly clipped: Uint8Array;
@@ -1815,11 +1812,6 @@ export function supplyPatternDefaults(traceIn: unknown, ctx: TraceDefaultsContex
 
 // @internal
 export function supplyScatterDefaults(traceIn: Readonly<Record<string, unknown>>, traceOut: FullTrace, ctx: TraceDefaultsContext): void;
-
-// Warning: (ae-forgotten-export) The symbol "Container" needs to be exported by the entry point index.d.ts
-//
-// @internal
-export function supplyTextFonts(traceIn: Container, traceOut: FullTrace, ctx: TraceDefaultsContext, outside?: boolean): Container;
 
 // @public (undocumented)
 export const table: SyncTraceModule<TableCalc, typeof tableAttributes.children>;

@@ -1,7 +1,7 @@
 /** `pie` supply-defaults (plan E9.11), following plotly.js' `traces/pie/defaults.js`. */
-import { supplyTextFonts } from '../shared/text-font.ts';
 import {
   isArrayLike,
+  supplyTextFonts,
   type FullLayout,
   type FullTrace,
   type LayoutDefaultsContext,

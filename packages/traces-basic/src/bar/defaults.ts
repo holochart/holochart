@@ -1,8 +1,8 @@
 /** `bar` supply-defaults (plan E1.4, E9.8, E9.9), following plotly.js' bar defaults. */
-import { supplyTextFonts } from '../shared/text-font.ts';
 import {
   autoType,
   isArrayLike,
+  supplyTextFonts,
   type FullLayout,
   type FullTrace,
   type LayoutDefaultsContext,

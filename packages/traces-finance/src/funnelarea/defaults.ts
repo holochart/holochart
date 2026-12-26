@@ -1,12 +1,13 @@
 /** `funnelarea` supply-defaults (plan E12.6), following plotly.js' `funnelarea/defaults.js`. */
 import {
   isArrayLike,
+  supplyTextFonts,
   type FullLayout,
   type FullTrace,
   type LayoutDefaultsContext,
   type TraceDefaultsContext,
 } from '@mk7s/holochart-core';
-import { supplyPatternDefaults, supplyTextFonts } from '@mk7s/holochart-traces-basic';
+import { supplyPatternDefaults } from '@mk7s/holochart-traces-basic';
 
 function isNumeric(v: unknown): boolean {
   if (typeof v === 'number') return Number.isFinite(v);

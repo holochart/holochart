@@ -4,10 +4,10 @@
  * coordinates and their count, period alignment, label styles, and per layout the offset groups of
  * each alignment group, so grouped bars line up across subplots.
  */
-import { supplyTextFonts } from '@mk7s/holochart-traces-basic';
 import {
   isArrayLike,
   isTwoLevel,
+  supplyTextFonts,
   type FullLayout,
   type FullTrace,
   type LayoutDefaultsContext,

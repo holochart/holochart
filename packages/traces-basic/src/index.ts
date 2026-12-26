@@ -61,7 +61,6 @@ export {
   type StackOutput,
 } from './shared/stack/index.ts';
 export { labelContent, measureLabel } from './shared/rich-text.ts';
-export { supplyTextFonts } from './shared/text-font.ts';
 // Cross-trace `uniformtext` sizing (E4.6), for the hierarchy traces.
 export { negotiateUniformText, releaseUniformText } from './shared/uniform-text.ts';
 export { aggregateSlices } from './pie/calc.ts';

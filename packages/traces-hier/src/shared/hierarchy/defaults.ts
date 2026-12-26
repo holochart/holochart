@@ -4,16 +4,13 @@
  */
 import {
   isArrayLike,
+  supplyTextFonts,
   type FullLayout,
   type FullTrace,
   type LayoutDefaultsContext,
   type TraceDefaultsContext,
 } from '@mk7s/holochart-core';
-import {
-  supplyColorscaleDefaults,
-  supplyPatternDefaults,
-  supplyTextFonts,
-} from '@mk7s/holochart-traces-basic';
+import { supplyColorscaleDefaults, supplyPatternDefaults } from '@mk7s/holochart-traces-basic';
 import { hierarchyHasColorscale, supplyHierarchyColoraxisDefaults } from './colors.ts';
 
 function nonEmpty(v: unknown): boolean {

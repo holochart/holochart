@@ -898,6 +898,9 @@ export interface ConstraintResult {
     ranges: Map<string, [number, number]>;
 }
 
+// @public (undocumented)
+type Container = Readonly<Record<string, unknown>>;
+
 // @internal
 export function contrastShade(css: string, light: number, dark: number): string;
 
@@ -3665,6 +3668,11 @@ export interface SupplyDefaultsResult {
 //
 // @internal
 export function supplyExtrusionDefaults(ctx: ExtrusionDefaultsContext): void;
+
+// Warning: (ae-forgotten-export) The symbol "Container" needs to be exported by the entry point index.d.ts
+//
+// @internal
+export function supplyTextFonts(traceIn: Container, traceOut: FullTrace, ctx: TraceDefaultsContext, outside?: boolean): Container;
 
 // @public
 export type SupportedSubplotType = SubplotType;

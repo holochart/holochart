@@ -1,5 +1,6 @@
 /** Defaults of the fonts of trace labels. */
-import type { FullTrace, TraceDefaultsContext } from '@mk7s/holochart-core';
+import type { TraceDefaultsContext } from '../registry/types.ts';
+import type { FullTrace } from './types.ts';
 
 type Container = Readonly<Record<string, unknown>>;
 
