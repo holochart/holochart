@@ -16,6 +16,7 @@ import {
   windowPixels,
   windowRange,
 } from './geometry.ts';
+import { sliderTitleOffset } from './margins.ts';
 
 const DAY = 86_400_000;
 
@@ -31,6 +32,16 @@ describe('slider size and place (Plotly draw.js / helpers.js)', () => {
     ).toEqual({ x: 80, y: 370 + 20 + 1 + RANGESLIDER_PAD, width: 540, height: 41 });
   });
 
+  it('moves the title of a bottom axis below the slider', () => {
+    const rangeslider = { visible: true, thickness: 0.15, borderwidth: 2 };
+    const margin = { t: 100, b: 80 };
+    expect(sliderTitleOffset({ side: 'bottom', rangeslider }, margin, 450)).toBeCloseTo(
+      RANGESLIDER_PAD + 40.5 + 2,
+    );
+    expect(sliderTitleOffset({ side: 'top', rangeslider }, margin, 450)).toBe(0);
+    expect(sliderTitleOffset({ side: 'bottom' }, margin, 450)).toBe(0);
+  });
+
   it('pushes the bottom margin by depth, gap, slider and margin.b (Plotly autoMargin)', () => {
     const base = {
       height: 40,
@@ -40,7 +51,13 @@ describe('slider size and place (Plotly draw.js / helpers.js)', () => {
       marginT: 42,
       figureHeight: 440,
     };
-    expect(sliderMarginPush({ ...base, bottom: 0 })).toEqual({ b: 40 + 20 + 32 + 15 });
+    expect(sliderMarginPush({ ...base, bottom: 0 })).toEqual({ b: 40 + 20 + 32 + 15, pad: 0 });
+    // The axis title under the slider takes more than a small margin.
+    const title = { text: 'Time', font: { size: 14 } };
+    expect(sliderMarginPush({ ...base, bottom: 0, title })?.b).toBe(107);
+    expect(sliderMarginPush({ ...base, marginB: 10, bottom: 0, title })?.b).toBe(
+      40 + 20 + 14 * 1.5 + 10 + 15,
+    );
     // A subplot ending above the plot-area bottom already has room below it.
     const high = sliderMarginPush({ ...base, bottom: 0.5 });
     expect(high).toBeUndefined();

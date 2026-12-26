@@ -375,11 +375,9 @@ export interface LayoutMargin {
    */
   autoexpand?: boolean;
   /**
-   * Holochart extension: space (CSS px) kept between the figure edge and content that grows a margin (automargin tick labels and axis titles, legends, colorbars), so it never touches the edge. 0 (Plotly) lets that content reach the edge.
+   * Holochart extension: space (CSS px) kept between the figure edge and content that grows a margin (automargin tick labels and axis titles, legends, colorbars), so it never touches the edge. Default: 12, or the smallest of the four margins if that is less (Plotly). The `holochart` template sets 4.
    *
    * Minimum: 0
-   *
-   * @defaultValue `0`
    */
   gutter?: number;
 }

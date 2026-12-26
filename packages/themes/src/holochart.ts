@@ -55,6 +55,7 @@ export const highContrast: Template = /* @__PURE__ */ (() => {
   const colorbars = colorbarDefaults(colorbar, undefined);
   return {
     layout: {
+      margin: { gutter: 4 },
       paper_bgcolor: '#ffffff',
       plot_bgcolor: '#ffffff',
       font: { color: HC_INK, size: 14 },
@@ -120,6 +121,7 @@ export const highContrastDark: Template = /* @__PURE__ */ (() => {
   const colorbars = colorbarDefaults(colorbar, undefined);
   return {
     layout: {
+      margin: { gutter: 4 },
       paper_bgcolor: '#000000',
       plot_bgcolor: '#000000',
       font: { color: HCD_INK, size: 16 },
@@ -189,6 +191,7 @@ export const neon: Template = /* @__PURE__ */ (() => {
   const rim = { color: 'rgba(255,255,255,0.85)', width: 1 };
   return {
     layout: {
+      margin: { gutter: 4 },
       paper_bgcolor: NEON_BG,
       plot_bgcolor: NEON_PLOT,
       font: { color: NEON_INK },

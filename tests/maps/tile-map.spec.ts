@@ -1404,10 +1404,11 @@ test('scattermap uses numeric CSV colors and displays the configured marker colo
   const purple = [128, 0, 128];
   const bars = () =>
     page.evaluate(() => (window as unknown as { mapHarness: Harness }).mapHarness.bars());
+  // The bar has 90 px at the right edge, so the center of the map is 35 px further left.
   const initial = await screenshot();
-  expect(pixel(initial, 320, 210)).toEqual(orange);
-  expect(pixel(initial, 292, 153)).toEqual(green);
-  expect(pixel(initial, 348, 153)).toEqual(purple);
+  expect(pixel(initial, 285, 210)).toEqual(orange);
+  expect(pixel(initial, 257, 153)).toEqual(green);
+  expect(pixel(initial, 313, 153)).toEqual(purple);
   expect(pixel(initial, 558, 210)).not.toEqual([255, 255, 255]);
   expect(await bars()).toMatchObject([
     { spec: { cmin: 0, cmax: 1.4, attributes: { thickness: 20 } } },
@@ -1420,8 +1421,9 @@ test('scattermap uses numeric CSV colors and displays the configured marker colo
       'marker.showscale': false,
     });
   });
+  // Without the bar the map has its room back, and is drawn again at that size.
+  await expect.poll(async () => pixel(await screenshot(), 320, 210)).toEqual(green);
   const updated = await screenshot();
-  expect(pixel(updated, 320, 210)).toEqual(green);
   expect(pixel(updated, 292, 153)).toEqual(orange);
   expect(pixel(updated, 558, 210)).toEqual([255, 255, 255]);
 });
@@ -1432,9 +1434,10 @@ test('scattermap markers use the linked layout color axis', async ({ page }) => 
   const screenshot = async () => PNG.sync.read(await chart.screenshot());
   const blue = [42, 85, 140];
   const red = [188, 9, 35];
+  // The bar has 90 px at the right edge, so the center of the map is 35 px further left.
   const initial = await screenshot();
-  expect(pixel(initial, 320, 210)).toEqual(blue);
-  expect(pixel(initial, 292, 153)).toEqual(red);
+  expect(pixel(initial, 285, 210)).toEqual(blue);
+  expect(pixel(initial, 257, 153)).toEqual(red);
   const linked = await page.evaluate(() =>
     (window as unknown as { mapHarness: Harness }).mapHarness.bars(),
   );
@@ -1446,8 +1449,8 @@ test('scattermap markers use the linked layout color axis', async ({ page }) => 
     }),
   );
   const reversed = await screenshot();
-  expect(pixel(reversed, 320, 210)).toEqual(red);
-  expect(pixel(reversed, 292, 153)).toEqual(blue);
+  expect(pixel(reversed, 285, 210)).toEqual(red);
+  expect(pixel(reversed, 257, 153)).toEqual(blue);
 });
 
 test('scattermap draws tinted Maki icons and text that follows the camera and exports', async ({

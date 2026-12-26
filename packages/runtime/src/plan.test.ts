@@ -179,6 +179,7 @@ describe('planning', () => {
   it('knows which stages need the layout step', () => {
     expect(needsLayout(new Set(['style', 'legend']))).toBe(false);
     expect(needsLayout(new Set(['ticks']))).toBe(true);
+    expect(needsLayout(new Set(['colorbars']))).toBe(true);
   });
 });
 

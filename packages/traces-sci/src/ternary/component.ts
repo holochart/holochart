@@ -182,11 +182,14 @@ export const ternaryComponent: ComponentModule = {
   name: 'ternary',
   // Under the other components (the legend, titles) like the cartesian axes.
   order: -10,
+  // With Plotly's margins (no gutter of its own) nothing is pushed, as in Plotly.
   pushMargin: ({ fullLayout }) =>
-    ternarySubplotIds(fullLayout).map((id) => {
-      const { t, ...room } = titleRoom(fullLayout, id);
-      // Under a legend the title is inside the domain (see `cross-trace.ts`).
-      return t === undefined || legendAbove(fullLayout) ? room : { ...room, t };
-    }),
+    fullLayout.margin.gutter === undefined
+      ? undefined
+      : ternarySubplotIds(fullLayout).map((id) => {
+          const { t, ...room } = titleRoom(fullLayout, id);
+          // Under a legend the title is inside the domain (see `cross-trace.ts`).
+          return t === undefined || legendAbove(fullLayout) ? room : { ...room, t };
+        }),
   draw: { create: (ctx) => new TernaryView(ctx) },
 };

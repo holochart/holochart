@@ -526,23 +526,27 @@ on parallel plots, `tickformatstops` and `labelalias` on colorbars.
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-26): 686 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-26): 902 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
-- 3D: what is left is mostly the upright axis labels, a known deviation (26% of `scatter3d` match,
-  median 83%). Still wrong: only one colorbar when a line and its markers both have a colorscale
+- 3D: what is left is mostly the upright axis labels, a known deviation (44% of `scatter3d` match,
+  median 89%). Still wrong: only one colorbar when a line and its markers both have a colorscale
   (`gl3d_scatter3d-colorscale-marker-and-line`), dash lengths (`gl3d_line_rectangle_render`) and
   overlapping see-through surfaces (`gl3d_opacity-surface`).
 - Axis titles without a `standoff` sit 10 px from the tick labels. Plotly's sit at a fixed distance
-  from the axis, about 10 px further out on an x axis. Of the charts with such a title 42% match, of
-  the others 59%. **Owner decides:** the change moves the titles of every chart.
+  from the axis, about 10 px further out on an x axis. **Owner decides:** the change moves the titles
+  of every chart.
 - Annotations don't widen an autoranged axis, so on a subplot without traces they pile up
   (`annotations-autorange`).
 - A log axis less than about a decade long skips every other tick label, and sometimes the `1`,
   where Plotly labels all of them (`axes_range_type`, `stacked_area_log`).
-- Automargin for titles and range sliders (`automargin-title-paper-multiline-bottom`,
-  `automargin-rangeslider-and-sidepush`), and for colorbars, where Plotly keeps more room
-  (`marker_colorscale_template`).
+- Legend and margin leftovers: wrapped horizontal legends don't line up in columns
+  (`legend_horizontal_autowrap`), `title.side: 'right'` on horizontal colorbars, legends pushed far
+  outside the plot (`legend_scroll_beyond_plotarea`), `pie.automargin`, `minreducedwidth` and
+  `minreducedheight`, `showlegend` and `legend` lists on pies (`pie-slice-legend`).
+- Tick labels turn to another angle than Plotly's on some crowded axes (`long_axis_labels`,
+  `multicategory2`), and `%{meta}` in trace names and layout text is not filled in
+  (`trace_metatext`, `layout_metatext`).
 
 **Done when** each is fixed or listed under "Known deviations" in `plotly-compat.md`.
 

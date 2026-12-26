@@ -5156,15 +5156,13 @@ export interface LayoutLegend {
    */
   groupclick?: 'toggleitem' | 'togglegroup';
   /**
-   * Horizontal position (`xref` fraction). Defaults to 1.02 (`v`) or 0 (`h`).
+   * Horizontal position (`xref` fraction). Defaults to 1.02 (`v`; 1 with `xref: container`) or 0 (`h`).
    *
    * Range: -2 – 3
    */
   x?: number;
   /**
-   * Which side of the legend sits at `x`.
-   *
-   * @defaultValue `"left"`
+   * Which side of the legend sits at `x`. Defaults to `left`, or `right` for a vertical legend with `xref: container`.
    */
   xanchor?: 'auto' | 'left' | 'center' | 'right';
   /**
@@ -5174,13 +5172,13 @@ export interface LayoutLegend {
    */
   xref?: 'container' | 'paper';
   /**
-   * Vertical position (`yref` fraction). Defaults to 1 (`v`) or −0.1 (`h`).
+   * Vertical position (`yref` fraction). Defaults to 1 (`v`) or −0.1 (`h`; 0 with `yref: container`).
    *
    * Range: -2 – 3
    */
   y?: number;
   /**
-   * Which side sits at `y`. Defaults to `auto` (`v`) or `top` (`h`).
+   * Which side sits at `y`. Defaults to `auto` (`v`) or `top` (`h`; `bottom` with `yref: container`).
    */
   yanchor?: 'auto' | 'top' | 'middle' | 'bottom';
   /**

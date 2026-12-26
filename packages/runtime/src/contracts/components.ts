@@ -120,6 +120,11 @@ export interface MarginPush {
    * with them, so a top title and a top legend stack rather than overlap.
    */
   readonly reserved?: boolean;
+  /**
+   * Space (CSS px) between this content and the figure edge, instead of the figure's
+   * (`margin.gutter`, or 12 px as in Plotly).
+   */
+  readonly pad?: number;
 }
 
 /** Context for {@link ComponentModule.pushMargin}. @experimental */

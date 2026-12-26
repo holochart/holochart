@@ -117,7 +117,7 @@ describe('automargin rules', () => {
     const { fullLayout, axes } = setup({
       xaxis: { automargin: true, ticks: 'outside', title: { text: 'Time' } },
       yaxis: { automargin: 'height' },
-      margin: { pad: 2 },
+      margin: { pad: 2, gutter: 0 },
     });
     const needs = axisMarginNeeds(axes, fullLayout, { width: 560, height: 420 }, measure);
     expect(needs.map((n) => n.side)).toEqual(['b']);
@@ -128,6 +128,31 @@ describe('automargin rules', () => {
     expect(marginPushOf([])).toBeUndefined();
     expect(unmetNeeds(needs, { l: 0, r: 0, t: 0, b: need })).toEqual([]);
     expect(unmetNeeds(needs, { l: 0, r: 0, t: 0, b: need - 1 })).toHaveLength(1);
+  });
+
+  it('counts titles, overflowing labels and mirrors like Plotly without a gutter', () => {
+    const needsOf = (xaxis: object) => {
+      const { fullLayout, axes } = setup({
+        xaxis: { automargin: true, ticks: 'outside', ...xaxis },
+        margin: { pad: 2 },
+      });
+      return marginPushOf(axisMarginNeeds(axes, fullLayout, { width: 560, height: 420 }, measure));
+    };
+    // pad + ticklen + gap + one label line, then the title at its font size.
+    const labels = 2 + 5 + 3 + 12 * 1.3;
+    expect(needsOf({})?.b).toBe(Math.ceil(labels));
+    expect(needsOf({ title: { text: 'Time' } })?.b).toBe(Math.ceil(labels + 14));
+    expect(needsOf({ title: { text: 'Time<br>of day' } })?.b).toBe(Math.ceil(labels + 14 * 2.6));
+    expect(needsOf({ title: { text: 'Time', standoff: 20 } })?.b).toBe(
+      Math.ceil(labels + 14 * 0.7 + 20),
+    );
+    // The first and last labels reach past the ends of the axis.
+    expect(needsOf({})?.l).toBeGreaterThan(2);
+    expect(needsOf({})?.r).toBeGreaterThan(2);
+    expect(needsOf({ automargin: 'height' })).toEqual({ b: Math.ceil(labels) });
+    // A mirrored line with ticks needs room on the other side.
+    expect(needsOf({})?.t).toBeUndefined();
+    expect(needsOf({ showline: true, linewidth: 3, mirror: 'ticks' })?.t).toBe(2 + 3 + 5);
   });
 
   it('measures an axis with no length yet at the hinted length', () => {

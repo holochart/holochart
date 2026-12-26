@@ -9,6 +9,7 @@ import {
   type Size,
   type Margins,
   resolveMargins,
+  SIDES,
   plotArea,
   domainSpan,
   splitSubplotId,
@@ -75,6 +76,11 @@ export function marginsFor(
   return resolveMargins(fullLayout.margin, pushes, size);
 }
 
+/** The largest difference between two sets of margins, px. */
+function marginChange(a: Margins, b: Margins): number {
+  return Math.max(...SIDES.map((side) => Math.abs(a[side] - b[side])));
+}
+
 /**
  * Automargin (E4.2): pushes depend on the axes (tick labels of the current range and length),
  * which depend on the margins. After the first autorange, re-measure and re-place until the
@@ -86,16 +92,16 @@ export function automargin(
   fullData: readonly FullTrace[],
   size: Size,
 ): void {
+  let before: Margins | undefined;
   for (let pass = 1; pass < AUTOMARGIN_PASSES; pass++) {
     const next = marginsFor(runtime, fullLayout, fullData, size);
     const m = runtime.margins;
-    const moved = Math.max(
-      Math.abs(next.l - m.l),
-      Math.abs(next.r - m.r),
-      Math.abs(next.t - m.t),
-      Math.abs(next.b - m.b),
-    );
-    if (moved < 0.5) break;
+    if (marginChange(next, m) < 0.5) break;
+    // Back where it was a pass ago: the labels turn in one width and not in the other. Take the
+    // room both ways need, so nothing is cut off and the next layout ends up the same.
+    if (before && marginChange(next, before) < 0.5)
+      for (const side of SIDES) next[side] = Math.max(next[side], m[side]);
+    before = m;
     placeSubplots(runtime, fullLayout, next, size);
     autorange(runtime, fullData);
   }
