@@ -1,5 +1,69 @@
 # @mk7s/holochart-core
 
+## 0.1.0-alpha.3
+
+### Minor Changes
+
+- 2eff345: `layout.scattermode: 'group'` puts the points of scatter traces side by side at each position, like
+  grouped bars, with `scattergap` between positions and `offsetgroup` / `alignmentgroup` to line them up
+  with bars. Every trace on x and y axes takes `xhoverformat` and `yhoverformat`, the formats of its
+  own hover labels.
+- b060586: BREAKING: Automatic margins follow Plotly's rules where `margin.gutter` is unset, as in
+  `template: 'plotly-classic'`, `'none'` and the other Plotly templates. Legends, colorbars and axes
+  get up to 12 px of room outside them (`margin.gutter: 0` turns that off), axes also make room for
+  tick labels that reach past their ends and for mirrored lines, and legend titles are 1.2 times as
+  large as the legend. The default look sets `margin.gutter: 4` and keeps its margins;
+  the high-contrast and neon themes now set it too.
+
+  In every look:
+
+  - The title of an axis with a range slider is below the slider.
+  - Hiding, showing, moving or resizing a trace's colorbar with `restyle` now updates the margins.
+  - A vertical legend or colorbar with `xref: 'container'`, or a horizontal one with
+    `yref: 'container'`, gets a margin of its own, and such a legend starts at the right or bottom
+    edge.
+  - `title.automargin` with `yref: 'paper'` puts the title right above the plot area, or below it with
+    `y: 0`, and makes room for it there.
+  - A single trace with `showlegend: true` shows the legend.
+  - A line break in a trace's name is a space in the legend.
+  - Components can return `pad` in a margin push: the room to keep outside it.
+
+- f363a52: `hovertemplatefallback` and `texttemplatefallback` set the text shown for a template variable that
+  has no value, on every chart type and on shape labels; `false` keeps the variable as written. As in
+  Plotly, the default is `-`: text labels left a gap before, and the hover labels of Sankey, chord
+  and network links and nodes showed the variable's name. The runtime's `formatTemplate` has the same
+  default.
+
+  Colorbars take `tickformatstops` and `labelalias`.
+
+- b61a77d: Ternary charts: `scatterternary` draws markers, lines, text and fills for three components with a
+  constant sum on `layout.ternary`, with Plotly's attributes, hover, zoom, pan and selection.
+  `makeSubplots` takes `type: 'ternary'` cells, and the themes style the new axes.
+
+### Patch Changes
+
+- 2823ad6: - The y axis of an `image` trace is reversed by default even when other traces share it, as in
+  Plotly. Set `yaxis.autorange: true` to keep row 0 at the bottom.
+  - `image` draws on log axes, with its pixels placed in data units. Before, an image that started at
+    or below 0, as the default `x0` does, was not drawn.
+  - `contour` draws grids with points at or below 0 on a log axis as Plotly does. Such a point
+    distorted the chart and its automatic range.
+- 0d2472d: - `parcoords` and `parcats` can share a color axis with `line.coloraxis`, and read numeric strings
+  in `line.color` as numbers.
+  - `parcoords` cuts its lines and brush bars off at the ends of the axes when `range` leaves out some
+    values, and spaces its ticks as Plotly does.
+  - The ▲ and ▼ of `indicator` deltas are in the built-in font. Before, they came from a font on a
+    CDN, and the whole delta was missing without a connection.
+  - `indicator` numbers and titles have the size and place they have in Plotly.
+  - Shapes and annotations without `xref` or `yref` are placed on the paper in a figure that has no
+    axes, such as one with only indicators or pies. Before, they were not drawn. One that
+    names an axis the figure doesn't have goes to the first axis.
+  - Fewer labels are left out on a crowded y axis.
+  - Shapes without a `line.color` have a black outline when the template sets none, as in Plotly. It
+    was dark gray.
+- b060586: Every bundle is about 2 kB (gzip) smaller: colors are read by a small parser of our own, with the
+  same results, instead of by d3-color.
+
 ## 0.1.0-alpha.2
 
 No changes in this release.

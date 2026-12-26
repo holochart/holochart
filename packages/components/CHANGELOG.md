@@ -1,5 +1,87 @@
 # @mk7s/holochart-components
 
+## 0.1.0-alpha.3
+
+### Minor Changes
+
+- d656fb9: `scatter` draws arrows along a line: `marker.angleref: 'previous'` turns each marker away from the
+  point before it, `marker.standoff` moves it back from its point, and `line.backoff` ends the line
+  before it. By default a line now ends at the back of `arrow` symbols, as in Plotly.
+
+  The `arrow` and `arrow-wide` symbols have the shape and size of Plotly's (they were wider); the
+  arrowheads of directed `graph` links use the same symbol. The legend shows a marker at its
+  `marker.angle`.
+
+- 99a1b2b: Markers of `scatter`, `scatterpolar`, `scatterternary` and `scattergeo` can be filled with a gradient:
+  `marker.gradient.type` (`'radial'`, `'horizontal'` or `'vertical'`) and `marker.gradient.color`, for a
+  trace or per point. The legend and the SVG export draw it too, and the code loads only for figures
+  that use it.
+- b060586: BREAKING: Automatic margins follow Plotly's rules where `margin.gutter` is unset, as in
+  `template: 'plotly-classic'`, `'none'` and the other Plotly templates. Legends, colorbars and axes
+  get up to 12 px of room outside them (`margin.gutter: 0` turns that off), axes also make room for
+  tick labels that reach past their ends and for mirrored lines, and legend titles are 1.2 times as
+  large as the legend. The default look sets `margin.gutter: 4` and keeps its margins;
+  the high-contrast and neon themes now set it too.
+
+  In every look:
+
+  - The title of an axis with a range slider is below the slider.
+  - Hiding, showing, moving or resizing a trace's colorbar with `restyle` now updates the margins.
+  - A vertical legend or colorbar with `xref: 'container'`, or a horizontal one with
+    `yref: 'container'`, gets a margin of its own, and such a legend starts at the right or bottom
+    edge.
+  - `title.automargin` with `yref: 'paper'` puts the title right above the plot area, or below it with
+    `y: 0`, and makes room for it there.
+  - A single trace with `showlegend: true` shows the legend.
+  - A line break in a trace's name is a space in the legend.
+  - Components can return `pad` in a margin push: the room to keep outside it.
+
+- f363a52: `hovertemplatefallback` and `texttemplatefallback` set the text shown for a template variable that
+  has no value, on every chart type and on shape labels; `false` keeps the variable as written. As in
+  Plotly, the default is `-`: text labels left a gap before, and the hover labels of Sankey, chord
+  and network links and nodes showed the variable's name. The runtime's `formatTemplate` has the same
+  default.
+
+  Colorbars take `tickformatstops` and `labelalias`.
+
+### Patch Changes
+
+- 0d2472d: - `parcoords` and `parcats` can share a color axis with `line.coloraxis`, and read numeric strings
+  in `line.color` as numbers.
+  - `parcoords` cuts its lines and brush bars off at the ends of the axes when `range` leaves out some
+    values, and spaces its ticks as Plotly does.
+  - The ▲ and ▼ of `indicator` deltas are in the built-in font. Before, they came from a font on a
+    CDN, and the whole delta was missing without a connection.
+  - `indicator` numbers and titles have the size and place they have in Plotly.
+  - Shapes and annotations without `xref` or `yref` are placed on the paper in a figure that has no
+    axes, such as one with only indicators or pies. Before, they were not drawn. One that
+    names an axis the figure doesn't have goes to the first axis.
+  - Fewer labels are left out on a crowded y axis.
+  - Shapes without a `line.color` have a black outline when the template sets none, as in Plotly. It
+    was dark gray.
+- 1f9810b: A line that turns straight back over itself is drawn solid and whole; it was half see-through, and
+  the part beyond a shorter way back was missing. A thin zero line on the edge of the plot no longer
+  disappears at some chart sizes.
+- bec93e1: Smaller first downloads: the code that places pie labels, draws and drags shapes, and shapes
+  annotation arrows now loads with the view that uses it. `@mk7s/holochart/core` with `/pie` downloads
+  2.9 kB less, and the full bundle 4.5 kB less (gzipped).
+- Updated dependencies [d656fb9]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [4eef871]
+- Updated dependencies [2eff345]
+- Updated dependencies [2823ad6]
+- Updated dependencies [0d2472d]
+- Updated dependencies [1f9810b]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [bec93e1]
+- Updated dependencies [b060586]
+- Updated dependencies [b060586]
+- Updated dependencies [f363a52]
+- Updated dependencies [b61a77d]
+  - @mk7s/holochart-render@0.1.0-alpha.3
+  - @mk7s/holochart-runtime@0.1.0-alpha.3
+  - @mk7s/holochart-core@0.1.0-alpha.3
+
 ## 0.1.0-alpha.2
 
 ### Minor Changes

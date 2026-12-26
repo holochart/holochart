@@ -1,6 +1,6 @@
 {
   "name": "@mk7s/holochart-components",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "description": "Figure components: axes, legend, colorbar, annotations, shapes, hover labels, modebar.",
   "keywords": [
     "charts",

@@ -1,5 +1,27 @@
 # @mk7s/holochart-express
 
+## 0.1.0-alpha.3
+
+### Minor Changes
+
+- 1d9c195: `hx.scatterTernary` and `hx.lineTernary`: Plotly Express' `scatter_ternary` and `line_ternary`.
+
+### Patch Changes
+
+- Updated dependencies [d656fb9]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [2eff345]
+- Updated dependencies [2823ad6]
+- Updated dependencies [0d2472d]
+- Updated dependencies [1f9810b]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [b060586]
+- Updated dependencies [b060586]
+- Updated dependencies [f363a52]
+- Updated dependencies [b61a77d]
+  - @mk7s/holochart-runtime@0.1.0-alpha.3
+  - @mk7s/holochart-core@0.1.0-alpha.3
+
 ## 0.1.0-alpha.2
 
 ### Patch Changes
