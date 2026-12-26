@@ -882,6 +882,9 @@ here.
   `RdBu` or Viridis gets the template's scale unless it sets `colorscale`.
 - Margins shrink to leave a plot area of at least 64 px, also those the figure sets. Plotly keeps the
   figure's own margins, however little room they leave, and limits only automatic ones.
+- A vertical legend or colorbar with only `yref: 'container'` makes room beside the plot, where it is,
+  and a horizontal one with only `xref: 'container'` above or below it. Plotly makes room above or
+  below the vertical one.
 
 ### Layout and interaction
 

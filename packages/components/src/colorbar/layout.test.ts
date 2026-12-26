@@ -224,5 +224,7 @@ describe('layoutColorbar', () => {
     expect(
       colorbarMarginPush(spec({ xref: 'container', x: 1, xanchor: 'right' }), ENV, margin),
     ).toMatchObject({ reserved: true });
+    // Beside the plot, with only its height in the container, it pushes sideways as usual.
+    expect(colorbarMarginPush(spec({ yref: 'container' }), ENV, margin)).toEqual({ r: push?.r });
   });
 });

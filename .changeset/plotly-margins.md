@@ -17,8 +17,10 @@ the high-contrast and neon themes now set it too.
 In every look:
 
 - The title of an axis with a range slider is below the slider.
-- A legend or colorbar placed with `xref: 'container'` or `yref: 'container'` gets a margin of its
-  own, and such a legend starts at the right or bottom edge.
+- Hiding, showing, moving or resizing a trace's colorbar with `restyle` now updates the margins.
+- A vertical legend or colorbar with `xref: 'container'`, or a horizontal one with
+  `yref: 'container'`, gets a margin of its own, and such a legend starts at the right or bottom
+  edge.
 - `title.automargin` with `yref: 'paper'` puts the title right above the plot area, or below it with
   `y: 0`, and makes room for it there.
 - A single trace with `showlegend: true` shows the legend.

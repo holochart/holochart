@@ -97,9 +97,10 @@ export function anchoredOrigin(
  * size the pushed margin leaves: e.g. a box at `x = 1.02` anchored left needs
  * `r = (0.02·(W − l) + w) / 1.02`. `margin` holds the figure's base margins.
  *
- * With an `orientation`, a container-referenced box reserves the room up to its inner edge on one
- * side, as in Plotly: the vertical direction when only `yref` is the container, or for a horizontal
- * box; else the horizontal one. Without it, container-referenced directions push nothing.
+ * With an `orientation`, a vertical box with `xref: 'container'` or a horizontal one with
+ * `yref: 'container'` reserves the room up to its inner edge on the side it is at, as in Plotly.
+ * Other container-referenced directions push nothing. (Plotly makes room above or below a vertical
+ * box with only `yref: 'container'`, and none beside the plot, where the box is.)
  * @internal
  */
 export function anchoredMarginPush(
@@ -110,9 +111,9 @@ export function anchoredMarginPush(
   orientation?: string,
 ): MarginPush | undefined {
   if (box.width <= 0 || box.height <= 0) return undefined;
-  if (orientation !== undefined && (a.xref === 'container' || a.yref === 'container')) {
+  const vertical = orientation === 'h';
+  if (orientation !== undefined && (vertical ? a.yref : a.xref) === 'container') {
     const { left, top } = anchoredOrigin(a, size, { x: 0, y: 0, ...size }, box);
-    const vertical = a.xref === 'paper' || (a.yref === 'container' && orientation === 'h');
     const room = vertical
       ? a.y < 0.5
         ? { b: size.height - top }

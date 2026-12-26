@@ -215,8 +215,18 @@ export function usesStyles(trace: unknown): boolean {
   return isPlainObject(trace) && (trace['styleRules'] != null || hasFunction(trace, 0));
 }
 
-/** Stages after which the figure's layout (sizes, autorange, transforms) must be recomputed. */
-const LAYOUT_STAGES: readonly Stage[] = ['calc', 'crossTraceCalc', 'layout', 'ticks', 'plot'];
+/**
+ * Stages after which the figure's layout (sizes, autorange, transforms) must be recomputed. A
+ * colorbar that is shown, hidden, moved or resized changes the margins.
+ */
+const LAYOUT_STAGES: readonly Stage[] = [
+  'calc',
+  'crossTraceCalc',
+  'layout',
+  'ticks',
+  'plot',
+  'colorbars',
+];
 
 /** Whether declared stages require the layout step (margins, domains, autorange, transforms). */
 export function needsLayout(stages: ReadonlySet<Stage>): boolean {
