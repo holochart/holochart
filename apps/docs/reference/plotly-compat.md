@@ -12,7 +12,7 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 - **95.0%** draw with every trace type they use. The other 66 also draw, without the traces of a
   type Holochart doesn't have.
 - **84.7%** draw with nothing in the figure reported as unknown or invalid.
-- **57.1%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
+- **59.3%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -772,13 +772,13 @@ cost 10 to 30%.
 
 The same run compared 1,156 mocks. It leaves out the 66 with unsupported trace types and 86
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 92.6%. By a strict pixel count, 517 of the 1,156 (44.7%) differ in at most 2% of all
+score is 93.3%. By a strict pixel count, 544 of the 1,156 (47.1%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1156 |          660 |  57.1% |        92.6% |
+| All mocks            |  1308 |     1156 |          686 |  59.3% |        93.3% |
 | `bar`                |   145 |      145 |           73 |  50.3% |        90.5% |
 | `barpolar`           |    11 |       11 |            6 |  54.5% |        90.5% |
 | `box`                |    41 |       41 |           20 |  48.8% |        89.7% |
@@ -806,7 +806,7 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `parcoords`          |    18 |       18 |            8 |  44.4% |        89.3% |
 | `pie`                |    51 |       49 |           33 |  67.3% |        91.8% |
 | `quiver`             |     8 |        0 |            0 |      – |            – |
-| `sankey`             |    35 |       35 |            9 |  25.7% |        46.8% |
+| `sankey`             |    35 |       35 |           35 | 100.0% |        99.8% |
 | `scatter`            |   388 |      379 |          174 |  45.9% |        88.8% |
 | `scatter3d`          |    51 |       50 |           13 |  26.0% |        82.8% |
 | `scattercarpet`      |     8 |        0 |            0 |      – |            – |
@@ -951,7 +951,7 @@ The main deviations of each trace type, with a link to its full migration notes.
 - **`waterfall`, `funnel`**: In `between` mode, waterfall bars are not lengthened by the connector width. A funnel's `marker.opacity` is applied, and `%{percentTotal}` is formatted as a percentage. Notes: [waterfall](/charts/financial/waterfall#plotly-migration-notes), [funnel](/charts/financial/funnel#plotly-migration-notes).
 - **`indicator`**: Transitions lay the number out for every in-between value, and animate `delta.reference`. Notes: [indicator](/charts/financial/indicator#plotly-migration-notes).
 - **`sunburst`, `treemap`, `icicle`**: Labels fade in at the end of a drill-down instead of moving with their sectors. Treemap and icicle labels wrap before they shrink. Notes: [sunburst](/charts/hierarchical/sunburst#plotly-migration-notes), [treemap](/charts/hierarchical/treemap#plotly-migration-notes), [icicle](/charts/hierarchical/icicle#plotly-migration-notes).
-- **`sankey`**: Cyclic graphs are laid out and drawn with loops, so node placement can differ. `'snap'` drags have no force simulation. Notes: [sankey](/charts/hierarchical/sankey#plotly-migration-notes).
+- **`sankey`**: `'snap'` drags have no force simulation. Notes: [sankey](/charts/hierarchical/sankey#plotly-migration-notes).
 - **`scattergeo`**: `'ISO-3'` codes match in any case. Unmatched locations are named in one warning. A `toself` fill takes the smaller of the two regions its path bounds. No `marker.line.dash`. Notes: [scattergeo](/charts/maps/scattergeo#plotly-migration-notes).
 - **`choropleth`**: A `geojson` wound the RFC 7946 way is rewound, with a warning. With `'geojson-id'`, a location given twice is drawn twice. The hover label falls back to the pointer when the region's label point is hidden. Notes: [choropleth](/charts/maps/choropleth#plotly-migration-notes).
 - **`scatter3d`**: Projections are camera-facing sprites on the walls; Plotly flattens them onto the wall. The error bars' `width` is ignored. Dashes have the lengths of 2D lines. Crosses are thicker and diamonds smaller than Plotly's glyphs, and markers' outlines have the width given, as do error bars (always 1 px in Plotly). When both the line and the markers have a colorscale, only the markers' colorbar is shown. Notes: [scatter3d](/charts/3d/scatter3d#plotly-migration-notes).

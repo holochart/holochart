@@ -26,6 +26,10 @@ import { financeScriptStreamPlugin } from '../../scripts/build/finance-script-st
 import { financeScriptViewPlugin } from '../../scripts/build/finance-script-view.ts';
 import { graphScriptWorkersPlugin } from '../../scripts/build/graph-script-workers.ts';
 import { mapScriptAssetsPlugin } from '../../scripts/build/map-script-assets.ts';
+import {
+  sankeyCompanionPlugin,
+  sankeySharedSource,
+} from '../../scripts/build/iife-sankey-shared.ts';
 import { scriptAssetBasePlugin } from '../../scripts/build/script-asset-base.ts';
 import {
   classicFeatureLoaderPlugin,
@@ -118,6 +122,7 @@ function scriptTraceRendererPlugin(companions: 'own' | 'host' | 'inline' = 'own'
         if (family === 'sankey' && fromHost)
           return `
             import { createLazyTraceRenderer } from '@mk7s/holochart-runtime/view';
+            ${sankeySharedSource()}
             export const sankeyRenderer = createLazyTraceRenderer('sankey', () =>
               Holochart.__iife.loadSankeyView().then(module => module.sankeyRenderer));
           `;
@@ -405,7 +410,7 @@ export default defineConfig([
     },
     deps: { neverBundle: Object.keys(ADDON_GLOBALS), onlyBundle: false },
     inputOptions: SOURCE_CONDITIONS,
-    plugins: [...productionPlugins()],
+    plugins: [...productionPlugins(), sankeyCompanionPlugin()],
   },
   {
     entry: { 'holochart-share': '../components/src/modebar/share-menu.ts' },

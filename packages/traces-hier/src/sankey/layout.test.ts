@@ -1,13 +1,11 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { BASE_RADIUS, circularLinks, VERTICAL_MARGIN } from './circular.ts';
 import {
-  BASE_RADIUS,
-  circularLinks,
   cloneGraph,
-  resolveCollisions,
   sankeyLayout,
+  shiftNode,
   updateSankey,
-  VERTICAL_MARGIN,
   type SankeyGraph,
   type SankeyLink,
   type SankeyLinkInput,
@@ -249,22 +247,6 @@ describe('sankey layout: layers', () => {
   });
 });
 
-describe('sankey layout: collisions', () => {
-  const node = (y0: number, h: number): SankeyNode => ({ y0, y1: y0 + h }) as unknown as SankeyNode;
-
-  it('pushes overlapping nodes down, then back up from the bottom', () => {
-    const column = [node(0, 30), node(10, 30), node(80, 30)];
-    resolveCollisions(column, 0, 120, 10);
-    expect(column.map((n) => n.y0)).toEqual([0, 40, 80]);
-    const tall = [node(50, 40), node(60, 40)];
-    resolveCollisions(tall, 0, 100, 10);
-    expect(tall.map((n) => [n.y0, n.y1])).toEqual([
-      [10, 50],
-      [60, 100],
-    ]);
-  });
-});
-
 describe('sankey layout: cycles', () => {
   it('marks the closing edge of each cycle at its lowest node, and self links', () => {
     expect(
@@ -502,8 +484,8 @@ describe('sankey layout: properties', () => {
     Math.min(a.y1 + padding - b.y0, b.y1 + padding - a.y0);
 
   // Shrunk from a failure of the property below when it sorted by `y0` (fast-check seed 1, numRuns
-  // 200,000): ten nodes share the last layer, eight without links. `@plotly/d3-sankey` 0.7.2 gives
-  // these positions to the last digit.
+  // 200,000): ten nodes share the last layer, eight without links. `@plotly/d3-sankey` 0.12.4 gives
+  // these positions.
   it('puts a node without height on the edge between its neighbours (no padding)', () => {
     const g = sankeyLayout(
       12,
@@ -513,8 +495,7 @@ describe('sankey layout: properties', () => {
       ]),
       { width: 100, height: 60, nodeWidth: 10, nodePadding: 0 },
     );
-    const ky = 60 / 101;
-    const edge = 100 * ky;
+    const edge = 60 / 101;
     const [, , small, empty, big] = g.nodes as [
       SankeyNode,
       SankeyNode,
@@ -524,18 +505,15 @@ describe('sankey layout: properties', () => {
     ];
     expect(layersOf(g)).toEqual([0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
     expect(g.padding).toBe(0);
-    expect(g.ky).toBeCloseTo(ky, 12);
-    // Top to bottom: node 4 (0 … edge), node 3 (nothing, at the edge), node 2 (edge … 60).
-    expect([big.y0, big.y1]).toEqual([expect.closeTo(0, 9), expect.closeTo(edge, 9)]);
+    expect(g.ky).toBeCloseTo(edge, 12);
+    // Top to bottom: node 2 (0 … edge), node 3 (nothing, at the edge), node 4 (edge … 60).
+    expect([small.y0, small.y1]).toEqual([expect.closeTo(0, 9), expect.closeTo(edge, 9)]);
     expect([empty.y0, empty.y1]).toEqual([expect.closeTo(edge, 9), expect.closeTo(edge, 9)]);
-    expect([small.y0, small.y1]).toEqual([expect.closeTo(edge, 9), expect.closeTo(60, 9)]);
-    // Nodes 2 and 3 start at the same y, and the lower index is the one with a height: ordering
-    // by `y0` alone reads them as overlapping.
-    expect(empty.y0).toBe(small.y0);
-    expect(overlap(empty, small, g.padding)).toBeLessThanOrEqual(1e-6);
+    expect([big.y0, big.y1]).toEqual([expect.closeTo(edge, 9), expect.closeTo(60, 9)]);
+    expect(overlap(empty, big, g.padding)).toBeLessThanOrEqual(1e-6);
     expect(overlap(big, small, g.padding)).toBeLessThanOrEqual(1e-6);
     // The other nodes without links are stacked at the bottom.
-    for (const node of g.nodes.slice(5)) expect([node.y0, node.y1]).toEqual([60, 60]);
+    for (const node of g.nodes.slice(5)) expect(node.y0).toBeCloseTo(60, 9);
   });
 
   it('never overlaps nodes of a layer and keeps them in the height', () => {
@@ -562,5 +540,128 @@ describe('sankey layout: properties', () => {
         }
       }),
     );
+  });
+});
+
+/**
+ * Layouts of `@plotly/d3-sankey` 0.12.4 and `@plotly/d3-sankey-circular` 0.33.1 with plotly.js'
+ * settings (50 iterations, `circularLinkGap(0)`), rounded to 4 decimals.
+ */
+describe('sankey layout: positions of the Plotly libraries', () => {
+  const summary = (g: SankeyGraph): Record<string, unknown> => {
+    const round = (v: number): number => Math.round(v * 1e4) / 1e4;
+    return {
+      y0: g.nodes.map((n) => round(n.y0)),
+      layer: layersOf(g),
+      linkY0: g.links.map((l) => round(l.y0)),
+      linkY1: g.links.map((l) => round(l.y1)),
+      sides: g.links.map((l) => l.circularType?.[0] ?? '-').join(''),
+      lanes: g.links.flatMap((l) => (l.path ? [round(l.path.extent)] : [])),
+    };
+  };
+
+  it('without cycles', () => {
+    const g = sankeyLayout(
+      7,
+      links([
+        [0, 3, 2],
+        [1, 4, 5],
+        [2, 3, 1],
+        [2, 4, 1],
+        [3, 5, 3],
+        [4, 5, 6],
+        [0, 6, 4],
+        [4, 6, 1],
+      ]),
+      OPTIONS,
+    );
+    expect(summary(g)).toEqual({
+      y0: [237.1429, 0, 158.8497, 210, 0, 0, 264.2857],
+      layer: [0, 0, 0, 1, 1, 2, 2],
+      linkY0: [264.2857, 67.8571, 199.564, 172.4211, 250.7143, 81.4286, 345.7143, 176.4286],
+      linkY1: [264.2857, 67.8571, 223.5714, 149.2857, 203.5714, 81.4286, 345.7143, 277.8571],
+      sides: '--------',
+      lanes: [],
+    });
+  });
+
+  it('with loops above and below, before and after two nodes move', () => {
+    const g = sankeyLayout(
+      6,
+      links([
+        [0, 1, 10],
+        [1, 2, 12],
+        [2, 3, 8],
+        [3, 1, 2],
+        [2, 2, 3],
+        [2, 0, 1],
+        [4, 5, 6],
+        [5, 4, 2],
+        [4, 3, 3],
+      ]),
+      OPTIONS,
+    );
+    expect(summary(g)).toEqual({
+      y0: [59, 242.9558, 59, 103.4749, 266.1815, 281.0811],
+      layer: [0, 1, 2, 3, 0, 1],
+      linkY0: [82.166, 270.755, 96.0656, 149.8069, 65.9498, 75.2162, 293.9807, 304.2471, 273.1313],
+      linkY1: [
+        266.1218, 100.6988, 122.0077, 293.9211, 65.9498, 61.3166, 294.9807, 303.2471, 147.4903,
+      ],
+      sides: '---btt-b-',
+      lanes: [347.7799, 27.0502, 17.7838, 338.5135],
+    });
+    for (const i of [4, 5]) shiftNode(g.nodes[i]!, 5 - g.nodes[i]!.y0);
+    updateSankey(g);
+    // The lower cycle now runs above, where its nodes are.
+    expect(summary(g)).toEqual({
+      y0: [59, 242.9558, 59, 103.4749, 5, 5],
+      layer: [0, 1, 2, 3, 0, 1],
+      linkY0: [82.166, 270.755, 96.0656, 149.8069, 65.9498, 75.2162, 18.8996, 9.6332, 39.749],
+      linkY1: [266.1218, 100.6988, 135.9073, 293.9211, 65.9498, 61.3166, 18.8996, 9.6332, 110.4247],
+      sides: '---btt-t-',
+      lanes: [338.5135, -26.9498, -36.2162, -24.6332],
+    });
+  });
+
+  it('with a cycle over more than ten layers', () => {
+    const g = sankeyLayout(
+      13,
+      links([
+        [0, 1, 9],
+        [1, 2, 9],
+        [2, 3, 5],
+        [2, 4, 4],
+        [3, 5, 5],
+        [4, 5, 4],
+        [5, 6, 9],
+        [6, 7, 9],
+        [7, 8, 9],
+        [8, 9, 9],
+        [9, 10, 9],
+        [10, 11, 6],
+        [11, 0, 2],
+        [12, 10, 3],
+        [1, 11, 1],
+      ]),
+      { ...OPTIONS, width: 900 },
+    );
+    expect(summary(g)).toEqual({
+      y0: [
+        261.865, 195.7248, 219.6818, 224.9258, 299.2786, 191.1917, 65.9584, 55.1373, 44.8527,
+        36.1779, 0, 70.1576, 101.3227,
+      ],
+      layer: [0, 1, 2, 3, 3, 4, 5, 6, 7, 8, 9, 10, 0],
+      linkY0: [
+        307.144, 251.0658, 244.8368, 290.1158, 250.0807, 319.4025, 236.4707, 111.2374, 100.4162,
+        90.1316, 81.4568, 30.186, 130.5295, 116.4157, 200.7558,
+      ],
+      linkY1: [
+        241.0038, 264.9608, 250.0807, 319.4025, 216.3467, 261.6256, 111.2374, 100.4162, 90.1316,
+        81.4568, 75.4649, 100.3436, 342.3609, 15.093, 135.5605,
+      ],
+      sides: '------------b--',
+      lanes: [387.4849],
+    });
   });
 });

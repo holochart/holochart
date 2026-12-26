@@ -452,7 +452,7 @@ export interface RectLayout {
 // @public (undocumented)
 export const sankey: SyncTraceModule<SankeyCalc, typeof sankeyAttributes.children>;
 
-// @public
+// @public (undocumented)
 type SankeyAlign = 'center' | 'justify' | 'left' | 'right';
 
 // @experimental
@@ -690,10 +690,12 @@ interface SankeyLinkInput {
 
 // @public (undocumented)
 interface SankeyNode {
+    circularType: CircularType | undefined;
     depth: number;
     height: number;
     readonly index: number;
     layer: number;
+    partOfCycle: boolean;
     readonly sourceLinks: SankeyLink[];
     readonly targetLinks: SankeyLink[];
     value: number;

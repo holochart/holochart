@@ -528,14 +528,13 @@ on parallel plots, `tickformatstops` and `labelalias` on colorbars.
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-25): 660 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-26): 686 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
 - 3D: what is left is mostly the upright axis labels, a known deviation (26% of `scatter3d` match,
   median 83%). Still wrong: only one colorbar when a line and its markers both have a colorscale
   (`gl3d_scatter3d-colorscale-marker-and-line`), dash lengths (`gl3d_line_rectangle_render`) and
   overlapping see-through surfaces (`gl3d_opacity-surface`).
-- Sankey loops are laid out differently (`sankey_circular`, 26% match).
 - Axis titles without a `standoff` sit 10 px from the tick labels. Plotly's sit at a fixed distance
   from the axis, about 10 px further out on an x axis. Of the charts with such a title 42% match, of
   the others 59%. **Owner decides:** the change moves the titles of every chart.

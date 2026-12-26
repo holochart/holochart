@@ -62,6 +62,8 @@ export interface IIFEHost {
   readonly provideSankeyView: typeof provideSankeyView;
   /** The main script's Sankey companion loader, for the hierarchy add-on's Sankey trace. */
   readonly loadSankeyView: typeof loadSankeyView;
+  /** What the hierarchy add-on shares with that companion (`scripts/build/iife-sankey-shared.ts`). */
+  sankey?: object;
   /** A family script that installed itself (`iife/family-pack.ts`). */
   readonly provideFamily: typeof provideFamily;
   /** A feature companion's module, from a host that inlines it (`iife/feature-loader.ts`). */

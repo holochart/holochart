@@ -14,13 +14,13 @@
  * turns hover off), `node.hovertemplate` / `link.hovertemplate` and `node.hoverlabel` /
  * `link.hoverlabel` (over the trace's `hoverlabel`) apply to their part; values are
  * formatted with `valueformat` and `valuesuffix` (`%{value}`). Event points carry Plotly's node and
- * link fields ({@link nodeFields}, {@link linkFields}). The view highlights {@link highlightOf}.
+ * link fields ({@link nodeFields}, {@link linkFields}). The view highlights `highlightOf`
+ * (`highlight.ts`).
  */
 import { formatNumber, type FullTrace } from '@mk7s/holochart-core';
 import {
   formatTemplate,
   splitExtra,
-  type ChartPoint,
   type HoverContext,
   type HoverPoint,
   type HoverQuery,
@@ -71,20 +71,6 @@ export function partHoverinfo(trace: FullTrace, part: 'node' | 'link'): string {
   return v === 'none' || v === 'skip' ? v : 'all';
 }
 
-/** Links a hover highlights (link positions): those of a node, or a link, plus their label mates. */
-export function highlightOf(model: SankeyModel, hit: SankeyHit | undefined): Set<number> {
-  const out = new Set<number>();
-  if (!hit || partHoverinfo(model.trace, hit.kind) === 'skip') return out;
-  const links = model.links;
-  if (hit.kind === 'link') out.add(hit.i);
-  else links.forEach((l, k) => (l.source === hit.i || l.target === hit.i) && out.add(k));
-  // Plotly also highlights every link sharing a (non-empty) label with a highlighted one.
-  const labels = new Set<string>();
-  for (const k of out) if (links[k]!.link.label !== '') labels.add(links[k]!.link.label);
-  if (labels.size > 0) links.forEach((l, k) => labels.has(l.link.label) && out.add(k));
-  return out;
-}
-
 /** A value with `valueformat` and `valuesuffix` (Plotly's `valueLabel`). */
 export function valueLabel(trace: FullTrace, value: number): string {
   const format = typeof trace['valueformat'] === 'string' ? trace['valueformat'] : '.3s';
@@ -92,8 +78,8 @@ export function valueLabel(trace: FullTrace, value: number): string {
   return (format ? formatNumber(value, { tickformat: format }) : String(value)) + suffix;
 }
 
-/** A node as event and template data (Plotly's node object, links as link indices). */
-function nodeSummary(model: SankeyModel, i: number): Record<string, unknown> {
+/** Event / template fields of node `i` (Plotly's node object, links as link indices). */
+function nodeFields(model: SankeyModel, i: number): Record<string, unknown> {
   const box = model.nodes[i]!;
   const g = model.graph.nodes[i]!;
   return {
@@ -110,13 +96,8 @@ function nodeSummary(model: SankeyModel, i: number): Record<string, unknown> {
   };
 }
 
-/** Event / template fields of node `i`. */
-export function nodeFields(model: SankeyModel, i: number): Record<string, unknown> {
-  return nodeSummary(model, i);
-}
-
-/** Event / template fields of link `i` (`source` / `target` are node summaries). */
-export function linkFields(model: SankeyModel, i: number): Record<string, unknown> {
+/** Event / template fields of link `i` (`source` / `target` are node fields). */
+function linkFields(model: SankeyModel, i: number): Record<string, unknown> {
   const box = model.links[i]!;
   const l = box.link;
   return {
@@ -125,8 +106,8 @@ export function linkFields(model: SankeyModel, i: number): Record<string, unknow
     value: l.value,
     color: box.css,
     customdata: box.customdata,
-    source: nodeSummary(model, box.source),
-    target: nodeSummary(model, box.target),
+    source: nodeFields(model, box.source),
+    target: nodeFields(model, box.target),
     flow: {
       value: l.flow.value,
       links: l.flow.links,
@@ -292,31 +273,4 @@ export function sankeyHoverPoints(
   if (!hit) return [];
   const labels = hoverLabels(model, hit, ctx.fullLayout['hovermode']);
   return toHoverPoints(labels, query.py + query.cy, trace);
-}
-
-/**
- * A Plotly-shaped event point for a node the view handled itself (a click on a draggable node,
- * whose press the view took): the fields `hoverPoints` reports, plus `data`, `fullData`,
- * `curveNumber`, `pointNumber` and the label anchor `bbox`, as the runtime builds them.
- */
-export function eventPoint(
-  model: SankeyModel,
-  hit: SankeyHit,
-  curveNumber: number,
-  data: unknown,
-): ChartPoint {
-  const label = hoverLabels(model, hit, 'closest')[0];
-  const fields = hit.kind === 'node' ? nodeFields(model, hit.i) : linkFields(model, hit.i);
-  const index =
-    hit.kind === 'node' ? model.nodes[hit.i]!.node.index : model.links[hit.i]!.link.index;
-  const out: Record<string, unknown> = {
-    ...fields,
-    data,
-    fullData: model.trace,
-    curveNumber,
-    pointNumber: index,
-    pointIndex: index,
-  };
-  if (label) out['bbox'] = { x0: label.x, x1: label.x, y0: label.y, y1: label.y };
-  return out as unknown as ChartPoint;
 }
