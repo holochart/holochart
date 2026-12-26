@@ -84,6 +84,8 @@ export interface LegendGlyph {
     readonly lineColor?: string;
     readonly lineWidth?: number;
     readonly opacity?: number;
+    /** Rotation in degrees, clockwise. */
+    readonly angle?: number;
   };
   readonly line?: { readonly color?: string; readonly width?: number; readonly dash?: string };
   readonly fill?: {

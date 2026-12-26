@@ -11,7 +11,7 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 
 - **95.0%** draw with every trace type they use. The other 66 also draw, without the traces of a
   type Holochart doesn't have.
-- **84.0%** draw with nothing in the figure reported as unknown or invalid.
+- **84.3%** draw with nothing in the figure reported as unknown or invalid.
 - **56.8%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
@@ -50,7 +50,7 @@ Compared with **plotly.js 4.1.1**.
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
 | Trace types                             | 0          | 42      | 5       | 47    |
-| Attributes of the 42 shared trace types | 5317 (82%) | 144     | 999     | 6460  |
+| Attributes of the 42 shared trace types | 5320 (82%) | 144     | 996     | 6460  |
 | Top-level layout keys                   | 63         | 13      | 12      | 88    |
 | Layout attributes                       | 1535 (90%) | 17      | 148     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
@@ -93,7 +93,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `pie`                | Partial | 65 (59%)  | 15      | 31      | [Attributes](/reference/pie)                                                 |
 | `quiver`             | Missing |           |         |         |                                                                              |
 | `sankey`             | Partial | 87 (74%)  | 0       | 30      | [Attributes](/reference/sankey)                                              |
-| `scatter`            | Partial | 198 (83%) | 8       | 33      | [Attributes](/reference/scatter)                                             |
+| `scatter`            | Partial | 201 (84%) | 8       | 30      | [Attributes](/reference/scatter)                                             |
 | `scatter3d`          | Partial | 253 (88%) | 5       | 28      | [Attributes](/reference/scatter3d)                                           |
 | `scattercarpet`      | Missing |           |         |         | No carpet axes.                                                              |
 | `scattergeo`         | Partial | 148 (84%) | 3       | 26      | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'`    |
@@ -292,13 +292,13 @@ Missing: `link.hoverlabel.font.lineposition`, `link.hoverlabel.font.shadow`, `li
 </details>
 
 <details>
-<summary><code>scatter</code>: 7 partial, 10 missing</summary>
+<summary><code>scatter</code>: 7 partial, 7 missing</summary>
 
 Partial:
 
 - `fillpattern.bgcolor`, `fillpattern.fgcolor`, `fillpattern.shape`, `fillpattern.size`, `fillpattern.solidity`, `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `cliponaxis`, `fillpattern.path`, `line.backoff`, `marker.angleref`, `marker.gradient.*` (2), `marker.line.dash`, `marker.standoff`, `textfont.shadow`, `textfont.variant`
+Missing: `cliponaxis`, `fillpattern.path`, `marker.gradient.*` (2), `marker.line.dash`, `textfont.shadow`, `textfont.variant`
 
 </details>
 
@@ -722,17 +722,17 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 
 - Reached the first frame without a render or uncaught browser error: **1308/1308 (100.0%)**.
 - Reached the first frame with every trace type registered: **1242/1308 (95.0%)**.
-- Reached the first frame without validation diagnostics: **1099/1308 (84.0%)**.
-- Reached the first frame with diagnostics and all trace types registered: 143.
+- Reached the first frame without validation diagnostics: **1102/1308 (84.3%)**.
+- Reached the first frame with diagnostics and all trace types registered: 140.
 - Reached the first frame with an unsupported trace type: 66.
 - Render or uncaught browser error: 0.
 
 | Dropped attribute             | Mocks |
 | ----------------------------- | ----: |
 | `layout.smith`                |    10 |
-| `data[].marker.angleref`      |     9 |
 | `layout.annotations[].tag`    |     9 |
 | `data[].zmin`                 |     7 |
+| `data[].marker.angleref`      |     5 |
 | `layout.shapes[].fill`        |     5 |
 | `data[].textfont.variant`     |     4 |
 | `data[].xcalendar`            |     4 |
@@ -781,7 +781,7 @@ attaches the summary and the score of each mock to every new Holochart release.
 | All mocks            |  1308 |     1156 |          657 |  56.8% |        92.4% |
 | `bar`                |   145 |      145 |           73 |  50.3% |        90.5% |
 | `barpolar`           |    11 |       11 |            6 |  54.5% |        90.5% |
-| `box`                |    41 |       41 |           20 |  48.8% |        89.3% |
+| `box`                |    41 |       41 |           20 |  48.8% |        89.7% |
 | `candlestick`        |    12 |       12 |            5 |  41.7% |        83.1% |
 | `carpet`             |    49 |        0 |            0 |      – |            – |
 | `choropleth`         |    29 |        0 |            0 |      – |            – |
@@ -813,7 +813,7 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `scattergeo`         |    46 |        1 |            0 |   0.0% |        87.8% |
 | `scattergl`          |    75 |       74 |           42 |  56.8% |        93.2% |
 | `scattermap`         |    27 |        1 |            1 | 100.0% |        98.8% |
-| `scatterpolar`       |    27 |       22 |           16 |  72.7% |        97.3% |
+| `scatterpolar`       |    27 |       22 |           16 |  72.7% |        97.2% |
 | `scatterpolargl`     |     5 |        5 |            3 |  60.0% |        97.8% |
 | `scattersmith`       |    11 |        0 |            0 |      – |            – |
 | `scatterternary`     |    19 |       12 |            7 |  58.3% |        95.9% |
@@ -934,7 +934,7 @@ here.
 
 The main deviations of each trace type, with a link to its full migration notes.
 
-- **`scatter`**: `scattergl` is `scatter`, so on a log axis its line runs on toward a value of zero or less, where Plotly's `scattergl` leaves a gap. A spline leaves a gap there too. `line.simplify` decimates per pixel column and re-runs on zoom. A `'tonext…'` fill keeps the trace order instead of moving the trace down. No `marker.gradient`, `marker.angleref`, `marker.standoff` or `line.backoff`. Notes: [scatter](/charts/basic/scatter#plotly-migration-notes), [lines](/charts/basic/line#plotly-migration-notes), [areas](/charts/basic/area#plotly-migration-notes).
+- **`scatter`**: `scattergl` is `scatter`, so on a log axis its line runs on toward a value of zero or less, where Plotly's `scattergl` leaves a gap. A spline leaves a gap there too. `line.simplify` decimates per pixel column and re-runs on zoom. A `'tonext…'` fill keeps the trace order instead of moving the trace down. No `marker.gradient`. Notes: [scatter](/charts/basic/scatter#plotly-migration-notes), [lines](/charts/basic/line#plotly-migration-notes), [areas](/charts/basic/area#plotly-migration-notes).
 - **`bar`**: No `marker.pattern.path`. Default pattern colors are computed when drawing, so they are not in `fullData` (see [patterns](/customization/markers-patterns#differences-from-plotly)). Notes: [bar](/charts/basic/bar#plotly-migration-notes).
 - **`pie`**: Hiding a slice re-flows the others without a transition. Outside labels don't push the margins. Notes: [pie](/charts/basic/pie#plotly-migration-notes).
 - **`table`**: Rows are virtualized. Cells of a wrapped row share one baseline. `columnorder` in `fullData` is normalized to display ranks. Notes: [table](/charts/basic/table#plotly-migration-notes).

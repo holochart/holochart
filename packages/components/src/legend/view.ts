@@ -228,6 +228,7 @@ class OneLegend {
         color: Float32Array.from(m.flatMap((d) => [...d.color])),
         lineColor: Float32Array.from(m.flatMap((d) => [...d.lineColor])),
         lineWidth: Float32Array.from(m, (d) => d.lineWidth),
+        angle: Float32Array.from(m, (d) => d.angle),
         opacity: Float32Array.from(m, (d) => d.opacity),
         symbol: m.map((d) => d.symbol),
         image: m.some((d) => d.image) ? m.map((d) => d.image) : null,

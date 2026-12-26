@@ -326,6 +326,9 @@ export function scatterLegendIcon(trace: FullTrace, ctx?: LegendIconContext): Le
     const symbol = first(m.symbol);
     const lineColor = first(m.line?.color);
     const mo = first(m.opacity);
+    // Markers turned along the line point to the right, as the line of the legend runs (Plotly).
+    const turned = m.angleref === 'previous' || m.angleref === 'north';
+    const angle = turned ? 90 : typeof m.angle === 'number' ? m.angle : 0;
     markerGlyph = {
       symbol: typeof symbol === 'string' || typeof symbol === 'number' ? symbol : 'circle',
       ...(typeof first(m.image) === 'string' ? { image: first(m.image) as string } : {}),
@@ -335,6 +338,7 @@ export function scatterLegendIcon(trace: FullTrace, ctx?: LegendIconContext): Le
       lineColor: typeof lineColor === 'string' ? lineColor : undefined,
       lineWidth: clamp(Number(first(m.line?.width)) || 0, 0, 2),
       opacity: (typeof mo === 'number' ? mo : 1) * opacity,
+      ...(angle ? { angle } : {}),
     };
   } else if (!lines && hasText(mode)) {
     const font = trace['textfont'] as Record<string, unknown> | undefined;

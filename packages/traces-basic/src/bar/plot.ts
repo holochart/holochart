@@ -32,7 +32,8 @@ import type {
   TraceUpdatePlan,
   TraceView,
 } from '@mk7s/holochart-runtime';
-import { ErrorBarLayer, errorBarStyle } from '../shared/error-bars/index.ts';
+import type { ErrorBarLayer } from '../shared/error-bars/index.ts';
+import { errorBarCode } from '../shared/error-bars/loader.ts';
 import { traceRenderOrder } from '../shared/render-order.ts';
 import { cartesianLinkAt, handleLinkPointer, hasLink } from '../shared/rich-text.ts';
 import { negotiateUniformText, releaseUniformText } from '../shared/uniform-text.ts';
@@ -228,7 +229,7 @@ class BarView implements TraceView<BarCalc> {
     for (const letter of ['x', 'y'] as const) {
       const layer = this.#errors[letter];
       if (!layer) continue;
-      if (restyle) layer.update({ style: errorBarStyle(ctx.trace, letter) });
+      if (restyle) layer.update({ style: errorBarCode.code!.errorBarStyle(ctx.trace, letter) });
       if (plan.transform) layer.setTransform(ctx.transform);
     }
     this.#syncText(ctx);
@@ -237,17 +238,18 @@ class BarView implements TraceView<BarCalc> {
   /** Create, update or remove the error-bar layers to match the calc. */
   #syncErrorBars(ctx: TracePlotContext<BarCalc>): void {
     const { calc, trace } = ctx;
+    const { code } = errorBarCode;
     for (const letter of ['x', 'y'] as const) {
       const bars = letter === 'x' ? calc.errorX : calc.errorY;
       let layer = this.#errors[letter];
-      if (!bars || bars.count === 0) {
+      if (!code || !bars || bars.count === 0) {
         if (layer) for (const p of layer.primitives) ctx.remove(p);
         this.#errors[letter] = undefined;
         continue;
       }
-      const data = { ...calc.ends, bars, style: errorBarStyle(trace, letter) };
+      const data = { ...calc.ends, bars, style: code.errorBarStyle(trace, letter) };
       if (!layer) {
-        layer = new ErrorBarLayer(ctx.primitives, data);
+        layer = new code.ErrorBarLayer(ctx.primitives, data);
         for (const p of layer.primitives) ctx.add(p);
         this.#errors[letter] = layer;
       } else {

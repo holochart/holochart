@@ -110,6 +110,12 @@ describe('symbol table', () => {
     expect(sdPolygon([0.8, 0], area('triangle-right'))).toBeLessThan(0);
     // Arrow tips sit on the anchor, bodies trail behind.
     expect(sdPolygon([0, -1], area('arrow-up'))).toBeLessThan(0);
+    // Plotly's paths at size 2: a 36° arrow, and a 90° one whose back curves in to 0.83.
+    expect(sdPolygon([0, -1.88], area('arrow'))).toBeLessThan(0);
+    expect(sdPolygon([0.7, -1.88], area('arrow'))).toBeGreaterThan(0);
+    expect(sdPolygon([0, -0.8], area('arrow-wide'))).toBeLessThan(0);
+    expect(sdPolygon([0, -0.86], area('arrow-wide'))).toBeGreaterThan(0);
+    expect(sdPolygon([1, -1.05], area('arrow-wide'))).toBeLessThan(0);
     expect(sdPolygon([0, 1], area('arrow-down'))).toBeLessThan(0);
     expect(sdPolygon([1, 0], area('arrow-left'))).toBeLessThan(0);
     expect(sdPolygon([-1, 0], area('arrow-right'))).toBeLessThan(0);

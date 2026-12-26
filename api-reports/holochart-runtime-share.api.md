@@ -1212,6 +1212,7 @@ interface LegendGlyph {
         readonly lineColor?: string;
         readonly lineWidth?: number;
         readonly opacity?: number;
+        readonly angle?: number;
     };
     // Warning: (ae-forgotten-export) The symbol "LegendGlyphPart" needs to be exported by the entry point share.d.ts
     readonly parts?: readonly LegendGlyphPart[];

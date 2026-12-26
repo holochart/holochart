@@ -1230,6 +1230,20 @@ export interface ScattergeoTraceMarker {
    */
   angle?: PerPointNumber;
   /**
+   * Reference for marker rotation. Use screen up, projected geographic north, or the incoming great-circle direction from the previous point.
+   *
+   * @defaultValue `"up"`
+   */
+  angleref?: 'up' | 'north' | 'previous';
+  /**
+   * Move each marker back from its data point by this many CSS pixels along its angle.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `0`
+   */
+  standoff?: PerPointNumber;
+  /**
    * Holochart extension. Draw the markers as point density instead: the number of points under each pixel, binned on the GPU and coloured on a log scale from one point to the densest pixel in view. `'auto'` switches between density and markers as zooming changes the points per pixel (see `aggregatethreshold`); `'density'` always aggregates; `'hexbin'` always aggregates into hexagons of `aggregatesize`; `'kde'` draws a 2D kernel density estimate, the counts smoothed by a Gaussian of `aggregatesize` px on the GPU and coloured on a linear scale; `false` (the default) always draws markers. Colours come from `colorscale` when set, else from a ramp of the marker colour. Cartesian scatter above 16,777,216 points pages its GPU positions, keeps `'auto'` in density mode, and does not pick individual points.
    *
    * @defaultValue `false`
@@ -1255,20 +1269,6 @@ export interface ScattergeoTraceMarker {
    * Marker outline.
    */
   line?: ScatterTraceMarkerLine;
-  /**
-   * Reference for marker rotation. Use screen up, projected geographic north, or the incoming great-circle direction from the previous point.
-   *
-   * @defaultValue `"up"`
-   */
-  angleref?: 'up' | 'north' | 'previous';
-  /**
-   * Move each marker back from its data point by this many CSS pixels along its angle.
-   *
-   * Minimum: 0
-   *
-   * @defaultValue `0`
-   */
-  standoff?: PerPointNumber;
 }
 
 /**

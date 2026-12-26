@@ -40,8 +40,8 @@
  *   like Plotly they use the line color and are invisible with `lineWidth = 0` unless `-open`.
  *
  * Geometry is in units of the marker radius (`size / 2`), y up, and follows plotly.js paths
- * (concave arcs of `star-*` symbols are sampled into polygons; `arrow`/`arrow-wide` are
- * approximations). Arrows have their tip at the anchor point, as in Plotly.
+ * (the concave arcs of `star-*` symbols and `arrow-wide` are sampled into polygons). Arrows have
+ * their tip at the anchor point, as in Plotly.
  */
 import { DataTexture, FloatType, NearestFilter, NoColorSpace, RGBAFormat } from 'three';
 import { customSymbolCode } from './custom.ts';
@@ -172,8 +172,14 @@ const RT = 2 / S3;
 const TRI_UP = poly(-RT, -0.5, RT, -0.5, 0, 1);
 const TRI_NE = poly(-1.2, 0.6, 0.6, 0.6, 0.6, -1.2);
 const ARROW_UP = poly(0, 0, -1, -2, 1, -2);
-const ARROW = poly(0, 0, -1, -2, 0, -1.4, 1, -2);
-const ARROW_WIDE = poly(0, 0, -2, -2, 0, -1.4, 2, -2);
+/** Two sides of length 2 from the tip, 36° apart. */
+const ARROW = poly(0, 0, -0.618, -1.902, 0.618, -1.902);
+/** Two sides of length 2, 90° apart, joined by an arc of radius 2 that curves towards the tip. */
+const ARROW_WIDE: Vec2[] = [[0, 0]];
+for (let i = 0; i <= 6; i++) {
+  const a = ((3 - i) * Math.PI) / 12;
+  ARROW_WIDE.push([-2 * Math.sin(a), 2 * Math.cos(a) - 4 / SQ2]);
+}
 const Y_UP: Vec2[] = [
   [-1.2, -0.8],
   [1.2, -0.8],

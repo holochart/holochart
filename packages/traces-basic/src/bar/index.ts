@@ -5,6 +5,7 @@
  */
 import type { FullLayout, LayoutDefaultsContext } from '@mk7s/holochart-core';
 import type { SyncTraceModule } from '@mk7s/holochart-runtime';
+import { loadErrorBars } from '../shared/error-bars/loader.ts';
 import { coloraxisLayoutSchema, supplyColoraxisDefaults } from '../shared/colorscale.ts';
 import { barAttributes, barLayoutAttributes } from './attributes.ts';
 import {
@@ -63,6 +64,7 @@ export const bar: SyncTraceModule<BarCalc, typeof barAttributes.children> = {
   crossTraceCalc: crossTraceCalcBar,
   extremes: barExtremes,
   categoryValues: barCategoryValues,
+  prepareInteraction: loadErrorBars,
   plot: barRenderer,
   hoverPoints: barHoverPoints,
   selectPoints: barSelectPoints,

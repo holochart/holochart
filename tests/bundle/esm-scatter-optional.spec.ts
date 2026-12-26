@@ -4,11 +4,17 @@ import { bundleAppChunks, ORIGIN, serveApp } from './esm-app.ts';
 
 type App = { Holochart: { createChart: typeof createChart }; chart: Chart };
 
-test('ordinary ESM scatter loads axis, spike, fill and stream helpers only when used', async ({
+test('ordinary ESM scatter loads axis, spike, fill, arrow and stream helpers only when used', async ({
   page,
 }) => {
   const output = await bundleAppChunks();
-  const modules = ['axis-constraints', 'draw-spikes', 'fill-trace', 'calc-stream'] as const;
+  const modules = [
+    'axis-constraints',
+    'draw-spikes',
+    'fill-trace',
+    'arrows',
+    'calc-stream',
+  ] as const;
   const files = new Map(
     modules.map((name) => [
       name,
@@ -56,6 +62,12 @@ test('ordinary ESM scatter loads axis, spike, fill and stream helpers only when 
     await chart.restyle({ fill: 'tozeroy' }, [0]);
   });
   expect(requested()).toEqual(['axis-constraints', 'draw-spikes', 'fill-trace']);
+
+  await page.evaluate(async () => {
+    const { chart } = window as unknown as App;
+    await chart.restyle({ mode: 'lines+markers', 'marker.angleref': 'previous' }, [0]);
+  });
+  expect(requested()).toEqual(['axis-constraints', 'draw-spikes', 'fill-trace', 'arrows']);
 
   const x = await page.evaluate(async () => {
     const { chart } = window as unknown as App;
