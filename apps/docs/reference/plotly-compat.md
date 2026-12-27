@@ -11,7 +11,7 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 
 - **95.6%** draw with every trace type they use. The other 58 also draw, without the traces of a
   type Holochart doesn't have.
-- **86.3%** draw with nothing in the figure reported as unknown or invalid.
+- **86.7%** draw with nothing in the figure reported as unknown or invalid.
 - **86.4%** of the 1,164 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
@@ -537,8 +537,8 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 
 - Reached the first frame without a render or uncaught browser error: **1308/1308 (100.0%)**.
 - Reached the first frame with every trace type registered: **1250/1308 (95.6%)**.
-- Reached the first frame without validation diagnostics: **1129/1308 (86.3%)**.
-- Reached the first frame with diagnostics and all trace types registered: 121.
+- Reached the first frame without validation diagnostics: **1134/1308 (86.7%)**.
+- Reached the first frame with diagnostics and all trace types registered: 116.
 - Reached the first frame with an unsupported trace type: 58.
 - Render or uncaught browser error: 0.
 
@@ -546,7 +546,7 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 | ------------------------------ | ----: |
 | `layout.smith`                 |    10 |
 | `layout.annotations[].tag`     |     9 |
-| `data[].zmin`                  |     7 |
+| `data[].zmin`                  |     5 |
 | `layout.shapes[].fill`         |     5 |
 | `data[].xcalendar`             |     4 |
 | `data[].ycalendar`             |     4 |
@@ -556,14 +556,14 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 | `layout.xaxis.calendar`        |     4 |
 | `data[].scl`                   |     3 |
 | `data[].t`                     |     3 |
-| `data[].zmid`                  |     3 |
 | `data[].autobinx`              |     2 |
 | `data[].autobiny`              |     2 |
 | `data[].automargin`            |     2 |
-| `data[].below`                 |     2 |
 | `data[].decreasing.showlegend` |     2 |
 | `data[].increasing.name`       |     2 |
 | `data[].marker.pattern`        |     2 |
+| `data[].showgrid`              |     2 |
+| `layout.margin.bottom`         |     2 |
 
 <!-- plotly-corpus-results:end -->
 

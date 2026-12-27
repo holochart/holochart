@@ -1,7 +1,6 @@
 import type { FullTrace } from '@mk7s/holochart-core';
 import { sampleColorscale } from '@mk7s/holochart-render';
 import type { LegendGlyph, LegendGlyphPart, LegendIconContext } from '@mk7s/holochart-runtime';
-import { rgbaToCss } from '@mk7s/holochart-traces-basic';
 import { zColorMapping } from './colorscale.ts';
 
 /** Strips of the legend's colorscale swatch, 2 px each. */
@@ -22,10 +21,9 @@ export function colorscaleSwatch(
   return Array.from({ length: SWATCH_STRIPS }, (_, i) => {
     const t = (i + 0.5) / SWATCH_STRIPS;
     const x = 2 * i - SWATCH_STRIPS;
-    return {
-      rect: [x, y0, x + 2, y1],
-      color: rgbaToCss(sampleColorscale(colorscale, reversescale ? 1 - t : t)),
-    };
+    const [r, g, b, a] = sampleColorscale(colorscale, reversescale ? 1 - t : t);
+    const rgb = [r, g, b].map((v) => Math.round(255 * v));
+    return { rect: [x, y0, x + 2, y1], color: `rgba(${rgb.join(', ')}, ${a})` };
   });
 }
 
