@@ -52,7 +52,7 @@ import type {
   TraceUpdatePlan,
   TraceView,
 } from '@mk7s/holochart-runtime';
-import type { ZColorMapping } from '../grid/colorscale.ts';
+import { recordedZExtent, type ZColorMapping } from '../grid/colorscale.ts';
 import { heatmapRenderOrder } from '../grid/presentation.ts';
 import { autoCellFontSize, cellLabels, type CellText, labelFontOf } from '../grid/text.ts';
 import {
@@ -99,6 +99,17 @@ export interface ContourCalc extends ContourField {
 export interface ContourRendererOptions<C extends ContourCalc> {
   /** Cell labels of `coloring: 'heatmap'` (`texttemplate`), in data space. */
   cellTexts?(ctx: TracePlotContext<C>, mapping: ZColorMapping): CellText[];
+}
+
+/** The cell edges without the outer halves: contours end at the outermost grid points (Plotly). */
+function contourEdges({ centers, edges }: ContourAxisGrid): Float64Array {
+  const out = Float64Array.from(edges);
+  const n = centers.length;
+  if (n > 1) {
+    out[0] = centers[0]!;
+    out[n] = centers[n - 1]!;
+  }
+  return out;
 }
 
 /** Draw order within the trace: fills / heatmap, lines, labels. */
@@ -404,7 +415,10 @@ class ContourView<C extends ContourCalc> implements TraceView<C> {
   #sync(ctx: TracePlotContext<C>): void {
     const { calc, trace } = ctx;
     const coloring = calc.nx === 0 ? 'none' : calc.coloring;
-    const mapping = calc.nx === 0 ? undefined : contourMapping(trace, ctx.fullLayout, calc.zExtent);
+    const mapping =
+      calc.nx === 0
+        ? undefined
+        : contourMapping(trace, ctx.fullLayout, recordedZExtent(trace) ?? calc.zExtent);
     const opacity = numberOr(trace['opacity'], 1);
     const order = heatmapRenderOrder(trace, ctx.index);
 
@@ -435,8 +449,10 @@ class ContourView<C extends ContourCalc> implements TraceView<C> {
         z: calc.heatmapZ ?? calc.zFilled,
         nx: calc.nx,
         ny: calc.ny,
-        xEdges: calc.x.edges,
-        yEdges: calc.y.edges,
+        xEdges: contourEdges(calc.x),
+        yEdges: contourEdges(calc.y),
+        xCenters: calc.x.centers,
+        yCenters: calc.y.centers,
         colorscale: mapping.colorscale,
         interpolation: 'rgb',
         zmin: mapping.zmin,

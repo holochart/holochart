@@ -5,16 +5,22 @@
  * - `fill`: band k (between level k and k + 1) takes the color at its middle, the colorscale
  *   spanning `[start − size/2, last + size/2]`; the area below the first level takes the band −1
  *   color. The colorbar shows the bands as blocks with hard edges at the levels.
- * - `lines`: each line takes the color at its level, the colorscale spanning `[start, last]`.
+ * - `lines`: each line takes the color at its level, the colorscale spanning `[start, last]`. The
+ *   colorbar shows the lines only.
  * - `heatmap`: the trace's `zmin` / `zmax` domain, as a heatmap (continuous colorbar).
  * - `none`: lines in `line.color`, no colorbar.
  * - constraint contours: lines in `line.color`, the shaded region in `fillcolor`, no colorbar.
  */
 import { toRGBA, type FullLayout, type FullTrace, type RGBAColor } from '@mk7s/holochart-core';
 import { sampleColorscale } from '@mk7s/holochart-render';
-import type { ColorbarSpec, LegendGlyph, LegendIconContext } from '@mk7s/holochart-runtime';
+import type {
+  ColorbarSpec,
+  LegendGlyph,
+  LegendGlyphPart,
+  LegendIconContext,
+} from '@mk7s/holochart-runtime';
 import { rgbaToCss } from '@mk7s/holochart-traces-basic';
-import { heatmapLegendIcon } from '../grid/presentation.ts';
+import { colorscaleSwatch, heatmapLegendIcon } from '../grid/presentation.ts';
 import {
   recordedZExtent,
   zColorbar,
@@ -93,7 +99,8 @@ export function contourMapping(
 
 /**
  * The `colorbar` hook: bands for `fill` (hard steps at the levels, over the band colors' span
- * widened to the data), a continuous bar for `heatmap` and `lines`, nothing for `none`.
+ * widened to the data), a continuous bar for `heatmap`, an empty one for `lines`, nothing for
+ * `none`. The contour lines cross the bar at their levels.
  * @internal
  */
 export function contourColorbar(trace: FullTrace, fullLayout: FullLayout): ColorbarSpec | null {
@@ -109,8 +116,19 @@ export function contourColorbar(trace: FullTrace, fullLayout: FullLayout): Color
   const extent = recordedZExtent(trace);
   if (!extent) return null;
   const mapping = zColorMapping(trace, fullLayout, extent);
+  const levels = levelsOf(trace, extent);
+  const { start, size } = levels;
+  const width = (trace['line'] as { width?: unknown } | undefined)?.width;
+  const lines = (trace['contours'] as { showlines?: unknown } | undefined)?.showlines !== false;
   const common = {
     attributes: cb as Record<string, unknown>,
+    levels: {
+      start,
+      size,
+      values: levels.levels,
+      colors: levelLineColors(trace, levels, mapping).map(rgbaToCss),
+      width: lines && typeof width === 'number' ? width : 0,
+    },
   };
   if (coloring === 'heatmap') {
     return {
@@ -120,10 +138,19 @@ export function contourColorbar(trace: FullTrace, fullLayout: FullLayout): Color
       ...common,
     };
   }
-  const levels = levelsOf(trace, extent);
   if (coloring === 'lines') {
     const [lo, hi] = colorRange('lines', levels, mapping);
-    return { colorscale: cssStops(mapping, 0, 1), cmin: lo, cmax: hi, ...common };
+    const clear = 'rgba(0,0,0,0)';
+    return {
+      colorscale: [
+        [0, clear],
+        [1, clear],
+      ],
+      // As for bands, the bar covers the data too.
+      cmin: Math.min(lo, mapping.zmin),
+      cmax: Math.max(hi, mapping.zmax),
+      ...common,
+    };
   }
   // Filled bands, as blocks between the levels (Plotly's `fillLevels`), over the color range
   // widened to the data.
@@ -155,7 +182,8 @@ function cssStops(mapping: ZColorMapping, a: number, b: number): [number, string
 
 /**
  * Legend glyph: the line for `coloring: 'none'`, the shaded region with its outline for
- * constraint contours, else a swatch of the colorscale.
+ * constraint contours, else the colorscale: as a line for `coloring: 'lines'`, else as a swatch
+ * under a contour line.
  * @internal
  */
 export function contourLegendIcon(trace: FullTrace, ctx?: LegendIconContext): LegendGlyph {
@@ -173,13 +201,24 @@ export function contourLegendIcon(trace: FullTrace, ctx?: LegendIconContext): Le
       },
     };
   }
-  if (contours['coloring'] !== 'none' && !isConstraint(trace)) return heatmapLegendIcon(trace, ctx);
+  const dash = typeof line['dash'] === 'string' ? { dash: line['dash'] } : {};
+  if (contours['coloring'] !== 'none' && !isConstraint(trace)) {
+    if (!ctx) return heatmapLegendIcon(trace);
+    if (contours['coloring'] === 'lines') {
+      const half = Math.min(10, Math.max(1, lineWidth)) / 2;
+      return { kind: 'parts', parts: colorscaleSwatch(trace, ctx, -half, half) };
+    }
+    const parts: LegendGlyphPart[] = colorscaleSwatch(trace, ctx);
+    if (showLines)
+      parts.push({ segment: [-15, -3, 15, -3], color: lineColor, width: lineWidth, ...dash });
+    return { kind: 'parts', parts };
+  }
   return {
     kind: 'line',
     line: {
       color: lineColor,
       width: lineWidth,
-      ...(typeof line['dash'] === 'string' ? { dash: line['dash'] } : {}),
+      ...dash,
     },
   };
 }

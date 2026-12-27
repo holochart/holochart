@@ -35,6 +35,18 @@ describe('parseDate', () => {
     expect(parseDate('2024-03-01 00:00:00.1234')).toBeCloseTo(Date.UTC(2024, 2, 1) + 123.4, 3);
   });
 
+  it('reads the short forms Plotly reads', () => {
+    expect(parseDate('2018-8-1')).toBe(Date.UTC(2018, 7, 1));
+    expect(parseDate('2018-08-1 02')).toBe(Date.UTC(2018, 7, 1, 2));
+    expect(parseDate('2018')).toBe(Date.UTC(2018, 0, 1));
+    expect(parseDate('20-11')).toBe(Date.UTC(2020, 10, 1));
+    expect(parseDate('80-01-02')).toBe(Date.UTC(1980, 0, 2));
+    expect(parseDate('20-13')).toBeUndefined();
+    // Only a four-digit year and a month make an axis a date axis: `10-12` may be an age group.
+    expect(isDateString('2018-8-1')).toBe(true);
+    expect(isDateString('10-12')).toBe(false);
+  });
+
   it('honors Z and ±hh:mm / ±hhmm offsets', () => {
     const utc = Date.UTC(2024, 2, 1, 12, 30);
     expect(parseDate('2024-03-01T12:30Z')).toBe(utc);

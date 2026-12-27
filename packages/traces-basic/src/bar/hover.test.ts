@@ -110,24 +110,26 @@ describe('bar hoverPoints', () => {
 });
 
 describe('bar selectPoints', () => {
-  it('selects bars whose center is inside the box', () => {
+  it('selects bars whose end is inside the box, as Plotly does', () => {
     const { traces, calcs, ctx } = setup();
-    // A's centers: (-0.2, 2) and (0.8, 4).
-    const rect = { kind: 'rect' as const, x: [-0.5, 0.5] as const, y: [0, 3] as const };
+    // A's ends: (-0.2, 4) and (0.8, 8).
+    const rect = { kind: 'rect' as const, x: [-0.5, 0.5] as const, y: [3, 5] as const };
     expect(bar.selectPoints!(calcs[0]!, traces[0]!, rect, ctx)).toEqual([0]);
-    const all = { kind: 'rect' as const, x: [-1, 2] as const, y: [0, 5] as const };
+    const low = { ...rect, y: [0, 3] as const };
+    expect(bar.selectPoints!(calcs[0]!, traces[0]!, low, ctx)).toEqual([]);
+    const all = { kind: 'rect' as const, x: [-1, 2] as const, y: [0, 9] as const };
     expect(bar.selectPoints!(calcs[0]!, traces[0]!, all, ctx)).toEqual([0, 1]);
   });
 
   it('selects with a lasso polygon', () => {
     const { traces, calcs, ctx } = setup();
     const polygon = [
-      [0.5, 3],
-      [1.2, 3],
-      [1.2, 5],
-      [0.5, 5],
+      [0.5, 7],
+      [1.2, 7],
+      [1.2, 9],
+      [0.5, 9],
     ] as const;
-    const lasso = { kind: 'lasso' as const, x: [0.5, 1.2] as const, y: [3, 5] as const, polygon };
+    const lasso = { kind: 'lasso' as const, x: [0.5, 1.2] as const, y: [7, 9] as const, polygon };
     expect(bar.selectPoints!(calcs[0]!, traces[0]!, lasso, ctx)).toEqual([1]);
   });
 });

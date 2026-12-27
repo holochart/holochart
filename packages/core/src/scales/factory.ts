@@ -24,7 +24,6 @@ import type { AxisType, Scale, ScaleOptions } from './types.ts';
 // The trailing run is tried only where a run starts (the lookbehind): retried inside a long run
 // that does not reach the end, `[…]+$` took quadratic time.
 const JUNK = /^['"%,$#\s]+|(?<!['"%,$#\s])['"%,$#\s]+$|[, ]/g;
-const YEAR_ONLY = /^\s*(-?\d{4})\s*$/;
 
 /**
  * Plotly's `cleanNumber`: a finite number from a number or a numeric string (ignoring currency
@@ -48,11 +47,7 @@ export function dateToMs(v: unknown): number {
   if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
   if (isValidDate(v)) return v.getTime();
   if (typeof v !== 'string') return NaN;
-  const ms = parseDate(v);
-  if (ms !== undefined) return ms;
-  const year = YEAR_ONLY.exec(v);
-  if (year) return parseDate(`${year[1]}-01`) ?? NaN;
-  return cleanNumber(v);
+  return parseDate(v) ?? cleanNumber(v);
 }
 
 // A non-enumerable marker works across the script and its optional ESM calc client. Copies and

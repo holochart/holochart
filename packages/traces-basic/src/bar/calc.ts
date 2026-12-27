@@ -45,7 +45,7 @@ import {
   type ErrorBarCalc,
 } from '../shared/error-bars/index.ts';
 import { positionAxisId } from '../shared/alignment.ts';
-import { outsideTextPadding } from './text.ts';
+import { outsideTextPadding, plotlyTextPadding } from './text.ts';
 
 /** Bar calcdata. Index-aligned typed arrays, one entry per bar. @experimental */
 export interface BarCalc {
@@ -371,12 +371,21 @@ export function barCategoryValues(
  * Autorange extremes: full position slots (unpadded), bar ends including zero, error bars.
  * @internal
  */
-export function barExtremes(calc: BarCalc, trace: FullTrace, ctx: CalcContext): TraceExtremes {
+export function barExtremes(
+  calc: BarCalc,
+  trace: FullTrace,
+  ctx: CalcContext,
+  text: unknown = trace['texttemplate'] || trace['text'],
+): TraceExtremes {
   const sa = barAxes(calc.orientation, ctx.xaxis, ctx.yaxis)[1];
   const { posMin, posMax } = calc.bars;
   const pos: AxisExtremes =
     posMin <= posMax ? linearExtremes([posMin, posMax]) : { min: [], max: [] };
-  const size = sizeExtremes(calc, sa?.scale, outsideTextPadding(trace, calc));
+  const padding =
+    ctx.fullLayout?.margin?.gutter === undefined
+      ? plotlyTextPadding(trace, calc, text)
+      : outsideTextPadding(trace, calc);
+  const size = sizeExtremes(calc, sa?.scale, padding);
   const [x, y] = calc.orientation === 'h' ? [size, pos] : [pos, size];
   return { x: withErrorBars(x, calc.errorX), y: withErrorBars(y, calc.errorY) };
 }

@@ -459,7 +459,11 @@ export interface ColorbarEntry {
 
 // @internal
 export interface ColorbarEnv {
-    fullLayout: Pick<FullLayout, '_locale' | 'font'>;
+    fullLayout: Pick<FullLayout, '_locale' | 'font'> & {
+        margin?: {
+            gutter?: number;
+        };
+    };
     // (undocumented)
     measure: MeasureLine;
     // (undocumented)
@@ -478,7 +482,8 @@ export function colorbarMarginPush(spec: ColorbarSpec, env: ColorbarEnv, margin:
     t: number;
     b: number;
     gutter?: number;
-}): MarginPush | undefined;
+},
+onTitleRoom?: (px: number) => void): MarginPush | undefined;
 
 // @internal
 export interface ColorbarScene {
@@ -1529,7 +1534,7 @@ interface LegendLayoutOptions {
     // (undocumented)
     measure: MeasureLine;
     plotHeight?: number;
-    plotWidth: number;
+    roomy?: boolean;
 }
 
 // @internal

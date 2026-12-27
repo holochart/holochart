@@ -623,6 +623,13 @@ export interface ColorbarSpec {
     readonly cmin: number;
     readonly coloraxis?: string;
     readonly colorscale: readonly (readonly [number, string])[];
+    readonly levels?: {
+        readonly start: number;
+        readonly size: number;
+        readonly values: readonly number[];
+        readonly colors: readonly string[];
+        readonly width: number;
+    };
 }
 
 // @experimental
@@ -696,6 +703,7 @@ export interface ComponentLayoutContext {
     readonly fullLayout: FullLayout;
     // (undocumented)
     readonly height: number;
+    readonly plotArea?: Readonly<ViewportRect>;
     traceModule?(type: string): TraceModule | undefined;
     readonly width: number;
 }

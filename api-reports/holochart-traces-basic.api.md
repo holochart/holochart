@@ -284,7 +284,7 @@ export interface BarCalc {
 export function barCategoryValues(calc: BarCalc, _trace: FullTrace, axis: 'x' | 'y'): CategorySamples | undefined;
 
 // @internal
-export function barExtremes(calc: BarCalc, trace: FullTrace, ctx: CalcContext): TraceExtremes;
+export function barExtremes(calc: BarCalc, trace: FullTrace, ctx: CalcContext, text?: unknown): TraceExtremes;
 
 // @experimental
 export type BarExtruder = typeof extrudeRects;
@@ -308,7 +308,7 @@ type BarMode = 'group' | 'overlay' | 'relative' | 'stack';
 type BarNorm = '' | 'fraction' | 'percent';
 
 // @internal
-export function barSelectPoints(calc: BarCalc, _trace: FullTrace, query: SelectionQuery, ctx: HoverContext): number[];
+export function barSelectPoints(calc: BarCalc, trace: FullTrace, query: SelectionQuery, ctx: HoverContext): number[];
 
 // @internal
 export interface BarStyle {

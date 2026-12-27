@@ -241,6 +241,16 @@ describe('sampleHeatmap', () => {
     expect(sampleHeatmap({ ...d, smoothing: 'best' }, 2.5, 1)).toBeCloseTo(27, 12);
   });
 
+  it('interpolates between given centers on uneven grids', () => {
+    const d = { ...grid(), xCenters: [0, 1, 6], yCenters: [0.5, 1.5], smoothing: 'best' as const };
+    const at = (x: number) => sampleHeatmap(d, x, 0.5);
+    const values = [at(0), at(1), at(6)];
+    expect(values).toEqual([0, 1, 2].map((i) => grid().z[i]));
+    expect(at(3.5)).toBeCloseTo((values[1]! + values[2]!) / 2, 12);
+    // Centers outside their cells are ignored.
+    expect(sampleHeatmap({ ...d, xCenters: [5, 1, 6] }, 2, 0.5)).toBe(10);
+  });
+
   it('agrees between modes on uniform edges', () => {
     const d = { ...grid(), xEdges: [0, 2, 4, 6] };
     for (const [x, y] of [
