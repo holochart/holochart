@@ -11,44 +11,10 @@
  * graph is cached per calc); colors and outlines are `style` (the view recolors without laying
  * out again); label fonts are `plot`; hover attributes `none`.
  */
-import { attr, commonTraceAttributes } from '@mk7s/holochart-core';
+import { attr, commonTraceAttributes, traceFontSchema } from '@mk7s/holochart-core';
 
 /** A text font container whose fields default from `layout.font` (Plotly's `textfont`). */
-function textFont(description: string) {
-  return attr.object(
-    {
-      family: attr.string({
-        noBlank: true,
-        strict: true,
-        editType: 'plot',
-        description: 'CSS font-family list. Default: `layout.font.family`.',
-      }),
-      size: attr.number({ min: 1, editType: 'plot', description: 'Font size in CSS px.' }),
-      color: attr.color({
-        editType: 'plot',
-        description: 'Text color. Default: `layout.font.color`.',
-      }),
-      weight: attr.integer({
-        min: 1,
-        max: 1000,
-        extras: ['normal', 'bold'],
-        editType: 'plot',
-        description: 'Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.',
-      }),
-      style: attr.enumerated({
-        values: ['normal', 'italic'],
-        editType: 'plot',
-        description: 'Font style.',
-      }),
-      shadow: attr.string({
-        editType: 'plot',
-        description:
-          "CSS `text-shadow` (first shadow only), `'none'`, or `'auto'` (the default): a thin halo in the text's contrast color, so labels read over the links.",
-      }),
-    },
-    { editType: 'plot', description },
-  );
-}
+const textFont = (description: string) => traceFontSchema(description, 'plot', 'plot', false);
 
 /** `node.hoverinfo` / `link.hoverinfo`. */
 function partHoverinfo(what: string) {

@@ -9,6 +9,7 @@
  * recorded, then resized to the size negotiated across the traces of the type ({@link
  * UniformTextPass}; Plotly's `ensureUniformFontSize`, `recordMinTextSize` and `resizeText`).
  */
+import { textFontFrom } from '@mk7s/holochart-render';
 import {
   toRGBA,
   uniformFontSize,
@@ -21,7 +22,7 @@ import {
   type UniformText,
   type UniformTextItem,
 } from '@mk7s/holochart-core';
-import type { TextFont, TextFontWeight } from '@mk7s/holochart-render';
+import type { TextFont } from '@mk7s/holochart-render';
 import type { HierNode } from './build.ts';
 import { DEFAULT_LINE } from './colors.ts';
 import { nodeAttr } from './format.ts';
@@ -51,18 +52,7 @@ function chain(fonts: readonly FontContainer[], key: string, i: number): unknown
 }
 
 function toFont(fonts: readonly FontContainer[], i: number): TextFont {
-  const family = chain(fonts, 'family', i);
-  const size = Number(chain(fonts, 'size', i));
-  const weight = chain(fonts, 'weight', i);
-  const style = chain(fonts, 'style', i);
-  return {
-    family: typeof family === 'string' ? family : 'sans-serif',
-    size: Number.isFinite(size) && size > 0 ? size : 12,
-    ...(weight === 'normal' || weight === 'bold' || typeof weight === 'number'
-      ? { weight: weight as TextFontWeight }
-      : {}),
-    ...(style === 'italic' ? { style: 'italic' as const } : {}),
-  };
+  return textFontFrom((field) => chain(fonts, field, i));
 }
 
 const WHITE: RGBAColor = [1, 1, 1, 1];

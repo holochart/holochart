@@ -59,6 +59,7 @@ export default defineConfig([
       bar: 'src/bar/index.ts',
       'bar-attributes': 'src/bar/attributes.ts',
       pie: 'src/pie/index.ts',
+      quiver: 'src/quiver/index.ts',
       scatter: 'src/scatter/index.ts',
       table: 'src/table/index.ts',
     },

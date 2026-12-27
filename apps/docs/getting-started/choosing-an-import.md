@@ -104,7 +104,7 @@ import brings every component and theme.
 
 | Family                | Imports, after `@mk7s/holochart/`                                                                  |
 | --------------------- | -------------------------------------------------------------------------------------------------- |
-| Basic                 | `bar`, `pie`, `scatter`, `table`                                                                   |
+| Basic                 | `bar`, `pie`, `quiver`, `scatter`, `table`                                                         |
 | Statistical           | `box`, `histogram`, `histogram2d`, `histogram2dcontour`, `parcats`, `parcoords`, `splom`, `violin` |
 | Scientific and polar  | `barpolar`, `contour`, `heatmap`, `image`, `scatterpolar`, `scatterternary`                        |
 | Financial             | `candlestick`, `funnel`, `funnelarea`, `indicator`, `ohlc`, `waterfall`                            |

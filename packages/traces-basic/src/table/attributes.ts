@@ -9,52 +9,11 @@
  *
  * Plotly sets every table attribute to `editType: 'calc'`; here data, formats and the column order
  * are `calc`, sizes and fonts `plot` and colors `style`, since the renderer lays tables out itself.
- *
- * Deferred: the font `variant` / `textcase` / `lineposition` / `shadow` fields.
  */
-import { attr } from '@mk7s/holochart-core';
+import { attr, traceFontSchema } from '@mk7s/holochart-core';
 
 /** Font of header or cell text: every field one value, one per column, or per column and row. */
-function tableFont(description: string) {
-  return attr.object(
-    {
-      family: attr.string({
-        noBlank: true,
-        strict: true,
-        arrayOk: true,
-        editType: 'plot',
-        description: 'CSS font-family list, or one per column (nested arrays: per row).',
-      }),
-      size: attr.number({
-        min: 1,
-        arrayOk: true,
-        editType: 'plot',
-        description: 'Font size in CSS px, or one per column (nested arrays: per row).',
-      }),
-      color: attr.color({
-        arrayOk: true,
-        editType: 'style',
-        description: 'Text color, or one per column (nested arrays: per row).',
-      }),
-      weight: attr.integer({
-        min: 1,
-        max: 1000,
-        extras: ['normal', 'bold'],
-        arrayOk: true,
-        editType: 'plot',
-        description:
-          'Font weight: a CSS numeric weight (1–1000), `normal` or `bold`, or one per column.',
-      }),
-      style: attr.enumerated({
-        values: ['normal', 'italic'],
-        arrayOk: true,
-        editType: 'plot',
-        description: 'Font style, or one per column (nested arrays: per row).',
-      }),
-    },
-    { editType: 'plot', description },
-  );
-}
+const tableFont = (description: string) => traceFontSchema(description, 'plot', 'style');
 
 /** The `header` / `cells` container (they differ only in their default height). */
 function block(which: 'header' | 'cells', height: number) {

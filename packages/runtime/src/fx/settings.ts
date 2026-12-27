@@ -12,7 +12,7 @@
  * `hoverRenderer` — are read from the defaulted object when its schema has them and from the input
  * otherwise, until they move into core's axis / common trace / config schemas.
  */
-import { attr, type FullConfig, type FullLayout } from '@mk7s/holochart-core';
+import { attr, traceFontSchema, type FullConfig, type FullLayout } from '@mk7s/holochart-core';
 import type { ComponentModule } from '../contracts.ts';
 import type { ChartRegistry } from '../registry.ts';
 
@@ -46,17 +46,6 @@ export function isDrawDragmode(mode: unknown): mode is DrawDragmode {
 
 /** What `config.doubleClick` does on the plot area. */
 export type DoubleClickAction = false | 'reset' | 'autosize' | 'reset+autosize';
-
-function fontObject(description: string) {
-  return attr.object(
-    {
-      family: attr.string({ noBlank: true, strict: true, description: 'CSS font-family list.' }),
-      size: attr.number({ min: 1, description: 'Font size in CSS pixels.' }),
-      color: attr.color({ description: 'Text color.' }),
-    },
-    { description, editType: 'none' },
-  );
-}
 
 /**
  * Layout attributes of the `fx` component (hover labels, hover distance, click and select modes).
@@ -97,8 +86,18 @@ export const fxLayoutAttributes = {
       bordercolor: attr.color({
         description: 'Label border. Defaults to a color contrasting with the background.',
       }),
-      font: fontObject('Label font. Defaults to `layout.font` at 13 px.'),
-      grouptitlefont: fontObject('Title font of unified labels (`x unified`, `y unified`).'),
+      font: traceFontSchema(
+        'Label font. Defaults to `layout.font` at 13 px.',
+        'none',
+        'none',
+        false,
+      ),
+      grouptitlefont: traceFontSchema(
+        'Font of the group titles (`legendgrouptitle`) in unified labels (`x unified`, `y unified`). Defaults to `hoverlabel.font`.',
+        'none',
+        'none',
+        false,
+      ),
       align: attr.enumerated({
         values: ['left', 'right', 'auto'],
         dflt: 'auto',

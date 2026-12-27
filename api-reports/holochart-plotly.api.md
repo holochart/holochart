@@ -72,6 +72,7 @@ import { Mesh3dTrace } from '@mk7s/holochart-traces-3d';
 import { OhlcTrace } from '@mk7s/holochart-traces-finance';
 import { ParcatsTrace } from '@mk7s/holochart-traces-stats';
 import { ParcoordsTrace } from '@mk7s/holochart-traces-stats';
+import { QuiverTrace } from '@mk7s/holochart-traces-basic';
 import { RidgelineTrace } from '@mk7s/holochart-traces-stats';
 import { SankeyTrace } from '@mk7s/holochart-traces-hier';
 import { Scatter3dTrace } from '@mk7s/holochart-traces-3d';
@@ -623,14 +624,26 @@ interface LayoutHoverlabel {
 interface LayoutHoverlabelFont {
     color?: string;
     family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
     size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
 }
 
 // @experimental
 interface LayoutHoverlabelGrouptitlefont {
     color?: string;
     family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
     size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
 }
 
 // @experimental
@@ -2085,6 +2098,8 @@ interface TraceTypes {
     //
     // (undocumented)
     pie: PieTrace;
+    // (undocumented)
+    quiver: QuiverTrace;
     // (undocumented)
     ridgeline: RidgelineTrace;
     // (undocumented)

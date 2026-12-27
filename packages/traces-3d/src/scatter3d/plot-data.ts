@@ -1,3 +1,4 @@
+import { textFontFrom } from '@mk7s/holochart-render';
 import {
   richTextLabel,
   toRGBA,
@@ -5,7 +6,7 @@ import {
   type FullTrace,
   type RGBAColor,
 } from '@mk7s/holochart-core';
-import type { TextFont, TextLabel } from '@mk7s/holochart-render';
+import type { TextLabel } from '@mk7s/holochart-render';
 import { formatTemplate } from '@mk7s/holochart-runtime';
 import { mapColor, resolveColorMapping } from '@mk7s/holochart-traces-basic';
 import type { Scene3D } from '../scene/scene.ts';
@@ -147,16 +148,7 @@ export function textLabels3d(
       raw = t === undefined || t === null ? '' : String(t);
     }
     if (raw === '') continue;
-    const family = at(font['family'], i);
-    const weight = at(font['weight'], i);
-    const variant = at(font['variant'], i);
-    const base: TextFont = {
-      family: typeof family === 'string' ? family : 'sans-serif',
-      size: Number(at(font['size'], i)) || 12,
-      ...(weight !== undefined ? { weight: weight as TextFont['weight'] } : {}),
-      ...(at(font['style'], i) === 'italic' ? { style: 'italic' as const } : {}),
-      ...(typeof variant === 'string' ? { variant: variant as TextFont['variant'] } : {}),
-    };
+    const base = textFontFrom((field) => at(font[field], i));
     const rich = richTextLabel(raw, base, { newlines: 'break' });
     const color = rgba(at(font['color'], i), [0.27, 0.27, 0.27, 1]);
     const pos = at(trace['textposition'], i);

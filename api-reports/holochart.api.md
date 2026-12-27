@@ -632,6 +632,21 @@ import { PriceSlot } from '@mk7s/holochart-traces-finance';
 import { PrimitiveValue } from '@mk7s/holochart-core';
 import { purge } from '@mk7s/holochart-runtime';
 import { QUALITATIVE } from '@mk7s/holochart-core';
+import { quiver } from '@mk7s/holochart-traces-basic';
+import { quiverAttributes } from '@mk7s/holochart-traces-basic';
+import { QuiverCalc } from '@mk7s/holochart-traces-basic';
+import { QuiverTrace } from '@mk7s/holochart-traces-basic';
+import { QuiverTraceMarker } from '@mk7s/holochart-traces-basic';
+import { QuiverTraceMarkerLine } from '@mk7s/holochart-traces-basic';
+import { QuiverTraceSelected } from '@mk7s/holochart-traces-basic';
+import { QuiverTraceSelectedMarker } from '@mk7s/holochart-traces-basic';
+import { QuiverTraceSelectedMarkerLine } from '@mk7s/holochart-traces-basic';
+import { QuiverTraceSelectedTextfont } from '@mk7s/holochart-traces-basic';
+import { QuiverTraceTextfont } from '@mk7s/holochart-traces-basic';
+import { QuiverTraceUnselected } from '@mk7s/holochart-traces-basic';
+import { QuiverTraceUnselectedMarker } from '@mk7s/holochart-traces-basic';
+import { QuiverTraceUnselectedMarkerLine } from '@mk7s/holochart-traces-basic';
+import { QuiverTraceUnselectedTextfont } from '@mk7s/holochart-traces-basic';
 import { rangeselectorComponent } from '@mk7s/holochart-components';
 import { rangesliderComponent } from '@mk7s/holochart-components';
 import { RectCalc } from '@mk7s/holochart-traces-hier';
@@ -2445,14 +2460,26 @@ export interface LayoutHoverlabel {
 export interface LayoutHoverlabelFont {
     color?: string;
     family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
     size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
 }
 
 // @public
 export interface LayoutHoverlabelGrouptitlefont {
     color?: string;
     family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
     size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
 }
 
 // @public
@@ -3962,6 +3989,36 @@ export { purge }
 
 export { QUALITATIVE }
 
+export { quiver }
+
+export { quiverAttributes }
+
+export { QuiverCalc }
+
+export { QuiverTrace }
+
+export { QuiverTraceMarker }
+
+export { QuiverTraceMarkerLine }
+
+export { QuiverTraceSelected }
+
+export { QuiverTraceSelectedMarker }
+
+export { QuiverTraceSelectedMarkerLine }
+
+export { QuiverTraceSelectedTextfont }
+
+export { QuiverTraceTextfont }
+
+export { QuiverTraceUnselected }
+
+export { QuiverTraceUnselectedMarker }
+
+export { QuiverTraceUnselectedMarkerLine }
+
+export { QuiverTraceUnselectedTextfont }
+
 export { rangeselectorComponent }
 
 export { rangesliderComponent }
@@ -4645,6 +4702,8 @@ export interface TraceTypes {
     parcoords: ParcoordsTrace;
     // (undocumented)
     pie: PieTrace;
+    // (undocumented)
+    quiver: QuiverTrace;
     // (undocumented)
     ridgeline: RidgelineTrace;
     // (undocumented)

@@ -60,6 +60,7 @@ const SHARED: Readonly<Record<string, readonly string[]>> = {
   funnelarea: ['bar', 'pie'],
   histogram: ['bar'],
   icicle: ['treemap', 'pie'],
+  quiver: ['scatter'],
   scatter3d: ['scatter'],
   scatterpolar: ['scatter'],
   scatterternary: ['scatter'],

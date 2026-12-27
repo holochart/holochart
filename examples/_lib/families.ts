@@ -110,6 +110,7 @@ export const chartFamilies: readonly ChartFamily[] = [
       subtype('contour', 'Contour', '/charts/scientific/contour'),
       subtype('image', 'Image', '/charts/scientific/image', ['imshow']),
       subtype('scatterternary', 'Ternary', '/charts/scientific/ternary', ['ternary']),
+      subtype('quiver', 'Quiver', '/charts/scientific/quiver', ['vector field']),
       subtype('log', 'Logarithmic plots', '/charts/scientific/log-plots'),
     ],
   },

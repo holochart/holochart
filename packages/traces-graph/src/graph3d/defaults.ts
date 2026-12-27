@@ -120,15 +120,7 @@ export function supplyGraph3dDefaults(
     ctx.coerce('node.line.width');
   }
   ctx.coerce('node.textposition');
-  const font = fullLayout.font;
-  ctx.coerceContainer('node.textfont', {
-    family: font.family,
-    size: font.size,
-    color: font.color,
-    weight: font.weight,
-    style: font.style,
-    shadow: 'auto',
-  });
+  ctx.coerceContainer('node.textfont', { ...fullLayout.font, shadow: 'auto' });
   ctx.coerce('node.hoverinfo', partInfo);
   ctx.coerce('node.hovertemplate');
   ctx.coerce('node.hovertemplatefallback');

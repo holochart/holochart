@@ -66,7 +66,7 @@ export { heatmapLegendIcon } from './shared/grid/presentation.ts';
 export { cellTextFont } from './shared/grid/attributes.ts';
 export { supplyCellTextDefaults } from './shared/grid/defaults.ts';
 export { heatmapRenderOrder } from './shared/grid/presentation.ts';
-export { autoCellFontSize, cellLabels } from './shared/grid/text.ts';
+export { autoCellFontSize, cellLabels, labelFontOf } from './shared/grid/text.ts';
 export type { CellText, CellTextGrid } from './shared/grid/text.ts';
 export { axisHoverText, cellColor, dataValue, zText } from './shared/grid/hover.ts';
 export { fillGaps } from './shared/contour-gaps.ts';

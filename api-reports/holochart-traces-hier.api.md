@@ -208,23 +208,35 @@ readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | stri
 readonly texttemplatefallback: AttrSpec<unknown, unknown>;
 readonly hoverinfo: FlaglistAttrSpec<readonly ["label", "text", "value", "name", "current path", "percent root", "percent entry", "percent parent"], readonly ["all", "none", "skip"], true, true>;
 readonly textfont: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
-readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
-readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
 readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
 readonly insidetextfont: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
-readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
-readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
 readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
 readonly outsidetextfont: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
-readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
-readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
 readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
@@ -234,9 +246,13 @@ readonly side: EnumeratedAttrSpec<readonly ["top", "bottom"], false, true, false
 readonly edgeshape: EnumeratedAttrSpec<readonly [">", "<", "|", "/", "\\"], false, true, false>;
 readonly thickness: AttrSpec<number, number | undefined>;
 readonly textfont: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
-readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
-readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
 readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
@@ -296,10 +312,14 @@ export const icicleLayoutAttributes: {
 // @public
 export interface IcicleTraceInsidetextfont {
     color?: PerPointColor;
-    family?: string;
+    family?: PerPoint<number | string>;
+    lineposition?: PerPoint<'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over'>;
+    shadow?: PerPoint<number | string>;
     size?: PerPointNumber;
-    style?: 'italic' | 'normal';
-    weight?: 'bold' | 'normal' | number;
+    style?: PerPoint<'italic' | 'normal'>;
+    textcase?: PerPoint<'lower' | 'normal' | 'upper' | 'word caps'>;
+    variant?: PerPoint<'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase'>;
+    weight?: PerPoint<'bold' | 'normal' | number> | TypedArray;
 }
 
 // @public
@@ -344,10 +364,14 @@ export interface IcicleTraceMarkerPattern {
 // @public
 export interface IcicleTraceOutsidetextfont {
     color?: PerPointColor;
-    family?: string;
+    family?: PerPoint<number | string>;
+    lineposition?: PerPoint<'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over'>;
+    shadow?: PerPoint<number | string>;
     size?: PerPointNumber;
-    style?: 'italic' | 'normal';
-    weight?: 'bold' | 'normal' | number;
+    style?: PerPoint<'italic' | 'normal'>;
+    textcase?: PerPoint<'lower' | 'normal' | 'upper' | 'word caps'>;
+    variant?: PerPoint<'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase'>;
+    weight?: PerPoint<'bold' | 'normal' | number> | TypedArray;
 }
 
 // @public
@@ -362,10 +386,14 @@ export interface IcicleTracePathbar {
 // @public
 export interface IcicleTracePathbarTextfont {
     color?: PerPointColor;
-    family?: string;
+    family?: PerPoint<number | string>;
+    lineposition?: PerPoint<'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over'>;
+    shadow?: PerPoint<number | string>;
     size?: PerPointNumber;
-    style?: 'italic' | 'normal';
-    weight?: 'bold' | 'normal' | number;
+    style?: PerPoint<'italic' | 'normal'>;
+    textcase?: PerPoint<'lower' | 'normal' | 'upper' | 'word caps'>;
+    variant?: PerPoint<'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase'>;
+    weight?: PerPoint<'bold' | 'normal' | number> | TypedArray;
 }
 
 // @public
@@ -376,10 +404,14 @@ export interface IcicleTraceRoot {
 // @public
 export interface IcicleTraceTextfont {
     color?: PerPointColor;
-    family?: string;
+    family?: PerPoint<number | string>;
+    lineposition?: PerPoint<'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over'>;
+    shadow?: PerPoint<number | string>;
     size?: PerPointNumber;
-    style?: 'italic' | 'normal';
-    weight?: 'bold' | 'normal' | number;
+    style?: PerPoint<'italic' | 'normal'>;
+    textcase?: PerPoint<'lower' | 'normal' | 'upper' | 'word caps'>;
+    variant?: PerPoint<'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase'>;
+    weight?: PerPoint<'bold' | 'normal' | number> | TypedArray;
 }
 
 // @public
@@ -467,12 +499,15 @@ readonly valueformat: AttrSpec<string, string>;
 readonly valuesuffix: AttrSpec<string, string>;
 readonly arrangement: EnumeratedAttrSpec<readonly ["snap", "perpendicular", "freeform", "fixed"], false, true, false>;
 readonly textfont: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
 readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
-readonly shadow: AttrSpec<string, string | undefined>;
 }>;
 readonly node: ObjectNode<    {
 readonly label: AttrSpec<DataArray, DataArray | undefined>;
@@ -494,12 +529,19 @@ readonly hoverlabel: ObjectNode<    {
 readonly bgcolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly bordercolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly font: ObjectNode<    {
-readonly family: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
-readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
-readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
 readonly align: EnumeratedAttrSpec<readonly ["left", "right", "auto"], true, false, false>;
 readonly namelength: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
+readonly showarrow: AttrSpec<boolean, boolean | undefined>;
 }>;
 readonly hovertemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly hovertemplatefallback: AttrSpec<unknown, unknown>;
@@ -523,12 +565,19 @@ readonly hoverlabel: ObjectNode<    {
 readonly bgcolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly bordercolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly font: ObjectNode<    {
-readonly family: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
-readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
-readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
 readonly align: EnumeratedAttrSpec<readonly ["left", "right", "auto"], true, false, false>;
 readonly namelength: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
+readonly showarrow: AttrSpec<boolean, boolean | undefined>;
 }>;
 readonly hovertemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly hovertemplatefallback: AttrSpec<unknown, unknown>;
@@ -803,9 +852,12 @@ export interface SankeyTraceNodeLine {
 export interface SankeyTraceTextfont {
     color?: string;
     family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
     shadow?: string;
     size?: number;
     style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
     weight?: 'bold' | 'normal' | number;
 }
 
@@ -857,23 +909,35 @@ readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | stri
 readonly texttemplatefallback: AttrSpec<unknown, unknown>;
 readonly hoverinfo: FlaglistAttrSpec<readonly ["label", "text", "value", "name", "current path", "percent root", "percent entry", "percent parent"], readonly ["all", "none", "skip"], true, true>;
 readonly textfont: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
-readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
-readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
 readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
 readonly insidetextfont: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
-readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
-readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
 readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
 readonly outsidetextfont: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
-readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
-readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
 readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
@@ -979,10 +1043,14 @@ export type SunburstTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainTra
 // @public
 export interface SunburstTraceInsidetextfont {
     color?: PerPointColor;
-    family?: string;
+    family?: PerPoint<number | string>;
+    lineposition?: PerPoint<'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over'>;
+    shadow?: PerPoint<number | string>;
     size?: PerPointNumber;
-    style?: 'italic' | 'normal';
-    weight?: 'bold' | 'normal' | number;
+    style?: PerPoint<'italic' | 'normal'>;
+    textcase?: PerPoint<'lower' | 'normal' | 'upper' | 'word caps'>;
+    variant?: PerPoint<'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase'>;
+    weight?: PerPoint<'bold' | 'normal' | number> | TypedArray;
 }
 
 // @public
@@ -1027,10 +1095,14 @@ export interface SunburstTraceMarkerPattern {
 // @public
 export interface SunburstTraceOutsidetextfont {
     color?: PerPointColor;
-    family?: string;
+    family?: PerPoint<number | string>;
+    lineposition?: PerPoint<'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over'>;
+    shadow?: PerPoint<number | string>;
     size?: PerPointNumber;
-    style?: 'italic' | 'normal';
-    weight?: 'bold' | 'normal' | number;
+    style?: PerPoint<'italic' | 'normal'>;
+    textcase?: PerPoint<'lower' | 'normal' | 'upper' | 'word caps'>;
+    variant?: PerPoint<'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase'>;
+    weight?: PerPoint<'bold' | 'normal' | number> | TypedArray;
 }
 
 // @public
@@ -1041,10 +1113,14 @@ export interface SunburstTraceRoot {
 // @public
 export interface SunburstTraceTextfont {
     color?: PerPointColor;
-    family?: string;
+    family?: PerPoint<number | string>;
+    lineposition?: PerPoint<'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over'>;
+    shadow?: PerPoint<number | string>;
     size?: PerPointNumber;
-    style?: 'italic' | 'normal';
-    weight?: 'bold' | 'normal' | number;
+    style?: PerPoint<'italic' | 'normal'>;
+    textcase?: PerPoint<'lower' | 'normal' | 'upper' | 'word caps'>;
+    variant?: PerPoint<'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase'>;
+    weight?: PerPoint<'bold' | 'normal' | number> | TypedArray;
 }
 
 // @internal
@@ -1068,23 +1144,35 @@ readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | stri
 readonly texttemplatefallback: AttrSpec<unknown, unknown>;
 readonly hoverinfo: FlaglistAttrSpec<readonly ["label", "text", "value", "name", "current path", "percent root", "percent entry", "percent parent"], readonly ["all", "none", "skip"], true, true>;
 readonly textfont: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
-readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
-readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
 readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
 readonly insidetextfont: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
-readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
-readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
 readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
 readonly outsidetextfont: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
-readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
-readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
 readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
@@ -1134,9 +1222,13 @@ readonly side: EnumeratedAttrSpec<readonly ["top", "bottom"], false, true, false
 readonly edgeshape: EnumeratedAttrSpec<readonly [">", "<", "|", "/", "\\"], false, true, false>;
 readonly thickness: AttrSpec<number, number | undefined>;
 readonly textfont: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
-readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
-readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
 readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
@@ -1165,10 +1257,14 @@ export type TreemapPacking = 'binary' | 'dice' | 'dice-slice' | 'slice' | 'slice
 // @public
 export interface TreemapTraceInsidetextfont {
     color?: PerPointColor;
-    family?: string;
+    family?: PerPoint<number | string>;
+    lineposition?: PerPoint<'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over'>;
+    shadow?: PerPoint<number | string>;
     size?: PerPointNumber;
-    style?: 'italic' | 'normal';
-    weight?: 'bold' | 'normal' | number;
+    style?: PerPoint<'italic' | 'normal'>;
+    textcase?: PerPoint<'lower' | 'normal' | 'upper' | 'word caps'>;
+    variant?: PerPoint<'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase'>;
+    weight?: PerPoint<'bold' | 'normal' | number> | TypedArray;
 }
 
 // @public
@@ -1219,10 +1315,14 @@ export interface TreemapTraceMarkerPattern {
 // @public
 export interface TreemapTraceOutsidetextfont {
     color?: PerPointColor;
-    family?: string;
+    family?: PerPoint<number | string>;
+    lineposition?: PerPoint<'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over'>;
+    shadow?: PerPoint<number | string>;
     size?: PerPointNumber;
-    style?: 'italic' | 'normal';
-    weight?: 'bold' | 'normal' | number;
+    style?: PerPoint<'italic' | 'normal'>;
+    textcase?: PerPoint<'lower' | 'normal' | 'upper' | 'word caps'>;
+    variant?: PerPoint<'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase'>;
+    weight?: PerPoint<'bold' | 'normal' | number> | TypedArray;
 }
 
 // @public
@@ -1237,10 +1337,14 @@ export interface TreemapTracePathbar {
 // @public
 export interface TreemapTracePathbarTextfont {
     color?: PerPointColor;
-    family?: string;
+    family?: PerPoint<number | string>;
+    lineposition?: PerPoint<'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over'>;
+    shadow?: PerPoint<number | string>;
     size?: PerPointNumber;
-    style?: 'italic' | 'normal';
-    weight?: 'bold' | 'normal' | number;
+    style?: PerPoint<'italic' | 'normal'>;
+    textcase?: PerPoint<'lower' | 'normal' | 'upper' | 'word caps'>;
+    variant?: PerPoint<'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase'>;
+    weight?: PerPoint<'bold' | 'normal' | number> | TypedArray;
 }
 
 // @public
@@ -1251,10 +1355,14 @@ export interface TreemapTraceRoot {
 // @public
 export interface TreemapTraceTextfont {
     color?: PerPointColor;
-    family?: string;
+    family?: PerPoint<number | string>;
+    lineposition?: PerPoint<'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over'>;
+    shadow?: PerPoint<number | string>;
     size?: PerPointNumber;
-    style?: 'italic' | 'normal';
-    weight?: 'bold' | 'normal' | number;
+    style?: PerPoint<'italic' | 'normal'>;
+    textcase?: PerPoint<'lower' | 'normal' | 'upper' | 'word caps'>;
+    variant?: PerPoint<'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase'>;
+    weight?: PerPoint<'bold' | 'normal' | number> | TypedArray;
 }
 
 // @public

@@ -5,7 +5,7 @@
  * for the geo and graph packages).
  */
 const TRACE_PACKAGES: Readonly<Record<string, string>> = {
-  basic: 'scatter bar pie table',
+  basic: 'scatter bar pie table quiver',
   stats: 'histogram histogram2d histogram2dcontour box violin splom parcoords parcats',
   sci: 'heatmap image contour scatterpolar barpolar scatterternary',
   finance: 'ohlc candlestick waterfall funnel funnelarea indicator',

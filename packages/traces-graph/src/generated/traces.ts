@@ -110,17 +110,17 @@ export type ChordTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
  */
 export interface ChordTraceTextfont {
   /**
-   * CSS font-family list. Default: `layout.font.family`.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: string;
   /**
-   * Font size in CSS px.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
   size?: number;
   /**
-   * Text color. Default: `layout.font.color`.
+   * Text color.
    */
   color?: string;
   /**
@@ -133,6 +133,35 @@ export interface ChordTraceTextfont {
    * Font style.
    */
   style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
   /**
    * CSS `text-shadow` (first shadow only), `'none'` (the default), or `'auto'`: a thin halo in the text's contrast color.
    *
@@ -348,17 +377,17 @@ export interface ChordTraceGroups {
  */
 export interface ChordTraceGroupsTextfont {
   /**
-   * CSS font-family list. Default: `layout.font.family`.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: string;
   /**
-   * Font size in CSS px.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
   size?: number;
   /**
-   * Text color. Default: `layout.font.color`.
+   * Text color.
    */
   color?: string;
   /**
@@ -371,6 +400,35 @@ export interface ChordTraceGroupsTextfont {
    * Font style.
    */
   style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
   /**
    * CSS `text-shadow` (first shadow only), `'none'` (the default), or `'auto'`: a thin halo in the text's contrast color.
    *
@@ -1896,11 +1954,11 @@ export interface GraphTraceNodeLine {
  */
 export interface GraphTraceNodeTextfont {
   /**
-   * CSS font-family list. Default: `layout.font.family`.
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
    */
   family?: string;
   /**
-   * Font size in CSS px. Default: `layout.font.size`.
+   * Font size in CSS pixels.
    *
    * Minimum: 1
    */
@@ -1919,6 +1977,35 @@ export interface GraphTraceNodeTextfont {
    * Font style.
    */
   style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
   /**
    * CSS `text-shadow` (first shadow only), `'none'`, or `'auto'` (the default): a thin halo in the text's contrast color, so labels read over the links.
    */

@@ -21,6 +21,7 @@ import {
   type DataTransform,
   type TextFont,
   type TextLabel,
+  textFontFrom,
 } from '@mk7s/holochart-render';
 import { formatTemplate, type AxisInfo } from '@mk7s/holochart-runtime';
 import type { Histogram2dCalc } from '../binned-grid/binning.ts';
@@ -153,6 +154,17 @@ export function autoCellFontSize(
   const h = (minH - gaps.ygap) / maxL / LINE_SPACING;
   const size = Math.min(Math.floor(w), Math.floor(h), maxSize);
   return size > 0 && Number.isFinite(size) ? size : 0;
+}
+
+/** The font of a trace's labels, `layout.font` where `container` sets none. @internal */
+export function labelFontOf(
+  container: unknown,
+  fullLayout: Pick<FullLayout, 'font'>,
+  size?: number,
+): TextFont {
+  const own = (container ?? {}) as Record<string, unknown>;
+  const font = { ...fullLayout.font } as Record<string, unknown>;
+  return textFontFrom((field) => (field === 'size' && size) || (own[field] ?? font[field]));
 }
 
 /** Render labels for a size: centered on each cell. @internal */

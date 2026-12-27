@@ -30,6 +30,9 @@ each trace decides what its labels say (`hoverinfo`, `hovertext` or a
 | `'x unified'`, `'y unified'` | One box for all traces: the x (or y) value as its title, then a row per trace with a color swatch and `name : value`, or the text of its template. |
 | `false`                      | No hover labels. The chart then emits no `hover` and no `click` events; see [Click](/fundamentals/interaction-events#click-and-double-click).      |
 
+A unified box lists the traces of a `legendgroup` together. If the group has a
+`legendgrouptitle.text`, it heads their rows, in the font of `layout.hoverlabel.grouptitlefont`.
+
 - A point is hovered when it is within [`layout.hoverdistance`](/reference/layout#hoverdistance)
   pixels of the pointer (default 20; `-1` for no limit).
 - x and y values are written as the axis writes its ticks, with more digits. An axis

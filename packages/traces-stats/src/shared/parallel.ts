@@ -11,13 +11,14 @@ import {
   type FullLayout,
   type FullTrace,
   type TraceDefaultsContext,
+  traceFontSchema,
 } from '@mk7s/holochart-core';
 import {
   sampleColorscale,
   type Colorscale,
   type RGBA,
   type TextFont,
-  type TextFontWeight,
+  textFontFrom,
 } from '@mk7s/holochart-render';
 import {
   colorbarAttributes,
@@ -41,41 +42,8 @@ export function lineColorbar(trace: FullTrace, ctx: { readonly fullLayout: FullL
 // ---- Schema ------------------------------------------------------------------------------------
 
 /** A font container (`labelfont`, `tickfont`, …) whose fields default from `layout.font`. */
-export function traceFont(description: string) {
-  return attr.object(
-    {
-      family: attr.string({
-        noBlank: true,
-        strict: true,
-        editType: 'plot',
-        description: 'CSS font-family list. Default: `layout.font.family`.',
-      }),
-      size: attr.number({ min: 1, editType: 'plot', description: 'Font size in CSS px.' }),
-      color: attr.color({
-        editType: 'style',
-        description: 'Text color. Default: `layout.font.color`.',
-      }),
-      weight: attr.integer({
-        min: 1,
-        max: 1000,
-        extras: ['normal', 'bold'],
-        editType: 'plot',
-        description: 'Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.',
-      }),
-      style: attr.enumerated({
-        values: ['normal', 'italic'],
-        editType: 'plot',
-        description: 'Font style.',
-      }),
-      shadow: attr.string({
-        editType: 'plot',
-        description:
-          "CSS `text-shadow` (first shadow only), `'none'`, or `'auto'`: a thin halo in the text's contrast color. Tick labels default to `'auto'`, so they read over the lines.",
-      }),
-    },
-    { editType: 'plot', description },
-  );
-}
+export const traceFont = (description: string) =>
+  traceFontSchema(description, 'plot', 'style', false);
 
 /**
  * The colorscale attributes of a trace's `line` (Plotly `colorScaleAttrs('line')`):
@@ -203,12 +171,9 @@ export function supplyLineDefaults(
 export function supplyFontDefaults(ctx: TraceDefaultsContext, path: string, scale: number): void {
   const font = ctx.fullLayout.font;
   ctx.coerceContainer(path, {
-    family: font.family,
+    ...font,
     size: Math.round(font.size * scale),
-    color: font.color,
-    weight: font.weight,
-    style: font.style,
-    shadow: path === 'tickfont' ? 'auto' : (font as { shadow?: unknown }).shadow,
+    ...(path === 'tickfont' ? { shadow: 'auto' } : {}),
   });
 }
 
@@ -288,18 +253,8 @@ export function rgba(v: unknown, fallback: RGBA): RGBA {
 /** A defaulted font container → the render layer's font and color. */
 export function textFontOf(container: unknown): { font: TextFont; color: RGBA } {
   const f = (container ?? {}) as Record<string, unknown>;
-  const size = Number(f['size']);
-  const weight = f['weight'];
   return {
-    font: {
-      family: typeof f['family'] === 'string' ? f['family'] : 'sans-serif',
-      size: Number.isFinite(size) && size > 0 ? size : 12,
-      ...(weight === 'normal' || weight === 'bold' || typeof weight === 'number'
-        ? { weight: weight as TextFontWeight }
-        : {}),
-      ...(f['style'] === 'italic' ? { style: 'italic' as const } : {}),
-      ...(typeof f['shadow'] === 'string' && f['shadow'] !== 'none' ? { shadow: f['shadow'] } : {}),
-    },
+    font: textFontFrom((field) => f[field]),
     color: rgba(f['color'], [0.27, 0.27, 0.27, 1]),
   };
 }

@@ -17,6 +17,9 @@ import { calcScatterAppend } from './calc-stream.ts';
 import { scatterCrossTraceCalc } from './cross-trace.ts';
 import { scatter } from './index.ts';
 import { scatterHoverPoints, scatterLegendIcon } from './interaction.ts';
+import { scatterStacking } from './stack-loader.ts';
+
+beforeAll(() => scatterStacking.load());
 
 const registry = createChartRegistry().register(scatter);
 
