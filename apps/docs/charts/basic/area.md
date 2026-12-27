@@ -170,8 +170,10 @@ linearly between its neighbors (constant beyond its ends). Set it on the first t
   steps. `line.width: 0` draws the fill alone.
 - `mode: 'lines+markers'` adds markers on top of the fill.
 - In the legend, a filled trace shows a filled (or patterned) swatch with a border in the line
-  color.
-- `opacity` fades the whole trace, fill included, and `zorder` changes the drawing order.
+  color; in Plotly's look, the line and marker above a strip of the fill.
+- `opacity` fades the whole trace, fill included. In
+  [Plotly's look](/getting-started/from-plotly#default-look) it is ignored on an area filled to an
+  axis or another trace, as in Plotly: use a see-through `fillcolor`. `zorder` changes the drawing order.
 
 ## Interactivity
 

@@ -11,8 +11,8 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 
 - **95.6%** draw with every trace type they use. The other 58 also draw, without the traces of a
   type Holochart doesn't have.
-- **86.2%** draw with nothing in the figure reported as unknown or invalid.
-- **82.1%** of the 1,164 that can be compared look the same as in Plotly.js: at least 90% of what
+- **86.3%** draw with nothing in the figure reported as unknown or invalid.
+- **83.2%** of the 1,164 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -622,10 +622,10 @@ attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1164 |          956 |  82.1% |        97.6% |
-| `bar`                |   145 |      145 |          122 |  84.1% |        97.1% |
-| `barpolar`           |    11 |       11 |            8 |  72.7% |        96.1% |
-| `box`                |    41 |       41 |           33 |  80.5% |        98.3% |
+| All mocks            |  1308 |     1164 |          969 |  83.2% |        97.8% |
+| `bar`                |   145 |      145 |          128 |  88.3% |        97.5% |
+| `barpolar`           |    11 |       11 |            9 |  81.8% |        97.4% |
+| `box`                |    41 |       41 |           36 |  87.8% |        98.4% |
 | `candlestick`        |    12 |       12 |            8 |  66.7% |        94.7% |
 | `carpet`             |    49 |        0 |            0 |      – |            – |
 | `choropleth`         |    29 |        0 |            0 |      – |            – |
@@ -637,7 +637,7 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `funnel`             |    34 |       33 |           29 |  87.9% |        98.2% |
 | `funnelarea`         |    19 |       19 |           18 |  94.7% |        98.0% |
 | `heatmap`            |    70 |       69 |           63 |  91.3% |        98.8% |
-| `histogram`          |    37 |       37 |           33 |  89.2% |        98.1% |
+| `histogram`          |    37 |       37 |           33 |  89.2% |        99.0% |
 | `histogram2d`        |    10 |       10 |            8 |  80.0% |        98.7% |
 | `histogram2dcontour` |     9 |        9 |            7 |  77.8% |        97.4% |
 | `icicle`             |    15 |       15 |           15 | 100.0% |        99.7% |
@@ -651,23 +651,23 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `pie`                |    51 |       49 |           43 |  87.8% |        98.5% |
 | `quiver`             |     8 |        8 |            7 |  87.5% |        95.5% |
 | `sankey`             |    35 |       35 |           35 | 100.0% |        99.8% |
-| `scatter`            |   388 |      379 |          297 |  78.4% |        97.1% |
-| `scatter3d`          |    51 |       50 |           22 |  44.0% |        89.1% |
+| `scatter`            |   388 |      379 |          300 |  79.2% |        97.2% |
+| `scatter3d`          |    51 |       50 |           23 |  46.0% |        89.3% |
 | `scattercarpet`      |     8 |        0 |            0 |      – |            – |
 | `scattergeo`         |    46 |        1 |            1 | 100.0% |        96.8% |
-| `scattergl`          |    75 |       74 |           68 |  91.9% |        98.5% |
+| `scattergl`          |    75 |       74 |           68 |  91.9% |        98.6% |
 | `scattermap`         |    27 |        1 |            1 | 100.0% |        98.8% |
-| `scatterpolar`       |    27 |       22 |           19 |  86.4% |        97.8% |
+| `scatterpolar`       |    27 |       22 |           19 |  86.4% |        98.5% |
 | `scatterpolargl`     |     5 |        5 |            5 | 100.0% |        97.8% |
 | `scattersmith`       |    11 |        0 |            0 |      – |            – |
-| `scatterternary`     |    19 |       12 |           11 |  91.7% |        97.8% |
+| `scatterternary`     |    19 |       12 |           11 |  91.7% |        98.2% |
 | `splom`              |    19 |       19 |           17 |  89.5% |        98.2% |
 | `streamtube`         |    13 |       13 |            7 |  53.8% |        90.4% |
 | `sunburst`           |    26 |       26 |           26 | 100.0% |        99.8% |
 | `surface`            |    40 |       39 |           22 |  56.4% |        91.0% |
 | `table`              |     5 |        4 |            1 |  25.0% |        87.1% |
 | `treemap`            |    28 |       28 |           28 | 100.0% |        99.8% |
-| `violin`             |    25 |       25 |           20 |  80.0% |        98.9% |
+| `violin`             |    25 |       25 |           23 |  92.0% |        99.2% |
 | `volume`             |     8 |        8 |            7 |  87.5% |        97.0% |
 | `waterfall`          |    36 |       35 |           34 |  97.1% |        97.6% |
 
@@ -701,6 +701,11 @@ here.
   `AnimationInterrupted`. Plotly's may never settle, or reject with `undefined`. See
   [Transitions](/fundamentals/transitions-animation#differences-from-plotly).
 
+- Names that Plotly keeps reading from its early versions are not read: `scl` and `reversescl` (now
+  `colorscale` and `reversescale`), the colorscales `YIGnBu` and `YIOrRd` (now `YlGnBu` and
+  `YlOrRd`), `layout.xaxis1` and `layout.legend1` (now `xaxis` and `legend`), and a `textposition` of
+  one word or with its words turned around (`'top'` is `'top center'`).
+
 ### Dates and text
 
 - A JavaScript `Date` is shown at its UTC time. Plotly shows it at the browser's local time.
@@ -725,6 +730,9 @@ here.
   [Default look](/getting-started/from-plotly#default-look).
 - Default colorscales come from the template too: a figure that relied on Plotly's default
   `RdBu` or Viridis gets the template's scale unless it sets `colorscale`.
+- In Holochart's own look, `opacity` also fades filled areas, and stacked bars and areas are listed
+  in the legend in trace order. Plotly ignores the one and turns the other around, and so does
+  Holochart in Plotly's look.
 - Margins shrink to leave a plot area of at least 64 px, also those the figure sets. Plotly keeps the
   figure's own margins, however little room they leave, and limits only automatic ones.
 - A vertical legend or colorbar with only `yref: 'container'` makes room beside the plot, where it is,

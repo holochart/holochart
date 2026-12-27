@@ -18,9 +18,13 @@
  *   (`(1 - bargap)` of the smallest position spacing) between its offset groups; a trace without
  *   `offsetgroup` is its own group. When no two bars share a position, every bar gets the full
  *   slot (Plotly).
- * - `overlay`: bars are centered on their position and drawn over each other.
+ * - `overlay`: bars are centered on their position (or their offset group's slot) and drawn over
+ *   each other.
  * - `stack`: bars at the same position (and offset group) stack in trace order.
  * - `relative`: like `stack`, but negative values stack downwards from zero separately.
+ *
+ * As in Plotly, every trace of an `overlay`, a trace with a `base` among stacks and one with an
+ * `offset` among groups is laid out on its own, with its own position spacing.
  *
  * `barnorm` rescales each position's total to 1 (`fraction`) or 100 (`percent`).
  */
@@ -44,10 +48,13 @@ export interface StackOptions {
    * `needsPadding` compares linearized values).
    */
   readonly sizeLog?: boolean;
+  /** Positions are categories, so slots are one category wide whichever categories have bars. */
+  readonly category?: boolean;
   /**
    * Ordered `offsetgroup` names of an alignment group across every trace on this position axis
-   * (all subplots), so grouped bars line up across subplots (Plotly's `_alignmentOpts`). Defaults
-   * to the groups of the given inputs, in order.
+   * (all subplots), so grouped bars line up across subplots (Plotly's `_alignmentOpts`); `''` for
+   * the traces without one, which share a slot unless the mode is `group`. Defaults to the groups
+   * of the given inputs, in order.
    */
   readonly offsetGroups?: (alignmentgroup: string) => readonly string[] | undefined;
 }
@@ -215,15 +222,14 @@ export function offsetSlots(
   overlap: boolean,
 ): ({ index: number; count: number } | undefined)[] {
   const { mode } = options;
-  if (mode === 'overlay') return inputs.map(() => undefined);
   const explicit = inputs.some((input) => (input.offsetgroup ?? '') !== '');
   if (!explicit) {
     // Without offset groups, stacks are centered; groups split the slot only if bars would overlap.
     if (mode !== 'group' || !overlap) return inputs.map(() => undefined);
     return inputs.map((_, index) => ({ index, count: inputs.length }));
   }
-  // Keys per alignment group: named offset groups (across subplots when known), then the inputs
-  // without one — each its own slot when grouping, one shared slot when stacking.
+  // Keys per alignment group: named offset groups (across subplots when known), and the inputs
+  // without one: each its own slot when grouping, one shared slot otherwise.
   const keys = new Map<string, string[]>();
   const keysOf = (alignment: string): string[] => {
     let list = keys.get(alignment);
@@ -234,11 +240,7 @@ export function offsetSlots(
     return list;
   };
   const slotKey = (input: (typeof inputs)[number]): string =>
-    (input.offsetgroup ?? '') !== ''
-      ? (input.offsetgroup as string)
-      : mode === 'group'
-        ? `\u0000${input.key}`
-        : '\u0000';
+    input.offsetgroup || (mode === 'group' ? `\u0000${input.key}` : '');
   for (const input of inputs) {
     const list = keysOf(input.alignmentgroup ?? '');
     const key = slotKey(input);
@@ -263,6 +265,24 @@ export function offsetSlots(
  * @internal
  */
 export function layoutBars(inputs: readonly StackInput[], options: StackOptions): StackOutput[] {
+  const together = inputs.filter((input) => !isAlone(input, options.mode));
+  const outputs = layoutTogether(together, options);
+  let next = 0;
+  return inputs.map((input) =>
+    isAlone(input, options.mode)
+      ? layoutTogether([input], { ...options, mode: 'overlay' })[0]!
+      : outputs[next++]!,
+  );
+}
+
+/** Whether a trace is laid out on its own, over the others (see the module comment). */
+function isAlone(input: StackInput, mode: BarMode): boolean {
+  if (mode === 'overlay') return true;
+  if (mode === 'group') return hasValue(input.offset);
+  return Array.from({ length: input.length }, (_, i) => input.hasBase[i]).some(Boolean);
+}
+
+function layoutTogether(inputs: readonly StackInput[], options: StackOptions): StackOutput[] {
   const outputs = inputs.map((input) => allocate(input.length));
   const { mode, norm } = options;
 
@@ -270,14 +290,17 @@ export function layoutBars(inputs: readonly StackInput[], options: StackOptions)
   const positions: number[] = [];
   let minSpacing = Infinity;
   for (const input of inputs) {
-    for (let i = 0; i < input.length; i++) if (valid(input, i)) positions.push(input.pos[i]!);
+    for (let i = 0; i < input.length; i++) {
+      if (Number.isFinite(input.pos[i]!)) positions.push(input.pos[i]!);
+    }
     if (input.minSpacing !== undefined && input.minSpacing > 0) {
       minSpacing = Math.min(minSpacing, input.minSpacing);
     }
   }
   const distinct = distinctValues(positions);
-  const slot =
-    distinct.values.length === 1 && Number.isFinite(minSpacing)
+  const slot = options.category
+    ? 1
+    : distinct.values.length === 1 && Number.isFinite(minSpacing)
       ? minSpacing
       : Math.min(distinct.minDiff, minSpacing);
   const overlap = positions.length !== distinct.values.length;
@@ -305,13 +328,16 @@ export function layoutBars(inputs: readonly StackInput[], options: StackOptions)
     const userOffset = hasValue(input.offset);
     const vpad = slot / 2;
     for (let i = 0; i < input.length; i++) {
-      if (!valid(input, i)) continue;
+      const p = input.pos[i]!;
+      if (!Number.isFinite(p)) continue;
       const w = perBar(input.width, i, barWidth);
       // Without a user offset, a user width stays centered on the computed slot.
       const off = userOffset ? perBar(input.offset, i, offset) : offset + (barWidth - w) / 2;
-      const p = input.pos[i]!;
-      out.center[i] = p + off + w / 2;
-      out.width[i] = w;
+      // A bar without a size still keeps its place on the axis.
+      if (valid(input, i)) {
+        out.center[i] = p + off + w / 2;
+        out.width[i] = w;
+      }
       out.posMin = Math.min(out.posMin, p - vpad);
       out.posMax = Math.max(out.posMax, p + vpad);
       if (userWidth || userOffset) {

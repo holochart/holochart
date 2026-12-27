@@ -20,6 +20,7 @@ import type {
   TraceView,
 } from '@mk7s/holochart-runtime';
 import { barStyle } from '@mk7s/holochart-traces-basic';
+import type { FullTrace } from '@mk7s/holochart-core';
 import type { PolarCalc } from '../polar/cross-trace.ts';
 import { isAngleInsideSector, TAU } from '../polar/geometry.ts';
 import { POLAR_ORDER, traceOrder } from '../polar/order.ts';
@@ -145,6 +146,7 @@ class BarpolarView implements TraceView<PolarCalc> {
       borderColor: style.border,
       borderWidth: border,
       pattern: style.pattern,
+      opacity: traceOpacity(ctx.trace),
     };
     if (!this.#arcs) {
       this.#arcs = createArcPrimitive(ctx.primitives, data);
@@ -220,6 +222,7 @@ class BarpolarView implements TraceView<PolarCalc> {
       paint: style.pattern
         ? { kind: 'pattern' as const, pattern: { ...style.pattern, index: drawn } }
         : { kind: 'solid' as const },
+      opacity: traceOpacity(ctx.trace),
     };
     if (!this.#fill) {
       this.#fill = createLazyFillPrimitive(ctx.primitives, data);
@@ -237,6 +240,7 @@ class BarpolarView implements TraceView<PolarCalc> {
         y: Float64Array.from(ly),
         color: Float32Array.from(lineColors),
         width: lineWidth,
+        opacity: traceOpacity(ctx.trace),
         join: 'miter',
       });
       this.#outline.setTransform(transform);
@@ -265,6 +269,9 @@ class BarpolarView implements TraceView<PolarCalc> {
     this.#off = undefined;
   }
 }
+
+const traceOpacity = (trace: FullTrace): number =>
+  typeof trace['opacity'] === 'number' ? trace['opacity'] : 1;
 
 export const barpolarRenderer: TraceRenderer<PolarCalc> = {
   create: (ctx) => new BarpolarView(ctx),

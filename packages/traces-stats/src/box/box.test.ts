@@ -1,4 +1,10 @@
-import { createScale, supplyDefaults, type FullLayout, type FullTrace } from '@mk7s/holochart-core';
+import {
+  createScale,
+  offsetGroupsOf,
+  supplyDefaults,
+  type FullLayout,
+  type FullTrace,
+} from '@mk7s/holochart-core';
 import { IDENTITY_TRANSFORM } from '@mk7s/holochart-render';
 import {
   createChartRegistry,
@@ -73,7 +79,7 @@ describe('box defaults', () => {
   it('infers the orientation and places sample boxes at their names on a category axis', () => {
     const { fullData, fullLayout } = defaults([
       { name: 'A', y: [1, 2, 3] },
-      { name: 'B', x: [1, 2, 3] },
+      { name: 'B', x: [1, 2, 3], xaxis: 'x2', yaxis: 'y2' },
     ]);
     expect(fullData[0]?.['orientation']).toBe('v');
     expect(fullData[1]?.['orientation']).toBe('h');
@@ -85,6 +91,15 @@ describe('box defaults', () => {
     expect(fullLayout['boxgap']).toBe(0.3);
     expect(fullLayout['boxgroupgap']).toBe(0.3);
     expect(fullLayout['_numBoxes']).toBe(2);
+  });
+
+  it('types an axis from the names and the samples of the boxes on it', () => {
+    const { fullData, fullLayout } = defaults([
+      { name: 'A', y: [1, 2, 3] },
+      { name: 'B', x: [1, 2, 3] },
+    ]);
+    expect(fullData[0]?.['x']).toEqual([0]);
+    expect((fullLayout['xaxis'] as { type: string }).type).toBe('linear');
   });
 
   it('uses numeric names on linear axes and the trace index otherwise', () => {
@@ -153,7 +168,7 @@ describe('box defaults', () => {
   });
 
   it('records offset groups per alignment group in group mode', () => {
-    const { fullData, fullLayout } = defaults(
+    const { fullLayout } = defaults(
       [
         { y: [1], offsetgroup: 'a' },
         { y: [1], offsetgroup: 'b' },
@@ -161,8 +176,7 @@ describe('box defaults', () => {
       ],
       { boxmode: 'group' },
     );
-    expect(fullLayout['_boxAlignment']).toEqual({ 'x|v|': ['a', 'b'] });
-    expect(fullData.map((t) => t['_offsetIndex'])).toEqual([0, 1, 0]);
+    expect(offsetGroupsOf(fullLayout, 'x', 'v', '')).toEqual(['a', 'b']);
   });
 });
 

@@ -333,6 +333,17 @@ describe('supplyDefaults: axis defaults (E3)', () => {
     });
   });
 
+  it('hides an axis nothing is on, and types it like the axes it matches (Plotly)', () => {
+    const { fullLayout } = run({
+      data: [{ type: 'scatter', x: ['a'], y: [1], xaxis: 'x2', yaxis: 'y2' }],
+      layout: { xaxis: {}, xaxis2: { matches: 'x' }, xaxis3: {}, shapes: [{ xref: 'x3' }] },
+    } as AnyFigure);
+    const at = (key: string) => fullLayout[key] as Record<string, unknown>;
+    expect(at('xaxis')).toMatchObject({ visible: false, type: 'category' });
+    expect(at('xaxis2')['visible']).toBe(true);
+    expect(at('xaxis3')['visible']).toBe(true);
+  });
+
   it('defaults categoryorder to array when a categoryarray is given', () => {
     expect(xaxis({ layout: { xaxis: { categoryarray: ['b', 'a'] } } }).categoryorder).toBe('array');
     expect(xaxis({ layout: { xaxis: { categoryarray: [] } } }).categoryorder).toBe('trace');

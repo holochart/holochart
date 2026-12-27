@@ -266,7 +266,6 @@ export interface BarCalc {
     readonly minSpacing?: number;
     // (undocumented)
     readonly orientation: 'h' | 'v';
-    readonly overlayAlone?: boolean;
     readonly period?: {
         readonly starts: Float64Array;
         readonly ends: Float64Array;
@@ -1964,6 +1963,7 @@ export interface StackInput {
 
 // @internal
 export interface StackOptions {
+    readonly category?: boolean;
     readonly gap: number;
     readonly groupgap: number;
     // Warning: (ae-forgotten-export) The symbol "BarMode" needs to be exported by the entry point index.d.ts

@@ -1,7 +1,6 @@
 import {
-  collectCategoryValues,
   createScale,
-  sortCategoriesByValue,
+  offsetGroupsOf,
   supplyDefaults,
   type CategorySamples,
   type FullLayout,
@@ -117,7 +116,8 @@ describe('bar defaults', () => {
       { x: ['a'], y: [1], offsetgroup: 'B' },
       { x: ['a'], y: [1], offsetgroup: 'C', alignmentgroup: 'g' },
     ]);
-    expect(fullLayout['_alignment']).toEqual({ 'x|v|': ['B', 'A'], 'x|v|g': ['C'] });
+    expect(offsetGroupsOf(fullLayout, 'x', 'v', '')).toEqual(['B', 'A']);
+    expect(offsetGroupsOf(fullLayout, 'x', 'v', 'g')).toEqual(['C']);
   });
 });
 
@@ -279,7 +279,18 @@ describe('bar category values (value-based categoryorder, E3.6)', () => {
     const samples = calcs
       .map((c, i) => bar.categoryValues!(c, traces[i]!, letter, {} as CalcContext))
       .filter((s): s is CategorySamples => s !== undefined);
-    return sortCategoriesByValue(categories, order, collectCategoryValues(categories, samples));
+    const [aggregate, direction] = order.split(' ');
+    const scores = categories.map((_, c) => {
+      const values = samples.flatMap((s) =>
+        Array.from(s.value).filter((v, i) => s.index[i] === c && Number.isFinite(v)),
+      );
+      if (aggregate === 'max') return Math.max(...values);
+      const total = values.reduce((a, b) => a + b, 0);
+      return aggregate === 'mean' ? total / values.length : total;
+    });
+    const sign = direction === 'descending' ? -1 : 1;
+    const score = (c: string): number => sign * scores[categories.indexOf(c)]!;
+    return [...categories].sort((a, b) => score(a) - score(b));
   }
 
   it('totals every trace of a stack (own sizes, not stacked tops)', () => {

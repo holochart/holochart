@@ -9,7 +9,12 @@
  * Funnels in `stack` mode are centered on the size axis' zero: each position's stack starts at
  * minus half its total (Plotly's funnel branch of `stackBars`).
  */
-import type { AxisType, FullLayout, FullTrace } from '@mk7s/holochart-core';
+import {
+  offsetGroupsOf,
+  type AxisType,
+  type FullLayout,
+  type FullTrace,
+} from '@mk7s/holochart-core';
 import type { CrossTraceContext, CrossTraceEntry } from '@mk7s/holochart-runtime';
 import {
   layoutBars,
@@ -18,7 +23,7 @@ import {
   type StackOptions,
   type StackOutput,
 } from '@mk7s/holochart-traces-basic';
-import { alignmentKey, alignmentKeyOf, positionAxisId } from './defaults.ts';
+import { positionAxisId } from './defaults.ts';
 
 /** `layout.waterfallmode` / `layout.funnelmode`. */
 export type BarLikeMode = 'group' | 'overlay' | 'stack';
@@ -36,8 +41,8 @@ export function layoutOptions(
   positionAxis: string,
   orientation: string,
   sizeType: AxisType | undefined,
+  posType: AxisType | undefined,
 ): StackOptions & { readonly mode: BarLikeMode } {
-  const groups = fullLayout[alignmentKeyOf(type)] as Record<string, string[]> | undefined;
   const num = (v: unknown, dflt: number): number => (typeof v === 'number' ? v : dflt);
   const mode = fullLayout[`${type}mode`];
   return {
@@ -51,8 +56,8 @@ export function layoutOptions(
     groupgap: num(fullLayout[`${type}groupgap`], 0),
     norm: '',
     sizeLog: sizeType === 'log',
-    offsetGroups: (alignmentgroup) =>
-      groups?.[alignmentKey(positionAxis, orientation, alignmentgroup)],
+    category: posType === 'category' || posType === 'multicategory',
+    offsetGroups: (group) => offsetGroupsOf(fullLayout, positionAxis, orientation, group),
   };
 }
 
@@ -168,6 +173,7 @@ export function layoutAlone<C extends BarCalc>(
     positionAxisId(trace),
     calc.orientation,
     calc.sizeType,
+    calc.posType,
   );
   const inputs = [spec.input(calc, trace, index, options.mode)];
   const outputs = layoutBars(inputs, options);
@@ -189,7 +195,14 @@ export function crossTraceLayout<C extends BarCalc>(
     const group = entries.filter((e) => e.calc && e.calc.orientation === orientation);
     if (group.length === 0) continue;
     const [pa, sa] = orientation === 'h' ? [ctx.yaxis, ctx.xaxis] : [ctx.xaxis, ctx.yaxis];
-    const options = layoutOptions(spec.type, ctx.fullLayout, pa.id, orientation, sa.scale.type);
+    const options = layoutOptions(
+      spec.type,
+      ctx.fullLayout,
+      pa.id,
+      orientation,
+      sa.scale.type,
+      pa.scale.type,
+    );
     const inputs = group.map((e) => spec.input(e.calc, e.trace, e.index, options.mode));
     const outputs = layoutBars(inputs, options);
     spec.adjust?.(inputs, outputs, options.mode);

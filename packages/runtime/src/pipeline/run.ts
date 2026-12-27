@@ -16,7 +16,7 @@ import { resolveFigureSize } from '../layout.ts';
 import { container, unmount, mount, requireRoot } from './mount.ts';
 import { disposeView, plotTrace, drawComponents } from './views.ts';
 import { needsLayout, tracePlan } from '../plan.ts';
-import { syncAxes, refreshAxes, sortAxisCategories } from './axis-state.ts';
+import { syncAxes, refreshAxes } from './axis-state.ts';
 import {
   layoutSubplots,
   autorange,
@@ -115,6 +115,9 @@ let guard: Guard | undefined;
 async function loadGuard(): Promise<Guard> {
   return (guard ??= (await import('@mk7s/holochart-core/untrusted')).guardUntrusted);
 }
+
+/** The code of value-based category orders, once one was used. */
+let sorting: typeof import('./axis-sort.ts') | undefined;
 
 type HostTemplates = typeof import('./auto-template.ts');
 let templates: HostTemplates | undefined;
@@ -340,7 +343,11 @@ function* passes(
   // Value-based category orders (E3.6) sort by what calc produced; if an order changed, calc
   // again on the new scale, like Plotly's second calc pass. Streaming edits fall back to a full
   // calc then: every retained point moves.
-  const resorted = sortAxisCategories(runtime, fullData, plans, rescaled);
+  let resorted = new Set<string>();
+  if ([...runtime.axes.values()].some((axis) => axis.traceOrder)) {
+    sorting ??= (yield import('./axis-sort.ts')) as typeof import('./axis-sort.ts');
+    resorted = sorting.sortAxisCategories(runtime, fullData, plans, rescaled);
+  }
   if (resorted.size > 0) {
     const again = new Set<number>();
     fullData.forEach((trace, i) => {

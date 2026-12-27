@@ -224,8 +224,7 @@ describe('async calc at secondary pipeline boundaries', () => {
     charts.push(chart);
     const done = vi.fn();
     chart.ready.then(done);
-    await turn();
-    expect(calls).toBe(2);
+    await vi.waitFor(() => expect(calls).toBe(2));
     expect(t.log.create).toEqual([]);
     expect(done).not.toHaveBeenCalled();
     sorted.resolve({ x: new Float64Array([1, 0]), y: new Float64Array([1, 5]) });

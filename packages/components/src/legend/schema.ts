@@ -47,7 +47,7 @@ export const legendAttributes = attr.subplotObject(
       flags: ['reversed', 'grouped'],
       extras: ['normal'],
       description:
-        'Item order: trace order (`normal`), reversed, grouped by `legendgroup`, or both. Defaults to `grouped` when any trace has a `legendgroup`, else `normal`.',
+        'Item order: trace order (`normal`), reversed, grouped by `legendgroup`, or both. Defaults to `grouped` when any trace has a `legendgroup`, else `normal`; in Plotly’s look also to `reversed` when bars are stacked or an area is filled to the next trace.',
     }),
     tracegroupgap: attr.number({
       min: 0,
@@ -285,6 +285,25 @@ export function fillLegendDefaults(
           (s.legend ?? 'legend') === id &&
           Boolean(s.legendgroup),
       );
-    legend.traceorder = grouped ? 'grouped' : 'normal';
+    // Plotly lists stacked bars and areas from the top down, as they are drawn. The `holochart` look
+    // (it has a gutter) keeps the order of the traces.
+    const reversed =
+      layoutOut.margin.gutter === undefined &&
+      fullData.some(
+        (t) =>
+          t.visible !== false &&
+          (t['legend'] ?? 'legend') === id &&
+          ((layoutOut['barmode'] === 'stack' &&
+            (t.type === 'bar' || t.type === 'histogram' || t.type === 'barpolar')) ||
+            t['fill'] === 'tonexty' ||
+            t['fill'] === 'tonextx'),
+      );
+    legend.traceorder = reversed
+      ? grouped
+        ? 'reversed+grouped'
+        : 'reversed'
+      : grouped
+        ? 'grouped'
+        : 'normal';
   }
 }

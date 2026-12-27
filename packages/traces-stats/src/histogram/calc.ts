@@ -199,7 +199,6 @@ export function calcHistogram(trace: FullTrace, ctx: CalcContext): HistogramCalc
     ...(n === 1 ? { minSpacing: binIncrement(centers[0]!, spec.size) - centers[0]! } : {}),
     positionValues: centers,
     // Overlaid histograms keep their own bin widths (Plotly lays out each overlaid trace alone).
-    overlayAlone: true,
     spec,
     binStart,
     binEnd,

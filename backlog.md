@@ -511,7 +511,7 @@ Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-26): 956 of 1,164 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-27): 969 of 1,164 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
 - 3D: what is left is mostly the upright axis labels, a known deviation (44% of `scatter3d` match,
@@ -522,20 +522,16 @@ and no warning. Compare one with `--mock <id> --compare`. Worst first:
   (`legend_horizontal_autowrap`), `title.side: 'right'` on horizontal colorbars, legends pushed far
   outside the plot (`legend_scroll_beyond_plotarea`), `pie.automargin`, `minreducedwidth` and
   `minreducedheight`, `showlegend` and `legend` lists on pies (`pie-slice-legend`).
-- Bars and stacks: `alignmentgroup` across matching axes (`groups-over-matching-axes`), stacks with
-  their own `base` (`bar-like_traces_no-tozero_stack`), bars without a height
-  (`bar_nonnumeric_sizes`, `bar_display_height_zero`).
-- Scatter: fill and marker opacity with the legend turned around by `tonexty`
-  (`scatter_fill_no_opacity`), fills on a category axis (`fake_violins`), points outside a set range
-  (`axes_range_manual`), `%{…}` colors in `ticktext`
-  (`axes_enumerated_ticks`).
-- Axes: fewer ticks than Plotly with `rangebreaks` (`axes_breaks-*`), one list of categories for
-  matching axes (`matching-categories`), world calendars (`world-cals`), empty polar subplots
+- Bars: the outline of a bar without a height (`bar_display_height_zero_only_line_width`), a violin
+  whose `x0` names a grouped category as one string (`box-violin-x0-category-position`), tick steps
+  under one slot (`box_precomputed-stats`).
+- Scatter: a line with one enormous value (1e100) isn't drawn at all (`axes_range_manual`), `%{…}`
+  colors in `ticktext` (`axes_enumerated_ticks`).
+- Colors in the newer CSS forms (`rgb(0 0 0 / 50%)`, `hwb()`, `lab()`, `oklch()`, `color()`) are not
+  read (`color_syntax_formats`); `/core` + `/scatter` has little room for them.
+- Axes: fewer ticks than Plotly with `rangebreaks` (`axes_breaks-*`), empty polar subplots
   (`polar_blank`), `margin.pad` moves axis titles.
 - Shapes on many axes (`multi_axis_shapes`, `shapes`) and images (`layout_image`).
-- Old names that Plotly still reads: `scl`, `reversescl`, the colorscales `YIGnBu` and `YIOrRd`,
-  and `textposition` words in any order (`text_chart_single-string`). Decide whether to read them
-  or to list them under "Known deviations".
 
 **Done when** each is fixed or listed under "Known deviations" in `plotly-compat.md`.
 

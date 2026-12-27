@@ -4,16 +4,11 @@
  * trace is moved along its position axis (x, or y for `orientation: 'h'`) to the center of its
  * offset group's slot; hover keeps reporting the position as given.
  */
-import type { FullLayout } from '@mk7s/holochart-core';
+import { offsetGroupsOf, type FullLayout } from '@mk7s/holochart-core';
 import type { CrossTraceContext, CrossTraceEntry } from '@mk7s/holochart-runtime';
-import { groupOrientation, offsetGroupsOf } from '../shared/alignment.ts';
+import { groupOrientation } from '../shared/alignment.ts';
 import { distinctValues, offsetSlots } from '../shared/stack/stack.ts';
 import type { ScatterCalc } from './calc.ts';
-
-/** Whether the scatter traces of a figure are grouped. */
-export function groupsPoints(fullLayout: FullLayout): boolean {
-  return fullLayout['scattermode'] === 'group';
-}
 
 /** `scattergap`; Plotly's default is `bargap` next to grouped bars, else 0.2. */
 function gapOf(fullLayout: FullLayout): number {
@@ -49,7 +44,10 @@ export function groupPoints(
         offsetgroup: e.trace['offsetgroup'] as string,
         alignmentgroup: e.trace['alignmentgroup'] as string,
       })),
-      { mode: 'group', offsetGroups: offsetGroupsOf(ctx.fullLayout, axis.id, orientation) },
+      {
+        mode: 'group',
+        offsetGroups: (group) => offsetGroupsOf(ctx.fullLayout, axis.id, orientation, group),
+      },
       positions.length !== values.length,
     );
     members.forEach(({ calc }, k) => {

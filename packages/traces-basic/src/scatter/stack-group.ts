@@ -8,6 +8,8 @@ import { stackAreas, type AreaStackInput } from '../shared/stack/area.ts';
 import type { ScatterCalc } from './calc.ts';
 import type { StackGroupOptions } from './defaults.ts';
 
+export { groupPoints } from './group.ts';
+
 /** Linear coordinate → calc value on the value axis (stacking adds data values, not logs). */
 function toCalc(axis: AxisInfo, l: number): number {
   return axis.type === 'log' ? 10 ** l : l;

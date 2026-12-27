@@ -44,6 +44,8 @@ export {
   localize,
   mayContainRichText,
   multicategoryLevels,
+  offsetGroupsOf,
+  recordOffsetGroups,
   reducedMotion,
   requestRangeslider,
   resolveWithTemplate,

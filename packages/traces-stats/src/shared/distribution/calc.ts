@@ -22,6 +22,7 @@ import {
   type FullLayout,
   type FullTrace,
   type Scale,
+  offsetGroupsOf,
 } from '@mk7s/holochart-core';
 import type {
   AxisInfo,
@@ -544,9 +545,12 @@ function offsetOptions(fullLayout: FullLayout, kind: BoxKind, posType: AxisType 
 }
 
 function offsetInput(calc: BoxCalc, trace: FullTrace, fullLayout: FullLayout): OffsetInput {
-  const kind = calc.kind;
-  const groups = fullLayout[LAYOUT_KEYS[kind].alignment] as Record<string, string[]> | undefined;
-  const key = `${positionAxisId(trace)}|${calc.orientation}|${String(trace['alignmentgroup'] ?? '')}`;
+  const groups = offsetGroupsOf(
+    fullLayout,
+    positionAxisId(trace),
+    calc.orientation,
+    String(trace['alignmentgroup'] ?? ''),
+  );
   let shownCount = 0;
   const shown = calc.samples.shown;
   for (let k = 0; k < shown.length; k++) shownCount += shown[k]!;
@@ -556,8 +560,8 @@ function offsetInput(calc: BoxCalc, trace: FullTrace, fullLayout: FullLayout): O
     pos: calc.pos,
     width: num(trace['width'], 0),
     num: num(trace[TRACE_KEYS.num], 0),
-    offsetIndex: num(trace[TRACE_KEYS.offsetIndex], 0),
-    offsetGroups: groups?.[key]?.length ?? 0,
+    offsetIndex: Math.max(0, groups.indexOf(String(trace['offsetgroup'] ?? ''))),
+    offsetGroups: groups.length,
     side: side === 'positive' || side === 'negative' ? side : 'both',
     hasPoints: calc.mode !== false && shownCount > 0,
     pointpos: num(trace['pointpos'], 0),
