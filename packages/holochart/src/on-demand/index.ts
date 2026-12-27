@@ -1,6 +1,6 @@
 /**
  * The parts of `@mk7s/holochart/core` that load when a figure first needs them (SPLIT-4): every
- * component but the axes, titles and modebar, the themes and the named color scales.
+ * component but the axes, titles and modebar, the themes, the named color scales and time zones.
  *
  * The pipeline asks twice, through the registry's `onDemand` hook. Before the defaults it asks for
  * what the input figure names: `layout.shapes`, a theme, `colorscale: 'Thermal'`. After them it
@@ -11,6 +11,7 @@
  */
 import {
   getColorway,
+  hasTimeZones,
   isColorscaleName,
   isPlainObject,
   resolveTemplate,
@@ -51,6 +52,9 @@ const PARTS = {
   colors: async (): Promise<void> => {
     (await import('./colors.ts')).registerBuiltinColors();
     colorsLoaded = true;
+  },
+  timezones: async (): Promise<void> => {
+    (await import('./time-zones.ts')).registerTimeZones();
   },
 };
 
@@ -103,9 +107,11 @@ export const CORE_PARTS = /* @__PURE__ */ Object.keys(PARTS) as readonly CorePar
 export const has = (registry: ChartRegistry, part: CorePart): boolean =>
   part === 'colors'
     ? colorsLoaded
-    : part === 'themes'
-      ? [...THEMES_ON_DEMAND].every((name) => registry.core.getTemplate(name))
-      : registry.getComponent(part) !== undefined;
+    : part === 'timezones'
+      ? hasTimeZones()
+      : part === 'themes'
+        ? [...THEMES_ON_DEMAND].every((name) => registry.core.getTemplate(name))
+        : registry.getComponent(part) !== undefined;
 
 function load(registry: ChartRegistry, parts: Iterable<CorePart>): void | Promise<void> {
   const missing = [...new Set(parts)].filter((part) => !has(registry, part));
@@ -133,6 +139,7 @@ function layoutParts(layout: unknown, out: Set<CorePart>): void {
   for (const key in layout) {
     const part = Object.hasOwn(LAYOUT_KEYS, key) ? LAYOUT_KEYS[key] : undefined;
     if (part) out.add(part);
+    else if (key === 'timezone') out.add('timezones');
     else if (/^legend\d*$/.test(key)) out.add('legend');
   }
   // Drawing a shape makes the first one.
@@ -142,6 +149,7 @@ function layoutParts(layout: unknown, out: Set<CorePart>): void {
 /** Lists a template brings itself (a watermark); its defaults for items need no component. */
 function templateParts(layout: unknown, out: Set<CorePart>): void {
   if (!isPlainObject(layout)) return;
+  if (layout['timezone']) out.add('timezones');
   for (const key in LAYOUT_KEYS) {
     const items = layout[key];
     if (Array.isArray(items) && items.length > 0) out.add(LAYOUT_KEYS[key]!);

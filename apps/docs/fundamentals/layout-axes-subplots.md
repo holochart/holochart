@@ -528,8 +528,9 @@ Overlapping breaks merge. Here weekends (`bounds: ['sat', 'mon']`) and nights
 
 What to know:
 
-- **Patterns use UTC** days and hours. Holochart does not support time zones: a date axis always
-  shows UTC, which has no daylight-saving changes, so every day loses exactly the same hours.
+- **Patterns use UTC** days and hours, or those of
+  [`layout.timezone`](/fundamentals/dates-time-series#time-zones): a market that opens at 09:30 in
+  New York then opens at 09:30 on both sides of a clock change.
 - **Data inside a break is not drawn.** A point inside a break is a missing point: it leaves a
   gap in a line, unless the trace sets `connectgaps: true`. A break with no points in it leaves
   no gap: the line runs from the last point before it to the first point after it.

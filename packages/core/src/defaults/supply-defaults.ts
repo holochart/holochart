@@ -21,6 +21,7 @@ import { resolveDataRefs } from '../data/datasets.ts';
 import { scaledFontSize } from '../layout/font-attributes.ts';
 import { layoutSchema } from '../layout/schema.ts';
 import { localize, resolveLocale, type LocaleDefinitions } from '../locale/locale.ts';
+import { timeZone } from '../scales/zone.ts';
 import { getIn, setIn } from '../path/path.ts';
 import type { LayoutDefaultsContext, Registry, TraceDefaultsContext } from '../registry/types.ts';
 import { getNodeAtPath } from '../schema/walk.ts';
@@ -61,7 +62,14 @@ export interface SupplyDefaultsResult {
 }
 
 const BASE_LAYOUT_KEYS = new Set(Object.keys(layoutSchema.children));
-const LATE_LAYOUT_KEYS = new Set(['font', 'showlegend', 'template', 'grid', 'separators']);
+const LATE_LAYOUT_KEYS = new Set([
+  'font',
+  'showlegend',
+  'template',
+  'grid',
+  'separators',
+  'timezone',
+]);
 const AXIS_KEY = /^[xy]axis\d*$/;
 const EARLY_LAYOUT_KEYS = new Set([...BASE_LAYOUT_KEYS].filter((k) => !LATE_LAYOUT_KEYS.has(k)));
 
@@ -286,6 +294,8 @@ export function supplyDefaults(
   if (separators !== locale.separators) {
     locale = resolveLocale(fullConfig.locale, registry.locales, { defs, separators });
   }
+  const zone = timeZone(coerceAtPath(schema, layoutIn, fullLayout, tLayout, 'timezone'));
+  if (zone) locale = { ...locale, zone };
   fullLayout._locale = locale;
   fullLayout._reducedMotion = fullConfig.a11y.reducedMotion;
   fullLayout._staticPlot = fullConfig.staticPlot === true;

@@ -3,7 +3,7 @@
  * same registry as this core when their scripts load.
  */
 import { builtinComponents } from '@mk7s/holochart-components';
-import { registerBuiltinColors } from '@mk7s/holochart-core';
+import { registerBuiltinColors, registerTimeZones } from '@mk7s/holochart-core';
 import { provideCpuPointIndexPreparer } from '@mk7s/holochart-render';
 import * as runtime from '@mk7s/holochart-runtime';
 import { builtinThemes } from '@mk7s/holochart-themes';
@@ -22,6 +22,7 @@ export const builtins: readonly runtime.Registrable[] = withCoreView3D([
 runtime.register(...builtins, ...builtinThemes);
 // Every named palette and colorscale of plan E8.2 (partial bundles opt in; see core `colors`).
 registerBuiltinColors();
+registerTimeZones();
 provideCpuPointIndexPreparer(prepareBasicPointIndex);
 
 export * from './exports-core.ts';

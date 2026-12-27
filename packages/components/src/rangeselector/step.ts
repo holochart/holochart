@@ -4,11 +4,12 @@
  * UTC interval semantics (`utcMonth.offset`, `utcYear.ceil`, …) written out by hand on `Date`'s
  * UTC methods, so no d3 dependency.
  *
- * Values are ms since the epoch (UTC). On axes with range breaks the axis' linear space is
+ * Values are ms since the epoch (UTC); with `layout.timezone`, months, days and period starts are those
+ * of its clocks. On axes with range breaks the axis' linear space is
  * compressed: the math runs on raw ms (`scale.breaks.toRaw`) and results go back through
  * `scale.r2l`, so a start inside a break snaps to the break's end, as it is drawn.
  */
-import type { Scale } from '@mk7s/holochart-core';
+import { localeOf, type Scale, type TimeZone } from '@mk7s/holochart-core';
 
 /** `rangeselector.buttons[].step`. @internal */
 export type RangeselectorStep = 'month' | 'year' | 'day' | 'hour' | 'minute' | 'second' | 'all';
@@ -121,11 +122,18 @@ export function stepCeil(ms: number, step: RangeselectorDateStep): number {
 export function rangeselectorRange(
   endMs: number,
   button: Pick<RangeselectorButton, 'step' | 'stepmode' | 'count'>,
+  zone?: TimeZone,
 ): readonly [number, number] | undefined {
   const { step } = button;
   if (step === 'all') return undefined;
-  const back = stepOffset(endMs, step, -button.count);
-  return [button.stepmode === 'todate' ? stepCeil(back, step) : back, endMs];
+  const toWall = (ms: number): number => zone?.toWall(ms) ?? ms;
+  const fromWall = (ms: number): number => zone?.fromWall(ms) ?? ms;
+  // Hours and shorter are fixed durations, also across a clock change.
+  let start = /^(?:day|month|year)$/.test(step)
+    ? fromWall(stepOffset(toWall(endMs), step, -button.count))
+    : stepOffset(endMs, step, -button.count);
+  if (button.stepmode === 'todate') start = fromWall(stepCeil(toWall(start), step));
+  return [start, endMs];
 }
 
 /** The raw end (ms) of the axis' current range: `range[1]`, expanded on range-break axes. */
@@ -140,7 +148,7 @@ function linearButtonRange(
   axis: RangeselectorAxisLike,
   button: Pick<RangeselectorButton, 'step' | 'stepmode' | 'count'>,
 ): readonly [number, number] | undefined {
-  const raw = rangeselectorRange(rawRangeEnd(axis), button);
+  const raw = rangeselectorRange(rawRangeEnd(axis), button, localeOf(axis.full).zone);
   if (!raw) return undefined;
   const l0 = axis.scale.r2l(raw[0]);
   const l1 = axis.scale.r2l(raw[1]);

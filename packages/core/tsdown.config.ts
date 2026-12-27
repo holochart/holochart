@@ -13,6 +13,7 @@ const codeSplitting = {
       name: 'named-colors',
       test: /[\\/]src[\\/]colors[\\/](?:builtins|data[\\/](?!safe)[\w-]+)\.ts$/,
     },
+    { name: 'time-zones', test: /[\\/]src[\\/]scales[\\/]time-zone\.ts$/ },
     { name: 'serialize', test: /[\\/]src[\\/]serialize[\\/]serialize\.ts$/ },
     // Read by linked axes and non-cartesian subplots only, which load on demand.
     { name: 'axis-constraints', test: /[\\/]src[\\/]scales[\\/]constraints\.ts$/ },

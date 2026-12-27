@@ -79,6 +79,7 @@
    "ordering": "layout first"
   },
   "separators": ".,",
+  "timezone": "UTC",
   "colorscale": {
    "sequential": "Reds",
    "sequentialminus": "Blues",

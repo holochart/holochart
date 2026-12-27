@@ -8,6 +8,7 @@ import {
   type FullLayout,
   type FullAxis,
   createBreakMap,
+  localeOf,
   type AxisType,
   createScale,
 } from '@mk7s/holochart-core';
@@ -107,11 +108,12 @@ export function syncAxes(
       }
       lists = axisCategoryLists(full, type, columns, prev?.state.categories);
     }
-    const breaks = createBreakMap(
+    let breaks = createBreakMap(
       (full as { rangebreaks?: readonly Record<string, unknown>[] }).rangebreaks,
       type,
       fixedRangeOf(full, type),
     );
+    if (breaks && type === 'date') breaks = localeOf(full).zone?.breaks(breaks) ?? breaks;
     const state = syncScale(prev?.state, type, lists.categories, lists.multicategories, breaks);
     if (!prev || prev.state !== state) rescaled.add(id);
     const slot = prev ?? new AxisSlot(id, full, state);

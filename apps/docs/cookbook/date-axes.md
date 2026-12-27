@@ -38,7 +38,8 @@ No verified exact Python counterpart is offered for this example.
 
 ## Adapt it
 
-Choose a consistent timezone policy before combining data sources. Parse dates explicitly,
+Choose a consistent timezone policy before combining data sources: keep timestamps in UTC and set
+[`layout.timezone`](/fundamentals/dates-time-series#time-zones) to show local time. Parse dates explicitly,
 sort them, and decide how duplicate timestamps and missing days should be handled. Calendar
 months have variable lengths: use calendar month settings such as `M1` rather than a fixed
 30-day duration for monthly ticks. The numeric x values in the [mixed chart](./mixed-line-bar)

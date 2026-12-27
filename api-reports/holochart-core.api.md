@@ -351,6 +351,7 @@ export type BaseLayout = {
     uirevision?: unknown;
     datarevision?: unknown;
     separators?: string;
+    timezone?: string;
     meta?: unknown;
     grid?: LayoutGrid;
     xaxis?: LayoutXaxis;
@@ -1533,6 +1534,9 @@ type HasDflt<O> = O extends {
     dflt: infer D;
 } ? (undefined extends D ? false : true) : false;
 
+// @internal
+export const hasTimeZones: () => boolean;
+
 // @experimental
 export const HOLOCHART_COLORWAY: readonly ["#ea2a37", "#5e74d5", "#9962c0", "#118e36", "#cc540a", "#128b8b", "#997600", "#b8267e"];
 
@@ -1839,6 +1843,7 @@ export const layoutSchema: ObjectNode<{
     readonly uirevision: AttrSpec<unknown, unknown>;
     readonly datarevision: AttrSpec<unknown, unknown>;
     readonly separators: AttrSpec<string, string | undefined>;
+    readonly timezone: AttrSpec<string, string>;
     readonly meta: AttrSpec<unknown, unknown>;
     readonly grid: ObjectNode<{
         readonly rows: AttrSpec<number, number | undefined>;
@@ -2962,6 +2967,12 @@ export type PerPointColor = PointStyleFunction<number | string> | TypedArray | r
 // @public
 export type PerPointNumber = PerPoint<number> | TypedArray;
 
+// @internal
+interface PlacedTicks {
+    values: (end: number) => number[];
+    x0: number;
+}
+
 // @public
 export interface PlacedTrace<T extends object = object> {
     // (undocumented)
@@ -3116,6 +3127,9 @@ export function registerColorscales(record: Readonly<Record<string, ColorscaleIn
 
 // @public
 export function registerColorway(name: string, colorList: readonly string[]): () => void;
+
+// @experimental
+export function registerTimeZones(): void;
 
 // @experimental
 export interface Registry extends TemplateSource {
@@ -3860,6 +3874,20 @@ export interface TickSpecOptions {
     minor?: boolean;
     range?: readonly [number, number];
 }
+
+// @internal
+export interface TimeZone {
+    breaks(breaks: BreakMap): BreakMap;
+    format(format: string, ms: number): string;
+    fromWall(wall: number): number;
+    readonly name: string;
+    // Warning: (ae-forgotten-export) The symbol "PlacedTicks" needs to be exported by the entry point index.d.ts
+    place(range: readonly [number, number], step: number, maxTicks: number, lead: boolean, grid: (from: number, to: number) => number[]): PlacedTicks;
+    toWall(ms: number): number;
+}
+
+// @internal
+export function timeZone(name: unknown): TimeZone | undefined;
 
 // @internal
 export function toFloat32Array(arr: ArrayLike<unknown>, opts?: ToFloat32Options): Float32Array;

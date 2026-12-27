@@ -69,8 +69,8 @@ If your app has no type import yet, figures of the core accept every built-in ty
 ### What loads when a figure uses it
 
 The other components (legend, colorbar, annotations, shapes, images, menus, sliders and range
-controls), the [themes](/fundamentals/styling-themes) and the named color scales are part of the core too,
-but they are not in the first download. A chart fetches the ones its figure uses, then draws.
+controls), the [themes](/fundamentals/styling-themes), the named color scales and
+[time zones](/fundamentals/dates-time-series#time-zones) are part of the core too, but they are not in the first download. A chart fetches the ones its figure uses, then draws.
 `chart.ready` and the promises of updates wait for them, so your code stays the same. A line chart
 with one trace fetches none of them; a second trace brings the legend.
 

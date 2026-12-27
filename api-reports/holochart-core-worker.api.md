@@ -447,6 +447,7 @@ const layoutSchema: ObjectNode<{
     readonly uirevision: AttrSpec<unknown, unknown>;
     readonly datarevision: AttrSpec<unknown, unknown>;
     readonly separators: AttrSpec<string, string | undefined>;
+    readonly timezone: AttrSpec<string, string>;
     readonly meta: AttrSpec<unknown, unknown>;
     readonly grid: ObjectNode<{
         readonly rows: AttrSpec<number, number | undefined>;

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { createBreakMap, createScale, type Scale } from '@mk7s/holochart-core';
+import {
+  createBreakMap,
+  createScale,
+  registerTimeZones,
+  timeZone,
+  type Scale,
+} from '@mk7s/holochart-core';
 import {
   buttonDescription,
   buttonLabel,
@@ -253,5 +259,43 @@ describe('rangeselectorUpdate / rangeselectorIsActive on a core date scale', () 
     apply(scale, axis.name, v);
     expect(rangeselectorIsActive(axis, three)).toBe(true);
     expect(rangeselectorIsActive(axis, week)).toBe(false);
+  });
+});
+
+describe('buttons with layout.timezone', () => {
+  registerTimeZones();
+  const zoned = (
+    timezone: string,
+    end: string,
+    step: RangeselectorDateStep,
+    count: number,
+    mode: RangeselectorStepmode,
+  ) => {
+    const locale = { zone: timeZone(timezone) };
+    const scale = createScale({ type: 'date', range: [0, ms(end)] });
+    const update = rangeselectorUpdate(
+      { name: 'xaxis', scale, full: { _locale: locale } } as unknown as RangeselectorAxisLike,
+      button(step, count, mode),
+    );
+    return update['xaxis.range[0]'];
+  };
+
+  it('steps days and months on the clocks of the zone', () => {
+    // 09:00 in New York, a week earlier: before the clock change of 10 March.
+    expect(zoned('America/New_York', '2024-03-13T13:00Z', 'day', 7, 'backward')).toBe(
+      '2024-03-06 14:00',
+    );
+    expect(zoned('America/New_York', '2024-03-13T13:00Z', 'month', 1, 'todate')).toBe(
+      '2024-03-01 05:00',
+    );
+  });
+
+  it('keeps hours at their length, and starts them on the clock', () => {
+    expect(zoned('America/New_York', '2024-03-10T09:00Z', 'hour', 4, 'backward')).toBe(
+      '2024-03-10 05:00',
+    );
+    expect(zoned('Asia/Kathmandu', '2024-03-10T09:30Z', 'hour', 1, 'todate')).toBe(
+      '2024-03-10 09:15',
+    );
   });
 });

@@ -7,7 +7,7 @@
  * `holochart-all.iife.min.js` entry includes this bundle and the geo package.
  */
 import { builtinComponents } from '@mk7s/holochart-components';
-import { registerBuiltinColors } from '@mk7s/holochart-core';
+import { registerBuiltinColors, registerTimeZones } from '@mk7s/holochart-core';
 import { provideCpuPointIndexPreparer } from '@mk7s/holochart-render';
 import * as runtime from '@mk7s/holochart-runtime';
 import { builtinThemes } from '@mk7s/holochart-themes';
@@ -26,6 +26,7 @@ export const builtins: readonly runtime.Registrable[] = withView3D([
 runtime.register(...builtins, ...builtinThemes);
 // Every named palette and colorscale of plan E8.2 (partial bundles opt in; see core `colors`).
 registerBuiltinColors();
+registerTimeZones();
 provideCpuPointIndexPreparer(prepareBasicPointIndex);
 
 export * from './exports-core.ts';

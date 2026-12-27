@@ -406,6 +406,7 @@ import { registerBuiltinColors } from '@mk7s/holochart-core';
 import { registerColorscale } from '@mk7s/holochart-core';
 import { registerColorscales } from '@mk7s/holochart-core';
 import { registerColorway } from '@mk7s/holochart-core';
+import { registerTimeZones } from '@mk7s/holochart-core';
 import { Registrable } from '@mk7s/holochart-runtime';
 import { Registry } from '@mk7s/holochart-core';
 import { registry } from '@mk7s/holochart-runtime';
@@ -1143,6 +1144,7 @@ export type Layout = {
     uirevision?: unknown;
     datarevision?: unknown;
     separators?: string;
+    timezone?: string;
     meta?: unknown;
     grid?: LayoutGrid;
     xaxis?: LayoutXaxis;
@@ -2936,6 +2938,7 @@ const PARTS: {
     sliders: (registry: ChartRegistry, name: string) => Promise<void>;
     themes: (registry: ChartRegistry) => Promise<void>;
     colors: () => Promise<void>;
+    timezones: () => Promise<void>;
 };
 
 export { PatchOp }
@@ -3017,6 +3020,8 @@ export { registerColorscale }
 export { registerColorscales }
 
 export { registerColorway }
+
+export { registerTimeZones }
 
 export { Registrable }
 
