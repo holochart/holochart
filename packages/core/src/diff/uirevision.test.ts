@@ -92,6 +92,25 @@ describe('applyUirevision: layout', () => {
     expect(layoutOf(out)['xaxis']?.['range']).toEqual([1, 2]);
   });
 
+  it('lets a subplot keep its view with a uirevision of its own', () => {
+    const state = createUiState();
+    const figure = (layoutRev: string, mapRev: string): AnyFigure => ({
+      data: [],
+      layout: { uirevision: layoutRev, map: { uirevision: mapRev }, map2: {} },
+    });
+    const shown = figure('a', 'm');
+    for (const id of ['map', 'map2']) {
+      recordGuiEdit(state, { kind: 'layout' }, `${id}.zoom`, undefined);
+      (shown.layout as Record<string, Record<string, unknown>>)[id]!['zoom'] = 5;
+    }
+    expect(applyUirevision(shown, figure('b', 'm'), state).layout).toEqual({
+      uirevision: 'b',
+      map: { uirevision: 'm', zoom: 5 },
+      map2: {},
+    });
+    expect(applyUirevision(shown, figure('b', 'n'), state).layout).toEqual(figure('b', 'n').layout);
+  });
+
   it('returns next unchanged when the app already echoes the GUI value', () => {
     const state = createUiState();
     recordGuiEdit(state, { kind: 'layout' }, 'xaxis.range', undefined);

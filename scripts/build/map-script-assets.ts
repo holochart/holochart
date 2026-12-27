@@ -21,6 +21,7 @@ const REPLACEMENTS: Readonly<
       'Install the optional maplibre-gl peer to render tile maps.',
       'MapLibre did not load: serve the maplibre folder next to holochart-map.iife.min.js.',
     ],
+    ["import('./layers.ts')", "import(scriptAssetURL('./holochart-map-layers.js').href)"],
   ],
   'map-scatter-details.ts': [
     [

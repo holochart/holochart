@@ -1,5 +1,7 @@
-import { canonicalColor, isPlainObject } from '@mk7s/holochart-core';
-import { range } from './layout.ts';
+// The script-tag build ships this module as a file of its own (`scripts/build/map-script-assets.ts`).
+// Core's color names are state of the main script, so the caller passes `canonicalColor` in.
+import { isPlainObject, type canonicalColor } from '@mk7s/holochart-core';
+import { range } from './range.ts';
 
 type StyleSpecification = import('maplibre-gl').StyleSpecification;
 type LayerSpecification = StyleSpecification['layers'][number];
@@ -7,6 +9,7 @@ type SymbolLayout = NonNullable<Extract<LayerSpecification, { type: 'symbol' }>[
 type Source = StyleSpecification['sources'][string];
 type GeojsonData = Extract<Source, { type: 'geojson' }>['data'];
 type Item = Record<string, unknown>;
+type ParseColor = typeof canonicalColor;
 
 const inlineTypes = new Set([
   'Feature',
@@ -49,6 +52,7 @@ function symbolLayer(
   opacity: number,
   tint: string,
   hasSprite: boolean,
+  parseColor: ParseColor,
 ): LayerSpecification {
   const symbol = isPlainObject(item['symbol']) ? item['symbol'] : {};
   const font = isPlainObject(symbol['textfont']) ? symbol['textfont'] : {};
@@ -89,7 +93,7 @@ function symbolLayer(
     paint: {
       'icon-color': tint,
       'icon-opacity': opacity,
-      'text-color': canonicalColor(font['color']) ?? '#444',
+      'text-color': parseColor(font['color']) ?? '#444',
       'text-opacity': opacity,
     },
   };
@@ -100,8 +104,9 @@ function geojsonLayer(
   id: string,
   opacity: number,
   hasSprite: boolean,
+  parseColor: ParseColor,
 ): LayerSpecification | undefined {
-  const tint = canonicalColor(item['color']) ?? '#444';
+  const tint = parseColor(item['color']) ?? '#444';
   switch (item['type'] ?? 'circle') {
     case 'circle': {
       const circle = isPlainObject(item['circle']) ? item['circle'] : {};
@@ -144,12 +149,12 @@ function geojsonLayer(
         paint: {
           'fill-color': tint,
           'fill-opacity': opacity,
-          'fill-outline-color': canonicalColor(fill['outlinecolor']) ?? '#444',
+          'fill-outline-color': parseColor(fill['outlinecolor']) ?? '#444',
         },
       };
     }
     case 'symbol':
-      return symbolLayer(item, id, opacity, tint, hasSprite);
+      return symbolLayer(item, id, opacity, tint, hasSprite, parseColor);
   }
 }
 
@@ -159,6 +164,7 @@ export function mapLayers(
   input: unknown,
   base: string,
   untrusted: boolean,
+  parseColor: ParseColor,
 ): StyleSpecification {
   if (!Array.isArray(input)) return style;
   const sources = { ...style.sources };
@@ -188,7 +194,7 @@ export function mapLayers(
             : httpUrl(inputSource, base);
       if (!data) return;
       source = { type: 'geojson', data };
-      layer = geojsonLayer(item, id, opacity, Boolean(style.sprite));
+      layer = geojsonLayer(item, id, opacity, Boolean(style.sprite), parseColor);
     } else return;
     if (!layer) return;
 

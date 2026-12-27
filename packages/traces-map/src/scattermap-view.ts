@@ -1,4 +1,10 @@
-import { isArrayLike, toRGBA, type FullLayout, type FullTrace } from '@mk7s/holochart-core';
+import {
+  isArrayLike,
+  toNumber,
+  toRGBA,
+  type FullLayout,
+  type FullTrace,
+} from '@mk7s/holochart-core';
 import {
   createLazyFillPrimitive,
   LinePrimitive,
@@ -48,6 +54,20 @@ function markerColors(marker: Readonly<Record<string, unknown>> | undefined, lay
   }
   return rgba;
 }
+/** Diameters in pixels. As in Plotly, `sizeref`, `sizemin` and `sizemode` apply to arrays. */
+function markerSizes(marker: Readonly<Record<string, unknown>> | undefined) {
+  const size = marker?.['size'];
+  if (!isArrayLike(size)) return number(size, 8);
+  const ref = number(marker!['sizeref'], 1) || 1;
+  const min = number(marker!['sizemin'], 0);
+  return Float32Array.from(size, (value) => {
+    const radius = (toNumber(value) ?? 0) / 2 / ref;
+    return radius > 0
+      ? 2 * Math.max(marker!['sizemode'] === 'area' ? Math.sqrt(radius) : radius, min)
+      : 0;
+  });
+}
+
 /** Only expand the marker attributes that a selection actually changes. */
 function styleSelection(
   data: Pick<MarkerData, 'color' | 'opacity' | 'size'>,
@@ -249,13 +269,12 @@ class ScatterMapView {
     const opacity = number(trace['opacity'], 1);
     let size: MarkerData['size'] | undefined;
     if (visible) {
-      const s = marker?.['size'],
-        o = marker?.['opacity'];
+      const o = marker?.['opacity'];
       const data = {
         x: calc.x,
         y: calc.y,
         color: markerColors(marker, ctx.fullLayout),
-        size: isArrayLike(s) ? Float32Array.from(s, (n) => number(n, 8)) : number(s, 8),
+        size: markerSizes(marker),
         opacity: isArrayLike(o)
           ? Float32Array.from(o, (n) => opacity * number(n, 1))
           : opacity * number(o, 1),
@@ -274,7 +293,7 @@ class ScatterMapView {
     }
     const symbol = this.#markers && marker?.['symbol'];
     const labels =
-      String(trace['mode']).includes('text') && trace['text']
+      String(trace['mode']).includes('text') && (trace['text'] || trace['texttemplate'])
         ? ctx.subplotViewport?.(mapOf(trace) + '-labels', { kind: '2d', rect: viewport.rect })
         : undefined;
     if (this.#details || labels || (symbol && symbol !== 'circle')) {

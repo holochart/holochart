@@ -1,7 +1,8 @@
+import { canonicalColor } from '@mk7s/holochart-core';
 import { reserveWebGLContext, type Viewport, type ViewportRect } from '@mk7s/holochart-render';
 import type { Chart, ComponentDrawContext } from '@mk7s/holochart-runtime';
 import { Matrix4, PerspectiveCamera } from 'three';
-import { mercator, type MapLayout } from './layout.ts';
+import { latitude, mercator, type MapLayout } from './layout.ts';
 import { notifyMapFrame } from './map-frame.ts';
 import { resolveMapStyle } from './map-style.ts';
 import type { MapProjector } from './view.ts';
@@ -66,8 +67,7 @@ export class MapOverlay {
       layout: () => undefined,
       project: (x, y) => {
         const lon = x * 360 - 180;
-        const lat = (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI;
-        return this.project(lon, lat) ?? [NaN, NaN];
+        return this.project(lon, latitude(y)) ?? [NaN, NaN];
       },
       unproject: (x, y) => {
         const point = this.#map?.unproject([x, y]);
@@ -125,7 +125,7 @@ export class MapOverlay {
       _previous: StyleSpecification | undefined,
       next: StyleSpecification,
     ): StyleSpecification => ({
-      ...(layoutLayers?.mapLayers(next, layers, base, this.#untrusted) ?? next),
+      ...(layoutLayers?.mapLayers(next, layers, base, this.#untrusted, canonicalColor) ?? next),
       projection: { type: 'mercator' },
       terrain: undefined,
     });

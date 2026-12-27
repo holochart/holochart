@@ -1,10 +1,4 @@
-import {
-  attr,
-  commonTraceAttributes,
-  isArrayLike,
-  toNumber,
-  type FullTrace,
-} from '@mk7s/holochart-core';
+import { attr, commonTraceAttributes, toNumber, type FullTrace } from '@mk7s/holochart-core';
 import type { HoverPoint, SyncTraceModule } from '@mk7s/holochart-runtime';
 import { createLazyTraceRenderer } from '@mk7s/holochart-runtime/view';
 import type { Viewport } from '@mk7s/holochart-render';
@@ -16,20 +10,20 @@ import {
   MIN_DENSITY_RADIUS,
 } from './density-data.ts';
 import { nearestGroundPoint } from './ground-hover.ts';
+import { mapHoverText, valueAt } from './map-text.ts';
 import { loadMapA11y } from './a11y-loader.ts';
 import { mapOf, mapSubplot, readMapLayout } from './layout.ts';
 import {
   mapColorbar,
-  mapColorbarAttributes,
-  mapColorMapping,
+  mapColorscaleAttributes,
   shadedMapLayoutSchema,
   supplyShadedMapLayout,
-  supplyMapColorbarDefaults,
+  supplyMapColorscaleDefaults,
 } from './palette.ts';
 
 const schema = attr.object({
   ...commonTraceAttributes,
-  ...mapColorbarAttributes,
+  ...mapColorscaleAttributes,
   hoverinfo: attr.flaglist({
     flags: ['x', 'y', 'lon', 'lat', 'z', 'text', 'name'],
     extras: ['all', 'none', 'skip'],
@@ -45,11 +39,6 @@ const schema = attr.object({
     editType: 'calc',
     description: 'Non-negative point weights. The default is 1.',
   }),
-  zmax: attr.number({
-    min: 0,
-    editType: ['style', 'layout'],
-    description: 'Accumulated weight at the top of the colorscale.',
-  }),
   radius: attr.number({
     min: MIN_DENSITY_RADIUS,
     max: MAX_DENSITY_RADIUS,
@@ -58,26 +47,16 @@ const schema = attr.object({
     editType: 'style',
     description: 'Density kernel radius in CSS pixels, shared or per sample.',
   }),
-  colorscale: attr.any({
-    editType: 'style',
-    description: 'A named colorscale or list of [stop, color] pairs.',
+  below: attr.string({
+    editType: 'none',
+    description: 'Accepted for compatibility. Traces draw above the basemap.',
   }),
-  reversescale: attr.boolean({ editType: 'style', description: 'Reverse the colorscale.' }),
   text: attr.string({ arrayOk: true, editType: 'none', description: 'Text for hover labels.' }),
 });
 
 export type Calc = ReturnType<typeof calculateDensity>;
 
-export function colorMaximum(trace: FullTrace, calc: Calc): number {
-  const max = Number(trace['zmax']);
-  return max > 0 ? max : calc.intensity;
-}
-
 export const views = new WeakMap<Calc, { viewport: Viewport; height: number; index: PointIndex }>();
-
-function valueAt(value: unknown, point: number): unknown {
-  return isArrayLike(value) ? value[point] : value;
-}
 
 export function eventData(trace: FullTrace, point: number) {
   return {
@@ -85,23 +64,6 @@ export function eventData(trace: FullTrace, point: number) {
     lat: toNumber(valueAt(trace['lat'], point)),
     z: toNumber(valueAt(trace['z'], point)),
   };
-}
-
-function label(trace: FullTrace, i: number, { lon, lat, z }: ReturnType<typeof eventData>) {
-  const info = String(valueAt(trace['hoverinfo'], i) ?? 'all').split('+');
-  const all = info.includes('all');
-  const showLon = all || info.includes('lon') || info.includes('x');
-  const showLat = all || info.includes('lat') || info.includes('y');
-  const lines: string[] = [];
-  if (showLon && showLat) lines.push(`(${lat}°, ${lon}°)`);
-  else if (showLon) lines.push(`lon: ${lon}°`);
-  else if (showLat) lines.push(`lat: ${lat}°`);
-  if (z !== undefined && (all || info.includes('z'))) lines.push(`z: ${z}`);
-  if (all || info.includes('text')) {
-    const text = valueAt(trace['hovertext'], i) || valueAt(trace['text'], i);
-    if (typeof text === 'string' && text) lines.push(text);
-  }
-  return lines.join('<br>');
 }
 
 export function samplePoint(
@@ -112,7 +74,14 @@ export function samplePoint(
   distance = 0,
 ): HoverPoint {
   const fields = eventData(trace, pointIndex);
-  return { pointIndex, distance, px, py, hoverText: label(trace, pointIndex, fields), fields };
+  return {
+    pointIndex,
+    distance,
+    px,
+    py,
+    hoverText: mapHoverText(trace, pointIndex, fields),
+    fields,
+  };
 }
 
 /**
@@ -134,24 +103,11 @@ export const densitymap: SyncTraceModule<Calc, typeof schema.children> = {
     docsPage: 'tile-maps',
   },
   supplyDefaults: (input, _out, { coerce }) => {
-    for (const field of [
-      'subplot',
-      'lon',
-      'lat',
-      'z',
-      'zmax',
-      'radius',
-      'colorscale',
-      'reversescale',
-      'text',
-    ])
-      coerce(field);
-    supplyMapColorbarDefaults(input, coerce);
+    for (const field of ['subplot', 'lon', 'lat', 'z', 'radius', 'below', 'text']) coerce(field);
+    supplyMapColorscaleDefaults(input, coerce);
   },
   colorbar: (trace, ctx, calc) =>
-    calc?.hasCoordinates
-      ? mapColorbar(mapColorMapping(trace, ctx.fullLayout, 0, colorMaximum(trace, calc)))
-      : null,
+    calc?.hasCoordinates ? mapColorbar(trace, ctx.fullLayout, [0, calc.intensity]) : null,
   subplotDomain: (trace, layout) => readMapLayout(layout[mapOf(trace)]).domain,
   calc: calculateDensity,
   hoverPoints: (calc, trace, query) => {

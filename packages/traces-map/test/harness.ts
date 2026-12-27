@@ -257,6 +257,11 @@ const selectionRegions = {
   ],
 };
 const traceOrder = params.has('traceOrder');
+// A whole figure from the test, on the harness's canvas size.
+const figure = JSON.parse(params.get('figure') ?? 'null') as {
+  data: Record<string, unknown>[];
+  layout?: Record<string, unknown>;
+} | null;
 const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
   data: params.has('region')
     ? [
@@ -518,6 +523,10 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
     ...(params.has('lasso') && { dragmode: 'lasso' as const }),
     ...(params.has('select') && { dragmode: 'select' as const }),
   },
+  ...(figure && {
+    data: figure.data,
+    layout: { width: 640, height: 420, margin: { t: 20, b: 20, l: 20, r: 20 }, ...figure.layout },
+  }),
   config: {
     untrusted: params.has('untrusted'),
     sharedRenderer: true,
@@ -575,6 +584,9 @@ Object.assign(window, {
     bars: () => barEntries,
     camera: (update: Record<string, unknown>) => chart.relayout(update),
     restyle: (update: Record<string, unknown>) => chart.restyle(update, [0]),
+    react: (data: Record<string, unknown>[], layout: Record<string, unknown>) =>
+      chart.react({ data, layout: { ...chart.layout, ...layout } }),
+    fullMap: () => chart.fullLayout?.['map'],
     remove: () => {
       chart.destroy();
       return contextBudget().map;

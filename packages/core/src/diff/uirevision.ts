@@ -6,7 +6,8 @@
  * On `react(next)`, a record survives only if
  *
  * 1. the governing `uirevision` is defined and unchanged — trace paths use `trace.uirevision`,
- *    falling back to `layout.uirevision`; layout paths use `layout.uirevision`; and
+ *    layout paths the `uirevision` of their container (`map.uirevision` for `map.zoom`), both
+ *    falling back to `layout.uirevision`; and
  * 2. `next` still holds the pre-GUI value at that path, i.e. the app did not set it itself. An app
  *    that sets `xaxis.range` explicitly wins over the user's zoom.
  *
@@ -140,13 +141,13 @@ function setInCopy(obj: unknown, segs: readonly PathSegment[], i: number, value:
 function applyEdits(
   container: unknown,
   edits: Map<string, GuiEdit>,
-  keep: boolean,
+  keep: (path: string) => boolean,
   shown: unknown,
 ): unknown {
   let out = container;
   for (const [path, rec] of edits) {
     const current = getIn(container, path);
-    if (!keep || !deepEqual(current, rec.preGui)) {
+    if (!keep(path) || !deepEqual(current, rec.preGui)) {
       edits.delete(path);
       continue;
     }
@@ -179,10 +180,16 @@ export function applyUirevision(prev: AnyFigure, next: AnyFigure, state: UiState
 
   let layoutOut: unknown = next.layout;
   if (state.layout.size > 0) {
+    const revision = (layout: unknown, path: string, fallback: unknown): unknown =>
+      getIn(layout, [parsePath(path)[0]!, 'uirevision']) ?? fallback;
     layoutOut = applyEdits(
       next.layout,
       state.layout,
-      revisionKept(oldLayoutRev, newLayoutRev),
+      (path) =>
+        revisionKept(
+          revision(prevLayout, path, oldLayoutRev),
+          revision(nextLayout, path, newLayoutRev),
+        ),
       prevLayout,
     );
   }
@@ -201,7 +208,7 @@ export function applyUirevision(prev: AnyFigure, next: AnyFigure, state: UiState
     }
     const oldRev = oldTrace['uirevision'] ?? oldLayoutRev;
     const newRev = newTrace['uirevision'] ?? newLayoutRev;
-    const written = applyEdits(newTrace, edits, revisionKept(oldRev, newRev), oldTrace);
+    const written = applyEdits(newTrace, edits, () => revisionKept(oldRev, newRev), oldTrace);
     if (written !== newTrace) {
       dataOut ??= nextData.slice();
       dataOut[ni] = written;
