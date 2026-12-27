@@ -4,12 +4,14 @@ import {
   getIn,
   isPlainObject,
   isArrayLike,
+  toNumber,
+  toRGBA,
   type FullTrace,
   type FullLayout,
 } from '@mk7s/holochart-core';
 import {
-  buildColorscaleLUT,
   createLazyFillPrimitive,
+  LinePrimitive,
   pointInPolygon,
   type LazyFillPrimitive,
   type Viewport,
@@ -21,16 +23,18 @@ import {
   type TracePlotContext,
 } from '@mk7s/holochart-runtime';
 import { geojsonAssets, GeojsonRequest, geojsonUrl } from './geojson.ts';
+import { mapHoverText, valueAt } from './map-text.ts';
 import { loadMapA11y } from './a11y-loader.ts';
 import { mapOf, mapSubplot, mercator, readMapLayout, shadedMapOrder } from './layout.ts';
 
 import {
   mapColorbar,
-  mapColorbarAttributes,
+  mapColor,
   mapColorMapping,
+  mapColorscaleAttributes,
   shadedMapLayoutSchema,
   supplyShadedMapLayout,
-  supplyMapColorbarDefaults,
+  supplyMapColorscaleDefaults,
 } from './palette.ts';
 
 import {
@@ -44,7 +48,14 @@ import {
 
 const schema = attr.object({
   ...commonTraceAttributes,
-  ...mapColorbarAttributes,
+  ...mapColorscaleAttributes,
+  hoverinfo: attr.flaglist({
+    flags: ['location', 'z', 'text', 'name'],
+    extras: ['all', 'none', 'skip'],
+    arrayOk: true,
+    editType: 'none',
+    description: "Which fields hover labels show. `'skip'` also turns hover events off.",
+  }),
   subplot: mapSubplot,
   locations: attr.dataArray({
     editType: 'calc',
@@ -60,13 +71,7 @@ const schema = attr.object({
     dflt: 'id',
     description: 'Path of a matching key, e.g. properties.name.',
   }),
-  colorscale: attr.any({
-    editType: 'style',
-    description: 'A named colorscale or list of [stop, CSS color] pairs.',
-  }),
-  zmin: attr.number({ editType: ['style', 'layout'], description: 'Minimum of the color range.' }),
-  zmax: attr.number({ editType: ['style', 'layout'], description: 'Maximum of the color range.' }),
-  reversescale: attr.boolean({ editType: 'style', description: 'Reverse the color range.' }),
+  text: attr.string({ arrayOk: true, editType: 'none', description: 'Text for hover labels.' }),
   marker: attr.object(
     {
       opacity: attr.number({
@@ -77,6 +82,28 @@ const schema = attr.object({
         editType: 'style',
         description: 'Opacity shared by regions or one per location.',
       }),
+      line: attr.object(
+        {
+          color: attr.color({
+            arrayOk: true,
+            dflt: '#444',
+            editType: 'style',
+            description: 'Outline color of the regions, or one per location.',
+          }),
+          width: attr.number({
+            min: 0,
+            arrayOk: true,
+            dflt: 1,
+            editType: 'style',
+            description: 'Outline width in pixels, or one per location. 0 draws no outline.',
+          }),
+        },
+        {
+          editType: 'style',
+          description: 'Region outlines.',
+          examples: [{ color: 'white', width: 2 }],
+        },
+      ),
     },
     { editType: 'style', description: 'Region appearance.' },
   ),
@@ -107,14 +134,21 @@ export function centerOf(region: Region) {
     : region.center;
 }
 
-export function regionPoint(region: Region, px: number, py: number, distance = 0): HoverPoint {
+export function regionPoint(
+  trace: FullTrace,
+  region: Region,
+  px: number,
+  py: number,
+  distance = 0,
+): HoverPoint {
+  const fields = { location: region.id, z: region.z, properties: region.properties };
   return {
     pointIndex: region.index,
     distance,
     px,
     py,
-    hoverText: `${region.id}: ${region.z}`,
-    fields: { location: region.id, z: region.z, properties: region.properties },
+    hoverText: mapHoverText(trace, region.index, fields),
+    fields,
   };
 }
 
@@ -230,49 +264,54 @@ function calcChoroplethmap(trace: FullTrace): ChoroplethCalc {
   return calc;
 }
 
-function colorDomain(trace: FullTrace, calc: ChoroplethCalc) {
-  const min = typeof trace['zmin'] === 'number' ? trace['zmin'] : calc.lo;
-  const max = typeof trace['zmax'] === 'number' ? trace['zmax'] : calc.hi;
-  return [min, max] as const;
-}
-
 function colors(
   trace: FullTrace,
   layout: FullLayout,
   calc: ChoroplethCalc,
   selectedPoints: readonly number[] | null | undefined,
 ) {
-  const {
-    scale,
-    cmin: min,
-    cmax: max,
-  } = mapColorMapping(trace, layout, ...colorDomain(trace, calc));
-  const lut = buildColorscaleLUT(scale);
-  const rgba = new Float32Array(calc.polygons.length * 4);
+  const mapping = mapColorMapping(trace, layout, [calc.lo, calc.hi]);
+  const fill = new Float32Array(calc.polygons.length * 4);
   const opacity = getIn(trace, 'marker.opacity');
+  const lineColor = getIn(trace, 'marker.line.color');
+  const lineWidth = getIn(trace, 'marker.line.width');
+  const outline =
+    !mapping || lineWidth === 0
+      ? undefined
+      : {
+          color: new Float32Array(calc.x.length * 4),
+          width: isArrayLike(lineWidth) ? new Float32Array(calc.x.length) : Number(lineWidth ?? 1),
+        };
   const selected = selectedPoints ? new Set(selectedPoints) : undefined;
   const on = selectionMarker(trace, 'selected')?.opacity;
   const off = selectionMarker(trace, 'unselected')?.opacity;
-  let i = 0;
-  for (const region of calc.regions) {
-    const own = Number((isArrayLike(opacity) ? opacity[region.index] : opacity) ?? 1);
+  let polygon = 0,
+    vertex = 0;
+  for (const region of mapping ? calc.regions : []) {
+    const own = Number(valueAt(opacity, region.index) ?? 1);
     const alpha = selected
       ? selected.has(region.index)
         ? (on ?? own)
         : (off ?? own * DESELECT_DIM)
       : own;
-    const t = max > min ? Math.max(0, Math.min(1, (region.z - min) / (max - min))) : 0.5;
-    const offset = 4 * Math.round(t * 255);
-    for (const _polygon of region.polygons) {
-      for (let ch = 0; ch < 3; ch++) rgba[i++] = lut[offset + ch]! / 255;
-      rgba[i++] = (lut[offset + 3]! * alpha) / 255;
-    }
+    const color = mapColor(region.z, mapping!);
+    color[3] *= alpha;
+    for (const _polygon of region.polygons) fill.set(color, 4 * polygon++);
+    if (!outline) continue;
+    const start = vertex;
+    for (const { rings } of region.polygons) for (const loop of rings) vertex += loop.length / 2;
+    const stroke = toRGBA(String(valueAt(lineColor, region.index))) ?? [0.27, 0.27, 0.27, 1];
+    const [r, g, b, a] = stroke;
+    for (let i = start; i < vertex; i++) outline.color.set([r, g, b, a * alpha], 4 * i);
+    if (typeof outline.width !== 'number')
+      outline.width.fill(toNumber(valueAt(lineWidth, region.index)) ?? 0, start, vertex);
   }
-  return rgba;
+  return { fill, outline };
 }
 
 class ChoroplethMapView {
   #fill?: LazyFillPrimitive;
+  #outline?: LinePrimitive;
   #viewport?: Viewport;
   #calc?: ChoroplethCalc;
   #request?: GeojsonRequest;
@@ -300,15 +339,15 @@ class ChoroplethMapView {
     const viewport = ctx.subplotViewport(id, { kind: '2d', rect });
     const { calc, trace } = ctx;
     calc.view = { viewport, height: ctx.viewport.rect.height };
-    if (this.#fill && viewport !== this.#viewport) {
-      ctx.remove(this.#fill);
-      this.#fill = undefined;
+    if (viewport !== this.#viewport) {
+      if (this.#fill) ctx.remove(this.#fill);
+      if (this.#outline) ctx.remove(this.#outline);
+      this.#fill = this.#outline = undefined;
     }
     this.#viewport = viewport;
-    const data = {
-      color: colors(trace, ctx.fullLayout, calc, ctx.selectedPoints),
-      opacity: Number(trace['opacity'] ?? 1),
-    };
+    const { fill, outline } = colors(trace, ctx.fullLayout, calc, ctx.selectedPoints);
+    const opacity = Number(trace['opacity'] ?? 1);
+    const data = { color: fill, opacity };
     const geometry = { x: calc.x, y: calc.y, rings: calc.rings, polygons: calc.polygons };
     if (!this.#fill) {
       this.#fill = createLazyFillPrimitive(ctx.primitives, { ...data, ...geometry });
@@ -317,6 +356,19 @@ class ChoroplethMapView {
       this.#fill.update(this.#calc === calc ? data : { ...data, ...geometry });
     }
     this.#fill.object.renderOrder = shadedMapOrder(-2, ctx.index);
+    if (outline) {
+      const line = { ...outline, opacity };
+      const paths = { x: calc.x, y: calc.y, starts: calc.rings };
+      if (!this.#outline) {
+        this.#outline = new LinePrimitive(ctx.primitives, { ...line, ...paths });
+        ctx.add(this.#outline, viewport);
+      } else this.#outline.update(this.#calc === calc ? line : { ...line, ...paths });
+      // Above this trace's regions, below the next trace's.
+      this.#outline.object.renderOrder = shadedMapOrder(-2, ctx.index + 0.5);
+    } else if (this.#outline) {
+      ctx.remove(this.#outline);
+      this.#outline = undefined;
+    }
     this.#calc = calc;
   }
 }
@@ -346,22 +398,19 @@ export const choroplethmap: SyncTraceModule<ChoroplethCalc, typeof schema.childr
       'z',
       'geojson',
       'featureidkey',
-      'zmin',
-      'zmax',
-      'colorscale',
-      'reversescale',
+      'text',
       'marker.opacity',
+      'marker.line.color',
+      'marker.line.width',
       'selected.marker.opacity',
       'unselected.marker.opacity',
       'below',
     ])
       coerce(field);
-    supplyMapColorbarDefaults(input, coerce);
+    supplyMapColorscaleDefaults(input, coerce);
   },
   colorbar: (trace, ctx, calc) =>
-    calc?.regions.length
-      ? mapColorbar(mapColorMapping(trace, ctx.fullLayout, ...colorDomain(trace, calc)))
-      : null,
+    calc?.regions.length ? mapColorbar(trace, ctx.fullLayout, [calc.lo, calc.hi]) : null,
   subplotDomain: (trace, layout) => readMapLayout(layout[mapOf(trace)]).domain,
   calc: calcChoroplethmap,
   plot: {
@@ -371,7 +420,7 @@ export const choroplethmap: SyncTraceModule<ChoroplethCalc, typeof schema.childr
       return view;
     },
   },
-  hoverPoints: (calc, _trace, q) => {
+  hoverPoints: (calc, trace, q) => {
     const { viewport, height } = calc.view ?? {};
     if (!viewport || height === undefined || q.cx === undefined || q.cy === undefined) return [];
     const { rect, projector } = viewport;
@@ -396,7 +445,7 @@ export const choroplethmap: SyncTraceModule<ChoroplethCalc, typeof schema.childr
         )
       ) {
         // A containing region is the fallback when a nearby sample can be hovered.
-        return [regionPoint(item, q.cx, height - q.cy, q.distance)];
+        return [regionPoint(trace, item, q.cx, height - q.cy, q.distance)];
       }
     }
     return [];

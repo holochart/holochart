@@ -1701,9 +1701,11 @@ export interface LayoutMap {
     bounds?: LayoutMapBounds;
     center?: LayoutMapCenter;
     domain?: TraceDomain;
+    fitbounds?: 'locations' | false;
     layers?: unknown;
     pitch?: number;
     style?: unknown;
+    uirevision?: unknown;
     zoom?: number;
 }
 

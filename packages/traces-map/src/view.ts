@@ -9,8 +9,9 @@ import {
   type SelectArea,
 } from '@mk7s/holochart-runtime';
 import { Object3D } from 'three';
-import { mapIds, range, readMapLayout, type MapLayout } from './layout.ts';
+import { fitMapLayout, mapIds, readMapLayout, type MapLayout } from './layout.ts';
 import type { MapOverlay } from './map-overlay.ts';
+import { range } from './range.ts';
 import { mapModebarAction, mapModebarButtons } from './modebar.ts';
 
 const WAIT_MS = 4500;
@@ -219,12 +220,14 @@ class TileMapView implements ComponentView {
     if (exporting) this.#paperRect = ctx.overlay.rect;
     root.setBackground(null);
     for (const id of ids) {
+      const { domain } = readMapLayout(ctx.fullLayout[id]);
+      const rect = domainRect(ctx.plotArea, domain.x, domain.y);
+      fitMapLayout(ctx.fullLayout[id], rect);
       const layout = readMapLayout(ctx.fullLayout[id]);
       if (this.#chart && !this.#initial.has(id)) {
         const { center, zoom, bearing, pitch } = layout;
         this.#initial.set(id, { center, zoom, bearing, pitch });
       }
-      const rect = domainRect(ctx.plotArea, layout.domain.x, layout.domain.y);
       this.#rects.set(id, rect);
       const viewport = ctx.subplotViewport(id, { kind: '2d', rect, background: null });
       const existing = this.#overlays.get(id);

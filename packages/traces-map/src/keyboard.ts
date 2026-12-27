@@ -43,14 +43,14 @@ const scatter = {
 };
 
 const choropleth = {
-  keyboardPoints(calc: ChoroplethCalc) {
+  keyboardPoints(calc: ChoroplethCalc, trace: FullTrace) {
     if (!calc.view) return;
     const { viewport, height } = calc.view;
     const points: HoverPoint[] = [];
     for (const region of calc.regions) {
       const center = centerOf(region);
       const at = center && visibleMapAnchor(viewport, height, ...center);
-      if (at) points.push(regionPoint(region, ...at));
+      if (at) points.push(regionPoint(trace, region, ...at));
     }
     return points;
   },

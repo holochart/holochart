@@ -16,20 +16,41 @@ import type { Colorbar } from '@mk7s/holochart-traces-basic';
 /**
  * GeoJSON regions colored by value on a Web Mercator tile map.
  */
-export type ChoroplethmapTrace = CommonTraceAttributes &
+export type ChoroplethmapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
   DomainTraceAttributes & {
     /**
      * Trace type.
      */
     type: 'choroplethmap';
     /**
-     * Share a colorscale, range and colorbar through a layout color axis.
-     *
-     * @defaultValue `"coloraxis"`
+     * Which fields hover labels show. `'skip'` also turns hover events off.
      */
-    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    hoverinfo?: PerPoint<
+      | 'location'
+      | 'z'
+      | 'text'
+      | 'name'
+      | `${'location' | 'z' | 'text' | 'name'}+${string}`
+      | 'all'
+      | 'none'
+      | 'skip'
+    >;
     /**
-     * Show a colorbar for this trace.
+     * Colorscale for numeric `z` values: a name (`'Viridis'`, `'RdBu'`, …), a list of colors, or `[position, color]` stops from 0 to 1.
+     */
+    colorscale?: ColorScale | readonly string[] | readonly (readonly (number | string)[])[];
+    /**
+     * Pick the colorscale from the sign of the color domain (Reds for ≥ 0, Blues for ≤ 0, RdBu across 0). Defaults to true unless `colorscale` is given.
+     */
+    autocolorscale?: boolean;
+    /**
+     * Reverse the colorscale (the lowest value gets the last color).
+     *
+     * @defaultValue `false`
+     */
+    reversescale?: boolean;
+    /**
+     * Show a colorbar for this colorscale (drawn by the colorbar component).
      *
      * @defaultValue `true`
      */
@@ -38,6 +59,28 @@ export type ChoroplethmapTrace = CommonTraceAttributes &
      * The colorbar of this colorscale.
      */
     colorbar?: Colorbar;
+    /**
+     * Share a colorscale and domain with other traces through `layout.coloraxis` (`'coloraxis'`, `'coloraxis2'`, …). Overrides this container's colorscale attributes.
+     *
+     * @defaultValue `"coloraxis"`
+     */
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    /**
+     * Take the color range from the data. Defaults to false with `zmin` or `zmax`.
+     */
+    zauto?: boolean;
+    /**
+     * Value at the bottom of the colorscale. Used on its own, the other end follows the data.
+     */
+    zmin?: number;
+    /**
+     * Value at the top of the colorscale. Used on its own, the other end follows the data.
+     */
+    zmax?: number;
+    /**
+     * With `zauto`, center the color range on this value.
+     */
+    zmid?: number;
     /**
      * The layout.map, layout.map2, … subplot to draw on.
      *
@@ -63,21 +106,9 @@ export type ChoroplethmapTrace = CommonTraceAttributes &
      */
     featureidkey?: string;
     /**
-     * A named colorscale or list of [stop, CSS color] pairs.
+     * Text for hover labels.
      */
-    colorscale?: unknown;
-    /**
-     * Minimum of the color range.
-     */
-    zmin?: number;
-    /**
-     * Maximum of the color range.
-     */
-    zmax?: number;
-    /**
-     * Reverse the color range.
-     */
-    reversescale?: boolean;
+    text?: PerPoint<string | number>;
     /**
      * Region appearance.
      */
@@ -108,6 +139,35 @@ export interface ChoroplethmapTraceMarker {
    * @defaultValue `1`
    */
   opacity?: PerPointNumber;
+  /**
+   * Region outlines.
+   */
+  line?: ChoroplethmapTraceMarkerLine;
+}
+
+/**
+ * Region outlines.
+ *
+ * @example
+ * ```ts
+ * const value: ChoroplethmapTraceMarkerLine = {"color":"white","width":2};
+ * ```
+ */
+export interface ChoroplethmapTraceMarkerLine {
+  /**
+   * Outline color of the regions, or one per location.
+   *
+   * @defaultValue `"#444"`
+   */
+  color?: PerPointColor;
+  /**
+   * Outline width in pixels, or one per location. 0 draws no outline.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  width?: PerPointNumber;
 }
 
 /**
@@ -135,20 +195,41 @@ export interface ChoroplethmapTraceSelectedMarker {
 /**
  * GeoJSON regions colored by value on a Web Mercator tile map.
  */
-export type ChoroplethmapboxTrace = CommonTraceAttributes &
+export type ChoroplethmapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
   DomainTraceAttributes & {
     /**
      * Trace type.
      */
     type: 'choroplethmapbox';
     /**
-     * Share a colorscale, range and colorbar through a layout color axis.
-     *
-     * @defaultValue `"coloraxis"`
+     * Which fields hover labels show. `'skip'` also turns hover events off.
      */
-    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    hoverinfo?: PerPoint<
+      | 'location'
+      | 'z'
+      | 'text'
+      | 'name'
+      | `${'location' | 'z' | 'text' | 'name'}+${string}`
+      | 'all'
+      | 'none'
+      | 'skip'
+    >;
     /**
-     * Show a colorbar for this trace.
+     * Colorscale for numeric `z` values: a name (`'Viridis'`, `'RdBu'`, …), a list of colors, or `[position, color]` stops from 0 to 1.
+     */
+    colorscale?: ColorScale | readonly string[] | readonly (readonly (number | string)[])[];
+    /**
+     * Pick the colorscale from the sign of the color domain (Reds for ≥ 0, Blues for ≤ 0, RdBu across 0). Defaults to true unless `colorscale` is given.
+     */
+    autocolorscale?: boolean;
+    /**
+     * Reverse the colorscale (the lowest value gets the last color).
+     *
+     * @defaultValue `false`
+     */
+    reversescale?: boolean;
+    /**
+     * Show a colorbar for this colorscale (drawn by the colorbar component).
      *
      * @defaultValue `true`
      */
@@ -157,6 +238,28 @@ export type ChoroplethmapboxTrace = CommonTraceAttributes &
      * The colorbar of this colorscale.
      */
     colorbar?: Colorbar;
+    /**
+     * Share a colorscale and domain with other traces through `layout.coloraxis` (`'coloraxis'`, `'coloraxis2'`, …). Overrides this container's colorscale attributes.
+     *
+     * @defaultValue `"coloraxis"`
+     */
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    /**
+     * Take the color range from the data. Defaults to false with `zmin` or `zmax`.
+     */
+    zauto?: boolean;
+    /**
+     * Value at the bottom of the colorscale. Used on its own, the other end follows the data.
+     */
+    zmin?: number;
+    /**
+     * Value at the top of the colorscale. Used on its own, the other end follows the data.
+     */
+    zmax?: number;
+    /**
+     * With `zauto`, center the color range on this value.
+     */
+    zmid?: number;
     /**
      * The layout.map, layout.map2, … subplot to draw on.
      *
@@ -182,21 +285,9 @@ export type ChoroplethmapboxTrace = CommonTraceAttributes &
      */
     featureidkey?: string;
     /**
-     * A named colorscale or list of [stop, CSS color] pairs.
+     * Text for hover labels.
      */
-    colorscale?: unknown;
-    /**
-     * Minimum of the color range.
-     */
-    zmin?: number;
-    /**
-     * Maximum of the color range.
-     */
-    zmax?: number;
-    /**
-     * Reverse the color range.
-     */
-    reversescale?: boolean;
+    text?: PerPoint<string | number>;
     /**
      * Region appearance.
      */
@@ -241,13 +332,21 @@ export type DensitymapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
       | 'skip'
     >;
     /**
-     * Share a colorscale, range and colorbar through a layout color axis.
-     *
-     * @defaultValue `"coloraxis"`
+     * Colorscale for numeric `z` values: a name (`'Viridis'`, `'RdBu'`, …), a list of colors, or `[position, color]` stops from 0 to 1.
      */
-    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    colorscale?: ColorScale | readonly string[] | readonly (readonly (number | string)[])[];
     /**
-     * Show a colorbar for this trace.
+     * Pick the colorscale from the sign of the color domain (Reds for ≥ 0, Blues for ≤ 0, RdBu across 0). Defaults to true unless `colorscale` is given.
+     */
+    autocolorscale?: boolean;
+    /**
+     * Reverse the colorscale (the lowest value gets the last color).
+     *
+     * @defaultValue `false`
+     */
+    reversescale?: boolean;
+    /**
+     * Show a colorbar for this colorscale (drawn by the colorbar component).
      *
      * @defaultValue `true`
      */
@@ -256,6 +355,28 @@ export type DensitymapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      * The colorbar of this colorscale.
      */
     colorbar?: Colorbar;
+    /**
+     * Share a colorscale and domain with other traces through `layout.coloraxis` (`'coloraxis'`, `'coloraxis2'`, …). Overrides this container's colorscale attributes.
+     *
+     * @defaultValue `"coloraxis"`
+     */
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    /**
+     * Take the color range from the data. Defaults to false with `zmin` or `zmax`.
+     */
+    zauto?: boolean;
+    /**
+     * Value at the bottom of the colorscale. Used on its own, the other end follows the data.
+     */
+    zmin?: number;
+    /**
+     * Value at the top of the colorscale. Used on its own, the other end follows the data.
+     */
+    zmax?: number;
+    /**
+     * With `zauto`, center the color range on this value.
+     */
+    zmid?: number;
     /**
      * The layout.map, layout.map2, … subplot to draw on.
      *
@@ -275,12 +396,6 @@ export type DensitymapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      */
     z?: DataColumn;
     /**
-     * Accumulated weight at the top of the colorscale.
-     *
-     * Minimum: 0
-     */
-    zmax?: number;
-    /**
      * Density kernel radius in CSS pixels, shared or per sample.
      *
      * Range: 1 – 100
@@ -289,13 +404,9 @@ export type DensitymapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      */
     radius?: PerPointNumber;
     /**
-     * A named colorscale or list of [stop, color] pairs.
+     * Accepted for compatibility. Traces draw above the basemap.
      */
-    colorscale?: unknown;
-    /**
-     * Reverse the colorscale.
-     */
-    reversescale?: boolean;
+    below?: string;
     /**
      * Text for hover labels.
      */
@@ -328,13 +439,21 @@ export type DensitymapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
       | 'skip'
     >;
     /**
-     * Share a colorscale, range and colorbar through a layout color axis.
-     *
-     * @defaultValue `"coloraxis"`
+     * Colorscale for numeric `z` values: a name (`'Viridis'`, `'RdBu'`, …), a list of colors, or `[position, color]` stops from 0 to 1.
      */
-    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    colorscale?: ColorScale | readonly string[] | readonly (readonly (number | string)[])[];
     /**
-     * Show a colorbar for this trace.
+     * Pick the colorscale from the sign of the color domain (Reds for ≥ 0, Blues for ≤ 0, RdBu across 0). Defaults to true unless `colorscale` is given.
+     */
+    autocolorscale?: boolean;
+    /**
+     * Reverse the colorscale (the lowest value gets the last color).
+     *
+     * @defaultValue `false`
+     */
+    reversescale?: boolean;
+    /**
+     * Show a colorbar for this colorscale (drawn by the colorbar component).
      *
      * @defaultValue `true`
      */
@@ -343,6 +462,28 @@ export type DensitymapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      * The colorbar of this colorscale.
      */
     colorbar?: Colorbar;
+    /**
+     * Share a colorscale and domain with other traces through `layout.coloraxis` (`'coloraxis'`, `'coloraxis2'`, …). Overrides this container's colorscale attributes.
+     *
+     * @defaultValue `"coloraxis"`
+     */
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    /**
+     * Take the color range from the data. Defaults to false with `zmin` or `zmax`.
+     */
+    zauto?: boolean;
+    /**
+     * Value at the bottom of the colorscale. Used on its own, the other end follows the data.
+     */
+    zmin?: number;
+    /**
+     * Value at the top of the colorscale. Used on its own, the other end follows the data.
+     */
+    zmax?: number;
+    /**
+     * With `zauto`, center the color range on this value.
+     */
+    zmid?: number;
     /**
      * The layout.map, layout.map2, … subplot to draw on.
      *
@@ -362,12 +503,6 @@ export type DensitymapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      */
     z?: DataColumn;
     /**
-     * Accumulated weight at the top of the colorscale.
-     *
-     * Minimum: 0
-     */
-    zmax?: number;
-    /**
      * Density kernel radius in CSS pixels, shared or per sample.
      *
      * Range: 1 – 100
@@ -376,13 +511,9 @@ export type DensitymapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      */
     radius?: PerPointNumber;
     /**
-     * A named colorscale or list of [stop, color] pairs.
+     * Accepted for compatibility. Traces draw above the basemap.
      */
-    colorscale?: unknown;
-    /**
-     * Reverse the colorscale.
-     */
-    reversescale?: boolean;
+    below?: string;
     /**
      * Text for hover labels.
      */
@@ -392,12 +523,27 @@ export type DensitymapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
 /**
  * Points, lines and filled polygons on a Web Mercator tile map.
  */
-export type ScattermapTrace = CommonTraceAttributes &
+export type ScattermapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
   DomainTraceAttributes & {
     /**
      * Trace type.
      */
     type: 'scattermap';
+    /**
+     * Which fields hover labels show. Use `lon` and `lat` for coordinates. `'skip'` also turns hover events off for the trace.
+     */
+    hoverinfo?: PerPoint<
+      | 'x'
+      | 'y'
+      | 'lon'
+      | 'lat'
+      | 'text'
+      | 'name'
+      | `${'x' | 'y' | 'lon' | 'lat' | 'text' | 'name'}+${string}`
+      | 'all'
+      | 'none'
+      | 'skip'
+    >;
     /**
      * The layout.map, layout.map2, … subplot to draw on.
      *
@@ -474,6 +620,18 @@ export type ScattermapTrace = CommonTraceAttributes &
      * Per-point or shared text for labels and hover.
      */
     text?: PerPoint<string | number>;
+    /**
+     * Template of the on-map labels, used instead of `text`. Variables: `%{lon}`, `%{lat}`, `%{text}`, `%{customdata}`, `%{marker.size}` and `%{marker.color}`, with optional d3 formats.
+     *
+     * @defaultValue `""`
+     */
+    texttemplate?: PerPoint<string | number>;
+    /**
+     * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written.
+     *
+     * @defaultValue `"-"`
+     */
+    texttemplatefallback?: unknown;
     /**
      * Font of on-map labels. Defaults to layout.font.
      */
@@ -558,6 +716,26 @@ export interface ScattermapTraceMarker {
    */
   size?: PerPointNumber;
   /**
+   * Divides a `size` array: the data units per pixel of diameter.
+   *
+   * @defaultValue `1`
+   */
+  sizeref?: number;
+  /**
+   * Smallest radius in pixels of the markers of a `size` array.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `0`
+   */
+  sizemin?: number;
+  /**
+   * Whether a `size` array sets the diameter or the area of the markers.
+   *
+   * @defaultValue `"diameter"`
+   */
+  sizemode?: 'diameter' | 'area';
+  /**
    * Per-point or shared opacity.
    *
    * Range: 0 – 1
@@ -571,6 +749,18 @@ export interface ScattermapTraceMarker {
    * @defaultValue `"circle"`
    */
   symbol?: PerPoint<string | number>;
+  /**
+   * Clockwise rotation of the icons from north, in degrees. Icons with an angle turn with the map. `'auto'` keeps them upright on the screen.
+   *
+   * @defaultValue `"auto"`
+   */
+  angle?: PerPointNumber;
+  /**
+   * Accepted for compatibility. Markers that overlap are always drawn.
+   *
+   * @defaultValue `false`
+   */
+  allowoverlap?: boolean;
   /**
    * Holochart extension. Draw unweighted GPU density with 'density', or switch between density and markers with 'auto'. Individual pointer hover and area selection are available in marker mode.
    *
@@ -703,12 +893,27 @@ export interface ScattermapTraceTextfont {
 /**
  * Points, lines and filled polygons on a Web Mercator tile map.
  */
-export type ScattermapboxTrace = CommonTraceAttributes &
+export type ScattermapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
   DomainTraceAttributes & {
     /**
      * Trace type.
      */
     type: 'scattermapbox';
+    /**
+     * Which fields hover labels show. Use `lon` and `lat` for coordinates. `'skip'` also turns hover events off for the trace.
+     */
+    hoverinfo?: PerPoint<
+      | 'x'
+      | 'y'
+      | 'lon'
+      | 'lat'
+      | 'text'
+      | 'name'
+      | `${'x' | 'y' | 'lon' | 'lat' | 'text' | 'name'}+${string}`
+      | 'all'
+      | 'none'
+      | 'skip'
+    >;
     /**
      * The layout.map, layout.map2, … subplot to draw on.
      *
@@ -785,6 +990,18 @@ export type ScattermapboxTrace = CommonTraceAttributes &
      * Per-point or shared text for labels and hover.
      */
     text?: PerPoint<string | number>;
+    /**
+     * Template of the on-map labels, used instead of `text`. Variables: `%{lon}`, `%{lat}`, `%{text}`, `%{customdata}`, `%{marker.size}` and `%{marker.color}`, with optional d3 formats.
+     *
+     * @defaultValue `""`
+     */
+    texttemplate?: PerPoint<string | number>;
+    /**
+     * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written.
+     *
+     * @defaultValue `"-"`
+     */
+    texttemplatefallback?: unknown;
     /**
      * Font of on-map labels. Defaults to layout.font.
      */

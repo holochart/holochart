@@ -7,6 +7,7 @@
 
 ```ts
 
+import { AttrRole } from '@mk7s/holochart-core';
 import { AttrSpec } from '@mk7s/holochart-core';
 import { Colorbar } from '@mk7s/holochart-traces-basic';
 import { colorbarAttributes } from '@mk7s/holochart-traces-basic';
@@ -15,21 +16,22 @@ import { CommonTraceAttributes } from '@mk7s/holochart-core';
 import { DataArray } from '@mk7s/holochart-core';
 import { DataColumn } from '@mk7s/holochart-core';
 import { DomainTraceAttributes } from '@mk7s/holochart-core';
+import { EditType } from '@mk7s/holochart-core';
 import { EnumeratedAttrSpec } from '@mk7s/holochart-core';
 import { FillGeometryInput } from '@mk7s/holochart-render';
 import { FlaglistAttrSpec } from '@mk7s/holochart-core';
 import { FullTrace } from '@mk7s/holochart-core';
-import { ItemsNode } from '@mk7s/holochart-core';
 import { ObjectNode } from '@mk7s/holochart-core';
 import { PerPoint } from '@mk7s/holochart-core';
 import { PerPointColor } from '@mk7s/holochart-core';
 import { PerPointNumber } from '@mk7s/holochart-core';
+import { PrimitiveValue } from '@mk7s/holochart-core';
 import { Registrable } from '@mk7s/holochart-runtime';
 import { StyleFunction } from '@mk7s/holochart-core';
 import { StyleRule } from '@mk7s/holochart-core';
 import { SyncTraceModule } from '@mk7s/holochart-runtime';
-import { TemplatedItemChildren } from '@mk7s/holochart-core';
 import { TypedArray } from '@mk7s/holochart-core';
+import { ValType } from '@mk7s/holochart-core';
 import { Viewport } from '@mk7s/holochart-render';
 import { ViewportRect } from '@mk7s/holochart-render';
 
@@ -82,20 +84,25 @@ export const choroplethmap: SyncTraceModule<ChoroplethCalc, typeof schema$2.chil
 export const choroplethmapbox: typeof choroplethmap;
 
 // @public
-export type ChoroplethmapboxTrace = CommonTraceAttributes & DomainTraceAttributes & {
+export type ChoroplethmapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainTraceAttributes & {
     type: 'choroplethmapbox';
-    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    hoverinfo?: PerPoint<'all' | 'location' | 'name' | 'none' | 'skip' | 'text' | 'z' | `${'location' | 'name' | 'text' | 'z'}+${string}`>;
+    colorscale?: ColorScale | readonly (readonly (number | string)[])[] | readonly string[];
+    autocolorscale?: boolean;
+    reversescale?: boolean;
     showscale?: boolean;
     colorbar?: Colorbar;
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    zauto?: boolean;
+    zmin?: number;
+    zmax?: number;
+    zmid?: number;
     subplot?: 'map' | `map${number}`;
     locations?: DataColumn;
     z?: DataColumn;
     geojson?: unknown;
     featureidkey?: string;
-    colorscale?: unknown;
-    zmin?: number;
-    zmax?: number;
-    reversescale?: boolean;
+    text?: PerPoint<number | string>;
     marker?: ChoroplethmapTraceMarker;
     selected?: ChoroplethmapTraceSelected;
     unselected?: ChoroplethmapTraceSelected;
@@ -103,20 +110,25 @@ export type ChoroplethmapboxTrace = CommonTraceAttributes & DomainTraceAttribute
 };
 
 // @public
-export type ChoroplethmapTrace = CommonTraceAttributes & DomainTraceAttributes & {
+export type ChoroplethmapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainTraceAttributes & {
     type: 'choroplethmap';
-    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    hoverinfo?: PerPoint<'all' | 'location' | 'name' | 'none' | 'skip' | 'text' | 'z' | `${'location' | 'name' | 'text' | 'z'}+${string}`>;
+    colorscale?: ColorScale | readonly (readonly (number | string)[])[] | readonly string[];
+    autocolorscale?: boolean;
+    reversescale?: boolean;
     showscale?: boolean;
     colorbar?: Colorbar;
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    zauto?: boolean;
+    zmin?: number;
+    zmax?: number;
+    zmid?: number;
     subplot?: 'map' | `map${number}`;
     locations?: DataColumn;
     z?: DataColumn;
     geojson?: unknown;
     featureidkey?: string;
-    colorscale?: unknown;
-    zmin?: number;
-    zmax?: number;
-    reversescale?: boolean;
+    text?: PerPoint<number | string>;
     marker?: ChoroplethmapTraceMarker;
     selected?: ChoroplethmapTraceSelected;
     unselected?: ChoroplethmapTraceSelected;
@@ -125,7 +137,14 @@ export type ChoroplethmapTrace = CommonTraceAttributes & DomainTraceAttributes &
 
 // @public
 export interface ChoroplethmapTraceMarker {
+    line?: ChoroplethmapTraceMarkerLine;
     opacity?: PerPointNumber;
+}
+
+// @public
+export interface ChoroplethmapTraceMarkerLine {
+    color?: PerPointColor;
+    width?: PerPointNumber;
 }
 
 // @public
@@ -151,17 +170,22 @@ export const densitymapbox: typeof densitymap;
 export type DensitymapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainTraceAttributes & {
     type: 'densitymapbox';
     hoverinfo?: PerPoint<'all' | 'lat' | 'lon' | 'name' | 'none' | 'skip' | 'text' | 'x' | 'y' | 'z' | `${'lat' | 'lon' | 'name' | 'text' | 'x' | 'y' | 'z'}+${string}`>;
-    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    colorscale?: ColorScale | readonly (readonly (number | string)[])[] | readonly string[];
+    autocolorscale?: boolean;
+    reversescale?: boolean;
     showscale?: boolean;
     colorbar?: Colorbar;
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    zauto?: boolean;
+    zmin?: number;
+    zmax?: number;
+    zmid?: number;
     subplot?: 'map' | `map${number}`;
     lon?: DataColumn;
     lat?: DataColumn;
     z?: DataColumn;
-    zmax?: number;
     radius?: PerPointNumber;
-    colorscale?: unknown;
-    reversescale?: boolean;
+    below?: string;
     text?: PerPoint<number | string>;
 };
 
@@ -169,17 +193,22 @@ export type DensitymapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & Doma
 export type DensitymapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainTraceAttributes & {
     type: 'densitymap';
     hoverinfo?: PerPoint<'all' | 'lat' | 'lon' | 'name' | 'none' | 'skip' | 'text' | 'x' | 'y' | 'z' | `${'lat' | 'lon' | 'name' | 'text' | 'x' | 'y' | 'z'}+${string}`>;
-    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    colorscale?: ColorScale | readonly (readonly (number | string)[])[] | readonly string[];
+    autocolorscale?: boolean;
+    reversescale?: boolean;
     showscale?: boolean;
     colorbar?: Colorbar;
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    zauto?: boolean;
+    zmin?: number;
+    zmax?: number;
+    zmid?: number;
     subplot?: 'map' | `map${number}`;
     lon?: DataColumn;
     lat?: DataColumn;
     z?: DataColumn;
-    zmax?: number;
     radius?: PerPointNumber;
-    colorscale?: unknown;
-    reversescale?: boolean;
+    below?: string;
     text?: PerPoint<number | string>;
 };
 
@@ -193,6 +222,8 @@ readonly lon: AttrSpec<number, number | undefined>;
 readonly lat: AttrSpec<number, number | undefined>;
 }>;
 readonly zoom: AttrSpec<number, number | undefined>;
+readonly fitbounds: EnumeratedAttrSpec<readonly [false, "locations"], false, true, false>;
+readonly uirevision: AttrSpec<unknown, unknown>;
 readonly bearing: AttrSpec<number, number | undefined>;
 readonly pitch: AttrSpec<number, number | undefined>;
 readonly style: AttrSpec<unknown, unknown>;
@@ -277,8 +308,9 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
 export const scattermapbox: typeof scattermap;
 
 // @public
-export type ScattermapboxTrace = CommonTraceAttributes & DomainTraceAttributes & {
+export type ScattermapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainTraceAttributes & {
     type: 'scattermapbox';
+    hoverinfo?: PerPoint<'all' | 'lat' | 'lon' | 'name' | 'none' | 'skip' | 'text' | 'x' | 'y' | `${'lat' | 'lon' | 'name' | 'text' | 'x' | 'y'}+${string}`>;
     subplot?: 'map' | `map${number}`;
     lon?: DataColumn;
     lat?: DataColumn;
@@ -292,13 +324,16 @@ export type ScattermapboxTrace = CommonTraceAttributes & DomainTraceAttributes &
     unselected?: ScattermapTraceSelected;
     line?: ScattermapTraceLine;
     text?: PerPoint<number | string>;
+    texttemplate?: PerPoint<number | string>;
+    texttemplatefallback?: unknown;
     textfont?: ScattermapTraceTextfont;
     textposition?: 'bottom center' | 'bottom left' | 'bottom right' | 'middle center' | 'middle left' | 'middle right' | 'top center' | 'top left' | 'top right';
 };
 
 // @public
-export type ScattermapTrace = CommonTraceAttributes & DomainTraceAttributes & {
+export type ScattermapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainTraceAttributes & {
     type: 'scattermap';
+    hoverinfo?: PerPoint<'all' | 'lat' | 'lon' | 'name' | 'none' | 'skip' | 'text' | 'x' | 'y' | `${'lat' | 'lon' | 'name' | 'text' | 'x' | 'y'}+${string}`>;
     subplot?: 'map' | `map${number}`;
     lon?: DataColumn;
     lat?: DataColumn;
@@ -312,6 +347,8 @@ export type ScattermapTrace = CommonTraceAttributes & DomainTraceAttributes & {
     unselected?: ScattermapTraceSelected;
     line?: ScattermapTraceLine;
     text?: PerPoint<number | string>;
+    texttemplate?: PerPoint<number | string>;
+    texttemplatefallback?: unknown;
     textfont?: ScattermapTraceTextfont;
     textposition?: 'bottom center' | 'bottom left' | 'bottom right' | 'middle center' | 'middle left' | 'middle right' | 'top center' | 'top left' | 'top right';
 };
@@ -326,6 +363,8 @@ export interface ScattermapTraceLine {
 export interface ScattermapTraceMarker {
     aggregate?: 'auto' | 'density' | false;
     aggregatethreshold?: number;
+    allowoverlap?: boolean;
+    angle?: PerPointNumber;
     autocolorscale?: boolean;
     cauto?: boolean;
     cmax?: number;
@@ -339,6 +378,9 @@ export interface ScattermapTraceMarker {
     reversescale?: boolean;
     showscale?: boolean;
     size?: PerPointNumber;
+    sizemin?: number;
+    sizemode?: 'area' | 'diameter';
+    sizeref?: number;
     symbol?: PerPoint<number | string>;
 }
 
@@ -374,90 +416,127 @@ readonly subplot: AttrSpec<"map" | `map${number}`, "map" | `map${number}`>;
 readonly lon: AttrSpec<DataArray, DataArray | undefined>;
 readonly lat: AttrSpec<DataArray, DataArray | undefined>;
 readonly z: AttrSpec<DataArray, DataArray | undefined>;
-readonly zmax: AttrSpec<number, number | undefined>;
 readonly radius: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
-readonly colorscale: AttrSpec<unknown, unknown>;
-readonly reversescale: AttrSpec<boolean, boolean | undefined>;
+readonly below: AttrSpec<string, string | undefined>;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
-readonly coloraxis: AttrSpec<"coloraxis" | `coloraxis${number}`, "coloraxis" | `coloraxis${number}`>;
+readonly zauto: {
+description: string;
+kind: "attr";
+valType: ValType;
+'~in'?: [boolean] | undefined;
+'~full'?: [boolean | undefined] | undefined;
+editType?: EditType;
+examples?: readonly unknown[];
+since?: string;
+deprecated?: string;
+plotlyPath?: string;
+animatable?: boolean;
+role?: AttrRole;
+dflt?: unknown;
+min?: number;
+max?: number;
+clamp?: boolean;
+values?: readonly PrimitiveValue[];
+accepts?: (value: unknown) => boolean;
+flags?: readonly string[];
+extras?: readonly PrimitiveValue[];
+arrayOk?: boolean;
+perPoint?: boolean;
+noBlank?: boolean;
+strict?: boolean;
+items?: AttrSpec | readonly AttrSpec[];
+freeLength?: boolean;
+};
+readonly zmin: {
+editType: readonly ["style", "layout"];
+description: string;
+kind: "attr";
+valType: ValType;
+'~in'?: [number] | undefined;
+'~full'?: [number | undefined] | undefined;
+examples?: readonly unknown[];
+since?: string;
+deprecated?: string;
+plotlyPath?: string;
+animatable?: boolean;
+role?: AttrRole;
+dflt?: unknown;
+min?: number;
+max?: number;
+clamp?: boolean;
+values?: readonly PrimitiveValue[];
+accepts?: (value: unknown) => boolean;
+flags?: readonly string[];
+extras?: readonly PrimitiveValue[];
+arrayOk?: boolean;
+perPoint?: boolean;
+noBlank?: boolean;
+strict?: boolean;
+items?: AttrSpec | readonly AttrSpec[];
+freeLength?: boolean;
+};
+readonly zmax: {
+editType: readonly ["style", "layout"];
+description: string;
+kind: "attr";
+valType: ValType;
+'~in'?: [number] | undefined;
+'~full'?: [number | undefined] | undefined;
+examples?: readonly unknown[];
+since?: string;
+deprecated?: string;
+plotlyPath?: string;
+animatable?: boolean;
+role?: AttrRole;
+dflt?: unknown;
+min?: number;
+max?: number;
+clamp?: boolean;
+values?: readonly PrimitiveValue[];
+accepts?: (value: unknown) => boolean;
+flags?: readonly string[];
+extras?: readonly PrimitiveValue[];
+arrayOk?: boolean;
+perPoint?: boolean;
+noBlank?: boolean;
+strict?: boolean;
+items?: AttrSpec | readonly AttrSpec[];
+freeLength?: boolean;
+};
+readonly zmid: {
+description: string;
+kind: "attr";
+valType: ValType;
+'~in'?: [number] | undefined;
+'~full'?: [number | undefined] | undefined;
+editType?: EditType;
+examples?: readonly unknown[];
+since?: string;
+deprecated?: string;
+plotlyPath?: string;
+animatable?: boolean;
+role?: AttrRole;
+dflt?: unknown;
+min?: number;
+max?: number;
+clamp?: boolean;
+values?: readonly PrimitiveValue[];
+accepts?: (value: unknown) => boolean;
+flags?: readonly string[];
+extras?: readonly PrimitiveValue[];
+arrayOk?: boolean;
+perPoint?: boolean;
+noBlank?: boolean;
+strict?: boolean;
+items?: AttrSpec | readonly AttrSpec[];
+freeLength?: boolean;
+};
+readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
+readonly autocolorscale: AttrSpec<boolean, boolean | undefined>;
+readonly reversescale: AttrSpec<boolean, boolean>;
 readonly showscale: AttrSpec<boolean, boolean>;
-readonly colorbar: ObjectNode<    {
-readonly tickcolor: AttrSpec<string, string>;
-readonly ticklabelposition: EnumeratedAttrSpec<readonly ["outside", "inside", "outside top", "inside top", "outside bottom", "inside bottom", "outside left", "inside left", "outside right", "inside right"], false, true, false>;
-readonly ticklabeloverflow: EnumeratedAttrSpec<readonly ["allow", "hide past div", "hide past domain"], false, false, false>;
-readonly tickfont: ObjectNode<    {
-readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
-readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
-readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
-readonly shadow: AttrSpec<string, string | undefined>;
-readonly family: AttrSpec<string, string | undefined>;
-readonly size: AttrSpec<number, number | undefined>;
-readonly color: AttrSpec<string, string | undefined>;
-readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
-}>;
-readonly title: ObjectNode<    {
-readonly text: AttrSpec<string, string>;
-readonly font: ObjectNode<    {
-readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
-readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
-readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
-readonly shadow: AttrSpec<string, string | undefined>;
-readonly family: AttrSpec<string, string | undefined>;
-readonly size: AttrSpec<number, number | undefined>;
-readonly color: AttrSpec<string, string | undefined>;
-readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
-}>;
-readonly side: EnumeratedAttrSpec<readonly ["right", "top", "bottom"], false, false, false>;
-}>;
-readonly tickmode: EnumeratedAttrSpec<readonly ["auto", "linear", "array", "sync"], false, false, false>;
-readonly nticks: AttrSpec<number, number>;
-readonly tick0: AttrSpec<unknown, unknown>;
-readonly dtick: AttrSpec<unknown, unknown>;
-readonly tickvals: AttrSpec<DataArray, DataArray | undefined>;
-readonly ticktext: AttrSpec<DataArray, DataArray | undefined>;
-readonly showticklabels: AttrSpec<boolean, boolean>;
-readonly tickangle: AttrSpec<"auto" | number, "auto" | number>;
-readonly tickformat: AttrSpec<string, string>;
-readonly tickformatstops: ItemsNode<    {
-readonly enabled: AttrSpec<boolean, boolean>;
-readonly visible: AttrSpec<boolean, boolean>;
-readonly dtickrange: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
-readonly value: AttrSpec<string, string>;
-} & TemplatedItemChildren>;
-readonly tickprefix: AttrSpec<string, string>;
-readonly showtickprefix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
-readonly ticksuffix: AttrSpec<string, string>;
-readonly showticksuffix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
-readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B"], false, true, false>;
-readonly showexponent: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
-readonly minexponent: AttrSpec<number, number>;
-readonly separatethousands: AttrSpec<boolean, boolean>;
-readonly ticklabelstep: AttrSpec<number, number>;
-readonly labelalias: AttrSpec<unknown, unknown>;
-readonly ticks: EnumeratedAttrSpec<readonly ["outside", "inside", ""], false, true, false>;
-readonly ticklen: AttrSpec<number, number>;
-readonly tickwidth: AttrSpec<number, number>;
-readonly orientation: EnumeratedAttrSpec<readonly ["h", "v"], false, true, false>;
-readonly thicknessmode: EnumeratedAttrSpec<readonly ["fraction", "pixels"], false, true, false>;
-readonly thickness: AttrSpec<number, number>;
-readonly lenmode: EnumeratedAttrSpec<readonly ["fraction", "pixels"], false, true, false>;
-readonly len: AttrSpec<number, number>;
-readonly x: AttrSpec<number, number | undefined>;
-readonly xref: EnumeratedAttrSpec<readonly ["container", "paper"], false, true, false>;
-readonly xanchor: EnumeratedAttrSpec<readonly ["left", "center", "right"], false, false, false>;
-readonly xpad: AttrSpec<number, number>;
-readonly y: AttrSpec<number, number | undefined>;
-readonly yref: EnumeratedAttrSpec<readonly ["container", "paper"], false, true, false>;
-readonly yanchor: EnumeratedAttrSpec<readonly ["top", "middle", "bottom"], false, false, false>;
-readonly ypad: AttrSpec<number, number>;
-readonly outlinecolor: AttrSpec<string, string>;
-readonly outlinewidth: AttrSpec<number, number>;
-readonly bordercolor: AttrSpec<string, string>;
-readonly borderwidth: AttrSpec<number, number>;
-readonly bgcolor: AttrSpec<string, string>;
-}>;
+readonly colorbar: colorbarAttributes;
+readonly coloraxis: AttrSpec<string, string | undefined>;
 readonly type: AttrSpec<string, string | undefined>;
 readonly visible: EnumeratedAttrSpec<readonly [true, false, "legendonly"], false, true, false>;
 readonly name: AttrSpec<string, string | undefined>;
@@ -514,17 +593,19 @@ readonly styleRules: AttrSpec<readonly StyleRule[], readonly StyleRule[] | undef
 
 // @public (undocumented)
 const schema$2: ObjectNode<    {
+readonly hoverinfo: FlaglistAttrSpec<readonly ["location", "z", "text", "name"], readonly ["all", "none", "skip"], true, false>;
 readonly subplot: AttrSpec<"map" | `map${number}`, "map" | `map${number}`>;
 readonly locations: AttrSpec<DataArray, DataArray | undefined>;
 readonly z: AttrSpec<DataArray, DataArray | undefined>;
 readonly geojson: AttrSpec<unknown, unknown>;
 readonly featureidkey: AttrSpec<string, string>;
-readonly colorscale: AttrSpec<unknown, unknown>;
-readonly zmin: AttrSpec<number, number | undefined>;
-readonly zmax: AttrSpec<number, number | undefined>;
-readonly reversescale: AttrSpec<boolean, boolean | undefined>;
+readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly marker: ObjectNode<    {
 readonly opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+readonly line: ObjectNode<    {
+readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly width: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+}>;
 }>;
 readonly selected: ObjectNode<    {
 readonly marker: ObjectNode<    {
@@ -537,85 +618,124 @@ readonly opacity: AttrSpec<number, number | undefined>;
 }>;
 }>;
 readonly below: AttrSpec<string, string | undefined>;
-readonly coloraxis: AttrSpec<"coloraxis" | `coloraxis${number}`, "coloraxis" | `coloraxis${number}`>;
+readonly zauto: {
+description: string;
+kind: "attr";
+valType: ValType;
+'~in'?: [boolean] | undefined;
+'~full'?: [boolean | undefined] | undefined;
+editType?: EditType;
+examples?: readonly unknown[];
+since?: string;
+deprecated?: string;
+plotlyPath?: string;
+animatable?: boolean;
+role?: AttrRole;
+dflt?: unknown;
+min?: number;
+max?: number;
+clamp?: boolean;
+values?: readonly PrimitiveValue[];
+accepts?: (value: unknown) => boolean;
+flags?: readonly string[];
+extras?: readonly PrimitiveValue[];
+arrayOk?: boolean;
+perPoint?: boolean;
+noBlank?: boolean;
+strict?: boolean;
+items?: AttrSpec | readonly AttrSpec[];
+freeLength?: boolean;
+};
+readonly zmin: {
+editType: readonly ["style", "layout"];
+description: string;
+kind: "attr";
+valType: ValType;
+'~in'?: [number] | undefined;
+'~full'?: [number | undefined] | undefined;
+examples?: readonly unknown[];
+since?: string;
+deprecated?: string;
+plotlyPath?: string;
+animatable?: boolean;
+role?: AttrRole;
+dflt?: unknown;
+min?: number;
+max?: number;
+clamp?: boolean;
+values?: readonly PrimitiveValue[];
+accepts?: (value: unknown) => boolean;
+flags?: readonly string[];
+extras?: readonly PrimitiveValue[];
+arrayOk?: boolean;
+perPoint?: boolean;
+noBlank?: boolean;
+strict?: boolean;
+items?: AttrSpec | readonly AttrSpec[];
+freeLength?: boolean;
+};
+readonly zmax: {
+editType: readonly ["style", "layout"];
+description: string;
+kind: "attr";
+valType: ValType;
+'~in'?: [number] | undefined;
+'~full'?: [number | undefined] | undefined;
+examples?: readonly unknown[];
+since?: string;
+deprecated?: string;
+plotlyPath?: string;
+animatable?: boolean;
+role?: AttrRole;
+dflt?: unknown;
+min?: number;
+max?: number;
+clamp?: boolean;
+values?: readonly PrimitiveValue[];
+accepts?: (value: unknown) => boolean;
+flags?: readonly string[];
+extras?: readonly PrimitiveValue[];
+arrayOk?: boolean;
+perPoint?: boolean;
+noBlank?: boolean;
+strict?: boolean;
+items?: AttrSpec | readonly AttrSpec[];
+freeLength?: boolean;
+};
+readonly zmid: {
+description: string;
+kind: "attr";
+valType: ValType;
+'~in'?: [number] | undefined;
+'~full'?: [number | undefined] | undefined;
+editType?: EditType;
+examples?: readonly unknown[];
+since?: string;
+deprecated?: string;
+plotlyPath?: string;
+animatable?: boolean;
+role?: AttrRole;
+dflt?: unknown;
+min?: number;
+max?: number;
+clamp?: boolean;
+values?: readonly PrimitiveValue[];
+accepts?: (value: unknown) => boolean;
+flags?: readonly string[];
+extras?: readonly PrimitiveValue[];
+arrayOk?: boolean;
+perPoint?: boolean;
+noBlank?: boolean;
+strict?: boolean;
+items?: AttrSpec | readonly AttrSpec[];
+freeLength?: boolean;
+};
+readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
+readonly autocolorscale: AttrSpec<boolean, boolean | undefined>;
+readonly reversescale: AttrSpec<boolean, boolean>;
 readonly showscale: AttrSpec<boolean, boolean>;
-readonly colorbar: ObjectNode<    {
-readonly tickcolor: AttrSpec<string, string>;
-readonly ticklabelposition: EnumeratedAttrSpec<readonly ["outside", "inside", "outside top", "inside top", "outside bottom", "inside bottom", "outside left", "inside left", "outside right", "inside right"], false, true, false>;
-readonly ticklabeloverflow: EnumeratedAttrSpec<readonly ["allow", "hide past div", "hide past domain"], false, false, false>;
-readonly tickfont: ObjectNode<    {
-readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
-readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
-readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
-readonly shadow: AttrSpec<string, string | undefined>;
-readonly family: AttrSpec<string, string | undefined>;
-readonly size: AttrSpec<number, number | undefined>;
-readonly color: AttrSpec<string, string | undefined>;
-readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
-}>;
-readonly title: ObjectNode<    {
-readonly text: AttrSpec<string, string>;
-readonly font: ObjectNode<    {
-readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
-readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
-readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
-readonly shadow: AttrSpec<string, string | undefined>;
-readonly family: AttrSpec<string, string | undefined>;
-readonly size: AttrSpec<number, number | undefined>;
-readonly color: AttrSpec<string, string | undefined>;
-readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
-}>;
-readonly side: EnumeratedAttrSpec<readonly ["right", "top", "bottom"], false, false, false>;
-}>;
-readonly tickmode: EnumeratedAttrSpec<readonly ["auto", "linear", "array", "sync"], false, false, false>;
-readonly nticks: AttrSpec<number, number>;
-readonly tick0: AttrSpec<unknown, unknown>;
-readonly dtick: AttrSpec<unknown, unknown>;
-readonly tickvals: AttrSpec<DataArray, DataArray | undefined>;
-readonly ticktext: AttrSpec<DataArray, DataArray | undefined>;
-readonly showticklabels: AttrSpec<boolean, boolean>;
-readonly tickangle: AttrSpec<"auto" | number, "auto" | number>;
-readonly tickformat: AttrSpec<string, string>;
-readonly tickformatstops: ItemsNode<    {
-readonly enabled: AttrSpec<boolean, boolean>;
-readonly visible: AttrSpec<boolean, boolean>;
-readonly dtickrange: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
-readonly value: AttrSpec<string, string>;
-} & TemplatedItemChildren>;
-readonly tickprefix: AttrSpec<string, string>;
-readonly showtickprefix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
-readonly ticksuffix: AttrSpec<string, string>;
-readonly showticksuffix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
-readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B"], false, true, false>;
-readonly showexponent: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
-readonly minexponent: AttrSpec<number, number>;
-readonly separatethousands: AttrSpec<boolean, boolean>;
-readonly ticklabelstep: AttrSpec<number, number>;
-readonly labelalias: AttrSpec<unknown, unknown>;
-readonly ticks: EnumeratedAttrSpec<readonly ["outside", "inside", ""], false, true, false>;
-readonly ticklen: AttrSpec<number, number>;
-readonly tickwidth: AttrSpec<number, number>;
-readonly orientation: EnumeratedAttrSpec<readonly ["h", "v"], false, true, false>;
-readonly thicknessmode: EnumeratedAttrSpec<readonly ["fraction", "pixels"], false, true, false>;
-readonly thickness: AttrSpec<number, number>;
-readonly lenmode: EnumeratedAttrSpec<readonly ["fraction", "pixels"], false, true, false>;
-readonly len: AttrSpec<number, number>;
-readonly x: AttrSpec<number, number | undefined>;
-readonly xref: EnumeratedAttrSpec<readonly ["container", "paper"], false, true, false>;
-readonly xanchor: EnumeratedAttrSpec<readonly ["left", "center", "right"], false, false, false>;
-readonly xpad: AttrSpec<number, number>;
-readonly y: AttrSpec<number, number | undefined>;
-readonly yref: EnumeratedAttrSpec<readonly ["container", "paper"], false, true, false>;
-readonly yanchor: EnumeratedAttrSpec<readonly ["top", "middle", "bottom"], false, false, false>;
-readonly ypad: AttrSpec<number, number>;
-readonly outlinecolor: AttrSpec<string, string>;
-readonly outlinewidth: AttrSpec<number, number>;
-readonly bordercolor: AttrSpec<string, string>;
-readonly borderwidth: AttrSpec<number, number>;
-readonly bgcolor: AttrSpec<string, string>;
-}>;
+readonly colorbar: colorbarAttributes;
+readonly coloraxis: AttrSpec<string, string | undefined>;
 readonly type: AttrSpec<string, string | undefined>;
 readonly visible: EnumeratedAttrSpec<readonly [true, false, "legendonly"], false, true, false>;
 readonly name: AttrSpec<string, string | undefined>;
@@ -624,7 +744,6 @@ readonly showlegend: AttrSpec<boolean, boolean>;
 readonly legend: AttrSpec<"legend" | `legend${number}`, "legend" | `legend${number}`>;
 readonly legendgroup: AttrSpec<string, string>;
 readonly hovertext: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
-readonly hoverinfo: FlaglistAttrSpec<readonly ["x", "y", "z", "text", "name"], readonly ["all", "none", "skip"], true, false>;
 readonly hovertemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly hovertemplatefallback: AttrSpec<unknown, unknown>;
 readonly hoverlabel: ObjectNode<    {
@@ -673,6 +792,7 @@ readonly styleRules: AttrSpec<readonly StyleRule[], readonly StyleRule[] | undef
 
 // @public (undocumented)
 const schema: ObjectNode<    {
+readonly hoverinfo: FlaglistAttrSpec<readonly ["x", "y", "lon", "lat", "text", "name"], readonly ["all", "none", "skip"], true, false>;
 readonly subplot: AttrSpec<"map" | `map${number}`, "map" | `map${number}`>;
 readonly lon: AttrSpec<DataArray, DataArray | undefined>;
 readonly lat: AttrSpec<DataArray, DataArray | undefined>;
@@ -683,8 +803,13 @@ readonly fillcolor: AttrSpec<string, string | undefined>;
 readonly below: AttrSpec<string, string | undefined>;
 readonly marker: ObjectNode<    {
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+readonly sizeref: AttrSpec<number, number>;
+readonly sizemin: AttrSpec<number, number>;
+readonly sizemode: EnumeratedAttrSpec<readonly ["diameter", "area"], false, true, false>;
 readonly opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
 readonly symbol: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly angle: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+readonly allowoverlap: AttrSpec<boolean, boolean>;
 readonly aggregate: EnumeratedAttrSpec<readonly [false, "auto", "density"], false, true, false>;
 readonly aggregatethreshold: AttrSpec<number, number>;
 readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
@@ -718,6 +843,8 @@ readonly color: AttrSpec<string, string | undefined>;
 readonly width: AttrSpec<number, number>;
 }>;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly texttemplatefallback: AttrSpec<unknown, unknown>;
 readonly textfont: ObjectNode<    {
 readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
 readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
@@ -738,7 +865,6 @@ readonly showlegend: AttrSpec<boolean, boolean>;
 readonly legend: AttrSpec<"legend" | `legend${number}`, "legend" | `legend${number}`>;
 readonly legendgroup: AttrSpec<string, string>;
 readonly hovertext: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
-readonly hoverinfo: FlaglistAttrSpec<readonly ["x", "y", "z", "text", "name"], readonly ["all", "none", "skip"], true, false>;
 readonly hovertemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly hovertemplatefallback: AttrSpec<unknown, unknown>;
 readonly hoverlabel: ObjectNode<    {

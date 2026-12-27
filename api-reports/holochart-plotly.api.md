@@ -755,9 +755,11 @@ interface LayoutMap {
     // Warning: (ae-forgotten-export) The symbol "LayoutMapCenter" needs to be exported by the entry point plotly.d.ts
     center?: LayoutMapCenter;
     domain?: TraceDomain;
+    fitbounds?: 'locations' | false;
     layers?: unknown;
     pitch?: number;
     style?: unknown;
+    uirevision?: unknown;
     zoom?: number;
 }
 

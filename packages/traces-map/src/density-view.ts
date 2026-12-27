@@ -4,9 +4,9 @@ import { PointIndex } from '@mk7s/holochart-render/picking';
 import { domainRect, type TracePlotContext, type TraceRenderer } from '@mk7s/holochart-runtime';
 import { DEFAULT_DENSITY_RADIUS } from './density-data.ts';
 import { DensityLayer } from './density-layer.ts';
-import { colorMaximum, views, type Calc } from './densitymap.ts';
+import { views, type Calc } from './densitymap.ts';
 import { mapOf, readMapLayout, shadedMapOrder } from './layout.ts';
-import { mapColorMapping } from './palette.ts';
+import { mapColorMapping, orderedScale } from './palette.ts';
 
 class DensityMapView {
   #layer?: DensityLayer;
@@ -30,12 +30,7 @@ class DensityMapView {
       index: previous?.index ?? new PointIndex(ctx.calc.x, ctx.calc.y),
     });
     const radius = ctx.trace['radius'];
-    const mapping = mapColorMapping(
-      ctx.trace,
-      ctx.fullLayout,
-      0,
-      colorMaximum(ctx.trace, ctx.calc),
-    );
+    const mapping = mapColorMapping(ctx.trace, ctx.fullLayout, [0, ctx.calc.intensity])!;
     const intensity = mapping.cmax > 0 ? mapping.cmax : ctx.calc.intensity;
     const data = {
       ...ctx.calc,
@@ -43,7 +38,7 @@ class DensityMapView {
       range: [mapping.cmin / intensity, mapping.cmax / intensity] as const,
       opacity: Number(ctx.trace['opacity'] ?? 1),
       radius: isArrayLike(radius) ? radius : (toNumber(radius) ?? DEFAULT_DENSITY_RADIUS),
-      ramp: buildColorscaleLUT(mapping.scale),
+      ramp: buildColorscaleLUT(orderedScale(mapping.colorscale, mapping.reversescale)),
     };
     if (!this.#layer) {
       this.#layer = new DensityLayer(data, ctx.invalidate);
