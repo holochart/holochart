@@ -122,8 +122,8 @@ Set `cluster` to draw markers that are close to each other as one circle with th
 const data = [
   {
     type: 'scattermap',
-    lon,
-    lat,
+    lon: [-0.13, -0.08, -0.1, 2.35],
+    lat: [51.51, 51.5, 51.53, 48.86],
     cluster: { size: [15, 20, 30], color: ['#9ecae1', '#4292c6', '#08519c'], step: [10, 100] },
   },
 ];
