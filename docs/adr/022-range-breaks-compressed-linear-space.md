@@ -65,7 +65,7 @@ in linear space.
 
 - Traces that step in data units (`x0`/`dx`, periods, bar `width`) can compute in raw space and
   call `toLinear`, if exactness across breaks matters.
-- Spike labels and a configurable display timezone (`layout.timezone`, E3.5) will need patterns in
+- (Done in CHART-8: `TimeZone.breaks` wraps the map.) Spike labels and a configurable display timezone (`layout.timezone`, E3.5) will need patterns in
   that timezone.
 
 ## Alternatives considered

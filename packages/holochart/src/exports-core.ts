@@ -73,6 +73,7 @@ export {
   registerColorscale,
   registerColorscales,
   registerColorway,
+  registerTimeZones,
   resolveTemplate,
   reverseColorscale,
   schemaToJSON,

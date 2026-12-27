@@ -1269,6 +1269,13 @@ export const layoutSchema = attr.object(
       description:
         "Decimal then thousands separator of numbers, e.g. `', '` for `1 234,5`. Default: the locale's (`config.locale`), `'.,'` in English.",
     }),
+    timezone: attr.string({
+      noBlank: true,
+      dflt: 'UTC',
+      editType: 'calc',
+      description:
+        "Time zone in which dates are shown: an IANA name such as `'America/New_York'`, or `'local'` for the viewer's own. Ticks, hover labels, `%{x|…}` templates, range selector buttons and range breaks follow its clocks, daylight saving included. Data, ranges and events stay in UTC.",
+    }),
     meta: attr.any({
       arrayOk: true,
       editType: 'plot',

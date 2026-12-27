@@ -15,6 +15,7 @@ import { createScale } from './scale.ts';
  * result is converted back to linear (compressed) space.
  */
 import type { FullAxis } from '../defaults/types.ts';
+import { localeOf } from '../locale/locale.ts';
 import { rawScale } from './breaks.ts';
 import type { BreakMap } from './breaks.ts';
 import {
@@ -48,6 +49,7 @@ import {
 } from './format.ts';
 import type { Dtick, TickFormatter, TickMode, TickOptions, TickSpec } from './format.ts';
 import type { ComputeTicks, Scale, Tick } from './types.ts';
+import type { PlacedTicks, TimeZone } from './zone.ts';
 
 /** Digits after the decimal point in the shortest representation of `x`. */
 function decimals(x: number): number {
@@ -196,6 +198,31 @@ function tickSequence(
     prev = x;
   }
   return out;
+}
+
+/** The ticks of a step over the range; with a time zone, `tick0` and the steps follow its clocks. */
+function placeTicks(
+  scale: Scale,
+  spec: Pick<TickSpec, 'dtick' | 'tick0'>,
+  maxTicks: number,
+  lead: boolean,
+  zone: TimeZone | undefined,
+): PlacedTicks {
+  const { range } = scale;
+  const { dtick } = spec;
+  if (!zone) {
+    const x0 = tickFirst(scale, spec, range);
+    const axrev = range[1] < range[0];
+    return { x0, values: (end) => tickSequence(spec, x0, end, axrev, maxTicks, lead ? -1 : 0) };
+  }
+  return zone.place(
+    expandRange(range),
+    typeof dtick === 'string' ? dtickValue(dtick) * ONEMAXMONTH : dtick,
+    maxTicks,
+    lead,
+    (from, to) =>
+      tickSequence(spec, tickFirst(scale, spec, [from, to]), to, false, 2 * maxTicks, 0),
+  );
 }
 
 function isMultiple(bigger: number, smaller: number): boolean {
@@ -587,6 +614,7 @@ function ticksOf(scale: Scale, axis: FullAxis, breaks?: BreakMap, outer?: Scale)
     dayOfWeekBreaks,
   });
   const fmt = createTickFormatter(scale, axis, spec);
+  const zone = type === 'date' ? localeOf(axis).zone : undefined;
 
   const ticks: Tick[] = [];
   let majors: MajorValue[] = [];
@@ -600,7 +628,8 @@ function ticksOf(scale: Scale, axis: FullAxis, breaks?: BreakMap, outer?: Scale)
   } else {
     const ex = expandRange(range);
     let end = ex[1];
-    const x0 = tickFirst(scale, spec, range);
+    const major = placeTicks(scale, spec, maxTicks, isPeriod, zone);
+    const { x0 } = major;
     tmin = x0;
     // No visible ticks (e.g. every category off the edge): no minor ticks either.
     if (x0 < ex[0] !== axrev) visible = false;
@@ -618,7 +647,7 @@ function ticksOf(scale: Scale, axis: FullAxis, breaks?: BreakMap, outer?: Scale)
             : type === 'date'
               ? ONEAVGMONTH * dtickValue(spec.dtick)
               : spec.roughDTick;
-        majorId = Math.round((x0 - spec.tick0) / d) - 1;
+        majorId = Math.round(((zone ? zone.toWall(x0) : x0) - spec.tick0) / d) - 1;
         // The extra period tick comes before x0.
         if (isPeriod) majorId--;
       }
@@ -628,7 +657,7 @@ function ticksOf(scale: Scale, axis: FullAxis, breaks?: BreakMap, outer?: Scale)
         typeof spec.dtick === 'string' &&
         spec.dtick.charAt(0) === 'D' &&
         o.minorloglabels !== 'complete';
-      for (const l of tickSequence(spec, x0, end, axrev, maxTicks, isPeriod ? -1 : 0)) {
+      for (const l of major.values(end)) {
         const m: MajorValue = { l };
         if (isDLog && !Number.isInteger(l)) m.simpleLabel = true;
         if (step > 1) {
@@ -655,11 +684,10 @@ function ticksOf(scale: Scale, axis: FullAxis, breaks?: BreakMap, outer?: Scale)
     if (mspec.mode === 'array') {
       if (hasMinor) minorTicks.push(...arrayTicks(scale, o.minor.tickvals, undefined, fmt, true));
     } else {
-      const x0 = tickFirst(scale, mspec, range);
       // Forward axes with breaks skip pre-range ticks before selecting the period labels.
       const forwardBreaks = breaks !== undefined && !axrev;
       const withLead = Boolean(offsets?.length && isPeriod && !forwardBreaks);
-      minors = tickSequence(mspec, x0, expandRange(range)[1], axrev, maxTicks, withLead ? -1 : 0);
+      minors = placeTicks(scale, mspec, maxTicks, withLead, zone).values(expandRange(range)[1]);
       if (
         offsets?.length &&
         minors.length >= 3 &&

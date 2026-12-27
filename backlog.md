@@ -497,10 +497,6 @@ fixture app in CI. **Done when** it mounts, updates, resizes and unmounts withou
 
 Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no user has asked yet.
 
-### CHART-8 — Time zones on date axes
-
-**P1 · M · agent** · Was: V2-E12. Correct across daylight saving in ticks and hover; UTC inside.
-
 ### CHART-9 — Tile maps, geo and graph
 
 **P1 · M · agent, owner for keys** · Was: V2-E3, V2-E17

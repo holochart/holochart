@@ -190,6 +190,7 @@ type Layout = {
     uirevision?: unknown;
     datarevision?: unknown;
     separators?: string;
+    timezone?: string;
     meta?: unknown;
     grid?: LayoutGrid;
     xaxis?: LayoutXaxis;
@@ -1925,6 +1926,7 @@ const PARTS: {
     sliders: (registry: ChartRegistry, name: string) => Promise<void>;
     themes: (registry: ChartRegistry) => Promise<void>;
     colors: () => Promise<void>;
+    timezones: () => Promise<void>;
 };
 
 // @experimental

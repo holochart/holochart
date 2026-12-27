@@ -14,7 +14,8 @@ import { createScale } from './scale.ts';
  *
  * Numbers and dates follow the axis' locale (`_locale`, plan E17.6; en-US by default): its
  * separators (`layout.separators`), month and day names and default date formats. Negatives use
- * `−` (U+2212); dates are formatted in UTC. Display time zones are a later story.
+ * `−` (U+2212). Dates are formatted in the locale's time zone (`layout.timezone`), UTC by default;
+ * a date axis' `tick0` is a reading of its clocks.
  */
 import type { FullAxis } from '../defaults/types.ts';
 import { DEFAULT_LOCALE, localeOf, type Locale } from '../locale/locale.ts';
@@ -881,7 +882,7 @@ function formatTime(x: number, tr: TickRound): string {
 }
 
 /**
- * Format a date (UTC ms) with `format`, or — when `format` is empty — Plotly's default for the
+ * Format a date (UTC ms, shown in the locale's time zone) with `format`, or — when `format` is empty — Plotly's default for the
  * rounding level: `2024` (`y`), `Mar 2024` (`m`), `Mar 5\n2024` (`d`), `12:30\nMar 5, 2024` (`M`),
  * `12:30:05\n…` (`S`), `12:30:05.25\n…` (digits). The part after `\n` is the "head" that
  * multi-level tick labels show on a second line. Names and default formats come from `locale`
@@ -895,6 +896,11 @@ export function formatDateLabel(
   locale: Locale = DEFAULT_LOCALE,
 ): string {
   const f = locale.format;
+  const zone = locale.zone;
+  if (zone) {
+    if (format) format = zone.format(format, ms);
+    ms = zone.toWall(ms);
+  }
   if (format) return modDateFormat(format, ms, locale);
   if (tickround === 'y') return modDateFormat(f.year, ms, locale);
   if (tickround === 'm') return modDateFormat(f.month, ms, locale);

@@ -47,9 +47,8 @@ Accepted date values, per point:
 - **Numbers** on a date axis: milliseconds since 1970-01-01 UTC (`Date.UTC(…)`, `Date.now()`). A
   `Float64Array` of milliseconds is the fastest input for long series: nothing is parsed.
 
-Dates have no time zone: an axis shows the UTC wall time of each value, the same for every
-viewer (`layout.timezone` is not supported). To show local times, pass date strings that spell
-out the local time, or shift the values before plotting.
+An axis shows UTC, the same for every viewer, unless the layout names a
+[time zone](#time-zones).
 
 Evenly spaced series can skip `x` entirely: `x0: '2025-01-01', dx: 86_400_000` puts point `i` at
 `x0 + i·dx` (in milliseconds on a date axis).
@@ -99,6 +98,42 @@ createChart(el, {
 
 <Example id="timeseries/date-formatting" />
 
+## Time zones
+
+[`layout.timezone`](/reference/layout#timezone) shows dates on the clocks of a place: an IANA name
+such as `'America/New_York'`, or `'local'` for the zone of the person looking at the chart. The
+offsets come from the browser, daylight saving included.
+
+```ts
+createChart(el, {
+  data: [
+    {
+      type: 'scatter',
+      x: ['2024-03-09T13:00Z', '2024-03-10T12:00Z'], // 08:00 in New York on both days
+      y: [96, 97],
+      hovertemplate: '%{x|%a %H:%M} (UTC%{x|%Z})<extra></extra>',
+    },
+  ],
+  layout: { timezone: 'America/New_York' },
+});
+```
+
+<Example id="timeseries/time-zones" />
+
+- **What follows the zone:** ticks and their labels, hover labels, dates in templates
+  (`%{x|%H:%M}`), the steps of range selector buttons, and the patterns of
+  [range breaks](#range-breaks). `tick0` and break `values` are read as times in the zone, so
+  `tick0: '2024-01-01 09:00'` means 09:00 on its clocks.
+- **What stays in UTC:** the data, `range`, `tickvals`, shapes and annotations, and the values in
+  events. A date string without an offset is UTC: write `Z` or the offset to be clear. Histogram
+  bins and `xperiod` also group by UTC days and months.
+- **When clocks change,** daily ticks stay at midnight and hourly ticks stay an hour apart. The hour
+  that is skipped has no tick, and the hour that occurs twice has two with the same label.
+- **Dates without a time are midnight UTC,** which is the evening before in America. Leave daily
+  data in UTC.
+- An unknown name logs a warning and shows UTC. With the separate packages, call
+  `registerTimeZones()` from `@mk7s/holochart-core` once.
+
 ## Range slider and range selector
 
 [`xaxis.rangeslider`](/reference/layout#xaxis.rangeslider) adds an overview of the whole series
@@ -131,7 +166,8 @@ createChart(el, {
 ## Range breaks
 
 [`rangebreaks`](/reference/layout#xaxis.rangebreaks) hide weekends, nights and holidays, so a
-trading chart has no flat stretches where the market was closed. Patterns use UTC days and hours.
+trading chart has no flat stretches where the market was closed. Patterns use UTC days and hours, or
+those of `layout.timezone`.
 See [Range breaks](/fundamentals/layout-axes-subplots#range-breaks) for every kind of break.
 
 ```ts
@@ -243,6 +279,6 @@ See the [performance guide](/guides/performance) for other large-data techniques
 
 - A `Date` object is shown at its UTC time. Plotly shows it at the browser's local time. Date
   strings without a UTC offset are read alike in both.
-- There is no `layout.timezone`: dates are always shown in UTC.
+- [`layout.timezone`](#time-zones) is Holochart's own. Plotly ignores it and shows UTC.
 - Plotly's `line.simplify` removes nearly collinear SVG path points; Holochart uses it to switch
   min/max decimation, with the same default (`true`).

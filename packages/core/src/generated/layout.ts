@@ -231,6 +231,12 @@ export type BaseLayout = {
    */
   separators?: string;
   /**
+   * Time zone in which dates are shown: an IANA name such as `'America/New_York'`, or `'local'` for the viewer's own. Ticks, hover labels, `%{x|…}` templates, range selector buttons and range breaks follow its clocks, daylight saving included. Data, ranges and events stay in UTC.
+   *
+   * @defaultValue `"UTC"`
+   */
+  timezone?: string;
+  /**
    * Arbitrary user data, available in text templates as `%{meta}`.
    */
   meta?: unknown;

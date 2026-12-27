@@ -290,6 +290,8 @@ export type { GuiEdit, GuiTarget, UiState } from './diff/uirevision.ts';
 
 // Scales, autorange, ticks, formatting, categories, periods (E3) — contract in scales/types.ts
 export * from './scales/index.ts';
+export { registerTimeZones } from './scales/time-zone.ts';
+export { hasTimeZones, timeZone, type TimeZone } from './scales/zone.ts';
 
 // Locales: UI strings, number and date formats (E17.6)
 export {

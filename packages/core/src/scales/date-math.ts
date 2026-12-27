@@ -1,6 +1,6 @@
 /**
  * Date constants and calendar arithmetic shared by date ticks, periods and autorange (plan E3.5).
- * Everything is UTC milliseconds since the epoch; display time zones are a later story.
+ * Everything is UTC milliseconds since the epoch; `time-zone.ts` maps them to other clocks.
  */
 
 export const ONESEC = 1000;
