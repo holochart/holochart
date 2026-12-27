@@ -9,7 +9,8 @@
  * - **Stacking.** The traces of each `stackgroup` stack in trace order along their value axis
  *   (y for `orientation: 'v'`), with the group's `groupnorm` and `stackgaps` (see
  *   `stack-group.ts`, which loads with the first stacked trace's calc). Only numeric (linear or log) value axes stack, as in Plotly.
- * - **Grouping** (`scattermode: 'group'`). Traces are first moved to their slot (see `group.ts`).
+ * - **Grouping** (`scattermode: 'group'`). Traces are first moved to their slot (see `group.ts`, which
+ *   loads with the stacking code).
  *
  * The calc's `x` / `y` are replaced by the stacked positions of the points; the coordinates calc
  * produced are kept in `stack.raw`, so a rerun (when another member changed) restacks from them.
@@ -41,7 +42,6 @@ import { sameValues } from '../shared/stack/index.ts';
 import type { ScatterCalc, ScatterGroup, ScatterLink, ScatterStack } from './calc.ts';
 import { stackGroupOptions } from './defaults.ts';
 import { linksToPrevious } from './fill-mode.ts';
-import { groupPoints, groupsPoints } from './group.ts';
 import { scatterStacking } from './stack-loader.ts';
 
 function groupOf(entry: CrossTraceEntry<ScatterCalc>): string {
@@ -144,7 +144,7 @@ export function scatterCrossTraceCalc(
     e.calc.errorY = calcErrorBars(e.trace, 'y', raw.y, ctx.yaxis.type);
   }
 
-  if (groupsPoints(ctx.fullLayout)) groupPoints(entries, ctx);
+  if (ctx.fullLayout['scattermode'] === 'group') scatterStacking.code?.groupPoints(entries, ctx);
 
   const previous = new Map<string, CrossTraceEntry<ScatterCalc>>();
   const stacks = new Map<string, CrossTraceEntry<ScatterCalc>[]>();

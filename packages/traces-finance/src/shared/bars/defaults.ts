@@ -12,6 +12,7 @@ import {
   type FullTrace,
   type LayoutDefaultsContext,
   type TraceDefaultsContext,
+  recordOffsetGroups,
 } from '@mk7s/holochart-core';
 
 function lengthOf(v: unknown): number | undefined {
@@ -78,43 +79,20 @@ export function supplyTextDefaults(
   return textposition;
 }
 
-/** Private `fullLayout` key of a type's offset groups per alignment group (see below). */
-export function alignmentKeyOf(type: string): string {
-  return `_${type}Alignment`;
-}
-
 /** The position axis id of a (defaulted) bar-like trace. */
 export function positionAxisId(trace: FullTrace): string {
   return String(trace['orientation'] === 'h' ? trace['yaxis'] : trace['xaxis']);
 }
 
-/** Key of an alignment group: position axis, orientation and `alignmentgroup`. */
-export function alignmentKey(axisId: string, orientation: string, alignmentgroup: string): string {
-  return `${axisId}|${orientation}|${alignmentgroup}`;
-}
-
-/**
- * Record, per position axis, orientation and alignment group, the `offsetgroup`s of the visible
- * traces of `type` in trace order (Plotly's `_alignmentOpts`), so grouped bars on subplots
- * sharing a position axis agree on their slots.
- */
+/** Record the offset groups of the visible traces of `type`, whose layout mode is `mode`. */
 export function supplyAlignmentGroups(
-  type: string,
+  type: 'waterfall' | 'funnel',
   layoutOut: FullLayout,
   ctx: LayoutDefaultsContext,
 ): void {
-  const groups: Record<string, string[]> = {};
-  for (const trace of ctx.fullData) {
-    if (trace.type !== type || trace.visible !== true) continue;
-    const offsetgroup = trace['offsetgroup'];
-    if (typeof offsetgroup !== 'string' || offsetgroup === '') continue;
-    const key = alignmentKey(
-      positionAxisId(trace),
-      String(trace['orientation']),
-      String(trace['alignmentgroup'] ?? ''),
-    );
-    const list = (groups[key] ??= []);
-    if (!list.includes(offsetgroup)) list.push(offsetgroup);
-  }
-  layoutOut[alignmentKeyOf(type)] = groups;
+  recordOffsetGroups(
+    layoutOut,
+    ctx.fullData.filter((trace) => trace.type === type && trace.visible === true),
+    layoutOut[`${type}mode`] === 'group',
+  );
 }

@@ -194,6 +194,9 @@ function detectType(
   if (trace.type === 'histogram' && letter === (orientation === 'h' ? 'x' : 'y')) return 'linear';
   const opts: AutoTypeOptions = {};
   if (autotypenumbers !== undefined) opts.autotypenumbers = autotypenumbers;
+  // The rows of a box with given quartiles are its samples, not groups and items.
+  if (trace.type === 'box' && 'q1' in trace && letter === (orientation === 'h' ? 'x' : 'y'))
+    opts.noMultiCategory = true;
   return autoType(first.data, opts);
 }
 
@@ -681,6 +684,23 @@ export function supplyCartesianAxes(
   subplots.yaxis.sort(byId);
   const extra = axisOverrides?.(subplots);
   const resolvers = new Map<string, Resolver>();
+  // Whether an annotation, shape or image is on the axis.
+  const drawnOn = (id: string): boolean =>
+    ['annotations', 'shapes', 'images'].some((key) => {
+      const items = layoutIn[key];
+      const ref = `${id.charAt(0)}ref`;
+      return Array.isArray(items) && items.some((item) => [getIn(item, ref)].flat().includes(id));
+    });
+  // The first axis of the chain of `matches` that `id` is in.
+  const chainEnd = (id: string): string => {
+    const seen = new Set<string>();
+    for (let next: unknown = id; typeof next === 'string' && !seen.has(next);) {
+      seen.add((id = next));
+      const letter = id.charAt(0);
+      next = getIn(layoutIn[keyForSubplotId(id, `${letter}axis`, letter)], 'matches');
+    }
+    return id;
+  };
 
   for (const letter of ['x', 'y'] as const) {
     const family = `${letter}axis`;
@@ -727,6 +747,10 @@ export function supplyCartesianAxes(
               extra?.get(id)?.['anchor'] ?? anchor,
             ),
             ...(imageAxes.has(id) ? imageAxisDefaults(resolve, letter === 'y') : {}),
+            // Plotly doesn't draw an axis that no trace, annotation, shape or image is on.
+            ...(plotlyLook && fullData.length > 0 && !counterpart[letter].has(id) && !drawnOn(id)
+              ? { visible: false }
+              : {}),
             ...((funnelHide.has(id) || hintHide.has(id)) && !shown.has(id)
               ? { visible: false }
               : {}),
@@ -750,7 +774,12 @@ export function supplyCartesianAxes(
         if (typeof partial === 'string') ax.autorange = partial as FullAxis['autorange'];
       }
       if (ax.type === '-') {
-        ax.type = detectType(firstData[letter].get(id), letter, ax.autotypenumbers);
+        const data = firstData[letter];
+        // An axis without data takes the type of one it matches.
+        const source = data.has(id)
+          ? id
+          : ([...data.keys()].find((other) => chainEnd(other) === chainEnd(id)) ?? id);
+        ax.type = detectType(data.get(source), letter, ax.autotypenumbers);
       }
       if (ax.insiderange && !ax.range && ax.type !== 'log' && !ax.insiderange.includes(null)) {
         ax.range = ax.insiderange;

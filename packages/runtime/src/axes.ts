@@ -48,7 +48,7 @@ export interface AxisCategoryLists {
  * `[group, item]` pairs from two-row columns. Non-categorical types give `{}`.
  *
  * Value-based orders (`total descending`, …) need calc results, so they are sorted later by the
- * runtime (see `sortCategoriesByValue` in core). Until then the list is `previous` — the order the
+ * runtime (see `pipeline/axis-sort.ts`). Until then the list is `previous` — the order the
  * axis ended with last time — when it holds exactly the same categories, so an update that doesn't
  * change the order keeps the scale (and skips the second calc); otherwise trace order.
  */

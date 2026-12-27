@@ -5195,7 +5195,7 @@ export interface LayoutLegend {
    */
   orientation?: 'v' | 'h';
   /**
-   * Item order: trace order (`normal`), reversed, grouped by `legendgroup`, or both. Defaults to `grouped` when any trace has a `legendgroup`, else `normal`.
+   * Item order: trace order (`normal`), reversed, grouped by `legendgroup`, or both. Defaults to `grouped` when any trace has a `legendgroup`, else `normal`; in Plotly’s look also to `reversed` when bars are stacked or an area is filled to the next trace.
    */
   traceorder?: 'reversed' | 'grouped' | 'reversed+grouped' | 'grouped+reversed' | 'normal';
   /**

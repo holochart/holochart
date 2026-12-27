@@ -635,6 +635,7 @@ What to know:
 keep their own `domain`, anchor and tick style but share one range:
 
 - they autorange together over the data of every linked axis;
+- linked category axes share one list of categories, collected from the traces on all of them;
 - a zoom, pan, scroll or `relayout` of any of them moves all of them (`relayout` reports every
   linked axis);
 - `range`, `autorange`, `rangemode`, `rangebreaks`, `constrain`, `categoryorder` and
@@ -764,7 +765,9 @@ one trace has an item; [`showlegend`](/reference/layout#showlegend) forces it on
 - **The default look** draws a horizontal legend above the plot area (`orientation: 'h'`, `x: 0`,
   `y: 1`, `yanchor: 'bottom'`). For a column at the right, set all of
   `legend: { orientation: 'v', x: 1.02, y: 1, yanchor: 'top' }`.
-- **Order.** Items follow trace order. `legend.traceorder: 'reversed'` flips it, and a trace's
+- **Order.** Items follow trace order. `legend.traceorder: 'reversed'` flips it, which is the
+  default in [Plotly's look](/getting-started/from-plotly#default-look) when bars are stacked or an
+  area is filled to the next trace, and a trace's
   `legendrank` (default 1000) sorts it: lower ranks come first.
 - **Clicks.** A click hides or shows the trace (`legend.itemclick: 'toggle'`), and a double-click
   isolates it (`legend.itemdoubleclick: 'toggleothers'`). Set either to `false` to turn it off.

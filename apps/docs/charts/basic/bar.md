@@ -48,7 +48,8 @@ adds a negative value, outlines, and rounded corners:
   dates) and `y` the values. For horizontal bars (`orientation: 'h'`), swap them.
 - Values can be negative. Bars then extend below (or left of) the base.
 - `base`, `width`, and `offset` set each bar's start, thickness (in axis units), and shift. Each
-  takes one value or one per bar. On a date axis, `width` is in milliseconds.
+  takes one value or one per bar. As in Plotly, a trace with a `base` stays out of the stacks of
+  `barmode: 'stack'`, and one with an `offset` out of the groups of `'group'`. On a date axis, `width` is in milliseconds.
 - `x0`/`dx` (or `y0`/`dy`) give implicit positions when you leave out `x` (or `y`). On a date
   axis, `x0` is a date and `dx` is in milliseconds.
 - `xperiod` (`yperiod` for horizontal bars) snaps each position to its period, such as a month
@@ -234,6 +235,8 @@ Bar layout options such as [`barmode`](/reference/layout#barmode) and
 - Value-based `categoryorder`s (`'total descending'`, …) match Plotly, with two small
   differences: `median` sorts numerically (Plotly compares the values as strings), and categories
   without values sort last for `min`/`max`/`mean`/`median`. `'geometric mean …'` is not supported.
+- In `barmode: 'group'`, a trace without an `offsetgroup` next to traces with one gets a slot of its
+  own; in Plotly it covers the first group.
 - Draw order matches Plotly: bars draw below scatter traces whatever their order in `data`, and
   a higher `zorder` (on bars too) draws a trace on top of lower ones.
 - `xperiod`, `xperiod0` and `xperiodalignment` (and the `y` ones for horizontal bars) work as in

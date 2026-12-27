@@ -23,9 +23,6 @@ type Accessor<T, O> = O extends {
 } ? never : StyleFunction<Exclude<T, TypedArray | readonly unknown[]>> : never;
 
 // @internal
-export function aggregateCategoryValues(aggregate: CategoryAggregate, values: readonly number[] | undefined): number;
-
-// @internal
 export interface AlignedPeriods {
     ends: Float64Array;
     starts: Float64Array;
@@ -308,7 +305,7 @@ interface AutoTypeOptions {
 }
 
 // @internal
-export function axisCategories(axis: CategoryAxisLike, columns: Iterable<unknown>, values?: CategoryValues): Pick<ScaleOptions, 'categories' | 'multicategories'>;
+export function axisCategories(axis: CategoryAxisLike, columns: Iterable<unknown>): Pick<ScaleOptions, 'categories' | 'multicategories'>;
 
 // @experimental
 export interface AxisExtremes {
@@ -488,9 +485,6 @@ export interface CategorySamples {
     readonly value: ArrayLike<number>;
 }
 
-// @internal
-export type CategoryValues = ReadonlyMap<string, readonly number[]>;
-
 // @experimental
 export type Change = {
     target: 'layout';
@@ -570,9 +564,6 @@ export function coerceValue(spec: AttrSpec, v: unknown): CoerceResult;
 
 // @internal
 export function collectCategories(columns: Iterable<ArrayLike<unknown> | undefined>): string[];
-
-// @internal
-export function collectCategoryValues(categories: readonly string[], samples: Iterable<CategorySamples>): Map<string, number[]>;
 
 // @internal
 export function collectMulticategories(columns: Iterable<unknown>): [string, string][];
@@ -2912,12 +2903,14 @@ export interface ObjectNode<C extends Children = Children> extends NodeMeta {
 }
 
 // @internal
+export function offsetGroupsOf(fullLayout: FullLayout, axisId: string, orientation: string, alignmentgroup: string): readonly string[];
+
+// @internal
 export function orderCategories(categories: readonly string[], order: CategoryOrder, options?: OrderCategoriesOptions): string[];
 
 // @internal
 export interface OrderCategoriesOptions {
     categoryarray?: ArrayLike<unknown>;
-    values?: CategoryValues;
 }
 
 // @internal
@@ -3107,6 +3100,9 @@ export function rawScale(scale: Scale): Scale;
 
 // @internal
 export function recordGuiEdit(state: UiState, target: GuiTarget, path: string, preGuiValue: unknown): void;
+
+// @internal
+export function recordOffsetGroups(fullLayout: FullLayout, traces: readonly FullTrace[], grouped: boolean): void;
 
 // @public
 export type ReducedMotion = 'auto' | boolean;
@@ -3440,9 +3436,6 @@ export type SharedAxes = 'all' | 'columns' | 'rows' | boolean;
 
 // @internal
 export type ShowMode = 'all' | 'first' | 'last' | 'none';
-
-// @internal
-export function sortCategoriesByValue(categories: readonly string[], order: string, values: CategoryValues | undefined): string[];
 
 // @internal
 export function splitSubplotKey(key: string): [family: string, n: number];

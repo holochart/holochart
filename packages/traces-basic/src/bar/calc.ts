@@ -14,6 +14,7 @@ import {
   dateToMs,
   findExtremes,
   isArrayLike,
+  offsetGroupsOf,
   type AxisExtremes,
   type AxisType,
   type CategorySamples,
@@ -43,7 +44,7 @@ import {
   errorBarExtremeValues,
   type ErrorBarCalc,
 } from '../shared/error-bars/index.ts';
-import { offsetGroupsOf, positionAxisId } from '../shared/alignment.ts';
+import { positionAxisId } from '../shared/alignment.ts';
 import { outsideTextPadding } from './text.ts';
 
 /** Bar calcdata. Index-aligned typed arrays, one entry per bar. @experimental */
@@ -84,12 +85,6 @@ export interface BarCalc {
    * trace's position coordinate: a histogram's bin centers (calc space). Unset for bars.
    */
   readonly positionValues?: ArrayLike<unknown>;
-  /**
-   * In `overlay` mode, lay this trace out on its own, with its own position spacing (Plotly lays
-   * out every overlaid trace alone): overlaid histograms keep their own bin widths. Unset for bars,
-   * which share one layout.
-   */
-  readonly overlayAlone?: boolean;
   /**
    * With `xperiod` (`yperiod` for horizontal bars): the period of each bar on the position axis
    * (linear), which `pos` is aligned within. Hover along that axis catches a bar over its period
@@ -205,6 +200,7 @@ export function stackOptions(
   positionAxis: string,
   orientation: string,
   sizeType: AxisType | undefined,
+  posType: AxisType | undefined,
 ): StackOptions {
   const num = (v: unknown, dflt: number): number => (typeof v === 'number' ? v : dflt);
   return {
@@ -213,7 +209,8 @@ export function stackOptions(
     groupgap: num(fullLayout['bargroupgap'], 0),
     norm: (fullLayout['barnorm'] as BarNorm | undefined) ?? '',
     sizeLog: sizeType === 'log',
-    offsetGroups: offsetGroupsOf(fullLayout, positionAxis, orientation),
+    category: posType === 'category' || posType === 'multicategory',
+    offsetGroups: (group) => offsetGroupsOf(fullLayout, positionAxis, orientation, group),
   };
 }
 
@@ -311,6 +308,7 @@ export function layoutBarCalc(calc: BarCalc, trace: FullTrace, ctx: CalcContext)
     positionAxisId(trace),
     calc.orientation,
     calc.sizeType,
+    calc.posType,
   );
   applyLayout(calc, layoutBars([stackInput(calc, trace, ctx.index)], options)[0]!, trace);
 }
@@ -327,22 +325,12 @@ export function crossTraceCalcBar(
     const group = entries.filter((e) => e.calc && e.calc.orientation === orientation);
     if (group.length === 0) continue;
     const [pa, sa] = orientation === 'h' ? [ctx.yaxis, ctx.xaxis] : [ctx.xaxis, ctx.yaxis];
-    const options = stackOptions(ctx.fullLayout, pa.id, orientation, sa.scale.type);
-    const shared =
-      options.mode === 'overlay' ? group.filter((e) => e.calc.overlayAlone !== true) : group;
-    if (shared.length !== group.length) {
-      for (const e of group) {
-        if (e.calc.overlayAlone !== true) continue;
-        const [output] = layoutBars([stackInput(e.calc, e.trace, e.index)], options);
-        applyLayout(e.calc, output!, e.trace);
-      }
-    }
-    if (shared.length === 0) continue;
+    const options = stackOptions(ctx.fullLayout, pa.id, orientation, sa.scale.type, pa.scale.type);
     const outputs = layoutBars(
-      shared.map((e) => stackInput(e.calc, e.trace, e.index)),
+      group.map((e) => stackInput(e.calc, e.trace, e.index)),
       options,
     );
-    shared.forEach((e, i) => applyLayout(e.calc, outputs[i]!, e.trace));
+    group.forEach((e, i) => applyLayout(e.calc, outputs[i]!, e.trace));
   }
 }
 

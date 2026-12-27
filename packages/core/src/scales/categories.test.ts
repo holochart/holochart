@@ -79,28 +79,8 @@ describe('orderCategories', () => {
     expect(orderCategories(['b', 'a'], 'array')).toEqual(['b', 'a']);
   });
 
-  it('orders by per-category aggregates, keeping ties in trace order', () => {
-    const values = new Map<string, number[]>([
-      ['b', [1, 2, 9]],
-      ['c', [5]],
-      ['a', [3, 3]],
-      ['d', [NaN]],
-    ]);
-    const base = ['b', 'c', 'a', 'd', 'e'];
-    const order = (o: Parameters<typeof orderCategories>[1]) =>
-      orderCategories(base, o, { values });
-    // totals: b 12, c 5, a 6, d 0 (no finite values), e 0 (none)
-    expect(order('total ascending')).toEqual(['d', 'e', 'c', 'a', 'b']);
-    // Stable in both directions: the tied d and e keep trace order when descending too.
-    expect(order('sum descending')).toEqual(['b', 'a', 'c', 'd', 'e']);
-    // min: b 1, c 5, a 3; d, e have none → last
-    expect(order('min ascending')).toEqual(['b', 'a', 'c', 'd', 'e']);
-    expect(order('max descending')).toEqual(['b', 'c', 'a', 'd', 'e']);
-    expect(order('mean ascending')).toEqual(['a', 'b', 'c', 'd', 'e']);
-    // median: b 2, c 5, a 3
-    expect(order('median ascending')).toEqual(['b', 'a', 'c', 'd', 'e']);
-    expect(order('median descending')).toEqual(['c', 'a', 'b', 'd', 'e']);
-    expect(orderCategories(['x', 'y'], 'total ascending')).toEqual(['x', 'y']);
+  it('leaves the value-based orders to the runtime', () => {
+    expect(orderCategories(['b', 'a'], 'total ascending')).toEqual(['b', 'a']);
   });
 
   it('always returns a permutation for non-array orders (property)', () => {
@@ -113,8 +93,7 @@ describe('orderCategories', () => {
     ) as fc.Arbitrary<Parameters<typeof orderCategories>[1]>;
     fc.assert(
       fc.property(fc.uniqueArray(fc.string()), order, (list, o) => {
-        const values = new Map(list.map((c, i) => [c, [i % 3, i]] as const));
-        expect([...orderCategories(list, o, { values })].sort()).toEqual([...list].sort());
+        expect([...orderCategories(list, o)].sort()).toEqual([...list].sort());
       }),
     );
   });
@@ -132,15 +111,6 @@ describe('axisCategories', () => {
     expect(
       axisCategories({ type: 'category', categoryorder: 'array', categoryarray: ['z'] }, [['a']]),
     ).toEqual({ categories: ['z', 'a'] });
-    const values = new Map([
-      ['a', [1]],
-      ['b', [2]],
-    ]);
-    expect(
-      axisCategories({ type: 'category', categoryorder: 'sum descending' }, [['a', 'b']], values),
-    ).toEqual({
-      categories: ['b', 'a'],
-    });
     expect(axisCategories({ type: 'category' }, [new Float32Array([3, 1])])).toEqual({
       categories: ['3', '1'],
     });
