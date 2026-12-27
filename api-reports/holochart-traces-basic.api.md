@@ -1489,7 +1489,7 @@ interface RichLabel {
 }
 
 // @public (undocumented)
-export const scatter: Omit<SyncTraceModule<ScatterCalc, typeof scatterAttributes.children>, 'calcAppend'> & Pick<TraceModule<ScatterCalc>, 'calcAppend'>;
+export const scatter: Omit<SyncTraceModule<ScatterCalc, typeof scatterAttributes.children>, 'calc' | 'calcAppend'> & Pick<TraceModule<ScatterCalc>, 'calc' | 'calcAppend'>;
 
 // @internal
 export const SCATTER_SYMBOLS: readonly PrimitiveValue[];

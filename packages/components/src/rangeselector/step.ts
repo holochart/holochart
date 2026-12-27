@@ -47,9 +47,12 @@ export interface RangeselectorAxisLike {
   };
 }
 
-const MS_SECOND = 1000;
-const MS_MINUTE = 60 * MS_SECOND;
-const MS_HOUR = 60 * MS_MINUTE;
+/** Steps of a fixed length, in ms (the others are calendar steps). */
+const FIXED_MS: Partial<Record<RangeselectorDateStep, number>> = {
+  hour: 3_600_000,
+  minute: 60_000,
+  second: 1000,
+};
 
 /**
  * `ms` moved by `n` steps (d3's `utc<Step>.offset`): `n` is floored; months and years use
@@ -59,50 +62,22 @@ const MS_HOUR = 60 * MS_MINUTE;
 export function stepOffset(ms: number, step: RangeselectorDateStep, n: number): number {
   const d = new Date(ms);
   const k = Math.floor(n);
-  switch (step) {
-    case 'year':
-      d.setUTCFullYear(d.getUTCFullYear() + k);
-      return d.getTime();
-    case 'month':
-      d.setUTCMonth(d.getUTCMonth() + k);
-      return d.getTime();
-    case 'day':
-      d.setUTCDate(d.getUTCDate() + k);
-      return d.getTime();
-    case 'hour':
-      return d.getTime() + k * MS_HOUR;
-    case 'minute':
-      return d.getTime() + k * MS_MINUTE;
-    case 'second':
-      return d.getTime() + k * MS_SECOND;
-  }
+  const fixed = FIXED_MS[step];
+  if (fixed) return d.getTime() + k * fixed;
+  if (step === 'year') d.setUTCFullYear(d.getUTCFullYear() + k);
+  else if (step === 'month') d.setUTCMonth(d.getUTCMonth() + k);
+  else d.setUTCDate(d.getUTCDate() + k);
+  return d.getTime();
 }
 
 /** Start of the `step` period containing `ms` (d3's `utc<Step>.floor`). */
 export function stepFloor(ms: number, step: RangeselectorDateStep): number {
+  const fixed = FIXED_MS[step];
+  if (fixed) return Math.floor(ms / fixed) * fixed;
   const d = new Date(ms);
-  switch (step) {
-    case 'year':
-      d.setUTCMonth(0, 1);
-      d.setUTCHours(0, 0, 0, 0);
-      break;
-    case 'month':
-      d.setUTCDate(1);
-      d.setUTCHours(0, 0, 0, 0);
-      break;
-    case 'day':
-      d.setUTCHours(0, 0, 0, 0);
-      break;
-    case 'hour':
-      d.setUTCMinutes(0, 0, 0);
-      break;
-    case 'minute':
-      d.setUTCSeconds(0, 0);
-      break;
-    case 'second':
-      d.setUTCMilliseconds(0);
-      break;
-  }
+  d.setUTCHours(0, 0, 0, 0);
+  if (step !== 'day') d.setUTCDate(1);
+  if (step === 'year') d.setUTCMonth(0);
   return d.getTime();
 }
 
@@ -129,9 +104,9 @@ export function rangeselectorRange(
   const toWall = (ms: number): number => zone?.toWall(ms) ?? ms;
   const fromWall = (ms: number): number => zone?.fromWall(ms) ?? ms;
   // Hours and shorter are fixed durations, also across a clock change.
-  let start = /^(?:day|month|year)$/.test(step)
-    ? fromWall(stepOffset(toWall(endMs), step, -button.count))
-    : stepOffset(endMs, step, -button.count);
+  let start = FIXED_MS[step]
+    ? stepOffset(endMs, step, -button.count)
+    : fromWall(stepOffset(toWall(endMs), step, -button.count));
   if (button.stepmode === 'todate') start = fromWall(stepCeil(toWall(start), step));
   return [start, endMs];
 }

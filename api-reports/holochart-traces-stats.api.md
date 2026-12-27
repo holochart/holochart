@@ -2652,6 +2652,7 @@ export function zColorbar(trace: FullTrace, fullLayout: FullLayout): ColorbarSpe
 // @internal
 export interface ZColorMapping {
     readonly colorscale: Colorscale;
+    readonly given?: true;
     // (undocumented)
     readonly reversescale: boolean;
     readonly shared?: true;

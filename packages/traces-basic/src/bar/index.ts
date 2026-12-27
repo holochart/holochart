@@ -24,7 +24,7 @@ import { describeBar } from './describe.ts';
 
 export const bar: SyncTraceModule<BarCalc, typeof barAttributes.children> = {
   type: 'bar',
-  categories: ['cartesian', 'bar-like', 'showLegend', 'errorBarsOK'],
+  categories: ['cartesian', 'oriented', 'bar-like', 'showLegend', 'errorBarsOK'],
   schema: barAttributes,
   // An object spread at the top level looks side-effectful to bundlers (getters): wrapped so the
   // bar schema tree-shakes out of bundles without bar (E21.6).

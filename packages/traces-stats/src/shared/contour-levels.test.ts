@@ -143,6 +143,21 @@ describe('color domains', () => {
     expect(contourColorRange('heatmap', lv, 0.3, 9.7)).toEqual([0.3, 9.7]);
   });
 
+  it('ends at the levels inside given limits, once a level reaches one', () => {
+    const lv = contourLevels({
+      zmin: -2,
+      zmax: 2,
+      autocontour: false,
+      start: -1.5,
+      end: 2,
+      size: 0.5,
+    });
+    expect(contourColorRange('fill', lv, -1.9, 1.99, true)).toEqual([-1.5, 1.5]);
+    expect(contourColorRange('fill', lv, -1, 3, true)).toEqual([-1, 2]);
+    expect(contourColorRange('fill', lv, -3, 3, true)).toEqual([-1.75, 2.25]);
+    expect(contourColorRange('lines', lv, 2, 2, true)).toEqual([1.5, 2.5]);
+  });
+
   it('never collapses for a single level', () => {
     const one = auto(5, 5);
     expect(contourColorRange('lines', one, 5, 5)).toEqual([4.5, 5.5]);

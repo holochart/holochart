@@ -266,12 +266,70 @@ describe('supplyDefaults: axis defaults (E3)', () => {
     expect(ax.minor).toMatchObject({
       ticklen: 6,
       tickwidth: 3,
-      gridcolor: 'rgb(128, 128, 128)',
+      gridcolor: 'rgb(84, 84, 84)',
       gridwidth: 2,
       griddash: 'dot',
       showgrid: false,
       nticks: 5,
       ticks: '',
+    });
+  });
+
+  it.each([
+    [{}, { showline: false, ticks: '', showgrid: true, zeroline: true }],
+    [{ linecolor: 'red' }, { showline: true, ticks: '' }],
+    [{ linewidth: 2 }, { showline: true }],
+    [{ linewidth: 0 }, { showline: false }],
+    [{ linewidth: 2, showline: false }, { showline: false }],
+    [{ ticklen: 8 }, { ticks: 'outside', showline: false }],
+    [{ minor: { tickcolor: 'red' } }, { ticks: '', minor: { ticks: 'outside', showgrid: false } }],
+    [{ minor: { gridwidth: 1 } }, { minor: { ticks: '', showgrid: true } }],
+  ])('shows the lines and ticks that %j styles', (axis, expected) => {
+    const template = { layout: { xaxis: { tickcolor: 'blue', linecolor: 'blue' } } };
+    expect(xaxis({ layout: { template: {}, xaxis: axis } })).toMatchObject(expected);
+    expect(xaxis({ layout: { template, xaxis: axis } })).toMatchObject(expected);
+  });
+
+  it('hides the grid on the position axis of bars and draws ticks beside heatmaps', () => {
+    const registry = createRegistry();
+    const module = (type: string, category: string) =>
+      registry.register({
+        type,
+        categories: ['cartesian', category],
+        schema: attr.object({ orientation: attr.string({ dflt: 'v' }) }),
+        meta: { description: '' },
+        supplyDefaults: (_in: unknown, _out: unknown, ctx: { coerce(key: string): unknown }) =>
+          void ctx.coerce('orientation'),
+      } as unknown as CoreTraceModule);
+    module('columns', 'oriented');
+    module('cells', '2dMap');
+    const axes = (data: AnyFigure['data'], xaxis = {}) => {
+      const { fullLayout } = supplyDefaults(
+        { data, layout: { template: {}, xaxis } },
+        registry,
+        quiet,
+      );
+      return { x: fullLayout.xaxis, y: fullLayout.yaxis };
+    };
+    const none = { showgrid: false, zeroline: false };
+    const both = { showgrid: true, zeroline: true };
+    expect(axes([{ type: 'columns' }])).toMatchObject({ x: none, y: both });
+    expect(axes([{ type: 'columns', orientation: 'h' }])).toMatchObject({ x: both, y: none });
+    expect(axes([{ type: 'columns' }], { gridcolor: 'red' }).x).toMatchObject({
+      showgrid: true,
+      zeroline: false,
+    });
+    // Templates with a gutter are Holochart's own look.
+    const own = { template: {}, margin: { gutter: 8 } };
+    const { fullLayout } = supplyDefaults(
+      { data: [{ type: 'columns' }], layout: own },
+      registry,
+      quiet,
+    );
+    expect(fullLayout.xaxis).toMatchObject(both);
+    expect(axes([{ type: 'cells' }])).toMatchObject({
+      x: { ticks: 'outside', ...both },
+      y: { ticks: 'outside' },
     });
   });
 

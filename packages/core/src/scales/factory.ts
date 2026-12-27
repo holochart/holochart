@@ -192,8 +192,10 @@ export function buildScale(
     case 'category':
     case 'multicategory': {
       d2l = type === 'category' ? categoryD2l : multiD2l;
-      // Ranges may be fractional indices (`[-0.5, 3.5]`) or category names.
+      // Ranges, shapes and annotations may give an index, fractional too, or a category's name. A
+      // number is an index even where a category has that name (Plotly).
       r2l = (v) => {
+        if (typeof v === 'number') return cleanNumber(v);
         const idx = type === 'category' ? categoryD2l(v) : multiD2l(v);
         return Number.isNaN(idx) ? cleanNumber(v) : idx;
       };

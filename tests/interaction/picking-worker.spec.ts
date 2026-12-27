@@ -44,7 +44,7 @@ test('packaged picking worker prepares hover/selection under strict CSP without 
         yaxis: axis,
         worker: true,
       } as import('../../packages/runtime/src/index.ts').CalcContext;
-      const calc = basic.scatter.calc!(fullData[0]!, ctx);
+      const calc = await basic.scatter.calc!(fullData[0]!, ctx);
       await basic.scatter.prepareInteraction!(calc, fullData[0]!, ctx, {
         calc: true,
         plot: true,

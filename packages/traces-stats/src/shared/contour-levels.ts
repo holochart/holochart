@@ -146,15 +146,25 @@ export type ContourColoring = 'fill' | 'heatmap' | 'lines' | 'none';
  *
  * `last` is the last drawn level. A single-level `'lines'` range is widened by ±0.5 so it never
  * collapses to a point.
+ *
+ * With `given` limits (the trace sets `zmin` and `zmax`) that levels reach or pass, the range is that
+ * of the levels between them, for filled bands too.
  */
 export function contourColorRange(
   coloring: ContourColoring,
-  levels: Pick<ContourLevels, 'start' | 'size' | 'levels'>,
+  levels: Pick<ContourLevels, 'start' | 'size' | 'levels' | 'end'>,
   zmin: number,
   zmax: number,
+  given = false,
 ): [number, number] {
   if (coloring === 'heatmap') return [zmin, zmax];
   const size = levels.size > 0 && Number.isFinite(levels.size) ? levels.size : 1;
+  const end = levels.end + size / 1e6;
+  if (given && (levels.start <= zmin || end >= zmax)) {
+    const lo = Math.max(levels.start, zmin);
+    const hi = lo + Math.max(0, Math.floor((Math.min(end, zmax) - lo) / size)) * size;
+    return hi > lo ? [lo, hi] : [lo - 0.5, hi + 0.5];
+  }
   const nc = Math.max(1, levels.levels.length);
   const extra = coloring === 'fill' ? 1 : 0;
   const lo = -(extra / 2) * size + levels.start;

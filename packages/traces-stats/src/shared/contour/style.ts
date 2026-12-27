@@ -29,6 +29,15 @@ export function isConstraint(trace: FullTrace): boolean {
   return (trace['contours'] as { type?: unknown } | undefined)?.type === 'constraint';
 }
 
+/** The z interval the colorscale spans in a trace's bands or lines. */
+function colorRange(
+  coloring: 'fill' | 'lines',
+  levels: ContourLevels,
+  { shared, given, zmin, zmax }: ZColorMapping,
+): [number, number] {
+  return shared ? [zmin, zmax] : contourColorRange(coloring, levels, zmin, zmax, given);
+}
+
 /** Color of `z` in a colorscale spanning `[lo, hi]` (clamped; `reversescale` honored). */
 export function colorIn(mapping: ZColorMapping, lo: number, hi: number, z: number): RGBAColor {
   let t = hi > lo ? (z - lo) / (hi - lo) : 0.5;
@@ -42,9 +51,7 @@ export function colorIn(mapping: ZColorMapping, lo: number, hi: number, z: numbe
  * `coloring: 'fill'`.
  */
 export function bandColors(levels: ContourLevels, mapping: ZColorMapping): Float32Array {
-  const [lo, hi] = mapping.shared
-    ? [mapping.zmin, mapping.zmax]
-    : contourColorRange('fill', levels, mapping.zmin, mapping.zmax);
+  const [lo, hi] = colorRange('fill', levels, mapping);
   const n = levels.levels.length;
   const out = new Float32Array((n + 1) * 4);
   for (let k = -1; k < n; k++) out.set(colorIn(mapping, lo, hi, bandValue(levels, k)), (k + 1) * 4);
@@ -59,9 +66,7 @@ export function levelLineColors(
 ): RGBAColor[] {
   const contours = (trace['contours'] ?? {}) as Record<string, unknown>;
   if (contours['coloring'] === 'lines' && mapping && !isConstraint(trace)) {
-    const [lo, hi] = mapping.shared
-      ? [mapping.zmin, mapping.zmax]
-      : contourColorRange('lines', levels, mapping.zmin, mapping.zmax);
+    const [lo, hi] = colorRange('lines', levels, mapping);
     return levels.levels.map((l) => colorIn(mapping, lo, hi, l));
   }
   const line = (trace['line'] ?? {}) as Record<string, unknown>;
@@ -117,12 +122,12 @@ export function contourColorbar(trace: FullTrace, fullLayout: FullLayout): Color
   }
   const levels = levelsOf(trace, extent);
   if (coloring === 'lines') {
-    const [lo, hi] = contourColorRange('lines', levels, mapping.zmin, mapping.zmax);
+    const [lo, hi] = colorRange('lines', levels, mapping);
     return { colorscale: cssStops(mapping, 0, 1), cmin: lo, cmax: hi, ...common };
   }
   // Filled bands, as blocks between the levels (Plotly's `fillLevels`), over the color range
   // widened to the data.
-  const [flo, fhi] = contourColorRange('fill', levels, mapping.zmin, mapping.zmax);
+  const [flo, fhi] = colorRange('fill', levels, mapping);
   const lo = Math.min(flo, mapping.zmin);
   const hi = Math.max(fhi, mapping.zmax);
   const span = hi - lo || 1;

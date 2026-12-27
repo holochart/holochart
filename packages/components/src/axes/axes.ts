@@ -44,6 +44,7 @@ import {
   axisGeometry,
   axisTicks,
   gridGeometry,
+  type AxisFrame,
   type DashItem,
   type LabelItem,
   type RectItem,
@@ -90,7 +91,8 @@ export function buildAxesScene(
   ctx: Pick<
     ComponentDrawContext,
     'axes' | 'subplots' | 'plotArea' | 'fullLayout' | 'width' | 'height'
-  >,
+  > &
+    Partial<Pick<ComponentDrawContext, 'margin'>>,
   measure: MeasureLine,
   onTitle?: (axis: AxisInfo, label: LabelItem) => void,
   /** Every axis of the chart, when `ctx.axes` leaves some out (`tickmode: 'sync'`). */
@@ -143,6 +145,9 @@ export function buildAxesScene(
       mirrors: placement.mirrors,
       lineOverhang: placement.overhang,
       titleOffset: sliderTitleOffset(axis.full, ctx.fullLayout.margin, ctx.height),
+      ...(ctx.fullLayout.margin.gutter === undefined && {
+        titleRoom: titleRoom(axis.letter, placement.frame, ctx),
+      }),
       onTitle: onTitle && ((label) => onTitle(axis, label)),
     });
     labels.push(...geo.labels);
@@ -190,6 +195,17 @@ export function buildAxesScene(
     under.set(id, { rects: [...g.rects, ...g.zero, ...g.below], dashed: dashed.get(id) ?? [] });
   }
   return { over, labels, under };
+}
+
+/** Px between an axis and the figure edge it faces, without what is reserved at that edge. */
+function titleRoom(
+  letter: 'x' | 'y',
+  { cross, sgn }: AxisFrame,
+  { width, height, margin }: Parameters<typeof buildAxesScene>[0],
+): number {
+  const x = letter === 'x';
+  const side = sgn < 0 ? (x ? 't' : 'l') : x ? 'b' : 'r';
+  return (sgn < 0 ? cross : (x ? height : width) - cross) - (margin?.reserved?.[side] ?? 0);
 }
 
 /** Length a scale that has not been laid out yet is measured at (first automargin pass). */

@@ -18,10 +18,13 @@ import {
   type SubplotInfo,
   type TraceExtremes,
 } from '@mk7s/holochart-runtime';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { calcScatter, type ScatterCalc } from './calc.ts';
 import { scatterCrossTraceCalc } from './cross-trace.ts';
 import { scatter } from './index.ts';
+import { scatterStacking } from './stack-loader.ts';
+
+beforeAll(() => scatterStacking.load());
 
 const registry = createChartRegistry().register(scatter);
 
