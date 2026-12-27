@@ -53,7 +53,8 @@ await chart.ready;
 With a [script tag](/getting-started/installation#use-a-script-tag) there is nothing to install or
 import: `holochart.iife.min.js` loads the tile-map script, MapLibre, its worker and its stylesheet
 from its own directory when a figure has a tile-map trace. If you host the scripts yourself, copy
-the `maplibre` folder, `holochart-map-icons.js` and `holochart-map-layers.js` along with them.
+the `maplibre` folder, `holochart-map-icons.js`, `holochart-map-clusters.js` and
+`holochart-map-layers.js` along with them.
 
 Give the container a nonzero height. Omit `style` or use `white-bg` to make **no tile
 requests**. Select a named basemap or pass a provider's MapLibre style URL or style object
@@ -91,7 +92,7 @@ setMapBasemapCredentials({
 
 | Trace           | Working inputs and interactions                                                                                                                                                                                              |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scattermap`    | Longitude and latitude arrays, lines, markers and polygon fills, CSS colors, bubble sizes, turned icons, label templates, vertex hover, and box/lasso selection.                                                             |
+| `scattermap`    | Longitude and latitude arrays, lines, markers and polygon fills, CSS colors, bubble sizes, clusters, turned icons, label templates, vertex hover, and box/lasso selection.                                                   |
 | `choroplethmap` | Polygon or MultiPolygon GeoJSON, `locations`, `featureidkey`, `z`, colorscales and outlines. Hover reports the region's value and properties.                                                                                |
 | `densitymap`    | Longitude and latitude, optional nonnegative `z` weights, shared or per-sample pixel `radius`, `zmin`, `zmax`, `zmid` and colorscales. The renderer uses a half-float target when available and an 8-bit fallback otherwise. |
 
@@ -114,6 +115,26 @@ direction on the map when it rotates. The default, `'auto'`, keeps them upright 
 For a bubble map, pass data values as `marker.size` with `sizemode: 'area'` and a
 `sizeref`, as in [bubble charts](/charts/basic/bubble). `sizemin` is the smallest radius in pixels.
 Markers that overlap are all drawn, whatever `marker.allowoverlap` says.
+
+Set `cluster` to draw markers that are close to each other as one circle with their count:
+
+```ts
+const data = [
+  {
+    type: 'scattermap',
+    lon,
+    lat,
+    cluster: { size: [15, 20, 30], color: ['#9ecae1', '#4292c6', '#08519c'], step: [10, 100] },
+  },
+];
+```
+
+Markers within 50 pixels of each other join, and come apart as you zoom in, at each whole zoom
+level. Above `cluster.maxzoom` every point stands on its own. `size` is the radius in pixels.
+`size`, `color` and `opacity` can be arrays that advance with the number of points: at the counts in
+`step`, or at the multiples of a single number. The counts use `textfont`, in black or white if
+you set no color. A point inside a cluster has no hover label, but box and lasso selection
+include it. Lines are still drawn through every point. Clusters are off with `marker.aggregate`.
 
 Scatter maps use the layout colorway for default colors. Within each map, density draws above
 choropleth regions and scatter draws above both. Hover reports a nearby point before falling

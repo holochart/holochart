@@ -256,6 +256,7 @@ interface MapScatterCalc {
     lat: Float64Array;
     // (undocumented)
     lon: Float64Array;
+    shown?: Float64Array;
     // (undocumented)
     starts: number[];
     // (undocumented)
@@ -326,6 +327,7 @@ export type ScattermapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & Doma
     text?: PerPoint<number | string>;
     texttemplate?: PerPoint<number | string>;
     texttemplatefallback?: unknown;
+    cluster?: ScattermapTraceCluster;
     textfont?: ScattermapTraceTextfont;
     textposition?: 'bottom center' | 'bottom left' | 'bottom right' | 'middle center' | 'middle left' | 'middle right' | 'top center' | 'top left' | 'top right';
 };
@@ -349,9 +351,20 @@ export type ScattermapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainT
     text?: PerPoint<number | string>;
     texttemplate?: PerPoint<number | string>;
     texttemplatefallback?: unknown;
+    cluster?: ScattermapTraceCluster;
     textfont?: ScattermapTraceTextfont;
     textposition?: 'bottom center' | 'bottom left' | 'bottom right' | 'middle center' | 'middle left' | 'middle right' | 'top center' | 'top left' | 'top right';
 };
+
+// @public
+export interface ScattermapTraceCluster {
+    color?: PerPointColor;
+    enabled?: boolean;
+    maxzoom?: number;
+    opacity?: PerPointNumber;
+    size?: PerPointNumber;
+    step?: PerPointNumber;
+}
 
 // @public
 export interface ScattermapTraceLine {
@@ -845,6 +858,14 @@ readonly width: AttrSpec<number, number>;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
 readonly texttemplatefallback: AttrSpec<unknown, unknown>;
+readonly cluster: ObjectNode<    {
+readonly enabled: AttrSpec<boolean, boolean | undefined>;
+readonly maxzoom: AttrSpec<number, number>;
+readonly step: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+}>;
 readonly textfont: ObjectNode<    {
 readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
 readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;

@@ -633,7 +633,11 @@ export type ScattermapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      */
     texttemplatefallback?: unknown;
     /**
-     * Font of on-map labels. Defaults to layout.font.
+     * Group markers that are within 50 pixels of each other. The groups change at whole zoom levels. The counts use `textfont`.
+     */
+    cluster?: ScattermapTraceCluster;
+    /**
+     * Font of on-map labels and cluster counts. Defaults to layout.font.
      */
     textfont?: ScattermapTraceTextfont;
     /**
@@ -828,7 +832,58 @@ export interface ScattermapTraceLine {
 }
 
 /**
- * Font of on-map labels. Defaults to layout.font.
+ * Group markers that are within 50 pixels of each other. The groups change at whole zoom levels. The counts use `textfont`.
+ *
+ * @example
+ * ```ts
+ * const value: ScattermapTraceCluster = {"size":[15,20,30],"color":["#9ecae1","#4292c6","#08519c"],"step":[10,100]};
+ * ```
+ */
+export interface ScattermapTraceCluster {
+  /**
+   * Draw markers that are close to each other as one circle with their count. On by default when the trace sets another `cluster` attribute. Not used with `marker.aggregate`.
+   */
+  enabled?: boolean;
+  /**
+   * Highest zoom level with clusters. Closer in, every point stands on its own.
+   *
+   * Range: 0 – 24
+   *
+   * @defaultValue `24`
+   */
+  maxzoom?: number;
+  /**
+   * Point counts at which arrays of `color`, `size` and `opacity` advance to their next entry. A number advances at each of its multiples; `-1` uses the first entry for every cluster.
+   *
+   * Minimum: -1
+   *
+   * @defaultValue `-1`
+   */
+  step?: PerPointNumber;
+  /**
+   * Radius of the circles in pixels, or one radius per step.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `20`
+   */
+  size?: PerPointNumber;
+  /**
+   * Color of the circles, or one color per step. Defaults to the marker color, or to the trace color if `marker.color` is an array.
+   */
+  color?: PerPointColor;
+  /**
+   * Opacity of the circles, or one opacity per step.
+   *
+   * Range: 0 – 1
+   *
+   * @defaultValue `1`
+   */
+  opacity?: PerPointNumber;
+}
+
+/**
+ * Font of on-map labels and cluster counts. Defaults to layout.font.
  */
 export interface ScattermapTraceTextfont {
   /**
@@ -1003,7 +1058,11 @@ export type ScattermapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      */
     texttemplatefallback?: unknown;
     /**
-     * Font of on-map labels. Defaults to layout.font.
+     * Group markers that are within 50 pixels of each other. The groups change at whole zoom levels. The counts use `textfont`.
+     */
+    cluster?: ScattermapTraceCluster;
+    /**
+     * Font of on-map labels and cluster counts. Defaults to layout.font.
      */
     textfont?: ScattermapTraceTextfont;
     /**

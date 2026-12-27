@@ -267,11 +267,14 @@ class ScatterMapView {
     const { calc, trace } = ctx;
     const marker = trace['marker'] as Record<string, unknown> | undefined;
     const opacity = number(trace['opacity'], 1);
+    const clustered =
+      visible && (trace['cluster'] as { enabled?: boolean } | undefined)?.enabled === true;
+    if (!clustered) calc.shown = undefined;
     let size: MarkerData['size'] | undefined;
     if (visible) {
       const o = marker?.['opacity'];
       const data = {
-        x: calc.x,
+        x: calc.shown ?? calc.x,
         y: calc.y,
         color: markerColors(marker, ctx.fullLayout),
         size: markerSizes(marker),
@@ -293,11 +296,21 @@ class ScatterMapView {
     }
     const symbol = this.#markers && marker?.['symbol'];
     const labels =
-      String(trace['mode']).includes('text') && (trace['text'] || trace['texttemplate'])
+      clustered ||
+      (String(trace['mode']).includes('text') && (trace['text'] || trace['texttemplate']))
         ? ctx.subplotViewport?.(mapOf(trace) + '-labels', { kind: '2d', rect: viewport.rect })
         : undefined;
     if (this.#details || labels || (symbol && symbol !== 'circle')) {
-      const input = { ctx, viewport, labels, marker: this.#markers, symbol, size, opacity };
+      const input = {
+        ctx,
+        viewport,
+        labels,
+        marker: this.#markers,
+        symbol,
+        size,
+        opacity,
+        clustered,
+      };
       if (this.#details) this.#details.update(input);
       else ctx.add((this.#details = new LazyMapScatterDetails(input)));
     }

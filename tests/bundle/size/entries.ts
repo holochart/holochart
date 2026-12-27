@@ -145,6 +145,7 @@ export const LAZY_PARTS = [
   'calc-host',
   'geo-projections',
   'map-layout-layers',
+  'map-clusters',
   'map-overlay',
   'map-keyboard',
   'map-descriptions',
@@ -388,6 +389,8 @@ export function lazyPartOf(moduleId: string): string | undefined {
     return 'map-scatter-density';
   if (/[\\/]traces-map[\\/](?:dist[\\/]layers-[\w-]+\.js|src[\\/]layers\.ts)$/.test(moduleId))
     return 'map-layout-layers';
+  if (/[\\/]traces-map[\\/](?:dist[\\/]clusters-[\w-]+\.js|src[\\/]clusters\.ts)$/.test(moduleId))
+    return 'map-clusters';
   if (
     /[\\/]traces-map[\\/](?:dist[\\/]map-overlay-[\w-]+\.js|src[\\/]map-(?:overlay|style)\.ts)$/.test(
       moduleId,
@@ -725,6 +728,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     limit: '2.1 kB',
     lazyOf: 'traces-map',
     lazyPart: 'map-layout-layers',
+  },
+  {
+    id: 'map-clusters-lazy',
+    name: 'scattermap marker clusters (lazy chunk of tile maps)',
+    limit: '1.7 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-clusters',
   },
   {
     id: 'scatter3d-view-lazy',
@@ -1569,6 +1579,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     name: '@mk7s/holochart tile-map Maki icons (on demand)',
     limit: '58 kB',
     file: 'packages/holochart/dist/holochart-map-icons.js',
+  },
+  {
+    id: 'iife-map-clusters',
+    name: '@mk7s/holochart tile-map marker clusters (on demand)',
+    limit: '1.7 kB',
+    file: 'packages/holochart/dist/holochart-map-clusters.js',
   },
   {
     id: 'iife-map-layers',

@@ -28,6 +28,10 @@ const REPLACEMENTS: Readonly<
       "import('./maki-icons.ts').catch",
       "import(scriptAssetURL('./holochart-map-icons.js').href).catch",
     ],
+    [
+      "import('./clusters.ts').catch",
+      "import(scriptAssetURL('./holochart-map-clusters.js').href).catch",
+    ],
   ],
 };
 

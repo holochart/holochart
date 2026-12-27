@@ -50,7 +50,7 @@ Compared with **plotly.js 4.1.1**.
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
 | Trace types                             | 4          | 39      | 4       | 47    |
-| Attributes of the 43 shared trace types | 6505 (98%) | 52      | 59      | 6616  |
+| Attributes of the 43 shared trace types | 6511 (98%) | 52      | 53      | 6616  |
 | Top-level layout keys                   | 65         | 11      | 12      | 88    |
 | Layout attributes                       | 1557 (92%) | 17      | 126     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
@@ -98,7 +98,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `scattercarpet`      | Missing   |            |         |         | No carpet axes.                                                              |
 | `scattergeo`         | Partial   | 175 (99%)  | 1       | 1       | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'`    |
 | `scattergl`          | Partial   | 202 (98%)  | 2       | 2       | [Attributes](/reference/scatter). Alias of `scatter`                         |
-| `scattermap`         | Partial   | 152 (96%)  | 1       | 6       | [Attributes](/reference/scattermap). Needs `import '@mk7s/holochart/map'`    |
+| `scattermap`         | Partial   | 158 (99%)  | 1       | 0       | [Attributes](/reference/scattermap). Needs `import '@mk7s/holochart/map'`    |
 | `scatterpolar`       | Partial   | 182 (99%)  | 1       | 1       | [Attributes](/reference/scatterpolar)                                        |
 | `scatterpolargl`     | Partial   | 167 (98%)  | 3       | 0       | [Attributes](/reference/scatterpolar). Alias of `scatterpolar`               |
 | `scattersmith`       | Missing   |            |         |         | No Smith charts (`layout.smith`).                                            |
@@ -217,13 +217,6 @@ Missing: `marker.line.dash`
 Partial:
 
 - `textfont.weight`: value type `integer` (Plotly: `enumerated`)
-
-</details>
-
-<details>
-<summary><code>scattermap</code>: 6 missing</summary>
-
-Missing: `cluster.*` (6)
 
 </details>
 
