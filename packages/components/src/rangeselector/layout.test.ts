@@ -136,7 +136,7 @@ describe('layoutRangeselector', () => {
 
 describe('rangeselectorMarginPush', () => {
   const size = { width: 700, height: 500 };
-  const margin = { l: 80, r: 80, t: 100, b: 80 };
+  const margin = { l: 80, r: 80, t: 100, b: 80, gutter: 4 };
 
   it('pushes the top margin for the default position above the plot', () => {
     // top = (19 + 0.02 · (500 − 80)) / 1.02.

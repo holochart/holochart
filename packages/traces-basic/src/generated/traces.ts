@@ -131,7 +131,7 @@ export interface Colorbar {
    */
   bgcolor?: string;
   /**
-   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`, or `sync` on an overlaying axis in Plotly's look.
    */
   tickmode?: 'auto' | 'linear' | 'array' | 'sync';
   /**
@@ -245,11 +245,11 @@ export interface Colorbar {
    */
   separatethousands?: boolean;
   /**
-   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹).
+   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹), `SI extended` (SI with prefixes for 10⁻³⁰ to 10³²).
    *
    * @defaultValue `"B"`
    */
-  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B';
+  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B' | 'SI extended';
   /**
    * Smallest decimal exponent written in exponent form (`SI`/`B` and exponent formats); smaller magnitudes are written out in full.
    *

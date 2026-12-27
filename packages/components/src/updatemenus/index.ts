@@ -15,13 +15,12 @@ export type { ButtonClickedEvent } from './events.ts';
 export {
   layoutUpdatemenu,
   placeUpdatemenu,
-  resolveXAnchor,
-  resolveYAnchor,
   UPDATEMENU_METRICS,
   updatemenuMarginPush,
   visibleUpdatemenus,
 } from './layout.ts';
 export type { MenuItemBox, MenuLayout } from './layout.ts';
+export { resolveXAnchor, resolveYAnchor } from '../shared/placement.ts';
 export {
   supplyUpdatemenuDefaults,
   UPDATEMENU_LIGHT,

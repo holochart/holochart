@@ -66,10 +66,7 @@ export function* marchingSquaresSteps(
         continue;
       }
       const above =
-        (za >= level ? 1 : 0) |
-        (zb >= level ? 2 : 0) |
-        (zc >= level ? 4 : 0) |
-        (zd >= level ? 8 : 0);
+        (za > level ? 1 : 0) | (zb > level ? 2 : 0) | (zc > level ? 4 : 0) | (zd > level ? 8 : 0);
       if (above === 0 || above === 15) continue;
       // Global ids of the bottom, right, top and left edges.
       const edges = [

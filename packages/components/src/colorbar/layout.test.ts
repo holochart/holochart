@@ -243,6 +243,28 @@ describe('layoutColorbar', () => {
     expect(own.labels.map((l) => l.text)).toEqual(['a', 'b']);
   });
 
+  it('keeps a horizontal title at Plotly’s distance from the bar, whatever the labels need', () => {
+    const at = (side: string, extra = {}) => {
+      const attributes = { orientation: 'h', title: { text: 'T', side }, ...extra };
+      const s = layoutColorbar(spec(attributes), ENV);
+      const label = s.labels.find((l) => l.text === 'T');
+      return { bar: s.bar, y: (label?.y ?? NaN) + (label?.font.size ?? NaN) };
+    };
+    // Baselines: 10 px, the tick label size and `ticklen` (even without ticks) below the bar.
+    const below = at('bottom');
+    expect(below.y - below.bar.y1).toBeCloseTo(10 + 12 + 5);
+    const ticks = at('bottom', { ticks: 'outside', ticklen: 8 });
+    expect(ticks.y - ticks.bar.y1).toBeCloseTo(10 + 12 + 8);
+    expect(at('top').y).toBeLessThan(at('top').bar.y0);
+  });
+
+  it('draws no inside ticks on the ends of the bar in Plotly’s look', () => {
+    const rects = (tickvals: number[]) =>
+      layoutColorbar(spec({ ticks: 'inside', tickvals }), ENV).rects.length;
+    expect(rects([0, 5, 10]) - rects([5])).toBe(0);
+    expect(rects([2, 5, 8]) - rects([5])).toBe(2);
+  });
+
   it('writes labels inside the bar in white', () => {
     const s = layoutColorbar(spec({ ticklabelposition: 'inside' }), ENV);
     expect(s.labels[0]?.color).toEqual([1, 1, 1, 1]);
@@ -264,9 +286,10 @@ describe('layoutColorbar', () => {
     const margin = { l: 80, r: 80, t: 100, b: 100 };
     const push = colorbarMarginPush(spec(), ENV, margin);
     const width = layoutColorbar(spec(), ENV).box.width;
-    // Like Plotly, the outline and the gap between bar and labels don't count.
-    expect(push?.r).toBe(Math.ceil((0.02 * (700 - 80) + width - 1 - LABEL_GAP) / 1.02));
+    // Like Plotly, the outline and the gap between bar and labels don't count, and 12 px stay free.
+    expect(push?.r).toBe(Math.round((0.02 * (700 - 80) + width - 1 - LABEL_GAP + 12) / 1.02));
     const all = colorbarMarginPush(spec(), ENV, { ...margin, gutter: 4 });
+    expect(push?.pad).toBe(0);
     expect(all?.r).toBe(Math.ceil((0.02 * (700 - 80) + width) / 1.02));
     expect(push?.l).toBeUndefined();
     // Placed in the container it reserves its room at the figure edge.
@@ -274,6 +297,6 @@ describe('layoutColorbar', () => {
       colorbarMarginPush(spec({ xref: 'container', x: 1, xanchor: 'right' }), ENV, margin),
     ).toMatchObject({ reserved: true });
     // Beside the plot, with only its height in the container, it pushes sideways as usual.
-    expect(colorbarMarginPush(spec({ yref: 'container' }), ENV, margin)).toEqual({ r: push?.r });
+    expect(colorbarMarginPush(spec({ yref: 'container' }), ENV, margin)).toEqual(push);
   });
 });

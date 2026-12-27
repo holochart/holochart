@@ -206,8 +206,9 @@ function mixColors(a: string, b: string, t: number): string {
   const cb = toRGBA(b);
   if (!ca || !cb) return a;
   // toRGBA gives 0–1 channels.
-  const ch = (i: 0 | 1 | 2): number => Math.round((ca[i] + (cb[i] - ca[i]) * t) * 255);
-  return canonicalColor(`rgb(${ch(0)}, ${ch(1)}, ${ch(2)})`) ?? a;
+  const mix = (i: 0 | 1 | 2 | 3): number => ca[i] + (cb[i] - ca[i]) * t;
+  const ch = (i: 0 | 1 | 2): number => Math.round(mix(i) * 255);
+  return canonicalColor(`rgba(${ch(0)}, ${ch(1)}, ${ch(2)}, ${mix(3)})`) ?? a;
 }
 
 /** Plotly's `cleanTicks.dtick`: a valid tick step for the axis type, else the default. */
@@ -359,7 +360,9 @@ function dependentDefaults(
   const categoryarray = resolve('categoryarray');
   const ticklen = resolve('ticklen') as number;
   const tickcolor = resolve('tickcolor', color);
-  const gridcolor = resolve('gridcolor') as string;
+  // Plotly's `Color.lightFraction`: `#eee` for `#444` on white.
+  const lightGrid = mixColors(color, fullLayout.plot_bgcolor, 10 / 11);
+  const gridcolor = resolve('gridcolor', lightGrid) as string;
   const position = resolve('ticklabelposition') as string;
 
   const out: Record<string, unknown> = {
@@ -368,6 +371,7 @@ function dependentDefaults(
     tickcolor: color,
     zerolinecolor: color,
     dividercolor: color,
+    gridcolor: lightGrid,
     tickmode: tickmode(''),
     categoryorder: isArrayLike(categoryarray) && categoryarray.length > 0 ? 'array' : 'trace',
     ticklabeloverflow: position.includes('inside') ? 'hide past domain' : 'hide past div',
@@ -510,6 +514,10 @@ function supplyOverlaying(
       const base = fullLayout[keyForSubplotId(target as string, family, letter)] as FullAxis;
       ax.overlaying = target as FullAxis['overlaying'];
       ax.domain = [...base.domain] as FullAxis['domain'];
+      // In Plotly's look the axis shares the ticks, unless its own were set.
+      const { tickmode } = (layoutIn[keyForSubplotId(id, family, letter)] ?? {}) as FullAxis;
+      if (!tickmode && ax.tickmode === 'auto' && hasPlotlyLook(fullLayout))
+        if (ax.type !== 'category' && ax.type !== 'multicategory') ax.tickmode = 'sync';
     } else if (target === 'free') {
       ax.overlaying = 'free';
     } else {
@@ -791,6 +799,8 @@ export function supplyCartesianAxes(
           : ([...data.keys()].find((other) => chainEnd(other) === chainEnd(id)) ?? id);
         ax.type = detectType(data.get(source), letter, ax.autotypenumbers);
       }
+      if (plotlyLook && ax.type === 'multicategory')
+        ax.tickson = resolve('tickson', 'boundaries') as FullAxis['tickson'];
       if (ax.insiderange && !ax.range && ax.type !== 'log' && !ax.insiderange.includes(null)) {
         ax.range = ax.insiderange;
         if (resolve('autorange', null) === undefined) ax.autorange = false;

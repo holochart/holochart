@@ -98,8 +98,7 @@ export function contourMapping(
 }
 
 /**
- * The `colorbar` hook: bands for `fill` (hard steps at the levels, over the band colors' span
- * widened to the data), a continuous bar for `heatmap`, an empty one for `lines`, nothing for
+ * The `colorbar` hook: bands for `fill` (hard steps at the levels), a continuous bar for `heatmap`, an empty one for `lines`, nothing for
  * `none`. The contour lines cross the bar at their levels.
  * @internal
  */
@@ -118,6 +117,10 @@ export function contourColorbar(trace: FullTrace, fullLayout: FullLayout): Color
   const mapping = zColorMapping(trace, fullLayout, extent);
   const levels = levelsOf(trace, extent);
   const { start, size } = levels;
+  // The bar covers the data too, unless the trace sets the levels but not the limits (Plotly).
+  const wide = trace['autocontour'] !== false || mapping.given || mapping.shared;
+  const cover = (lo: number, hi: number): [number, number] =>
+    wide ? [Math.min(lo, mapping.zmin), Math.max(hi, mapping.zmax)] : [lo, hi];
   const width = (trace['line'] as { width?: unknown } | undefined)?.width;
   const lines = (trace['contours'] as { showlines?: unknown } | undefined)?.showlines !== false;
   const common = {
@@ -139,24 +142,21 @@ export function contourColorbar(trace: FullTrace, fullLayout: FullLayout): Color
     };
   }
   if (coloring === 'lines') {
-    const [lo, hi] = colorRange('lines', levels, mapping);
+    const [cmin, cmax] = cover(...colorRange('lines', levels, mapping));
     const clear = 'rgba(0,0,0,0)';
     return {
       colorscale: [
         [0, clear],
         [1, clear],
       ],
-      // As for bands, the bar covers the data too.
-      cmin: Math.min(lo, mapping.zmin),
-      cmax: Math.max(hi, mapping.zmax),
+      cmin,
+      cmax,
       ...common,
     };
   }
-  // Filled bands, as blocks between the levels (Plotly's `fillLevels`), over the color range
-  // widened to the data.
+  // Filled bands, as blocks between the levels (Plotly's `fillLevels`).
   const [flo, fhi] = colorRange('fill', levels, mapping);
-  const lo = Math.min(flo, mapping.zmin);
-  const hi = Math.max(fhi, mapping.zmax);
+  const [lo, hi] = cover(flo, fhi);
   const span = hi - lo || 1;
   const stops: [number, string][] = [];
   const n = levels.levels.length;

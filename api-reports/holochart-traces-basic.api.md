@@ -644,7 +644,7 @@ export interface Colorbar {
     bordercolor?: string;
     borderwidth?: number;
     dtick?: unknown;
-    exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    exponentformat?: 'B' | 'E' | 'SI extended' | 'SI' | 'e' | 'none' | 'power';
     labelalias?: unknown;
     len?: number;
     lenmode?: 'fraction' | 'pixels';
@@ -738,7 +738,7 @@ export const colorbarAttributes: ObjectNode<{
     readonly showtickprefix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
     readonly ticksuffix: AttrSpec<string, string>;
     readonly showticksuffix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
-    readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B"], false, true, false>;
+    readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B", "SI extended"], false, true, false>;
     readonly showexponent: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
     readonly minexponent: AttrSpec<number, number>;
     readonly separatethousands: AttrSpec<boolean, boolean>;

@@ -1,5 +1,5 @@
-import { levelText } from './level-text.ts';
-export { levelText } from './level-text.ts';
+import { levelTexts } from './level-text.ts';
+export { levelTexts } from './level-text.ts';
 /**
  * The contour renderer shared by `histogram2dcontour` (plan E10.3) and `contour` (E11.2): per
  * `contours.coloring`,
@@ -247,12 +247,6 @@ export function fillData(calc: ContourCalc, mapping: ZColorMapping, opacity: num
   );
 }
 
-/**
- * Level labels' text: `contours.labelformat`, else Plotly's automatic precision, in `locale` (the
- * chart's, plan E17.6; default en-US).
- * @internal
- */
-
 /** One contour line: its level and linear coordinates. */
 interface LinePiece {
   readonly level: number;
@@ -325,7 +319,7 @@ export function labelLayout(
     closed: p.closed,
     level: p.level,
   }));
-  const texts = calc.levels.levels.map((l) => levelText(l, contours['labelformat'], locale));
+  const texts = levelTexts(calc.levels, trace, locale);
   const sizes = calc.levels.levels.map((_, k): LabelSize => {
     const m = measureText(texts[k]!, font, LINE_HEIGHT);
     return { width: m.width, height: m.height, fontSize: font.size };

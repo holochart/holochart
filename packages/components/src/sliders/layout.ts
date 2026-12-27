@@ -9,7 +9,14 @@
  */
 import type { ViewportRect } from '@mk7s/holochart-render';
 import type { MarginPush } from '@mk7s/holochart-runtime';
-import { anchoredMarginPush, anchoredOrigin, type AnchoredBox } from '../shared/placement.ts';
+import {
+  anchorFraction,
+  anchoredMarginPush,
+  anchoredOrigin,
+  resolveXAnchor,
+  resolveYAnchor,
+  type AnchoredBox,
+} from '../shared/placement.ts';
 import {
   LINE_HEIGHT,
   measureBlock,
@@ -17,7 +24,6 @@ import {
   textFont,
   type MeasureLine,
 } from '../shared/text.ts';
-import { resolveXAnchor, resolveYAnchor } from '../updatemenus/layout.ts';
 import type { FullSlider, FullSliderStep } from './schema.ts';
 
 /** Geometry constants at 12 px text (`sliders/constants.js`). @internal */
@@ -30,7 +36,6 @@ export const SLIDER_METRICS = {
   gripHeight: 20,
   /** From the top of the input area to the ticks. */
   tickOffset: 25,
-  labelOffset: 0,
   /** Minimum room between tick labels. */
   labelPadding: 8,
 } as const;
@@ -93,13 +98,22 @@ export function sliderLength(slider: FullSlider, plotWidth: number): number {
   return Math.ceil(slider.lenmode === 'fraction' ? Math.round(plotWidth * slider.len) : slider.len);
 }
 
-/** Lay out a (visible) slider whose `len` is resolved against `plotWidth`. @internal */
+/**
+ * Lay out a (visible) slider whose `len` is resolved against `plotWidth`. In Plotly's look
+ * (`plotly`) the constants don't scale with the font, and texts take the height of their ink.
+ * @internal
+ */
 export function layoutSlider(
   slider: FullSlider,
   measure: MeasureLine,
   plotWidth: number,
+  plotly = false,
 ): SliderLayout {
-  const s = slider.font.size / 12;
+  const s = plotly ? 1 : slider.font.size / 12;
+  const textHeight = (size: number, lines: number): number =>
+    size * (LINE_HEIGHT * lines - (plotly ? 0.183 : 0));
+  // From where a text starts in Plotly to the top of its line box.
+  const lift = plotly ? LINE_HEIGHT - 1 : 0;
   const M = SLIDER_METRICS;
   const steps: number[] = [];
   slider.steps.forEach((step, i) => {
@@ -108,23 +122,24 @@ export function layoutSlider(
   const n = steps.length;
   const font = textFont(slider.font);
   let maxLabelWidth = 0;
-  let labelLines = 0;
+  let labelLines = 1;
   for (const i of steps) {
     const block = measureBlock(plainText((slider.steps[i] as FullSliderStep).label), font, measure);
     maxLabelWidth = Math.max(maxLabelWidth, block.width);
     labelLines = Math.max(labelLines, block.lines);
   }
-  const labelHeight = slider.font.size * LINE_HEIGHT * Math.max(1, labelLines);
+  const labelHeight = textHeight(slider.font.size, labelLines);
 
   let cvHeight = 0;
+  let cvDrop = 0;
   if (slider.currentvalue.visible) {
     const cvFont = textFont(slider.currentvalue.font);
-    let lines = 1;
-    for (const i of steps) {
-      const text = currentValueText(slider, slider.steps[i]);
-      lines = Math.max(lines, measureBlock(text, cvFont, measure).lines);
-    }
-    cvHeight = slider.currentvalue.font.size * LINE_HEIGHT * lines;
+    const linesOf = (i: number): number =>
+      measureBlock(currentValueText(slider, slider.steps[i]), cvFont, measure).lines;
+    const lines = Math.max(1, ...steps.map(linesOf));
+    // A shorter value stands on the last line.
+    cvDrop = (lines - Math.max(1, linesOf(slider.active))) * LINE_HEIGHT * cvFont.size;
+    cvHeight = textHeight(slider.currentvalue.font.size, lines);
   }
   const cvTotal = slider.currentvalue.visible ? cvHeight + slider.currentvalue.offset : 0;
 
@@ -148,7 +163,7 @@ export function layoutSlider(
   const railHeight = Math.max(2, Math.round(M.railWidth * s));
   const railInset = M.railInset * s;
   const tickTop = top + Math.round(M.tickOffset * s);
-  const labelTop = tickTop + slider.ticklen + M.labelOffset;
+  const labelTop = tickTop + slider.ticklen + lift * slider.font.size;
   const ticks: SliderTick[] = steps.map((index, k) => {
     const labeled = k % labelStride === 0;
     return {
@@ -160,20 +175,9 @@ export function layoutSlider(
     };
   });
   const height = Math.ceil(
-    cvTotal +
-      M.tickOffset * s +
-      slider.ticklen +
-      M.labelOffset +
-      labelHeight +
-      slider.pad.t +
-      slider.pad.b,
+    cvTotal + M.tickOffset * s + slider.ticklen + labelHeight + slider.pad.t + slider.pad.b,
   );
-  const cvX =
-    slider.currentvalue.xanchor === 'center'
-      ? inputStart + inputLength / 2
-      : slider.currentvalue.xanchor === 'right'
-        ? inputStart + inputLength
-        : inputStart;
+  const cvX = inputStart + inputLength * anchorFraction(slider.currentvalue.xanchor);
   return {
     scale: s,
     width,
@@ -195,7 +199,13 @@ export function layoutSlider(
     labelTop,
     labelHeight,
     ...(slider.currentvalue.visible
-      ? { currentValue: { x: cvX, y: slider.pad.t, height: cvHeight } }
+      ? {
+          currentValue: {
+            x: cvX,
+            y: slider.pad.t + cvDrop + lift * slider.currentvalue.font.size,
+            height: cvHeight - cvDrop,
+          },
+        }
       : {}),
     inputStart,
     inputLength,
@@ -233,7 +243,7 @@ export function sliderBoxMarginPush(
   slider: FullSlider,
   layout: SliderLayout,
   size: { width: number; height: number },
-  margin: { l: number; r: number; t: number; b: number },
+  margin: { l: number; r: number; t: number; b: number; gutter?: number },
 ): MarginPush | undefined {
   const xref = slider.lenmode === 'pixels' ? 'paper' : 'container';
   return anchoredMarginPush(sliderAnchor(slider, layout, xref), size, margin, layout);

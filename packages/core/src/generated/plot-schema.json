@@ -840,7 +840,7 @@
         "tickmode": {
           "values": ["auto", "linear", "array", "sync"],
           "editType": "ticks",
-          "description": "`auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.",
+          "description": "`auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`, or `sync` on an overlaying axis in Plotly's look.",
           "valType": "enumerated"
         },
         "nticks": {
@@ -874,7 +874,7 @@
           "values": ["labels", "boundaries"],
           "dflt": "labels",
           "editType": "ticks",
-          "description": "Category and multicategory axes: draw ticks and grid lines at the labels, or at the `boundaries` between categories.",
+          "description": "Category and multicategory axes: draw ticks and grid lines at the labels, or at the `boundaries` between categories (the default of multicategory axes in Plotly's look).",
           "valType": "enumerated"
         },
         "showticklabels": {
@@ -1045,10 +1045,10 @@
           "valType": "enumerated"
         },
         "exponentformat": {
-          "values": ["none", "e", "E", "power", "SI", "B"],
+          "values": ["none", "e", "E", "power", "SI", "B", "SI extended"],
           "dflt": "B",
           "editType": "layout+ticks",
-          "description": "How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹).",
+          "description": "How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹), `SI extended` (SI with prefixes for 10⁻³⁰ to 10³²).",
           "valType": "enumerated"
         },
         "showexponent": {
@@ -1248,7 +1248,7 @@
         "gridcolor": {
           "dflt": "#eee",
           "editType": "ticks",
-          "description": "Grid line color.",
+          "description": "Grid line color. Default: `color`, mostly blended to the plot background (`#eee` on white).",
           "valType": "color"
         },
         "gridwidth": {
@@ -1986,7 +1986,7 @@
         "tickmode": {
           "values": ["auto", "linear", "array", "sync"],
           "editType": "ticks",
-          "description": "`auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.",
+          "description": "`auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`, or `sync` on an overlaying axis in Plotly's look.",
           "valType": "enumerated"
         },
         "nticks": {
@@ -2020,7 +2020,7 @@
           "values": ["labels", "boundaries"],
           "dflt": "labels",
           "editType": "ticks",
-          "description": "Category and multicategory axes: draw ticks and grid lines at the labels, or at the `boundaries` between categories.",
+          "description": "Category and multicategory axes: draw ticks and grid lines at the labels, or at the `boundaries` between categories (the default of multicategory axes in Plotly's look).",
           "valType": "enumerated"
         },
         "showticklabels": {
@@ -2191,10 +2191,10 @@
           "valType": "enumerated"
         },
         "exponentformat": {
-          "values": ["none", "e", "E", "power", "SI", "B"],
+          "values": ["none", "e", "E", "power", "SI", "B", "SI extended"],
           "dflt": "B",
           "editType": "layout+ticks",
-          "description": "How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹).",
+          "description": "How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹), `SI extended` (SI with prefixes for 10⁻³⁰ to 10³²).",
           "valType": "enumerated"
         },
         "showexponent": {
@@ -2394,7 +2394,7 @@
         "gridcolor": {
           "dflt": "#eee",
           "editType": "ticks",
-          "description": "Grid line color.",
+          "description": "Grid line color. Default: `color`, mostly blended to the plot background (`#eee` on white).",
           "valType": "color"
         },
         "gridwidth": {

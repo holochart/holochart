@@ -3,7 +3,7 @@
  * `styleCandles`): a falling and a rising glyph side by side, each in its direction's style.
  *
  * - `ohlc`: Plotly's paths — a horizontal stroke from each side to the center with a vertical
- *   tick, rising on the left and falling on the right.
+ *   tick: the open of a rising bar on the left, the close of a falling one on the right.
  * - `candlestick`: Plotly splits a square along its diagonal into a rising and a falling
  *   triangle, each with a wick; the legend draws rects, so here it is split down the middle.
  */
@@ -21,7 +21,7 @@ export function ohlcLegendIcon(trace: FullTrace): LegendGlyph {
     const s = directionStyle(trace, increasing);
     const line = { color: s.color, width: s.width, dash: s.dash };
     parts.push({ segment: [15 * side, 0, 0, 0], ...line });
-    parts.push({ segment: [8 * side, -6, 8 * side, 6], ...line });
+    parts.push({ segment: [8 * side, 0, 8 * side, 6 * side], ...line });
   }
   return { kind: 'parts', parts };
 }

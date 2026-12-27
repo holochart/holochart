@@ -121,8 +121,8 @@ describe.each(Object.entries(variants))('%s contour math', (_name, math) => {
         [2, 2],
       ]);
       expect(regionArea(region(flat, 1))).toBe(1);
-      expect(regionArea(region(flat, 2))).toBe(1);
-      expect(ringCount(region(flat, 3))).toBe(0);
+      // Cells exactly at the level are below it, as in Plotly.
+      expect(ringCount(region(flat, 2))).toBe(0);
       const holed: ContourGrid = { z: [NaN, 2, 2, 2], nx: 2, ny: 2 };
       expect(regionArea(region(holed, 1))).toBe(1);
     });
@@ -169,8 +169,28 @@ describe.each(Object.entries(variants))('%s contour math', (_name, math) => {
       expect(Array.from(r.x)).toEqual([0, 1, 2, 2]);
       expect(Array.from(r.y)).toEqual([2, 1, 0, 2]);
       expect(regionArea(r)).toBeCloseTo(2, 12);
-      expect(regionArea(region(g, 0))).toBe(4);
+      expect(regionArea(region(g, 0))).toBeCloseTo(4, 12);
       expect(ringCount(region(g, 4))).toBe(0);
+    });
+
+    it('leaves the inside open where a level only touches the middle of an edge', () => {
+      // A bowl whose lowest boundary values are at the level: the hole reaches the boundary.
+      const g = grid([
+        [3, 1, 3],
+        [3, 0, 3],
+        [3, 1, 3],
+      ]);
+      const r = region(g, 1);
+      expect(winding(r, 1, 1)).toBe(0);
+      expect(winding(r, 0.2, 1)).toBe(1);
+      expect(winding(r, 1.8, 1)).toBe(1);
+      // The same just under and over the level.
+      for (const level of [1 - 1e-12, 1 + 1e-12]) {
+        const near = region(g, level);
+        expect([winding(near, 1, 1), winding(near, 0.2, 1), winding(near, 1.8, 1)]).toEqual([
+          0, 1, 1,
+        ]);
+      }
     });
 
     it('pairs several open paths ending on the same edges', () => {

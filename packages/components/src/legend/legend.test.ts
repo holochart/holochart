@@ -302,7 +302,7 @@ describe('legend position and margins', () => {
 
   it('solves the right margin for a legend beside the plot', () => {
     const { legend } = setup({}, [{}, {}]);
-    const margin = { l: 80, r: 80, t: 100, b: 80 };
+    const margin = { l: 80, r: 80, t: 100, b: 80, gutter: 4 };
     const push = legendMarginPush(legend, SIZE, margin, { width: 120, height: 60 });
     const r = push?.r ?? 0;
     expect(r).toBe(Math.ceil((0.02 * (700 - 80) + 120) / 1.02));
@@ -310,18 +310,24 @@ describe('legend position and margins', () => {
     const plotW = 700 - 80 - r;
     expect(80 + 1.02 * plotW + 120).toBeLessThanOrEqual(700 + 1e-9);
     expect(push?.t).toBeUndefined();
+    // Plotly keeps 12 px free beside it, and counts them in the plot's width.
+    const plotly = { l: 80, r: 80, t: 100, b: 80 };
+    expect(legendMarginPush(legend, SIZE, plotly, { width: 120, height: 60 })).toMatchObject({
+      r: Math.round((0.02 * (700 - 80) + 120 + 12) / 1.02),
+      pad: 0,
+    });
   });
 
   it('solves the bottom margin for a horizontal legend under the plot', () => {
     const { legend } = setup({ legend: { orientation: 'h' } }, [{}, {}]);
-    const margin = { l: 80, r: 80, t: 100, b: 80 };
+    const margin = { l: 80, r: 80, t: 100, b: 80, gutter: 4 };
     const push = legendMarginPush(legend, SIZE, margin, { width: 300, height: 30 });
     expect(push).toEqual({ b: Math.ceil((30 + 0.1 * (450 - 100)) / 1.1) });
   });
 
   it('pushes nothing for a legend inside the plot, and reserves a container legend', () => {
     const inside = setup({ legend: { x: 0.02, y: 0.98 } }, [{}, {}]).legend;
-    const margin = { l: 80, r: 80, t: 100, b: 80 };
+    const margin = { l: 80, r: 80, t: 100, b: 80, gutter: 4 };
     expect(legendMarginPush(inside, SIZE, margin, { width: 100, height: 40 })).toBeUndefined();
     const container = setup({ legend: { xref: 'container', yref: 'container' } }, [{}, {}]).legend;
     expect(container).toMatchObject({ x: 1, xanchor: 'right' });

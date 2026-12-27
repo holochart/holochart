@@ -7,13 +7,8 @@ import {
 } from '@mk7s/holochart-core';
 import type { ComponentLayoutContext } from '@mk7s/holochart-runtime';
 import { defaults, measure, testRegistry } from '../__testing__/fixtures.ts';
-import {
-  layoutUpdatemenu,
-  placeUpdatemenu,
-  resolveXAnchor,
-  resolveYAnchor,
-  updatemenuMarginPush,
-} from './layout.ts';
+import { layoutUpdatemenu, placeUpdatemenu, updatemenuMarginPush } from './layout.ts';
+import { resolveXAnchor, resolveYAnchor } from '../shared/placement.ts';
 import type { FullUpdatemenu } from './schema.ts';
 import { updatemenusComponent, updatemenusMarginPushes } from './updatemenus.ts';
 
@@ -142,6 +137,19 @@ describe('updatemenus layout', () => {
     expect(l.items.every((b) => b.height === h)).toBe(true);
     expect(l.width).toBe(68);
     expect(l.height).toBe(h);
+  });
+
+  it('keeps Plotly’s sizes for any font in Plotly’s look', () => {
+    const at = (size: number) =>
+      layoutUpdatemenu(
+        full({ type: 'buttons', direction: 'right', buttons: BUTTONS, font: { size } }),
+        measure,
+        true,
+      );
+    expect(at(12).height).toBe(33);
+    expect(at(24).height).toBe(Math.ceil(Math.max(24 * 1.3, 30) + 3));
+    // 'A' is 12 px wide at 24 px, and the padding stays 24.
+    expect(at(24).items[0]?.width).toBe(36);
   });
 
   it('stacks vertical buttons at the widest width', () => {

@@ -3,8 +3,8 @@
  * `find_all_paths.js`), in fractional index space. Pure.
  *
  * Grid point (i, j) holds `z[j·nx + i]` (i along x, j along y). A contour crosses the grid edge
- * between an "above" corner (z ≥ level) and a "below" one at the linearly interpolated position;
- * every edge crossing is computed from the same two corners in the same order, so the cells on
+ * between an "above" corner (z > level, as in Plotly) and a "below" one at the linearly
+ * interpolated position; every edge crossing is computed from the same two corners in the same order, so the cells on
  * both sides of an edge share bit-identical points. Saddle cells (two diagonal corners above) are
  * resolved with the average of the four corners: when it is ≥ level the above corners connect
  * through the cell (Plotly's rule, with ties going to "above").
@@ -96,10 +96,7 @@ export function marchingSquares(grid: ContourGrid, level: number): ContourPath[]
         continue;
       }
       const above =
-        (za >= level ? 1 : 0) |
-        (zb >= level ? 2 : 0) |
-        (zc >= level ? 4 : 0) |
-        (zd >= level ? 8 : 0);
+        (za > level ? 1 : 0) | (zb > level ? 2 : 0) | (zc > level ? 4 : 0) | (zd > level ? 8 : 0);
       if (above === 0 || above === 15) continue;
       // Global ids of the bottom, right, top and left edges.
       const edges = [

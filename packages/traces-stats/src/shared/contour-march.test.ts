@@ -123,7 +123,7 @@ describe.each(Object.entries(variants))('%s contour math', (_name, math) => {
       expect(segs).toContainEqual([0.6, 1, 1, 0.6]);
     });
 
-    it('counts corners exactly at the level as above', () => {
+    it('counts corners exactly at the level as below', () => {
       const plane = grid([
         [0, 1, 2],
         [0, 1, 2],
@@ -133,9 +133,11 @@ describe.each(Object.entries(variants))('%s contour math', (_name, math) => {
       expect(paths).toHaveLength(1);
       expect(Array.from(paths[0]!.x)).toEqual([1, 1, 1]);
       expect(Array.from(paths[0]!.y)).toEqual([2, 1, 0]);
-      // A lone grid point exactly at the level is a degenerate ring: dropped.
+      // A plateau at the level lies below it: the line runs round what stands on it.
       expect(marchingSquares(peak, 1)).toEqual([]);
-      expect(marchingSquares(peak, 0)).toEqual([]);
+      const [ring, ...rest] = marchingSquares(peak, 0);
+      expect(rest).toEqual([]);
+      expect(ring).toMatchObject({ closed: true });
     });
 
     it('skips cells with a non-finite corner', () => {

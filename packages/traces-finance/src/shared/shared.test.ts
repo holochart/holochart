@@ -312,9 +312,9 @@ describe('describe and legend', () => {
     expect(glyph.kind).toBe('parts');
     expect(glyph.parts).toEqual([
       { segment: [15, 0, 0, 0], color: 'rgb(255, 65, 54)', width: 3, dash: 'dot' },
-      { segment: [8, -6, 8, 6], color: 'rgb(255, 65, 54)', width: 3, dash: 'dot' },
+      { segment: [8, 0, 8, 6], color: 'rgb(255, 65, 54)', width: 3, dash: 'dot' },
       { segment: [-15, 0, 0, 0], color: 'rgb(61, 153, 112)', width: 2, dash: 'solid' },
-      { segment: [-8, -6, -8, 6], color: 'rgb(61, 153, 112)', width: 2, dash: 'solid' },
+      { segment: [-8, 0, -8, -6], color: 'rgb(61, 153, 112)', width: 2, dash: 'solid' },
     ]);
     const c = calcOf({ type: 'candlestick', ...daily(ROWS) });
     expect(candlestickLegendIcon(c.trace).parts?.[0]).toEqual({

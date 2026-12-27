@@ -77,6 +77,8 @@ describe('axisPlacement', () => {
     const xs = shared.axes.get('x');
     if (!xs) throw new Error('no x');
     const ps = axisPlacement(xs, shared.axes, shared.subplots.values(), AREA, 0);
+    // The ticks repeat across the axis' own subplot only.
+    expect(ps.mirrors.map((m) => m.ticks)).toEqual([true, false, false]);
     // Main line at the bottom of y; mirrors at the top of y and both edges of y2.
     expect(ps.mirrors.map((m) => [m.cross, m.sgn])).toEqual([
       [220, -1],
@@ -153,6 +155,26 @@ describe('automargin rules', () => {
     // A mirrored line with ticks needs room on the other side.
     expect(needsOf({})?.t).toBeUndefined();
     expect(needsOf({ showline: true, linewidth: 3, mirror: 'ticks' })?.t).toBe(2 + 3 + 5);
+  });
+
+  it('makes room for lines mirrored on every subplot at the edge of the figure', () => {
+    const push = (mirror: string) => {
+      const { fullLayout, axes } = setup(
+        {
+          xaxis: { automargin: true, ticks: 'outside', mirror },
+          yaxis: { domain: [0, 0.4] },
+          yaxis2: { domain: [0.6, 1] },
+        },
+        [
+          { x: [1], y: [1] },
+          { x: [1], y: [1], yaxis: 'y2' },
+        ],
+      );
+      return marginPushOf(axisMarginNeeds(axes, fullLayout, { width: 560, height: 420 }, measure));
+    };
+    // The axis belongs to the lower subplot: only `all` reaches the top of the upper one.
+    expect(push('ticks')?.t).toBeUndefined();
+    expect(push('allticks')?.t).toBeGreaterThan(5);
   });
 
   it('measures an axis with no length yet at the hinted length', () => {
@@ -246,7 +268,14 @@ describe('buildAxesScene on overlaying axes', () => {
   const GRIDS = {
     xaxis: { showgrid: true, zeroline: false },
     yaxis: { showgrid: true, zeroline: true },
-    yaxis2: { overlaying: 'y', side: 'right', showgrid: true, zeroline: true, griddash: 'dot' },
+    yaxis2: {
+      overlaying: 'y',
+      side: 'right',
+      tickmode: 'auto',
+      showgrid: true,
+      zeroline: true,
+      griddash: 'dot',
+    },
   };
 
   it('draws their grids and zero lines with the main subplot, under every trace', () => {

@@ -8,7 +8,13 @@
  */
 import type { ViewportRect } from '@mk7s/holochart-render';
 import type { MarginPush } from '@mk7s/holochart-runtime';
-import { anchoredMarginPush, anchoredOrigin, type AnchoredBox } from '../shared/placement.ts';
+import {
+  anchoredMarginPush,
+  anchoredOrigin,
+  resolveXAnchor,
+  resolveYAnchor,
+  type AnchoredBox,
+} from '../shared/placement.ts';
 import {
   LINE_HEIGHT,
   measureBlock,
@@ -30,18 +36,6 @@ export const UPDATEMENU_METRICS = {
   gapButtonHeader: 5,
   gapButton: 2,
 } as const;
-
-/** Resolve `auto` anchors from the position (Plotly `Lib.isRightAnchor`, …). @internal */
-export function resolveXAnchor(xanchor: string, x: number): 'left' | 'center' | 'right' {
-  if (xanchor === 'left' || xanchor === 'center' || xanchor === 'right') return xanchor;
-  return x >= 2 / 3 ? 'right' : x > 1 / 3 ? 'center' : 'left';
-}
-
-/** @internal */
-export function resolveYAnchor(yanchor: string, y: number): 'top' | 'middle' | 'bottom' {
-  if (yanchor === 'top' || yanchor === 'middle' || yanchor === 'bottom') return yanchor;
-  return y >= 2 / 3 ? 'top' : y > 1 / 3 ? 'middle' : 'bottom';
-}
 
 /**
  * One laid-out button: its index in `buttons` and its box relative to the item origin.
@@ -76,11 +70,16 @@ export interface MenuLayout {
 }
 
 /**
- * Size one (visible) menu and lay out its buttons (see {@link placeUpdatemenu} for its position).
+ * Size one (visible) menu and lay out its buttons (see {@link placeUpdatemenu} for its position). In
+ * Plotly's look the constants don't scale with the font, and buttons are higher.
  * @internal
  */
-export function layoutUpdatemenu(menu: FullUpdatemenu, measure: MeasureLine): MenuLayout {
-  const s = menu.font.size / 12;
+export function layoutUpdatemenu(
+  menu: FullUpdatemenu,
+  measure: MeasureLine,
+  plotly = false,
+): MenuLayout {
+  const s = plotly ? 1 : menu.font.size / 12;
   const M = UPDATEMENU_METRICS;
   const vertical = menu.direction === 'up' || menu.direction === 'down';
   const font = textFont(menu.font);
@@ -96,7 +95,9 @@ export function layoutUpdatemenu(menu: FullUpdatemenu, measure: MeasureLine): Me
     const block = measureBlock(plainText(b.label), font, measure);
     const lines = Math.max(1, block.lines);
     const w = Math.ceil(Math.max(block.width + M.textPadX * s, M.minWidth * s));
-    const h = Math.ceil(menu.font.size * LINE_HEIGHT * lines + 2 * M.textPadY * s);
+    const text = menu.font.size * LINE_HEIGHT * lines;
+    // Plotly's `minHeight` and `textOffsetY`; it has no padding above and below.
+    const h = Math.ceil(plotly ? Math.max(text, 30) + 3 : text + 2 * M.textPadY * s);
     widths.push(w);
     heights.push(h);
     width1 = Math.max(width1, w);
