@@ -580,7 +580,7 @@ cost 10 to 30%.
 
 A visual run on the same day compared 1,164 mocks. It leaves out the 58 with unsupported trace types and 86
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 97.8%. By a strict pixel count, 792 of the 1,164 (68.0%) differ in at most 2% of all
+score is 97.8%. By a strict pixel count, 806 of the 1,164 (69.2%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
