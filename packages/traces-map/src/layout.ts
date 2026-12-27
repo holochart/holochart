@@ -1,16 +1,17 @@
 import {
   attr,
+  toNumber,
   domainTraceAttributes,
+  getIn,
   isPlainObject,
   type FullLayout,
   type FullTrace,
   type LayoutDefaultsContext,
 } from '@mk7s/holochart-core';
+import { range } from './range.ts';
 
 const MAP_ID = /^map(?:[2-9]|[1-9]\d+)?$/;
 const MERCATOR_LIMIT = 85.0511287798066;
-export const range = (n: unknown, min: number, max: number, otherwise = 0) =>
-  typeof n === 'number' && Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : otherwise;
 
 /** Schema for a Web Mercator tile subplot.
  * @example
@@ -36,6 +37,18 @@ export const mapAttributes = attr.subplotObject(
       max: 24,
       editType: 'plot',
       description: 'Web Mercator zoom level.',
+    }),
+    fitbounds: attr.enumerated({
+      values: [false, 'locations'],
+      dflt: 'locations',
+      editType: 'plot',
+      description:
+        "Fit the view to the coordinates of the subplot's traces, with 20 pixels of room. `false` leaves the view at its defaults. The fit is off when the figure sets `center` or `zoom`, or has a choropleth trace on the map. It zooms in to level 16 at most.",
+    }),
+    uirevision: attr.any({
+      editType: 'none',
+      description:
+        'Keep the camera that the user chose across `react` for as long as this value stays the same. Defaults to `layout.uirevision`.',
     }),
     bearing: attr.number({ editType: 'plot', description: 'Map rotation in degrees.' }),
     pitch: attr.number({
@@ -95,13 +108,62 @@ export function mapIds(data: readonly FullTrace[]): string[] {
 export const isTileTrace = (type: string) =>
   /^(?:scatter|choropleth|density)map(?:box)?$/.test(type);
 
+/** West, south, east and north of the coordinates on a map, or `undefined` without any. */
+function dataBounds(data: readonly FullTrace[], id: string): number[] | undefined {
+  const box = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const trace of data) {
+    if (trace.visible !== true || !isTileTrace(trace.type) || mapOf(trace) !== id) continue;
+    if (trace.type.startsWith('choropleth')) return;
+    const { lon, lat } = trace as Partial<Record<string, ArrayLike<unknown>>>;
+    for (let i = 0; i < Math.min(lon?.length ?? 0, lat?.length ?? 0); i++) {
+      const x = toNumber(lon![i]);
+      const y = toNumber(lat![i]);
+      if (x === undefined || y === undefined || Math.abs(y) > 90) continue;
+      box[0] = Math.min(box[0]!, x);
+      box[1] = Math.min(box[1]!, y);
+      box[2] = Math.max(box[2]!, x);
+      box[3] = Math.max(box[3]!, y);
+    }
+  }
+  return box[0]! <= box[2]! ? box : undefined;
+}
+
+const FIT_PADDING = 20;
+const FIT_MAX_ZOOM = 16;
+
+/** Write the camera that shows the data of a fitted map in `rect` to its layout. */
+export function fitMapLayout(map: unknown, rect: { width: number; height: number }): void {
+  const box = isPlainObject(map) ? (map['_fitBounds'] as number[] | undefined) : undefined;
+  if (!box) return;
+  const [west, south, east, north] = box as [number, number, number, number];
+  const [, top] = mercator(0, north);
+  const [, bottom] = mercator(0, south);
+  const width = (east - west) / 360;
+  const height = bottom - top;
+  const turn = (range((map as FullLayout)['bearing'], -360, 360) * Math.PI) / 180;
+  const [cos, sin] = [Math.abs(Math.cos(turn)), Math.abs(Math.sin(turn))];
+  // The world is 512 pixels wide at zoom 0.
+  const scale = Math.min(
+    (rect.width - 2 * FIT_PADDING) / (512 * (width * cos + height * sin)),
+    (rect.height - 2 * FIT_PADDING) / (512 * (width * sin + height * cos)),
+  );
+  Object.assign(map as FullLayout, {
+    zoom: scale > 0 ? range(Math.log2(scale), 0, FIT_MAX_ZOOM, FIT_MAX_ZOOM) : 0,
+    center: { lon: (west + east) / 2, lat: latitude((top + bottom) / 2) },
+  });
+}
+
 export function supplyMapLayout(
-  _input: Readonly<Record<string, unknown>>,
+  input: Readonly<Record<string, unknown>>,
   layout: FullLayout,
   ctx: LayoutDefaultsContext,
 ) {
   mapIds(ctx.fullData).forEach((id) => {
     const get = (key: string, fallback?: unknown) => ctx.coerce(`${id}.${key}`, fallback);
+    const camera = ['center.lon', 'center.lat', 'zoom'].some(
+      (key) => getIn(input, `${id}.${key}`) !== undefined,
+    );
+    const fitbounds = get('fitbounds');
     layout[id] = {
       center: { lon: get('center.lon', 0), lat: get('center.lat', 0) },
       zoom: get('zoom', 0),
@@ -109,6 +171,9 @@ export function supplyMapLayout(
       bearing: get('bearing', 0),
       domain: { x: get('domain.x', [0, 1]), y: get('domain.y', [0, 1]) },
       style: get('style', 'white-bg'),
+      fitbounds,
+      _fitBounds: fitbounds && !camera ? dataBounds(ctx.fullData, id) : undefined,
+      uirevision: get('uirevision', layout['uirevision']),
       layers: get('layers'),
       bounds: Object.fromEntries(
         ['west', 'south', 'east', 'north'].map((key) => [key, get('bounds.' + key)]),
@@ -176,6 +241,10 @@ export function mercator(lon: number, lat: number): Pair {
     (1 - Math.asinh(Math.tan(r)) / Math.PI) / 2,
   ];
 }
+/** Normalized Mercator → latitude in degrees. */
+export const latitude = (y: number) =>
+  (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI;
+
 /** The shaded layers draw beneath scatter traces, with later traces on top within each family. */
 export function shadedMapOrder(layer: -2 | -1, index: number): number {
   return layer + index / (index + 1);

@@ -198,3 +198,24 @@ test('map marker symbols fetch the icon file', async ({ page }) => {
   await expect.poll(() => files(requests, /map-icons/)).toEqual(['holochart-map-icons.js']);
   expect(errors).toEqual([]);
 });
+
+test('map layout layers fetch their own file and read named colors', async ({ page }) => {
+  const { errors, requests } = await servePage(page);
+  await page.goto(`${ORIGIN}/`);
+  await page.evaluate(async () => {
+    const root = document.querySelector<HTMLElement>('#root')!;
+    const source = { type: 'Point', coordinates: [0, 0] };
+    const chart = Holochart.createChart(root, {
+      data: [{ type: 'scattermap', lon: [], lat: [] }],
+      layout: { map: { layers: [{ source, color: 'rebeccapurple' }] } },
+    });
+    await chart.ready;
+  });
+  expect(files(requests, /map-(icons|layers)/)).toEqual(['holochart-map-layers.js']);
+  const root = page.locator('#root');
+  const { width, height } = (await root.boundingBox())!;
+  const image = PNG.sync.read(await root.screenshot());
+  const center = 4 * (Math.round(height / 2) * image.width + Math.round(width / 2));
+  expect([...image.data.subarray(center, center + 3)]).toEqual([102, 51, 153]);
+  expect(errors).toEqual([]);
+});

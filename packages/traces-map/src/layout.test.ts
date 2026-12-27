@@ -1,7 +1,8 @@
+import { canonicalColor, type FullTrace, type LayoutDefaultsContext } from '@mk7s/holochart-core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setMapBasemapCredentials } from './basemaps.ts';
 import { mapLayers } from './layers.ts';
-import { mercator, readMapLayout } from './layout.ts';
+import { fitMapLayout, mercator, readMapLayout, supplyMapLayout } from './layout.ts';
 import { resolveMapStyle } from './map-style.ts';
 
 const BASE = 'https://dashboard.example.test/widgets/';
@@ -30,6 +31,65 @@ describe('tile map layout', () => {
       zoom: 0,
       bearing: -20,
       domain: { x: [0, 1], y: [0.2, 0.5] },
+    });
+  });
+
+  describe('fitbounds', () => {
+    const points = (lon: unknown[], lat: unknown[], more = {}) =>
+      ({ type: 'scattermap', visible: true, lon, lat, ...more }) as unknown as FullTrace;
+    const fitted = (data: FullTrace[], map: Record<string, unknown> = {}, size = [640, 420]) => {
+      const layout: Record<string, unknown> = {};
+      supplyMapLayout(
+        { map },
+        layout as never,
+        {
+          fullData: data,
+          coerce: (path: string, fallback: unknown) =>
+            (path in given(map) ? given(map)[path] : undefined) ??
+            (path === 'map.fitbounds' ? 'locations' : fallback),
+        } as unknown as LayoutDefaultsContext,
+      );
+      fitMapLayout(layout['map'], { width: size[0]!, height: size[1]! });
+      return readMapLayout(layout['map']);
+    };
+    const given = (map: Record<string, unknown>) =>
+      Object.fromEntries(Object.entries(map).map(([key, value]) => [`map.${key}`, value]));
+
+    it('shows every coordinate with 20 pixels of room', () => {
+      const lon = [-122.4, -87.6, '-73.9', null];
+      const { center, zoom } = fitted([points(lon, [37.8, 41.9, '40.7', 0])]);
+      const [x, y] = mercator(...center);
+      const world = 512 * 2 ** zoom;
+      const [west, south] = mercator(-122.4, 37.8);
+      const [east, north] = mercator(-73.9, 41.9);
+      expect((east - west) * world).toBeCloseTo(600);
+      expect((x - west) * world).toBeCloseTo(300);
+      expect((south - y) * world).toBeCloseTo((y - north) * world);
+    });
+
+    it('makes room for a turned map', () => {
+      const data = [points([-20, 20], [0, 0])];
+      const { zoom } = fitted(data, { bearing: 90 });
+      expect(512 * 2 ** zoom * (40 / 360)).toBeCloseTo(380);
+    });
+
+    it('limits the zoom for one place, and shows the world when nothing fits', () => {
+      expect(fitted([points([8.5], [47.4])])).toMatchObject({ zoom: 16 });
+      expect(fitted([points([-170, 170], [-80, 80])])).toMatchObject({ zoom: 0 });
+      expect(fitted([points([1, 2], [1, 2])], {}, [30, 30])).toMatchObject({ zoom: 0 });
+    });
+
+    it('stays off with a camera, `false`, a choropleth, or no coordinates', () => {
+      const start = { center: [0, 0], zoom: 0 };
+      const data = [points([10, 20], [10, 20])];
+      expect(fitted(data, { zoom: 3 })).toMatchObject({ center: [0, 0], zoom: 3 });
+      expect(fitted(data, { fitbounds: false })).toMatchObject(start);
+      const region = { type: 'choroplethmap', visible: true } as FullTrace;
+      expect(fitted([...data, region])).toMatchObject(start);
+      expect(fitted([points([], [])])).toMatchObject(start);
+      const hidden = points([50], [50], { visible: false });
+      const other = points([50], [50], { subplot: 'map2' });
+      expect(fitted([...data, hidden, other]).center[0]).toBeCloseTo(15);
     });
   });
 
@@ -75,6 +135,7 @@ describe('tile map layout', () => {
       ],
       BASE,
       false,
+      canonicalColor,
     );
     expect(styled.sources).toEqual({
       'holochart-raster-0': {
@@ -103,6 +164,7 @@ describe('tile map layout', () => {
       ],
       BASE,
       false,
+      canonicalColor,
     );
     expect(styled.layers.map(({ id }) => id)).toEqual([
       'holochart-geojson-0',
@@ -145,6 +207,7 @@ describe('tile map layout', () => {
       ],
       BASE,
       true,
+      canonicalColor,
     );
     expect(styled.sources['holochart-geojson-0']).toMatchObject({
       attribution: 'Credit &lt;img src=x&gt; &amp; contributors',

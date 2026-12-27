@@ -17,6 +17,7 @@ import {
   numericExtent,
   supplyColorscaleDefaults,
 } from '@mk7s/holochart-traces-basic';
+import { mapHoverText, valueAt } from './map-text.ts';
 import { loadMapA11y } from './a11y-loader.ts';
 import { mapOf, mapSubplot, mercator, readMapLayout } from './layout.ts';
 import { shadedMapLayoutSchema, scatterMapColorbar, supplyShadedMapLayout } from './palette.ts';
@@ -27,6 +28,14 @@ const textfont = fontSchema('Font of on-map labels. Defaults to layout.font.');
 
 const schema = attr.object({
   ...commonTraceAttributes,
+  hoverinfo: attr.flaglist({
+    flags: ['x', 'y', 'lon', 'lat', 'text', 'name'],
+    extras: ['all', 'none', 'skip'],
+    arrayOk: true,
+    editType: 'none',
+    description:
+      "Which fields hover labels show. Use `lon` and `lat` for coordinates. `'skip'` also turns hover events off for the trace.",
+  }),
   subplot: mapSubplot,
   lon: attr.dataArray({ editType: 'calc', description: 'Point longitudes in degrees.' }),
   lat: attr.dataArray({ editType: 'calc', description: 'Point latitudes in degrees.' }),
@@ -71,6 +80,23 @@ const schema = attr.object({
         editType: 'style',
         description: 'Marker diameter in pixels.',
       }),
+      sizeref: attr.number({
+        dflt: 1,
+        editType: 'style',
+        description: 'Divides a `size` array: the data units per pixel of diameter.',
+      }),
+      sizemin: attr.number({
+        min: 0,
+        dflt: 0,
+        editType: 'style',
+        description: 'Smallest radius in pixels of the markers of a `size` array.',
+      }),
+      sizemode: attr.enumerated({
+        values: ['diameter', 'area'],
+        dflt: 'diameter',
+        editType: 'style',
+        description: 'Whether a `size` array sets the diameter or the area of the markers.',
+      }),
       opacity: attr.number({
         min: 0,
         max: 1,
@@ -84,6 +110,18 @@ const schema = attr.object({
         dflt: 'circle',
         editType: 'style',
         description: 'A Maki icon name or one icon name per point.',
+      }),
+      angle: attr.number({
+        arrayOk: true,
+        dflt: 'auto',
+        editType: 'style',
+        description:
+          "Clockwise rotation of the icons from north, in degrees. Icons with an angle turn with the map. `'auto'` keeps them upright on the screen.",
+      }),
+      allowoverlap: attr.boolean({
+        dflt: false,
+        editType: 'none',
+        description: 'Accepted for compatibility. Markers that overlap are always drawn.',
       }),
       aggregate: attr.enumerated({
         values: [false, 'auto', 'density'],
@@ -120,6 +158,19 @@ const schema = attr.object({
     arrayOk: true,
     editType: 'plot',
     description: 'Per-point or shared text for labels and hover.',
+  }),
+  texttemplate: attr.string({
+    arrayOk: true,
+    dflt: '',
+    editType: 'plot',
+    description:
+      'Template of the on-map labels, used instead of `text`. Variables: `%{lon}`, `%{lat}`, `%{text}`, `%{customdata}`, `%{marker.size}` and `%{marker.color}`, with optional d3 formats.',
+  }),
+  texttemplatefallback: attr.any({
+    dflt: '-',
+    editType: 'plot',
+    description:
+      'Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written.',
   }),
   textfont,
   textposition: attr.enumerated({
@@ -222,8 +273,7 @@ export function samplePoint(
 ): HoverPoint {
   const lon = calc.lon[index]!,
     lat = calc.lat[index]!;
-  const raw = trace['text'];
-  const text = Array.isArray(raw) ? raw[index] : raw;
+  const text = valueAt(trace['text'], index);
   return {
     pointIndex: index,
     distance: 0,
@@ -232,6 +282,7 @@ export function samplePoint(
     x: lon,
     y: lat,
     ...(typeof text === 'string' && { text }),
+    hoverText: mapHoverText(trace, index, { lon, lat }),
     fields: { lon, lat },
   };
 }
@@ -271,6 +322,11 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
       'fill',
       'fillcolor',
       'marker.size',
+      'marker.sizeref',
+      'marker.sizemin',
+      'marker.sizemode',
+      'marker.angle',
+      'marker.allowoverlap',
       'marker.opacity',
       'marker.symbol',
       'selected.marker.color',
@@ -288,6 +344,7 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
     const mode = String(traceOut['mode']);
     if (mode.includes('text')) {
       coerce('textposition');
+      if (coerce('texttemplate')) coerce('texttemplatefallback');
       for (const key of Object.keys(textfont.children))
         coerce('textfont.' + key, getIn(fullLayout, 'font.' + key));
     }

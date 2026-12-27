@@ -11,6 +11,8 @@ interface Harness {
   bars(): unknown[];
   camera(update: Record<string, unknown>): Promise<unknown>;
   restyle(update: Record<string, unknown>): Promise<unknown>;
+  react(data: unknown[], layout: Record<string, unknown>): Promise<unknown>;
+  fullMap(): unknown;
   remove(): number;
 }
 const fixture = '/packages/traces-map/test/harness.html';
@@ -1592,4 +1594,201 @@ test('scatter-map traces use the layout palette and remain above density and reg
   await expect.poll(samples).toContainEqual([{ pointNumber: 0, lon: 6, lat: 0 }]);
   await page.mouse.move(box.x + 266, box.y + 238);
   await expect.poll(samples).toContainEqual([{ pointNumber: 0, z: 1 }]);
+});
+
+const startFigure = (page: Page, figure: unknown) =>
+  start(page, '?figure=' + encodeURIComponent(JSON.stringify(figure)));
+
+test('a map without a camera fits its data until the user moves it', async ({ page }) => {
+  const cities = { type: 'scattermap', lon: [-122.4, -87.6, -73.9], lat: [37.8, 41.9, 40.7] };
+  await startFigure(page, { data: [cities], layout: { map: { uirevision: 'keep' } } });
+  const zoom = () =>
+    page.evaluate(
+      () => (window as unknown as { mapHarness: Harness }).mapHarness.fullMap() as { zoom: number },
+    );
+  const react = (lon: number[], lat: number[]) =>
+    page.evaluate(
+      ([lon, lat]) =>
+        (window as unknown as { mapHarness: Harness }).mapHarness.react(
+          [{ type: 'scattermap', lon, lat }],
+          { map: { uirevision: 'keep' } },
+        ),
+      [lon, lat],
+    );
+  expect((await zoom()).zoom).toBeCloseTo(Math.log2((600 - 40) / (512 * (48.5 / 360))), 5);
+
+  // Geneva and Zurich: a closer view.
+  await react([6.1, 8.5], [46.2, 47.4]);
+  const near = (await zoom()).zoom;
+  expect(near).toBeGreaterThan(6);
+  const box = (await page.locator('#chart').boundingBox())!;
+  await page.mouse.move(box.x + 320, box.y + 210);
+  await page.mouse.wheel(0, 400);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => (window as unknown as { mapHarness: Harness }).mapHarness.events.relayout?.length,
+      ),
+    )
+    .toBeGreaterThan(0);
+  const own = (await zoom()).zoom;
+  expect(own).toBeLessThan(near);
+  await react([6.1, 8.5, 9.4], [46.2, 47.4, 47.4]);
+  expect((await zoom()).zoom).toBe(own);
+});
+
+test('scattermap icons with an angle turn with the map, and bubbles scale by area', async ({
+  page,
+}) => {
+  await startFigure(page, {
+    data: [
+      {
+        type: 'scattermap',
+        lon: [-20, 20],
+        lat: [0, 0],
+        // A runway-shaped icon, along north and along east.
+        marker: { symbol: 'airport', size: 60, angle: [0, 90], color: '#0000c0' },
+      },
+    ],
+    layout: { map: { zoom: 2 } },
+  });
+  const chart = page.locator('#chart');
+  /** The sideways and vertical spread of the ink within 36 pixels of a point. */
+  const spread = async (cx: number, cy: number) => {
+    const png = PNG.sync.read(await chart.screenshot());
+    let n = 0,
+      top = 0,
+      left = 0;
+    for (let y = cy - 36; y <= cy + 36; y++)
+      for (let x = cx - 36; x <= cx + 36; x++)
+        if (pixel(png, x, y)[0]! < 100) {
+          n++;
+          if (y < cy) top++;
+          if (x < cx) left++;
+        }
+    return { ink: n, top: top / n, left: left / n };
+  };
+  // One degree is 512 · 2² / 360 pixels.
+  const offset = Math.round((20 * 2048) / 360);
+  await expect.poll(async () => (await spread(320 - offset, 210)).ink).toBeGreaterThan(400);
+  const north = await spread(320 - offset, 210);
+  const east = await spread(320 + offset, 210);
+  expect(Math.abs(north.left - 0.5)).toBeLessThan(0.05);
+  expect(Math.abs(east.top - 0.5)).toBeLessThan(0.05);
+  expect(Math.abs(north.top - (1 - east.left))).toBeLessThan(0.06);
+
+  // East is up: the icon along east points up, where the one along north was.
+  await page.evaluate(() =>
+    (window as unknown as { mapHarness: Harness }).mapHarness.camera({ 'map.bearing': 90 }),
+  );
+  await expect.poll(async () => (await spread(320, 210 - offset)).ink).toBeGreaterThan(400);
+  const turned = await spread(320, 210 - offset);
+  expect(Math.abs(turned.left - 0.5)).toBeLessThan(0.05);
+  expect(Math.abs(turned.top - north.top)).toBeLessThan(0.06);
+
+  await page.evaluate(() =>
+    (window as unknown as { mapHarness: Harness }).mapHarness.restyle({
+      'marker.symbol': 'circle',
+      'marker.size': [[400, 100]],
+      'marker.sizemode': 'area',
+      'marker.sizeref': 0.5,
+      'marker.sizemin': 12,
+    }),
+  );
+  // 2 · √(400 / 2 / 0.5) = 40 pixels across, and 12 pixels of radius at least.
+  await expect
+    .poll(async () => (await spread(320, 210 + offset)).ink)
+    .toBeGreaterThan(Math.PI * 19 ** 2);
+  expect((await spread(320, 210 + offset)).ink).toBeLessThan(Math.PI * 21 ** 2);
+  const small = (await spread(320, 210 - offset)).ink;
+  expect(small).toBeGreaterThan(Math.PI * 11 ** 2);
+  expect(small).toBeLessThan(Math.PI * 13 ** 2);
+});
+
+test('scattermap labels come from `texttemplate`', async ({ page }) => {
+  await startFigure(page, {
+    data: [
+      {
+        type: 'scattermap',
+        mode: 'markers+text',
+        lon: [-10, 10],
+        lat: [0, 0],
+        text: ['North', 'South'],
+        customdata: [2.71, 8.3],
+        marker: { size: [10, 20] },
+        texttemplate: '%{text} %{customdata:.0f}M at %{lon}, %{marker.size}px %{none}',
+        texttemplatefallback: '?',
+        textposition: 'top center',
+      },
+    ],
+    layout: { map: { zoom: 2 } },
+  });
+  const encoded = await page.evaluate(() =>
+    (window as unknown as { mapHarness: Harness }).mapHarness.image({
+      format: 'svg',
+      width: 640,
+      height: 420,
+    }),
+  );
+  const svg = encoded.includes(';base64,')
+    ? Buffer.from(encoded.split(',')[1]!, 'base64').toString()
+    : decodeURIComponent(encoded.slice(encoded.indexOf(',') + 1));
+  expect(svg).toContain('North 3M at -10, 10px ?');
+  expect(svg).toContain('South 8M at 10, 20px ?');
+});
+
+test('choroplethmap outlines its regions and centers the colors on zmid', async ({ page }) => {
+  const square = (id: string, west: number) => ({
+    type: 'Feature',
+    id,
+    properties: {},
+    geometry: {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [west, -10],
+          [west + 20, -10],
+          [west + 20, 10],
+          [west, 10],
+          [west, -10],
+        ],
+      ],
+    },
+  });
+  await startFigure(page, {
+    data: [
+      {
+        type: 'choroplethmap',
+        locations: ['a', 'b'],
+        z: [0, 6],
+        zmid: 0,
+        text: ['Alpha', 'Beta'],
+        hoverinfo: 'location+text',
+        geojson: { type: 'FeatureCollection', features: [square('a', -30), square('b', 10)] },
+        colorscale: [
+          [0, '#ff0000'],
+          [0.5, '#00ff00'],
+          [1, '#0000ff'],
+        ],
+        marker: { line: { color: ['#ff00ff', '#000000'], width: [8, 0] } },
+        showscale: false,
+      },
+    ],
+    layout: { map: { zoom: 2 } },
+  });
+  const chart = page.locator('#chart');
+  const edge = Math.round((30 * 2048) / 360);
+  const at = async (x: number) => pixel(PNG.sync.read(await chart.screenshot()), x, 210);
+  await expect.poll(() => at(320 - edge + 40)).toEqual([0, 255, 0]);
+  expect(await at(320 - edge + 2)).toEqual([255, 0, 255]);
+  expect(await at(320 + edge - 40)).toEqual([0, 0, 255]);
+  expect(await at(320 + edge - 2)).toEqual([0, 0, 255]);
+  await page.evaluate(() =>
+    (window as unknown as { mapHarness: Harness }).mapHarness.restyle({ 'marker.line.width': 0 }),
+  );
+  await expect.poll(() => at(320 - edge + 2)).toEqual([0, 255, 0]);
+  await chart.hover({ position: { x: 320 - edge + 40, y: 210 } });
+  await expect(page.locator('.holochart-hoverlabel').filter({ visible: true })).toHaveText(
+    /a\s*Alpha/,
+  );
 });

@@ -6,6 +6,7 @@ import {
   type Viewport,
 } from '@mk7s/holochart-render';
 import { Matrix4 } from 'three';
+import { mapLabelText } from './map-text.ts';
 import type { MapScatterDetailsInput } from './map-scatter-details.ts';
 import { projectMapPoint } from './view.ts';
 
@@ -57,12 +58,11 @@ export class MapLabels extends TextPrimitive {
 
   apply(input: MapScatterDetailsInput) {
     this.#input = input;
-    const { trace, calc } = input.ctx;
-    const text = trace['text'];
+    const { calc } = input.ctx;
     const style = labelStyle(input);
     this.#labels = [];
     for (let i = 0; i < calc.x.length; i++) {
-      const value = Array.isArray(text) ? text[i] : text;
+      const value = mapLabelText(input.ctx, i);
       if (typeof value !== 'string' || !value || !Number.isFinite(calc.x[i]! + calc.y[i]!))
         continue;
       const size = isArrayLike(input.size) ? input.size[i] : input.size;

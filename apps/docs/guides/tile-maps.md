@@ -53,7 +53,7 @@ await chart.ready;
 With a [script tag](/getting-started/installation#use-a-script-tag) there is nothing to install or
 import: `holochart.iife.min.js` loads the tile-map script, MapLibre, its worker and its stylesheet
 from its own directory when a figure has a tile-map trace. If you host the scripts yourself, copy
-the `maplibre` folder and `holochart-map-icons.js` along with them.
+the `maplibre` folder, `holochart-map-icons.js` and `holochart-map-layers.js` along with them.
 
 Give the container a nonzero height. Omit `style` or use `white-bg` to make **no tile
 requests**. Select a named basemap or pass a provider's MapLibre style URL or style object
@@ -91,9 +91,9 @@ setMapBasemapCredentials({
 
 | Trace           | Working inputs and interactions                                                                                                                                                                              |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `scattermap`    | Longitude and latitude arrays, lines, markers and polygon fills, CSS colors and sizes, vertex hover, and box/lasso selection.                                                                                |
-| `choroplethmap` | Polygon or MultiPolygon GeoJSON, `locations`, `featureidkey`, `z` and colorscales. Hover reports the region's value and properties.                                                                          |
-| `densitymap`    | Longitude and latitude, optional nonnegative `z` weights, shared or per-sample pixel `radius`, `zmax` and colorscales. The renderer uses a half-float target when available and an 8-bit fallback otherwise. |
+| `scattermap`    | Longitude and latitude arrays, lines, markers and polygon fills, CSS colors, bubble sizes, turned icons, label templates, vertex hover, and box/lasso selection.                                                                                |
+| `choroplethmap` | Polygon or MultiPolygon GeoJSON, `locations`, `featureidkey`, `z`, colorscales and outlines. Hover reports the region's value and properties.                                                                          |
+| `densitymap`    | Longitude and latitude, optional nonnegative `z` weights, shared or per-sample pixel `radius`, `zmin`, `zmax`, `zmid` and colorscales. The renderer uses a half-float target when available and an 8-bit fallback otherwise. |
 
 Use `fill: 'toself'` on a scatter map to close each path into a polygon. Set `fillcolor`
 to override the half-transparent line or marker color. Missing coordinates start a new path
@@ -105,7 +105,15 @@ of names aligned with the coordinates. Icons use the marker color, size and opac
 default and unknown names draw circles. Add `text` to `mode` to display the trace's
 `text` as on-map labels. Use `textposition` to place the labels around each point and
 `textfont` to override the layout font. Sizes and label offsets stay in screen pixels as
-the map zooms and tilts.
+the map zooms and tilts. Use `texttemplate` to build labels from `%{lon}`, `%{lat}`, `%{text}`,
+`%{customdata}`, `%{marker.size}` and `%{marker.color}`, with d3 formats such as
+`%{customdata:.1f}`.
+
+Set `marker.angle` to turn icons clockwise from north, in degrees. Icons with an angle keep their
+direction on the map when it rotates. The default, `'auto'`, keeps them upright on the screen.
+For a bubble map, pass data values as `marker.size` with `sizemode: 'area'` and a
+`sizeref`, as in [bubble charts](/charts/basic/bubble). `sizemin` is the smallest radius in pixels.
+Markers that overlap are all drawn, whatever `marker.allowoverlap` says.
 
 Scatter maps use the layout colorway for default colors. Within each map, density draws above
 choropleth regions and scatter draws above both. Hover reports a nearby point before falling
@@ -156,7 +164,11 @@ and reverse the colors with `marker.reversescale`. Set `marker.showscale: true` 
 Density and choropleth maps use the standard colorbar. Customize its title, position, length
 and ticks through `colorbar`, or hide it with `showscale: false`. The density bar starts at
 zero and shows the scale for accumulated weight. The choropleth bar follows the regions
-that draw, with `zmin` and `zmax` available as overrides.
+that draw. Set `zmin`, `zmax` or both to fix the range, or `zmid` to center it on a value such
+as zero. Without a `colorscale`, the map uses the template's scale for the signs in that range.
+
+Regions have a thin gray outline. Change it with `marker.line.color` and `marker.line.width`,
+shared or per location, or remove it with a width of `0`.
 
 Set `coloraxis: 'coloraxis'` or `coloraxis: 'coloraxis2'` on multiple traces for one shared
 palette, range and colorbar. Configure them on the matching layout axis, for example
@@ -171,6 +183,13 @@ checked against `config.allowedOrigins`.
 The `scattermapbox`, `choroplethmapbox` and `densitymapbox` trace names are aliases. Use
 `layout.map` for their subplot and a MapLibre-compatible style instead of a Mapbox token or
 style URL. Additional viewports use `layout.map2` and a trace's `subplot: 'map2'`.
+
+A map without a `center` or `zoom` fits its scatter and density points, with 20 pixels of room
+on each side and a zoom of 16 at most. It fits again when the data or the size changes, until
+someone moves the map. Set `fitbounds: false` to start from the whole world instead. A map with
+a choropleth trace doesn't fit, so give it a camera. To keep the camera that a reader chose when
+you call `react` with new data, set `layout.map.uirevision` (or `layout.uirevision`) and leave its
+value the same.
 
 Map gestures emit `relayouting` as the camera moves and a GUI `relayout` when it settles.
 Use `chart.relayout({ 'map.zoom': 12, 'map.pitch': 30 })` to drive the camera from the app.

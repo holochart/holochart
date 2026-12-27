@@ -1571,6 +1571,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     file: 'packages/holochart/dist/holochart-map-icons.js',
   },
   {
+    id: 'iife-map-layers',
+    name: '@mk7s/holochart tile-map layout layers (on demand)',
+    limit: '2.1 kB',
+    file: 'packages/holochart/dist/holochart-map-layers.js',
+  },
+  {
     id: 'iife-maplibre',
     name: '@mk7s/holochart MapLibre for the tile-map add-on (on demand)',
     limit: '280 kB',

@@ -50,9 +50,9 @@ Compared with **plotly.js 4.1.1**.
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
 | Trace types                             | 4          | 39      | 4       | 47    |
-| Attributes of the 43 shared trace types | 6485 (98%) | 54      | 77      | 6616  |
-| Top-level layout keys                   | 64         | 12      | 12      | 88    |
-| Layout attributes                       | 1555 (91%) | 17      | 128     | 1700  |
+| Attributes of the 43 shared trace types | 6505 (98%) | 52      | 59      | 6616  |
+| Top-level layout keys                   | 65         | 11      | 12      | 88    |
+| Layout attributes                       | 1557 (92%) | 17      | 126     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
 
 A trace type or a layout key counts as supported only when every one of its Plotly attributes is, and as partial when Holochart has it but lacks or limits some of its attributes.
@@ -71,11 +71,11 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `candlestick`        | Partial   | 65 (98%)   | 0       | 1       | [Attributes](/reference/candlestick)                                         |
 | `carpet`             | Missing   |            |         |         | No carpet axes.                                                              |
 | `choropleth`         | Partial   | 129 (99%)  | 1       | 0       | [Attributes](/reference/choropleth). Needs `import '@mk7s/holochart/geo'`    |
-| `choroplethmap`      | Partial   | 122 (94%)  | 2       | 6       | [Attributes](/reference/choroplethmap). Needs `import '@mk7s/holochart/map'` |
+| `choroplethmap`      | Partial   | 129 (99%)  | 1       | 0       | [Attributes](/reference/choroplethmap). Needs `import '@mk7s/holochart/map'` |
 | `cone`               | Partial   | 144 (99%)  | 1       | 0       | [Attributes](/reference/cone)                                                |
 | `contour`            | Partial   | 179 (98%)  | 1       | 2       | [Attributes](/reference/contour)                                             |
 | `contourcarpet`      | Missing   |            |         |         | No carpet axes.                                                              |
-| `densitymap`         | Partial   | 119 (95%)  | 1       | 5       | [Attributes](/reference/densitymap). Needs `import '@mk7s/holochart/map'`    |
+| `densitymap`         | Partial   | 124 (99%)  | 1       | 0       | [Attributes](/reference/densitymap). Needs `import '@mk7s/holochart/map'`    |
 | `funnel`             | Partial   | 193 (99%)  | 1       | 0       | [Attributes](/reference/funnel)                                              |
 | `funnelarea`         | Partial   | 96 (99%)   | 0       | 1       | [Attributes](/reference/funnelarea)                                          |
 | `heatmap`            | Partial   | 156 (98%)  | 1       | 2       | [Attributes](/reference/heatmap)                                             |
@@ -98,7 +98,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `scattercarpet`      | Missing   |            |         |         | No carpet axes.                                                              |
 | `scattergeo`         | Partial   | 175 (99%)  | 1       | 1       | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'`    |
 | `scattergl`          | Partial   | 202 (98%)  | 2       | 2       | [Attributes](/reference/scatter). Alias of `scatter`                         |
-| `scattermap`         | Partial   | 144 (91%)  | 2       | 13      | [Attributes](/reference/scattermap). Needs `import '@mk7s/holochart/map'`    |
+| `scattermap`         | Partial   | 152 (96%)  | 1       | 6       | [Attributes](/reference/scattermap). Needs `import '@mk7s/holochart/map'`    |
 | `scatterpolar`       | Partial   | 182 (99%)  | 1       | 1       | [Attributes](/reference/scatterpolar)                                        |
 | `scatterpolargl`     | Partial   | 167 (98%)  | 3       | 0       | [Attributes](/reference/scatterpolar). Alias of `scatterpolar`               |
 | `scattersmith`       | Missing   |            |         |         | No Smith charts (`layout.smith`).                                            |
@@ -133,24 +133,6 @@ Missing: `marker.pattern.path`, `xcalendar`, `ycalendar`
 <summary><code>box</code>: 8 missing</summary>
 
 Missing: `selected.marker.size`, `unselected.marker.size`, `xperiod`, `xperiod0`, `xperiodalignment`, `yperiod`, `yperiod0`, `yperiodalignment`
-
-</details>
-
-<details>
-<summary><code>choroplethmap</code>: 1 partial, 6 missing</summary>
-
-Partial:
-
-- `hoverinfo`: without `'location'`
-
-Missing: `autocolorscale`, `marker.line.*` (2), `text`, `zauto`, `zmid`
-
-</details>
-
-<details>
-<summary><code>densitymap</code>: 5 missing</summary>
-
-Missing: `autocolorscale`, `below`, `zauto`, `zmid`, `zmin`
 
 </details>
 
@@ -239,13 +221,9 @@ Partial:
 </details>
 
 <details>
-<summary><code>scattermap</code>: 1 partial, 13 missing</summary>
+<summary><code>scattermap</code>: 6 missing</summary>
 
-Partial:
-
-- `hoverinfo`: without `'lon'`, `'lat'`
-
-Missing: `cluster.*` (6), `marker.allowoverlap`, `marker.angle`, `marker.sizemin`, `marker.sizemode`, `marker.sizeref`, `texttemplate`, `texttemplatefallback`
+Missing: `cluster.*` (6)
 
 </details>
 
@@ -335,7 +313,7 @@ Missing: `selected.marker.size`, `unselected.marker.size`
 | `hoversubplots`          | Missing   | 0         | 0       | 1       |                                            |
 | `images`                 | Supported | 15        | 0       | 0       |                                            |
 | `legend`                 | Partial   | 53        | 0       | 3       |                                            |
-| `map`                    | Partial   | 42        | 0       | 2       | Needs `import '@mk7s/holochart/map'`       |
+| `map`                    | Supported | 44        | 0       | 0       | Needs `import '@mk7s/holochart/map'`       |
 | `margin`                 | Supported | 6         | 0       | 0       |                                            |
 | `meta`                   | Supported | 1         | 0       | 0       |                                            |
 | `minreducedheight`       | Missing   | 0         | 0       | 1       |                                            |
@@ -412,13 +390,6 @@ Partial:
 <summary><code>legend</code>: 3 missing</summary>
 
 Missing: `legend.groupdoubleclick`, `legend.titleclick`, `legend.titledoubleclick`
-
-</details>
-
-<details>
-<summary><code>map</code>: 2 missing</summary>
-
-Missing: `map.fitbounds`, `map.uirevision`
 
 </details>
 

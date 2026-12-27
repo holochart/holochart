@@ -1,6 +1,8 @@
 // The optional scatter-map feature path: simple circles and lines need neither this code nor Maki.
+import { getIn, isArrayLike, toNumber } from '@mk7s/holochart-core';
 import { symbols, type MarkerData, type MarkerSet, type Viewport } from '@mk7s/holochart-render';
 import type { TracePlotContext } from '@mk7s/holochart-runtime';
+import { onMapFrame } from './map-frame.ts';
 import type { MapLabels } from './map-labels.ts';
 import type { MapScatterCalc } from './scattermap.ts';
 
@@ -38,11 +40,35 @@ export class MapScatterDetails {
   #input?: MapScatterDetailsInput;
   #text?: MapLabels;
   #symbol?: Pick<MapScatterDetailsInput, 'marker' | 'symbol'>;
+  #bearing = 0;
+  #stop?: () => void;
 
   async update(input: MapScatterDetailsInput) {
     const previous = this.#input;
     this.#input = input;
+    if (input.viewport !== previous?.viewport) {
+      this.#stop?.();
+      this.#stop = onMapFrame(input.viewport, () => this.#rotate(false));
+    }
+    this.#rotate(true);
     await Promise.all([this.#applyLabels(input, previous?.labels), this.#applySymbols(input)]);
+  }
+
+  /** Icons with an angle are fixed to the map, so they turn against its bearing. */
+  #rotate(changed: boolean) {
+    const { marker, viewport, ctx } = this.#input!;
+    const angle = getIn(ctx.trace, 'marker.angle');
+    // How east and south move a point sideways on the screen, which the pitch does not change.
+    const matrix = viewport.projector?.camera.projectionMatrix.elements;
+    const turn = matrix ? Math.atan2(matrix[4]!, matrix[0]!) : 0;
+    const bearing = Math.round((turn * 18000) / Math.PI) / 100;
+    if (!changed && bearing === this.#bearing) return;
+    this.#bearing = bearing;
+    // `'auto'` is not a number: upright on the screen.
+    const rotation = (value: unknown) => (toNumber(value) ?? bearing) - bearing;
+    marker?.update({
+      angle: isArrayLike(angle) ? Float32Array.from(angle, rotation) : rotation(angle),
+    });
   }
 
   async #applyLabels(input: MapScatterDetailsInput, previous: Viewport | undefined) {
@@ -85,6 +111,7 @@ export class MapScatterDetails {
   }
 
   dispose() {
+    this.#stop?.();
     this.#input = undefined;
     this.#text = undefined;
     this.#symbol = undefined;

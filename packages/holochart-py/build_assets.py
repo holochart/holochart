@@ -18,8 +18,8 @@ ADDON_ASSETS = {
     "finance": ("holochart-finance-view.js", "holochart-finance-stream.js"),
     "geo50": ("holochart-geo-base-50m.json", "holochart-geo-extras-50m.json"),
     "map": (
-        "holochart-map-icons.js", "maplibre/maplibre-gl.mjs", "maplibre/maplibre-gl-worker.mjs",
-        "maplibre/maplibre-gl.css",
+        "holochart-map-icons.js", "holochart-map-layers.js", "maplibre/maplibre-gl.mjs",
+        "maplibre/maplibre-gl-worker.mjs", "maplibre/maplibre-gl.css",
     ),
 }
 

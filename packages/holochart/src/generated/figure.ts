@@ -2090,6 +2090,16 @@ export interface LayoutMap {
    */
   zoom?: number;
   /**
+   * Fit the view to the coordinates of the subplot's traces, with 20 pixels of room. `false` leaves the view at its defaults. The fit is off when the figure sets `center` or `zoom`, or has a choropleth trace on the map. It zooms in to level 16 at most.
+   *
+   * @defaultValue `"locations"`
+   */
+  fitbounds?: false | 'locations';
+  /**
+   * Keep the camera that the user chose across `react` for as long as this value stays the same. Defaults to `layout.uirevision`.
+   */
+  uirevision?: unknown;
+  /**
    * Map rotation in degrees.
    */
   bearing?: number;

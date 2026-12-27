@@ -1,25 +1,21 @@
 import {
-  attr,
   getIn,
-  getColorscale,
   isArrayLike,
   isPlainObject,
-  toRGBA,
   type Children,
   type FullLayout,
   type FullTrace,
   type LayoutDefaultsContext,
   type TraceDefaultsContext,
 } from '@mk7s/holochart-core';
-import { sampleColorscale, type Colorscale } from '@mk7s/holochart-render';
-import type { ColorbarSpec, LegendIconContext } from '@mk7s/holochart-runtime';
+import type { Colorscale } from '@mk7s/holochart-render';
+import type { LegendIconContext } from '@mk7s/holochart-runtime';
 import {
   coloraxisLayoutSchema,
-  colorbarAttributes,
+  colorscaleAttributes,
+  markerColorbar,
   numericExtent,
   resolveColorMapping,
-  rgbaToCss,
-  supplyColorbarDefaults,
   supplyColorscaleDefaults,
 } from '@mk7s/holochart-traces-basic';
 import { mapAttributes, supplyMapLayout } from './layout.ts';
@@ -77,102 +73,86 @@ export function supplyShadedMapLayout(
   }
 }
 
-export const mapColorbarAttributes = {
-  coloraxis: attr.subplotId({
-    dflt: 'coloraxis',
-    editType: ['style', 'layout'],
-    description: 'Share a colorscale, range and colorbar through a layout color axis.',
-  }),
-  showscale: attr.boolean({
-    dflt: true,
-    editType: ['colorbars', 'layout'],
-    description: 'Show a colorbar for this trace.',
-  }),
-  colorbar: colorbarAttributes,
+/** Plotly's `z` spelling of the shared colorscale attributes, for a trace colored by its `z`. */
+export const mapColorscaleAttributes = /* @__PURE__ */ (() => {
+  const { cauto, cmin, cmax, cmid, ...shared } = colorscaleAttributes({
+    colorAttr: 'z',
+    showscale: true,
+    showscaleDflt: true,
+    coloraxis: true,
+  });
+  const bound = (spec: typeof cmin, end: string) => ({
+    ...spec,
+    editType: ['style', 'layout'] as const,
+    description: `Value at the ${end} of the colorscale. Used on its own, the other end follows the data.`,
+  });
+  return {
+    ...shared,
+    zauto: {
+      ...cauto,
+      description: 'Take the color range from the data. Defaults to false with `zmin` or `zmax`.',
+    },
+    zmin: bound(cmin, 'bottom'),
+    zmax: bound(cmax, 'top'),
+    zmid: { ...cmid, description: 'With `zauto`, center the color range on this value.' },
+  };
+})();
+
+const Z_NAMES: Readonly<Record<string, string>> = {
+  cauto: 'zauto',
+  cmin: 'zmin',
+  cmax: 'zmax',
+  cmid: 'zmid',
 };
 
-export function supplyMapColorbarDefaults(
+export function supplyMapColorscaleDefaults(
   input: Readonly<Record<string, unknown>>,
   coerce: TraceDefaultsContext['coerce'],
 ) {
-  if (input['coloraxis'] !== undefined && coerce('coloraxis', null)) return;
-  if (coerce('showscale')) supplyColorbarDefaults(coerce, '');
+  // Plotly wants both bounds before it leaves the automatic range. Holochart also takes one.
+  const bounded = [input['zmin'], input['zmax']].some(Number.isFinite);
+  supplyColorscaleDefaults(
+    { ...input, cmin: undefined },
+    (path, fallback) => coerce(Z_NAMES[path] ?? path, path === 'cauto' ? !bounded : fallback),
+    '',
+    { inTrace: true, showscale: true },
+  );
 }
 
-export function mapColorscale(trace: Readonly<Record<string, unknown>>): Colorscale {
-  const name = trace['colorscale'];
-  const reverse = trace['reversescale'] === true;
-  const input = Array.isArray(name)
-    ? name
-    : (getColorscale(typeof name === 'string' ? name : 'Viridis') ?? [
-        [0, '#440154'],
-        [1, '#fde725'],
-      ]);
-  const scale: Colorscale = input.flatMap((row) => {
-    if (!Array.isArray(row) || typeof row[0] !== 'number' || typeof row[1] !== 'string') return [];
-    const color = toRGBA(row[1]);
-    if (!color) return [];
-    const position = reverse ? 1 - row[0] : row[0];
-    const stop = Number.isFinite(position) ? Math.max(0, Math.min(1, position)) : 0;
-    return [[stop, color] as const];
-  });
-  return scale.length ? scale : [[0, [0.12, 0.36, 0.72, 1]]];
-}
-
-function orderedScale(colorscale: Colorscale, reverse: boolean): Colorscale {
+export function orderedScale(colorscale: Colorscale, reverse: boolean): Colorscale {
   return reverse
     ? colorscale.map(([stop, color]) => [1 - stop, color] as const).reverse()
     : colorscale;
 }
 
-export function mapColorMapping(trace: FullTrace, layout: FullLayout, cmin: number, cmax: number) {
-  const id = trace['coloraxis'];
-  if (typeof id === 'string') {
-    const axis = layout[id];
-    const mapping = resolveColorMapping({ color: [cmin, cmax], coloraxis: id }, layout);
-    if (mapping && isPlainObject(axis)) {
-      const { colorscale, reversescale, cmin, cmax } = mapping;
-      const scale = orderedScale(colorscale, reversescale);
-      return { cmin, cmax, scale, owner: axis, coloraxis: id };
-    }
-  }
-  return { cmin, cmax, scale: mapColorscale(trace), owner: trace };
+/** The trace's colorscale attributes under the names that the shared color helpers read. */
+function colorContainer(trace: FullTrace, extent: readonly [number, number]) {
+  return {
+    ...trace,
+    color: extent,
+    cauto: trace['zauto'],
+    cmin: trace['zmin'],
+    cmax: trace['zmax'],
+    cmid: trace['zmid'],
+  };
 }
 
-interface MapColorMapping {
-  readonly cmin: number;
-  readonly cmax: number;
-  readonly scale: Colorscale;
-  readonly owner: Readonly<Record<string, unknown>>;
-  readonly coloraxis?: string | undefined;
+/** The mapping from `z` to colors, over `extent` when the range is automatic. */
+export function mapColorMapping(
+  trace: FullTrace,
+  layout: FullLayout,
+  extent: readonly [number, number],
+): ReturnType<typeof resolveColorMapping> {
+  return resolveColorMapping(colorContainer(trace, extent), layout);
 }
 
-export function mapColorbar(mapping: MapColorMapping): ColorbarSpec | null {
-  const { owner, scale, cmin, cmax, coloraxis } = mapping;
-  const attributes = owner['colorbar'];
-  if (owner['showscale'] !== true || !isPlainObject(attributes) || cmin > cmax) return null;
-  const colorscale =
-    cmin === cmax
-      ? [[0, rgbaToCss(sampleColorscale(scale, 128 / 255))] as const]
-      : scale.map(([stop, color]) => [stop, rgbaToCss(color)] as const);
-  return { colorscale, cmin, cmax, attributes, ...(coloraxis ? { coloraxis } : {}) };
+export function mapColorbar(
+  trace: FullTrace,
+  layout: FullLayout,
+  extent: readonly [number, number],
+) {
+  return markerColorbar({ ...trace, marker: colorContainer(trace, extent) }, layout);
 }
 
-export function scatterMapColorbar(trace: FullTrace, { fullLayout }: LegendIconContext) {
-  const marker = trace['marker'];
-  if (trace.visible !== true || !isPlainObject(marker)) return null;
-  const id = marker['coloraxis'];
-  const coloraxis = typeof id === 'string' ? id : undefined;
-  const owner = coloraxis ? fullLayout[coloraxis] : marker;
-  if (!isPlainObject(owner) || owner['showscale'] !== true) return null;
-  const mapping = resolveColorMapping(marker, fullLayout);
-  if (!mapping) return null;
-  const { cmin, cmax, colorscale, reversescale } = mapping;
-  return mapColorbar({
-    cmin,
-    cmax,
-    scale: orderedScale(colorscale, reversescale),
-    owner,
-    coloraxis,
-  });
-}
+export const scatterMapColorbar = (trace: FullTrace, { fullLayout }: LegendIconContext) =>
+  markerColorbar(trace, fullLayout);

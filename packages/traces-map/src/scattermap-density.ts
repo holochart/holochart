@@ -1,11 +1,12 @@
 import { toRGBA } from '@mk7s/holochart-core';
 import { buildColorscaleLUT, type Viewport } from '@mk7s/holochart-render';
 import type { TracePlotContext, TraceRenderer } from '@mk7s/holochart-runtime';
+import { resolveColorscale } from '@mk7s/holochart-traces-basic';
 import { Vector4 } from 'three';
 import { DENSITY_PAGE_THRESHOLD } from './density-data.ts';
 import { DensityLayer } from './density-layer.ts';
 import { onMapFrame } from './map-frame.ts';
-import { mapColorscale } from './palette.ts';
+import { orderedScale } from './palette.ts';
 import type { MapScatterCalc } from './scattermap.ts';
 
 const MAX_SAMPLES = 4096;
@@ -36,7 +37,8 @@ function visibleCount({ x, y }: MapScatterCalc, viewport: Viewport, matrix: Vect
 }
 
 function ramp(marker: Marker, lineColor: unknown) {
-  if (marker['colorscale'] !== undefined) return buildColorscaleLUT(mapColorscale(marker));
+  const scale = resolveColorscale(marker['colorscale']);
+  if (scale) return buildColorscaleLUT(orderedScale(scale, marker['reversescale'] === true));
   const value = typeof marker['color'] === 'string' ? marker['color'] : lineColor;
   const [r, g, b, a] = (typeof value === 'string' && toRGBA(value)) || [0.12, 0.36, 0.72, 1];
   return buildColorscaleLUT([
