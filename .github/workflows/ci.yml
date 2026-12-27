@@ -114,7 +114,11 @@ jobs:
           node-version: ${{ matrix.node }}
       # The docs package uses a 12 GiB VitePress heap. The 8 GiB ceiling was reached while
       # bundling the client and server graphs for the gallery and generated reference pages.
-      - run: pnpm build
+      - if: ${{ matrix.node != '22' }}
+        run: pnpm build
+      # The docs site takes about 11 minutes, and the `docs build` job builds it on Node 22 too.
+      - if: ${{ matrix.node == '22' }}
+        run: pnpm build --filter='!@mk7s/holochart-docs'
 
   plotly-corpus:
     name: Plotly mock corpus
