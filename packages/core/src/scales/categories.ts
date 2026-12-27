@@ -6,20 +6,11 @@
  * Categories are compared by their string form, as in Plotly (`1` and `'1'` are one category).
  */
 import type { CATEGORY_ORDERS } from '../layout/schema.ts';
-import { sortCategoriesByValue } from './category-values.ts';
 import { isTwoLevel } from './scale.ts';
 import type { Scale, ScaleOptions, Tick } from './types.ts';
 
 /** A `categoryorder` value. @internal */
 export type CategoryOrder = (typeof CATEGORY_ORDERS)[number];
-
-/**
- * Per-category trace values for the aggregate orders (`total`/`min`/`max`/`sum`/`mean`/`median`/`geometric mean`),
- * keyed by category name. What counts as "the value" is up to each trace type (bar length,
- * histogram count, heatmap `z`, …), as in Plotly, so the caller collects it.
- * @internal
- */
-export type CategoryValues = ReadonlyMap<string, readonly number[]>;
 
 function isValidCategory(v: unknown): boolean {
   return v !== null && v !== undefined && v !== '';
@@ -105,8 +96,6 @@ function median(values: readonly number[]): number {
 export interface OrderCategoriesOptions {
   /** Explicit order for `categoryorder: 'array'`. */
   categoryarray?: ArrayLike<unknown>;
-  /** Per-category values for the aggregate orders. */
-  values?: CategoryValues;
 }
 
 /**
@@ -116,10 +105,7 @@ export interface OrderCategoriesOptions {
  * - `category ascending|descending`: by name (numerically when both names are numbers);
  * - `array`: `categoryarray` first — including entries with no data — then the remaining
  *   categories in trace order;
- * - `<aggregate> ascending|descending`: by the aggregate of `values` per category, through
- *   {@link sortCategoriesByValue} (stable in both directions, so ties keep trace order; categories
- *   without values count as 0 for `total`/`sum` and sort last otherwise). `categoryarray` is
- *   ignored, as in Plotly.
+ * - `<aggregate> ascending|descending`: unchanged; the runtime sorts by the values once calc has run.
  * @internal
  */
 export function orderCategories(
@@ -139,7 +125,7 @@ export function orderCategories(
     const sorted = [...categories].sort(compareCategories);
     return descending ? sorted.reverse() : sorted;
   }
-  return sortCategoriesByValue(categories, order, options.values);
+  return [...categories];
 }
 
 /** The axis attributes {@link axisCategories} reads. @internal */
@@ -155,7 +141,6 @@ export interface CategoryAxisLike {
  *
  * @param columns - The data arrays of the traces on this axis (e.g. each trace's `x`), in trace
  * order. Multicategory columns are two-row arrays `[[groups], [items]]`.
- * @param values - Per-category values for the aggregate `categoryorder`s.
  *
  * Multicategory axes support `trace` and `category ascending|descending` (by group, then item);
  * other orders keep trace order.
@@ -164,7 +149,6 @@ export interface CategoryAxisLike {
 export function axisCategories(
   axis: CategoryAxisLike,
   columns: Iterable<unknown>,
-  values?: CategoryValues,
 ): Pick<ScaleOptions, 'categories' | 'multicategories'> {
   const order = axis.categoryorder ?? 'trace';
   if (axis.type === 'multicategory') {
@@ -186,7 +170,6 @@ export function axisCategories(
   }
   const opts: OrderCategoriesOptions = {};
   if (axis.categoryarray !== undefined) opts.categoryarray = axis.categoryarray;
-  if (values !== undefined) opts.values = values;
   return { categories: orderCategories(collectCategories(cols), order, opts) };
 }
 

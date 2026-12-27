@@ -7,7 +7,7 @@ import type { SyncTraceModule, TraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema, supplyColoraxisDefaults } from '../shared/colorscale.ts';
 import { supplyAlignmentGroups } from '../shared/alignment.ts';
 import { scatterAttributes, scatterLayoutAttributes } from './attributes.ts';
-import { calcScatter, scatterCategoryValues, type ScatterCalc } from './calc.ts';
+import { scatterCategoryValues, type ScatterCalc } from './calc.ts';
 import {
   appendScatter,
   scatterExtremesAppendCached,
@@ -16,18 +16,19 @@ import {
 import { scatterColorbar } from './colorbar.ts';
 import { scatterCrossTraceCalc } from './cross-trace.ts';
 import { supplyScatterDefaults } from './defaults.ts';
-import { groupsPoints } from './group.ts';
 import { selectDensityBins } from './density-loader.ts';
 import { scatterHoverPoints, scatterLegendIcon, scatterSelectPoints } from './interaction.ts';
 import { prepareScatterInteraction } from './preparation.ts';
+import { dropFillOpacity } from './fill-opacity.ts';
 import { scatterRenderer } from './plot.ts';
+import { calcScatterLoaded } from './stack-loader.ts';
 import { describeScatter } from './describe.ts';
 
 export const scatter: Omit<
   SyncTraceModule<ScatterCalc, typeof scatterAttributes.children>,
-  'calcAppend'
+  'calc' | 'calcAppend'
 > &
-  Pick<TraceModule<ScatterCalc>, 'calcAppend'> = {
+  Pick<TraceModule<ScatterCalc>, 'calc' | 'calcAppend'> = {
   type: 'scatter',
   categories: ['cartesian', 'symbols', 'showLegend', 'errorBarsOK'],
   schema: scatterAttributes,
@@ -60,9 +61,10 @@ export const scatter: Omit<
   supplyDefaults: supplyScatterDefaults,
   supplyLayoutDefaults(layoutIn, layoutOut, ctx) {
     supplyColoraxisDefaults(layoutIn, layoutOut, ctx);
-    if (groupsPoints(layoutOut)) supplyAlignmentGroups(layoutOut, ctx.fullData);
+    if (layoutOut.margin.gutter === undefined) dropFillOpacity(ctx.fullData);
+    if (layoutOut['scattermode'] === 'group') supplyAlignmentGroups(layoutOut, ctx.fullData);
   },
-  calc: calcScatter,
+  calc: calcScatterLoaded,
   prepareInteraction: prepareScatterInteraction,
   extremes: scatterExtremesCached,
   calcAppend: appendScatter,

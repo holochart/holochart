@@ -164,3 +164,36 @@ describe('layoutTickLabels', () => {
     );
   });
 });
+
+describe("Plotly's label angle", () => {
+  const layout = (step: number, options: Partial<Parameters<typeof layoutTickLabels>[0]> = {}) =>
+    layoutTickLabels({
+      positions: [0, step, 2 * step, 3 * step],
+      texts: ['aaaaa', 'aaaaa', 'aaaaa', 'aaaaa'],
+      measure: (t) => t.length * 10,
+      fontSize: 12,
+      axisLetter: 'x',
+      tickangle: 'auto',
+      plotly: { pad: 0 },
+      ...options,
+    });
+
+  it('stays level until two labels touch, then takes the first angle that is steep enough', () => {
+    expect(layout(60).angle).toBe(0);
+    expect(layout(50).angle).toBe(30);
+    expect(layout(20).angle).toBe(90);
+    expect(layout(50, { autotickangles: [0, 10, 45] }).angle).toBe(45);
+    expect(layout(1, { autotickangles: [0, 45] }).angle).toBe(45);
+  });
+
+  it('keeps room for the pad and the marks between categories, and a given angle', () => {
+    expect(layout(60, { plotly: { pad: 9 } }).angle).toBe(30);
+    expect(layout(60, { plotly: { pad: 6, boundary: 5 } }).angle).toBe(30);
+    expect(layout(20, { tickangle: 10 }).angle).toBe(10);
+    expect(layout(20, { axisLetter: 'y' }).angle).toBe(0);
+  });
+
+  it('hides no label', () => {
+    expect(layout(5).visible).toEqual([true, true, true, true]);
+  });
+});

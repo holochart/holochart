@@ -111,7 +111,9 @@ axes.
 or `%{customdata[0]}` when each item is an array.
 
 `meta` holds one value for the whole trace. Templates read it as `%{meta}`, `%{meta[0]}` or
-`%{meta.key}`.
+`%{meta.key}`. The trace's `name` and the titles in it can use it too: `name: 'Sales in %{meta.city}'`.
+`layout.meta` does the same for the figure's titles, annotations, buttons and slider labels, which
+can also read a trace's value as `%{data[0].meta.key}`.
 
 ```ts
 const chart = createChart(el, {

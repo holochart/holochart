@@ -653,6 +653,7 @@ interface ComponentDrawContext {
         readonly r: number;
         readonly t: number;
         readonly b: number;
+        readonly reserved?: Partial<Readonly<Record<'b' | 'l' | 'r' | 't', number>>>;
     };
     // Warning: (ae-forgotten-export) The symbol "SubplotMirrorOptions" needs to be exported by the entry point share.d.ts
     // Warning: (ae-forgotten-export) The symbol "SubplotMirror" needs to be exported by the entry point share.d.ts

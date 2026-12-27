@@ -266,7 +266,6 @@ export interface BarCalc {
     readonly minSpacing?: number;
     // (undocumented)
     readonly orientation: 'h' | 'v';
-    readonly overlayAlone?: boolean;
     readonly period?: {
         readonly starts: Float64Array;
         readonly ends: Float64Array;
@@ -1489,7 +1488,7 @@ interface RichLabel {
 }
 
 // @public (undocumented)
-export const scatter: Omit<SyncTraceModule<ScatterCalc, typeof scatterAttributes.children>, 'calcAppend'> & Pick<TraceModule<ScatterCalc>, 'calcAppend'>;
+export const scatter: Omit<SyncTraceModule<ScatterCalc, typeof scatterAttributes.children>, 'calc' | 'calcAppend'> & Pick<TraceModule<ScatterCalc>, 'calc' | 'calcAppend'>;
 
 // @internal
 export const SCATTER_SYMBOLS: readonly PrimitiveValue[];
@@ -1964,6 +1963,7 @@ export interface StackInput {
 
 // @internal
 export interface StackOptions {
+    readonly category?: boolean;
     readonly gap: number;
     readonly groupgap: number;
     // Warning: (ae-forgotten-export) The symbol "BarMode" needs to be exported by the entry point index.d.ts

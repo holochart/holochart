@@ -27,7 +27,7 @@ import { waterfallBarTrace, waterfallLegendIcon } from './style.ts';
 
 export const waterfall: SyncTraceModule<WaterfallCalc, typeof waterfallAttributes.children> = {
   type: 'waterfall',
-  categories: ['cartesian', 'waterfall', 'showLegend'],
+  categories: ['cartesian', 'oriented', 'waterfall', 'showLegend'],
   schema: waterfallAttributes,
   layoutSchema: waterfallLayoutAttributes,
   meta: {

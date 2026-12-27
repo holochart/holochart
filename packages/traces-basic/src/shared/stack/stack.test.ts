@@ -204,13 +204,37 @@ describe('layoutBars: sizes', () => {
     expect([a!.outmost[0], b!.outmost[0], c!.outmost[0]]).toEqual([1, 0, 1]);
   });
 
-  it('stack: a user base shifts a bar within its stack', () => {
-    const [a, b] = layoutBars(
-      [input([0], [2], {}, 'a'), input([0], [1], { base: [1] }, 'b')],
+  it('stack: a trace with a base stays out of the stack (Plotly)', () => {
+    const [a, b, c] = layoutBars(
+      [input([0], [2], {}, 'a'), input([0], [1], { base: [5] }, 'b'), input([0], [3], {}, 'c')],
       opts({ mode: 'stack' }),
     );
-    expect([a!.top[0]]).toEqual([2]);
-    expect([b!.base[0], b!.top[0]]).toEqual([2, 4]);
+    expect([b!.base[0], b!.top[0]]).toEqual([5, 6]);
+    expect([a!.top[0], c!.base[0], c!.top[0]]).toEqual([2, 2, 5]);
+  });
+
+  it('keeps the place of a bar without a size, and one category per slot', () => {
+    const [a] = layoutBars([input([1, 2, 3, 4], [1, NaN, NaN, 4])], opts({}));
+    expect([a!.slot, a!.posMin, a!.posMax]).toEqual([1, 0.5, 4.5]);
+    const [b] = layoutBars([input([0, 3], [1, 1])], opts({ category: true }));
+    expect(b!.slot).toBe(1);
+  });
+
+  it('overlay and a user offset lay a trace out on its own (Plotly)', () => {
+    const overlaid = layoutBars(
+      [input([1, 2], [1, 1], {}, 'a'), input([1, 5], [1, 1], {}, 'b')],
+      opts({ mode: 'overlay' }),
+    );
+    expect(overlaid.map((out) => out.slot)).toEqual([1, 4]);
+    const grouped = layoutBars(
+      [
+        input([0, 1], [1, 1], {}, 'a'),
+        input([0, 1], [1, 1], { offset: 0 }, 'b'),
+        input([0, 1], [1, 1], {}, 'c'),
+      ],
+      opts({ mode: 'group' }),
+    );
+    expect(close(grouped.map((out) => out.width[0]!))).toEqual([0.4, 0.8, 0.4]);
   });
 
   it('skips bars without a position or size', () => {

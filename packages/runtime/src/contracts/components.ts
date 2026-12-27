@@ -170,6 +170,8 @@ export interface ComponentDrawContext {
     readonly r: number;
     readonly t: number;
     readonly b: number;
+    /** The part of a side at the figure's edge that a push reserved (`MarginPush.reserved`). */
+    readonly reserved?: Partial<Readonly<Record<'l' | 'r' | 't' | 'b', number>>>;
   };
   readonly axes: ReadonlyMap<string, AxisInfo>;
   readonly subplots: ReadonlyMap<string, SubplotInfo>;

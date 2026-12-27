@@ -511,27 +511,27 @@ Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-26): 914 of 1,164 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-27): 969 of 1,164 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
 - 3D: what is left is mostly the upright axis labels, a known deviation (44% of `scatter3d` match,
   median 89%). Still wrong: only one colorbar when a line and its markers both have a colorscale
   (`gl3d_scatter3d-colorscale-marker-and-line`), dash lengths (`gl3d_line_rectangle_render`) and
   overlapping see-through surfaces (`gl3d_opacity-surface`).
-- Axis titles without a `standoff` sit 10 px from the tick labels. Plotly's sit at a fixed distance
-  from the axis, about 10 px further out on an x axis. **Owner decides:** the change moves the titles
-  of every chart.
-- Annotations don't widen an autoranged axis, so on a subplot without traces they pile up
-  (`annotations-autorange`).
-- A log axis less than about a decade long skips every other tick label, and sometimes the `1`,
-  where Plotly labels all of them (`axes_range_type`, `stacked_area_log`).
 - Legend and margin leftovers: wrapped horizontal legends don't line up in columns
   (`legend_horizontal_autowrap`), `title.side: 'right'` on horizontal colorbars, legends pushed far
   outside the plot (`legend_scroll_beyond_plotarea`), `pie.automargin`, `minreducedwidth` and
   `minreducedheight`, `showlegend` and `legend` lists on pies (`pie-slice-legend`).
-- Tick labels turn to another angle than Plotly's on some crowded axes (`long_axis_labels`,
-  `multicategory2`), and `%{meta}` in trace names and layout text is not filled in
-  (`trace_metatext`, `layout_metatext`).
+- Bars: the outline of a bar without a height (`bar_display_height_zero_only_line_width`), a violin
+  whose `x0` names a grouped category as one string (`box-violin-x0-category-position`), tick steps
+  under one slot (`box_precomputed-stats`).
+- Scatter: a line with one enormous value (1e100) isn't drawn at all (`axes_range_manual`), `%{…}`
+  colors in `ticktext` (`axes_enumerated_ticks`).
+- Colors in the newer CSS forms (`rgb(0 0 0 / 50%)`, `hwb()`, `lab()`, `oklch()`, `color()`) are not
+  read (`color_syntax_formats`); `/core` + `/scatter` has little room for them.
+- Axes: fewer ticks than Plotly with `rangebreaks` (`axes_breaks-*`), empty polar subplots
+  (`polar_blank`), `margin.pad` moves axis titles.
+- Shapes on many axes (`multi_axis_shapes`, `shapes`) and images (`layout_image`).
 
 **Done when** each is fixed or listed under "Known deviations" in `plotly-compat.md`.
 

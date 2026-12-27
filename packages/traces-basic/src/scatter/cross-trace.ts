@@ -8,8 +8,9 @@
  *   marked too: its `tonext*` fill reaches the axis, which the autorange includes.
  * - **Stacking.** The traces of each `stackgroup` stack in trace order along their value axis
  *   (y for `orientation: 'v'`), with the group's `groupnorm` and `stackgaps` (see
- *   `shared/stack/area.ts`). Only numeric (linear or log) value axes stack, as in Plotly.
- * - **Grouping** (`scattermode: 'group'`). Traces are first moved to their slot (see `group.ts`).
+ *   `stack-group.ts`, which loads with the first stacked trace's calc). Only numeric (linear or log) value axes stack, as in Plotly.
+ * - **Grouping** (`scattermode: 'group'`). Traces are first moved to their slot (see `group.ts`, which
+ *   loads with the stacking code).
  *
  * The calc's `x` / `y` are replaced by the stacked positions of the points; the coordinates calc
  * produced are kept in `stack.raw`, so a rerun (when another member changed) restacks from them.
@@ -34,29 +35,18 @@
  * `link` stays (equal to the old one, with the current full traces).
  */
 import type { FullTrace } from '@mk7s/holochart-core';
-import type { AxisInfo, CrossTraceContext, CrossTraceEntry } from '@mk7s/holochart-runtime';
+import type { CrossTraceContext, CrossTraceEntry } from '@mk7s/holochart-runtime';
 import { calcErrorBars } from '../shared/error-bars/index.ts';
 import { traceRenderOrder } from '../shared/render-order.ts';
-import { sameValues, stackAreas, type AreaStackInput } from '../shared/stack/index.ts';
+import { sameValues } from '../shared/stack/index.ts';
 import type { ScatterCalc, ScatterGroup, ScatterLink, ScatterStack } from './calc.ts';
-import { stackGroupOptions, type StackGroupOptions } from './defaults.ts';
+import { stackGroupOptions } from './defaults.ts';
 import { linksToPrevious } from './fill-mode.ts';
-import { groupPoints, groupsPoints } from './group.ts';
+import { scatterStacking } from './stack-loader.ts';
 
 function groupOf(entry: CrossTraceEntry<ScatterCalc>): string {
   const g = entry.trace['stackgroup'];
   return typeof g === 'string' ? g : '';
-}
-
-/** Linear coordinate → calc value on the value axis (stacking adds data values, not logs). */
-function toCalc(axis: AxisInfo, l: number): number {
-  return axis.type === 'log' ? 10 ** l : l;
-}
-
-/** Calc value → linear coordinate (NaN where a log axis cannot show it). */
-function toLinear(axis: AxisInfo, c: number): number {
-  if (axis.type !== 'log') return c;
-  return c > 0 ? Math.log10(c) : NaN;
 }
 
 /** What a calc held before this run, to tell whether the run changed it. */
@@ -154,7 +144,7 @@ export function scatterCrossTraceCalc(
     e.calc.errorY = calcErrorBars(e.trace, 'y', raw.y, ctx.yaxis.type);
   }
 
-  if (groupsPoints(ctx.fullLayout)) groupPoints(entries, ctx);
+  if (ctx.fullLayout['scattermode'] === 'group') scatterStacking.code?.groupPoints(entries, ctx);
 
   const previous = new Map<string, CrossTraceEntry<ScatterCalc>>();
   const stacks = new Map<string, CrossTraceEntry<ScatterCalc>[]>();
@@ -179,7 +169,7 @@ export function scatterCrossTraceCalc(
   for (const members of stacks.values()) {
     const first = members[0] as CrossTraceEntry<ScatterCalc>;
     const opts = stackGroupOptions(ctx.fullLayout, first.trace);
-    if (opts) stackGroup(members, opts, ctx);
+    if (opts) scatterStacking.code?.stackGroup(members, opts, ctx);
   }
 
   // Report what moved; give what did not its previous arrays back (in trace order: a link
@@ -208,49 +198,4 @@ export function scatterCrossTraceCalc(
     }
   });
   return changed;
-}
-
-/** Stack one group's traces (in trace order) and write their stacked coordinates. */
-function stackGroup(
-  members: readonly CrossTraceEntry<ScatterCalc>[],
-  opts: StackGroupOptions,
-  ctx: CrossTraceContext,
-): void {
-  const vertical = opts.orientation === 'v';
-  const valueAxis = vertical ? ctx.yaxis : ctx.xaxis;
-  if (valueAxis.type !== 'linear' && valueAxis.type !== 'log') return;
-  const inputs: AreaStackInput[] = members.map(({ calc }) => {
-    const pos = vertical ? calc.x : calc.y;
-    const val = vertical ? calc.y : calc.x;
-    return { pos, size: val.map((l) => toCalc(valueAxis, l)) };
-  });
-  const outputs = stackAreas(inputs, { groupnorm: opts.groupnorm, stackgaps: opts.stackgaps });
-  members.forEach(({ calc, trace }, k) => {
-    const out = outputs[k]!;
-    const raw = { x: calc.x, y: calc.y };
-    const top = out.top.map((c) => toLinear(valueAxis, c));
-    const pointTop = out.pointTop.map((c) => toLinear(valueAxis, c));
-    const pos = vertical ? raw.x : raw.y;
-    // Points that stack nowhere (bad position or size) are not drawn.
-    const placed = pos.map((p, i) => (Number.isFinite(pointTop[i]) ? p : NaN));
-    calc.x = vertical ? placed : pointTop;
-    calc.y = vertical ? pointTop : placed;
-    const off =
-      valueAxis.type === 'log' && out.top.some((c) => c <= 0)
-        ? Uint8Array.from(out.top, (c) => (c <= 0 ? 1 : 0))
-        : undefined;
-    const slotIndex = out.index.map((i, j) => (out.gap[j] ? -1 : i));
-    calc.stack = {
-      raw,
-      path: vertical ? { x: out.pos, y: top } : { x: top, y: out.pos },
-      offLog: off && { x: vertical ? undefined : off, y: vertical ? off : undefined },
-      value: out.pointValue,
-      slotIndex,
-      orientation: opts.orientation,
-      normalized: opts.groupnorm !== '',
-    };
-    // Error bars sit on the stacked points.
-    calc.errorX = calcErrorBars(trace, 'x', calc.x, ctx.xaxis.type);
-    calc.errorY = calcErrorBars(trace, 'y', calc.y, ctx.yaxis.type);
-  });
 }

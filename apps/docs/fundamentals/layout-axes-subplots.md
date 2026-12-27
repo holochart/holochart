@@ -119,14 +119,19 @@ Without a [`range`](/reference/layout#xaxis.range), an axis fits its data (`auto
   On a linear or date axis, `ticklabelindex: -1` <Since inline version="0.1.0-alpha.1" />
   labels the minor tick before each major
   tick. Pass `[-1, 0]` to label both. Minor tick marks can stay hidden while their labels appear.
-- **Tick marks.** `ticks: 'outside'` or `'inside'` draws them, `''` (the default) does not; the
-  default look draws them outside. `minor` adds minor ticks and grid lines between the major ones.
-- **Grid and zero line.** `showgrid` and `zeroline` are `true` by default. The zero line shows on
-  linear axes whose range contains 0. `gridcolor`, `gridwidth` and `griddash` style the grid.
-- **Axis line.** `showline: true` draws it (`false` by default; the default look draws it).
+- **Tick marks.** `ticks: 'outside'` or `'inside'` draws them, and `''` does not. The default look
+  draws them outside. In Plotly's look they appear when `ticklen`, `tickwidth` or `tickcolor` is
+  set, and next to heatmaps, contours and 2D histograms. `minor` adds minor ticks and grid lines
+  between the major ones.
+- **Grid and zero line.** `showgrid` and `zeroline` are `true` by default. In Plotly's look the axis
+  that bars, boxes and violins stand on has neither. The zero line shows on linear axes whose range
+  contains 0. `gridcolor`, `gridwidth` and `griddash` style the grid.
+- **Axis line.** `showline: true` draws it. The default look draws it, and so does setting
+  `linecolor` or `linewidth`.
   `mirror: true` repeats it on the opposite side of the plot area.
 - **Title.** [`title.text`](/reference/layout#xaxis.title), in `title.font`; `title.standoff` is
-  the distance in px from the tick labels.
+  the distance in px from the tick labels. Without it the title follows the labels in the default
+  look, and sits at a fixed distance from the axis in Plotly's look.
 - `visible: false` hides the line, ticks, labels, grid and title. The axis still maps its data.
 
 ```ts
@@ -630,6 +635,7 @@ What to know:
 keep their own `domain`, anchor and tick style but share one range:
 
 - they autorange together over the data of every linked axis;
+- linked category axes share one list of categories, collected from the traces on all of them;
 - a zoom, pan, scroll or `relayout` of any of them moves all of them (`relayout` reports every
   linked axis);
 - `range`, `autorange`, `rangemode`, `rangebreaks`, `constrain`, `categoryorder` and
@@ -759,7 +765,9 @@ one trace has an item; [`showlegend`](/reference/layout#showlegend) forces it on
 - **The default look** draws a horizontal legend above the plot area (`orientation: 'h'`, `x: 0`,
   `y: 1`, `yanchor: 'bottom'`). For a column at the right, set all of
   `legend: { orientation: 'v', x: 1.02, y: 1, yanchor: 'top' }`.
-- **Order.** Items follow trace order. `legend.traceorder: 'reversed'` flips it, and a trace's
+- **Order.** Items follow trace order. `legend.traceorder: 'reversed'` flips it, which is the
+  default in [Plotly's look](/getting-started/from-plotly#default-look) when bars are stacked or an
+  area is filled to the next trace, and a trace's
   `legendrank` (default 1000) sorts it: lower ranks come first.
 - **Clicks.** A click hides or shows the trace (`legend.itemclick: 'toggle'`), and a double-click
   isolates it (`legend.itemdoubleclick: 'toggleothers'`). Set either to `false` to turn it off.

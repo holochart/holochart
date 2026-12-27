@@ -359,11 +359,22 @@ export function scatterLegendIcon(trace: FullTrace, ctx?: LegendIconContext): Le
     };
   }
   if (hasFill(trace)) {
-    // Plotly's legend shows the fill swatch edged with the line; the glyph contract has one kind.
     const fillcolor = trace['fillcolor'];
     const pattern = (trace['fillpattern'] as { shape?: unknown } | undefined)?.shape
       ? (trace['fillpattern'] as Readonly<Record<string, unknown>>)
       : undefined;
+    // Plotly's look: the fill under the line and the marker. Else a swatch edged with the line.
+    if (ctx && ctx.fullLayout.margin.gutter === undefined && !pattern) {
+      const top = markers ? 0 : lines ? -2 : -3;
+      return strip({
+        kind: 'marker' as const,
+        marker: markerGlyph,
+        parts: [
+          { rect: [-15, top, 15, top + 6], color: fillcolor as string },
+          ...(lineGlyph ? [{ segment: [-15, top, 15, top], ...lineGlyph }] : []),
+        ] as LegendGlyph['parts'],
+      });
+    }
     return strip({
       kind: 'fill' as const,
       fill: {

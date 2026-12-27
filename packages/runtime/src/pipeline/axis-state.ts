@@ -1,10 +1,6 @@
 import type { ChartState } from './state.ts';
 import {
   type FullTrace,
-  valueCategoryOrder,
-  type CategorySamples,
-  collectCategoryValues,
-  sortCategoriesByValue,
   type FullLayout,
   type FullAxis,
   createBreakMap,
@@ -12,8 +8,7 @@ import {
   type AxisType,
   createScale,
 } from '@mk7s/holochart-core';
-import type { TraceUpdatePlan, AxisInfo, SubplotInfo } from '../contracts.ts';
-import { calcContext } from './run.ts';
+import type { AxisInfo, SubplotInfo } from '../contracts.ts';
 import {
   syncScale,
   axisTypeOf,
@@ -27,55 +22,12 @@ import { axisName } from '../layout.ts';
 import { axisDataOf } from '../multi-subplot.ts';
 import type { Viewport, ViewportRect, DataTransform } from '@mk7s/holochart-render';
 
-/**
- * Sort the category axes with a value-based `categoryorder` (E3.6, Plotly's
- * `sortAxisCategoriesByValue`): collect every visible trace's samples (`categoryValues`) on the
- * axis, aggregate them per category and sort the trace-order list by the aggregate. Axes where
- * nothing on them was recalculated are skipped. Returns the ids of axes whose order (and so
- * scale) changed; their traces must calc again.
- */
-export function sortAxisCategories(
-  runtime: ChartState,
-  fullData: readonly FullTrace[],
-  plans: readonly TraceUpdatePlan[],
-  rescaled: ReadonlySet<string>,
-): Set<string> {
-  const changed = new Set<string>();
-  for (const axis of runtime.axes.values()) {
-    const current = axis.state.categories;
-    const order = axis.full.categoryorder as string | undefined;
-    if (axis.type !== 'category' || !current || !axis.traceOrder || !valueCategoryOrder(order)) {
-      continue;
-    }
-    const key = `${axis.letter}axis`;
-    const members: number[] = [];
-    fullData.forEach((trace, i) => {
-      if (trace[key] === axis.id) members.push(i);
-    });
-    if (!rescaled.has(axis.id) && !members.some((i) => plans[i]?.calc === true)) continue;
-    const samples: CategorySamples[] = [];
-    for (const i of members) {
-      const trace = fullData[i] as FullTrace;
-      const slot = runtime.traces[i];
-      // Like Plotly, only visible traces count (`legendonly` ones don't).
-      if (trace.visible !== true || !slot?.hasCalc || !slot.module?.categoryValues) continue;
-      const s = slot.module.categoryValues(
-        slot.calc,
-        trace,
-        axis.letter,
-        calcContext(runtime, trace, i),
-      );
-      if (s) samples.push(s);
-    }
-    const values = collectCategoryValues(current, samples);
-    const sorted = sortCategoriesByValue(axis.traceOrder, order as string, values);
-    const state = syncScale(axis.state, axis.type, sorted);
-    if (state !== axis.state) {
-      axis.state = state;
-      changed.add(axis.id);
-    }
-  }
-  return changed;
+const axisNumber = (id: string): number => Number(id.slice(1) || 1);
+
+/** The axis and those it matches, in the order of their numbers. */
+export function matchingIds(fullLayout: FullLayout | undefined, id: string): string[] {
+  const group = fullLayout?._axisMatchGroups?.find((g) => id in g);
+  return group ? Object.keys(group).sort((a, b) => axisNumber(a) - axisNumber(b)) : [id];
 }
 
 /** Axis types, categories and scales. Returns the ids of axes whose scale was replaced. */
@@ -94,16 +46,22 @@ export function syncAxes(
     const prev = runtime.axes.get(id);
     let lists: ReturnType<typeof axisCategoryLists> = {};
     if (isCategorical(type)) {
-      const letter = id.charAt(0);
       const columns: unknown[] = [];
+      // Matching axes share their categories (Plotly).
+      const shared = matchingIds(fullLayout, id).filter(
+        (other) => axisTypeOf(fullLayout[axisName(other)] as FullAxis) === type,
+      );
       for (const trace of fullData) {
-        if (trace.visible !== false && trace[`${letter}axis`] === id) {
-          // A trace that keeps its positions elsewhere names them (core's `axisHints`).
-          const hinted = trace._module?.axisHints?.(trace)?.[letter as 'x' | 'y'];
-          columns.push(hinted ?? trace[letter]);
-        } else {
-          const data = axisDataOf(trace, id);
-          if (data !== undefined) columns.push(data);
+        for (const other of shared) {
+          const letter = other.charAt(0) as 'x' | 'y';
+          if (trace.visible !== false && trace[`${letter}axis`] === other) {
+            // A trace that keeps its positions elsewhere names them (core's `axisHints`).
+            const hinted = trace._module?.axisHints?.(trace)?.[letter];
+            columns.push(hinted ?? trace[letter]);
+          } else {
+            const data = axisDataOf(trace, other);
+            if (data !== undefined) columns.push(data);
+          }
         }
       }
       lists = axisCategoryLists(full, type, columns, prev?.state.categories);

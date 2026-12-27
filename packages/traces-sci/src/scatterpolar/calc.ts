@@ -5,7 +5,7 @@
  */
 import { createScale, findExtremes, type FullTrace } from '@mk7s/holochart-core';
 import type { CalcContext } from '@mk7s/holochart-runtime';
-import { scatter, type ScatterCalc } from '@mk7s/holochart-traces-basic';
+import { calcScatter, type ScatterCalc } from '@mk7s/holochart-traces-basic';
 import { polarCoordinates } from '../polar/coordinates.ts';
 import type { PolarCalc } from '../polar/cross-trace.ts';
 
@@ -23,7 +23,7 @@ export function planarMarkers(
   x: Float64Array,
   y: Float64Array,
 ): Pick<ScatterCalc, 'markerSize' | 'ppad'> {
-  const { markerSize, ppad } = scatter.calc!({ ...trace, x, y, _length: x.length } as FullTrace, {
+  const { markerSize, ppad } = calcScatter({ ...trace, x, y, _length: x.length } as FullTrace, {
     fullLayout: ctx.fullLayout,
     index: ctx.index,
     xaxis: undefined,

@@ -326,6 +326,11 @@ export interface AxisGeometryOptions {
   lineOverhang?: number;
   /** Px between the tick labels and the title that something else takes (a range slider). */
   titleOffset?: number;
+  /**
+   * Turn the tick labels and place the title exactly as Plotly does, in a figure that has this many
+   * px outside the axis. Unset: the title is just outside the tick labels.
+   */
+  titleRoom?: number;
   /** Receive the title's geometry when the axis draws one. */
   onTitle?(label: LabelItem): void;
 }
@@ -362,6 +367,77 @@ function alongSpan(p: PlacedLabel, letter: 'x' | 'y'): [number, number] {
   return letter === 'x'
     ? [item.x + bounds.minX, item.x + bounds.maxX]
     : [item.y + bounds.minY, item.y + bounds.maxY];
+}
+
+/** The room Plotly wants around tick labels before it turns them. */
+function angleRule(
+  f: FullAxis,
+  type: AxisType,
+  position: string,
+): { pad: number; boundary?: number } {
+  if (f.tickson === 'boundaries' || (type === 'multicategory' && f.showdividers))
+    return { pad: 2 + (f.ticks ? f.tickwidth / 2 : 0), boundary: f.ticklen };
+  return { pad: /top|bottom|left|right/.test(position) ? f.tickwidth + 6 : 0 };
+}
+
+/**
+ * Plotly's place for an axis title (`drawTitle` in `cartesian/axes.js`, and `titles.draw`): at a
+ * fixed distance from the axis, whatever its tick labels need, then moved off the labels it covers
+ * and back into the figure. `top` is where the title's box starts, down or to the right.
+ */
+function plotlyTitle(
+  axis: AxisLike,
+  { cross, sgn }: AxisFrame,
+  room: number,
+  box: { width: number; height: number; lines: number },
+  labels: readonly PlacedLabel[],
+  labelOuter: number,
+): { top: number; extent: number } {
+  const { full: f, letter } = axis;
+  const title = f.title as { font: FullFont; standoff?: number };
+  const { size } = title.font;
+  const breaks = (box.lines - 1) * LINE_HEIGHT;
+  const inside = String(f.ticklabelposition).startsWith('inside');
+  const depth = Math.max(0, sgn * (labelOuter - cross));
+  // From the axis to the baseline of the first line.
+  let out: number;
+  if (title.standoff !== undefined)
+    out = depth + title.standoff + size * (sgn > 0 ? 0.7 : 0.35 + breaks);
+  else {
+    if (axis.type === 'multicategory') out = depth;
+    else {
+      out = 10 + (inside ? 0.5 : 1.5) * size + (f.linewidth ? f.linewidth - 1 : 0);
+      if (inside && f.ticks === 'outside') out += f.ticklen;
+    }
+    if (!inside) {
+      // Room for the labels: by the side of the axis, and half a line less without them.
+      const lines = letter === 'x' ? (sgn > 0 ? 1.5 : 1) : sgn > 0 ? 1 : 0.5;
+      out += size * (f.showticklabels ? lines : sgn > 0 ? 0.5 : 0);
+    }
+  }
+  // The baseline is one font size into the box, and the glyphs fill all but 0.09 of it.
+  let top = cross + sgn * out - size;
+  const air = 0.09 * size;
+  const edge = (t: number, outer: boolean): number =>
+    outer === sgn > 0 ? t + box.height - air : t + air;
+  const free = room - sgn * (edge(top, true) - cross);
+  let move = Math.min(0, free);
+  if (free > 0 && axis.type !== 'multicategory') {
+    const gap = title.standoff === undefined ? 2 : 0;
+    const mid = (axis.start + axis.end) / 2;
+    const inner = edge(top, false);
+    for (const p of labels) {
+      const [a0, a1] = alongSpan(p, letter);
+      const far = cross + sgn * (reach(p, letter, cross, sgn) - 0.09 * p.item.font.size);
+      if (a0 - gap < mid + box.width / 2 && a1 + gap > mid - box.width / 2)
+        move = Math.max(move, sgn * (far - inner) + gap);
+    }
+    move = Math.min(move, free);
+  }
+  top += sgn * move;
+  // What a shifted axis next to this one keeps clear of (Plotly's `_fullDepth`).
+  const own = sgn > 0 ? 0 : size * (breaks ? breaks + LINE_HEIGHT : 1);
+  return { top, extent: out + Math.abs(move) + own };
 }
 
 /**
@@ -455,6 +531,7 @@ export function axisGeometry(
   bump(lw + outsideTicks);
 
   // Tick labels.
+  const plotly = options.titleRoom !== undefined;
   let angle = 0;
   const tickfont = f.tickfont as FullFont;
   const position = String(f.ticklabelposition);
@@ -476,7 +553,10 @@ export function axisGeometry(
       fontSize: tickfont.size,
       axisLetter: letter,
       tickangle,
-      autotickangles: f.autotickangles as number[],
+      // Plotly keeps the labels between the powers of ten level.
+      autotickangles:
+        plotly && shown.some((t) => t.fontScale === 0.75) ? [0] : (f.autotickangles as number[]),
+      ...(plotly && { plotly: angleRule(f, axis.type, position) }),
     });
     angle = lay.angle;
     const startCross = inside
@@ -586,39 +666,30 @@ export function axisGeometry(
     const runs = styled.runs ? { runs: styled.runs } : {};
     const box = measureStyled(styled, options.measure);
     const offset = options.titleOffset ?? 0;
+    const spot =
+      options.titleRoom !== undefined && offset === 0
+        ? plotlyTitle(axis, frame, options.titleRoom, box, placed, labelOuter)
+        : undefined;
     // Under a range slider Plotly's title is half a font size further out.
     const standoff =
       offset + (title.standoff ?? TITLE_STANDOFF + (offset > 0 ? title.font.size / 2 : 0));
     const outer = sgn * Math.max(sgn * labelOuter, sgn * (cross + sgn * (lw + outsideTicks)));
-    const c = outer + sgn * standoff;
+    const c = spot?.top ?? outer + sgn * standoff;
     const mid = (axis.start + axis.end) / 2;
-    const item: LabelItem =
-      letter === 'x'
-        ? {
-            text: titleText,
-            x: mid,
-            y: c,
-            anchorX: 'center',
-            anchorY: sgn > 0 ? 'top' : 'bottom',
-            angle: 0,
-            font,
-            color: rgba(title.font.color),
-            ...runs,
-          }
-        : {
-            text: titleText,
-            x: c,
-            y: mid,
-            anchorX: 'center',
-            // Rotated −90° (reads upward): the box' bottom faces +x.
-            anchorY: sgn > 0 ? 'top' : 'bottom',
-            angle: -90,
-            font,
-            color: rgba(title.font.color),
-            ...runs,
-          };
+    const item: LabelItem = {
+      text: titleText,
+      x: letter === 'x' ? mid : c,
+      y: letter === 'x' ? c : mid,
+      anchorX: 'center',
+      // A y title is rotated −90° (reads upward): the box' bottom faces +x.
+      anchorY: spot || sgn > 0 ? 'top' : 'bottom',
+      angle: letter === 'x' ? 0 : -90,
+      font,
+      color: rgba(title.font.color),
+      ...runs,
+    };
     const pl = place(item, box.width, box.height, placed, labels);
-    bump(reach(pl, letter, cross, sgn));
+    bump(spot?.extent ?? reach(pl, letter, cross, sgn));
     options.onTitle?.(item);
   }
   return { rects, labels, extent: Math.max(0, extent), labelExtent, overflow, insideExtent, angle };

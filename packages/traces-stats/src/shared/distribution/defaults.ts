@@ -26,6 +26,7 @@ import {
   type FullTrace,
   type LayoutDefaultsContext,
   type TraceDefaultsContext,
+  recordOffsetGroups,
 } from '@mk7s/holochart-core';
 
 /** Box or violin. */
@@ -33,16 +34,14 @@ export type BoxKind = 'box' | 'violin';
 
 /** Private `fullLayout` keys written by {@link supplyGroupingDefaults}, per trace type. */
 export const LAYOUT_KEYS = {
-  box: { count: '_numBoxes', alignment: '_boxAlignment' },
-  violin: { count: '_numViolins', alignment: '_violinAlignment' },
+  box: { count: '_numBoxes' },
+  violin: { count: '_numViolins' },
 } as const;
 
 /** Private trace keys. */
 export const TRACE_KEYS = {
   /** Index among the visible traces of the type (Plotly's `t.num`). */
   num: '_boxNum',
-  /** Index of the trace's offset group in its alignment group (`group` mode with offset groups). */
-  offsetIndex: '_offsetIndex',
   /** The position array was written by the layout defaults (one element: the position). */
   implicit: '_posImplicit',
   /** Precomputed statistics (`q1`, `median`, `q3`) instead of samples. */
@@ -349,7 +348,8 @@ function typingData(trace: FullTrace, letter: 'x' | 'y'): unknown[] | undefined 
 /**
  * The type an axis will get: its `type` when set, else detected like core's axis defaults (and
  * Plotly's `setAutoType`): from the first trace with data on it, or — when that is a box or violin
- * without positions — from the names of every such trace on the axis.
+ * without positions — from the names of every such trace on the axis and the first
+ * value of the other boxes and violins on it, whatever their orientation.
  */
 function positionAxisType(
   id: string,
@@ -368,13 +368,11 @@ function positionAxisType(
   );
   for (const trace of onAxis) {
     if (withoutPositions(trace) && positionLetter(trace) === letter) {
-      const names = onAxis
-        .filter((t) => isBoxLike(t) && positionLetter(t) === letter)
-        .map((t) => {
-          const v = t[letter];
-          if (isArrayLike(v) && v.length > 0 && t[TRACE_KEYS.implicit] !== true) return v[0];
-          return t['name'] ?? 'text';
-        });
+      const names = onAxis.filter(isBoxLike).map((t) => {
+        const v = t[letter];
+        if (isArrayLike(v) && v.length > 0 && t[TRACE_KEYS.implicit] !== true) return v[0];
+        return t['name'] ?? 'text';
+      });
       const opts: { autotypenumbers?: 'convert types' | 'strict' } = {};
       if (axIn?.['autotypenumbers'] === 'strict') opts.autotypenumbers = 'strict';
       return autoType(names, opts);
@@ -405,22 +403,11 @@ export function supplyGroupingDefaults(
 ): void {
   const keys = LAYOUT_KEYS[kind];
   const traces = ctx.fullData.filter((t) => t.type === kind && t.visible === true);
-  const group = layoutOut[`${kind}mode`] === 'group';
-  const alignment: Record<string, string[]> = {};
+  if (layoutOut[`${kind}mode`] === 'group') recordOffsetGroups(layoutOut, traces, true);
   const types = new Map<string, string>();
   traces.forEach((trace, num) => {
     trace[TRACE_KEYS.num] = num;
-    trace[TRACE_KEYS.offsetIndex] = 0;
     const axisId = positionAxisId(trace);
-    if (group) {
-      const offsetgroup = String(trace['offsetgroup'] ?? '');
-      const key = `${axisId}|${String(trace['orientation'])}|${String(trace['alignmentgroup'] ?? '')}`;
-      const list = (alignment[key] ??= []);
-      if (offsetgroup !== '') {
-        if (!list.includes(offsetgroup)) list.push(offsetgroup);
-        trace[TRACE_KEYS.offsetIndex] = list.indexOf(offsetgroup);
-      }
-    }
     if (!withoutPositions(trace)) return;
     let type = types.get(axisId);
     if (type === undefined) {
@@ -449,5 +436,4 @@ export function supplyGroupingDefaults(
     trace[TRACE_KEYS.implicit] = true;
   }
   layoutOut[keys.count] = traces.length;
-  layoutOut[keys.alignment] = alignment;
 }

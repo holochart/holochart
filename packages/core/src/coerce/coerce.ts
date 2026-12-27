@@ -137,6 +137,11 @@ function coerceInfoArray(spec: AttrSpec, v: unknown): CoerceResult {
     const itemSpec = perPosition ? (items as readonly AttrSpec[])[i] : (items as AttrSpec);
     if (itemSpec === undefined) return INVALID;
     let item = v[i];
+    // A missing end of a span (Plotly).
+    if (item === null && itemSpec.valType === 'any') {
+      out.push(null);
+      continue;
+    }
     if (item === undefined || item === null) item = dflt?.[i] ?? itemSpec.dflt;
     if (item === undefined) return INVALID;
     const r = coerceValue(itemSpec, item);

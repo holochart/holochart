@@ -159,7 +159,7 @@ export interface Colorbar {
    */
   ticktext?: DataColumn;
   /**
-   * Draw tick marks outside or inside the plot area, or not at all (`''`).
+   * Draw tick marks outside or inside the plot area, or not at all (`''`). Defaults to `outside` when `ticklen`, `tickwidth` or `tickcolor` is set and, in Plotly's look, next to heatmaps, contours and 2D histograms.
    *
    * @defaultValue `""`
    */

@@ -56,6 +56,9 @@ export default defineConfig({
     locale: 'en-US',
     timezoneId: 'UTC',
     trace: 'retain-on-failure',
+    // `vitepress preview` compresses every response anew, by default with Brotli at its slowest
+    // level: 2 to 5 seconds for the gallery's 1.5 MB script. Hosts serve it compressed already.
+    ...(PREVIEW && !DEPLOYMENT ? { extraHTTPHeaders: { 'accept-encoding': 'gzip' } } : {}),
     // Software GL (SwiftShader), like the visual suite: the same WebGL2 on every machine.
     launchOptions: {
       args: [

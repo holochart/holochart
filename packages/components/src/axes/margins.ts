@@ -78,6 +78,7 @@ export function axisMarginNeeds(
       // Room is made for labels past the figure edge before they are hidden.
       width: plotly ? Infinity : size.width,
       height: size.height,
+      ...(plotly && { titleRoom: Infinity }),
     });
     shifts.end(axis, geo.extent);
     if (!wanted || side === undefined) continue;

@@ -105,7 +105,8 @@ export function run(el: HTMLElement): ExampleHandle {
       hovermode: 'x unified',
       legend: { orientation: 'h', x: 0, y: 1.02, yanchor: 'bottom' },
       margin: { r: narrow ? 52 : 72 },
-      xaxis: { type: 'date' },
+      // The labels at the line ends stand in the margin: the axis doesn't widen for them.
+      xaxis: { type: 'date', range: [WINDOW[0], WINDOW.at(-1)] },
       yaxis: {
         title: { text: 'Relative to SPY (start = 100)' },
         range: [lo, hi],

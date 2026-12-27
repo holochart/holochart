@@ -50,6 +50,7 @@ export function axisDepth(
     measure,
     width: size.width,
     height: size.height,
+    ...(fullLayout.margin.gutter === undefined && { titleRoom: Infinity }),
   });
   return fullLayout.margin.pad + geo.labelExtent;
 }
