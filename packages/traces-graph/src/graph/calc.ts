@@ -20,8 +20,9 @@
  *
  * A node is not drawn (`hidden`) when it has no position under `'preset'`, when the layout left it
  * out (a collapsed subtree), when the layout returned no finite position for it, or when its group
- * is hidden through the legend (`layout.hiddenlabels`). Its links are not drawn either. Hidden
- * nodes still take part in the layout and in autorange, so hiding a group does not move the rest.
+ * is hidden through the legend (`layout.hiddenlabels`). Its links are not drawn either, and
+ * autorange leaves it out. The nodes of hidden groups are not laid out either (`shown.ts`): the
+ * others are placed as if the figure did not have them.
  *
  * What a layout says beyond positions is kept for the view: routes, the links to draw in the
  * secondary style (`reversed` of a layered layout, the links of a tree arrangement that are not
@@ -89,8 +90,23 @@ import {
   type GraphBundle,
   type GraphPending,
 } from './pending.ts';
+import {
+  shownGraph,
+  shownPart,
+  shownStart,
+  pick,
+  spreadOut,
+  wholeResult,
+  type ShownPart,
+} from './shown.ts';
 import { linkCurves } from './style.ts';
-import { forceRunOf, forceStartOf, warmForceLayout, type ForceStart } from './warm.ts';
+import {
+  completeStart,
+  forceRunOf,
+  forceStartOf,
+  warmForceLayout,
+  type ForceStart,
+} from './warm.ts';
 
 /** The tree a tree arrangement drew, for collapsing and expanding. */
 export interface GraphTree {
@@ -127,14 +143,16 @@ export interface GraphGuides {
 
 /** What `force.simulate` needs to run the layout of a calc again, step by step. */
 export interface GraphForce {
-  /** The graph and the options the layout ran with. */
+  /** The graph, with every node of the model, and the options the layout ran with. */
   readonly graph: LayoutGraph;
+  /** What of the graph was laid out, when a group is hidden (`shown.ts`, `forceRun`). */
+  readonly part?: ShownPart | undefined;
   readonly options: ForceOptions & { readonly ticks: number };
   /** `force.simulate`, for a graph small enough to step on the main thread. */
   readonly simulate: boolean;
   /**
    * `force.start`: the positions the layout went on from instead of starting from the spiral,
-   * and how warm it was there (`warm.ts`).
+   * and how warm it was there (`warm.ts`), for the nodes that were laid out.
    */
   readonly start?: ForceStart | undefined;
 }
@@ -389,12 +407,13 @@ function planLayout(
   model: GraphModel,
   graph: LayoutGraph,
   area: PlotArea,
+  part: ShownPart | undefined,
 ): { options: unknown; children?: Int32Array; collapsed?: Uint8Array } {
   switch (arrangement) {
     case 'custom':
       return { options: container(trace, 'custom')['options'] };
     case 'force':
-      return { options: forceOptionsOf(trace, model.nodes) };
+      return { options: forceOptionsOf(trace, graph.nodes) };
     case 'layered':
       return { options: layeredOptionsOf(trace, model, area) };
     case 'arc':
@@ -408,8 +427,11 @@ function planLayout(
       // drawn between the levels, and they are the ones a click can fold.
       const forest = buildForest(graph);
       const n = model.nodes;
-      const children = new Int32Array(n);
-      for (let i = 0; i < n; i++) children[i] = forest.childStart[i + 1]! - forest.childStart[i]!;
+      const counts = new Int32Array(graph.nodes);
+      for (let i = 0; i < graph.nodes; i++) {
+        counts[i] = forest.childStart[i + 1]! - forest.childStart[i]!;
+      }
+      const children = part ? spreadOut(counts, part.nodes, n, 0) : counts;
       const folded = collapsedMask(trace, model);
       const collapsed = new Uint8Array(n);
       const inner = new Uint8Array(n);
@@ -418,7 +440,15 @@ function planLayout(
         if (folded?.[i] === 1) collapsed[i] = 1;
         else inner[i] = 1;
       }
-      return { options: treeOptionsOf(trace, arrangement, model, inner), children, collapsed };
+      const options = treeOptionsOf(trace, arrangement, model, inner);
+      return {
+        options:
+          part && options.collapsed
+            ? { ...options, collapsed: pick(options.collapsed as Uint8Array, part.nodes) }
+            : options,
+        children,
+        collapsed,
+      };
     }
     default:
       return { options: undefined };
@@ -603,9 +633,18 @@ export function calcGraph(trace: FullTrace, ctx: CalcContext): GraphCalc {
     typeof customName === 'string' ? customName : undefined,
   );
   const real = resolved.fallback ? undefined : realAxisOf(trace, asked);
+  const hiddenGroups = hiddenGroupsOf(model, ctx.fullLayout['hiddenlabels']);
+  // What is laid out of the graph, when a group is hidden (`shown.ts`).
+  const shown =
+    asked === 'preset' || asked === 'custom' ? undefined : shownPart(model, hiddenGroups);
 
   let gx = positions(node['x'], n, ctx.xaxis?.scale);
   let gy = positions(node['y'], n, ctx.yaxis?.scale);
+  if (real?.kind === 'position' && shown) {
+    // A timeline spans the nodes that show.
+    const along = real.axis === 'x' ? gx : gy;
+    for (let i = 0; i < n; i++) if (hiddenGroups.has(model.group[i]!)) along[i] = NaN;
+  }
   // A timeline: the values along the real axis, as the layout units the layout works in.
   const held = real?.kind === 'position' ? (real.axis === 'x' ? gx : gy) : undefined;
   if (held && real) {
@@ -615,25 +654,29 @@ export function calcGraph(trace: FullTrace, ctx: CalcContext): GraphCalc {
   }
   // A stand-in layout does not get the options of the one it stands in for.
   const extents = resolved.fallback ? undefined : layoutExtents(trace, asked, model);
-  const graph = layoutGraphOf(model, gx, gy, extents);
+  const whole = layoutGraphOf(model, gx, gy, extents);
+  const graph = shown ? shownGraph(whole, shown) : whole;
   const plan = resolved.fallback
     ? { options: undefined }
-    : planLayout(trace, asked, model, graph, area);
+    : planLayout(trace, asked, model, graph, area, shown);
   // `force.start`: the force layout goes on from given positions (a node was dragged).
-  const start = !resolved.fallback && asked === 'force' ? forceStartOf(trace, n) : undefined;
+  const given = !resolved.fallback && asked === 'force' ? forceStartOf(trace, n) : undefined;
+  const start = given && completeStart(shown ? shownStart(given, shown) : given, graph);
   // The layout, or what stands in for it while it runs off the main thread (`pending.ts`).
   const worker = workerOf(trace);
   // Nothing is kept for a layout whose key is another one on every calc (options that cannot be
   // written down): its bundles would be asked for again and again.
   const keyed = optionsText(plan.options) !== undefined;
   const ask = resolved.fallback || !keyed ? undefined : bundleAskOf(trace);
-  const key = layoutKeyOf(resolved.arrangement, graph, plan.options, start);
+  const key =
+    layoutKeyOf(resolved.arrangement, graph, plan.options, start) +
+    (hiddenGroups.size > 0 ? `-${[...hiddenGroups].join()}` : '');
   const off =
     !resolved.fallback &&
     layoutThread(worker, {
       arrangement: asked,
-      nodes: n,
-      links: model.links,
+      nodes: graph.nodes,
+      links: graph.source.length,
       real: real !== undefined,
       atRest: start?.alpha === 0,
     }) === 'worker';
@@ -651,6 +694,7 @@ export function calcGraph(trace: FullTrace, ctx: CalcContext): GraphCalc {
       graph,
       options: plan.options,
       start,
+      part: shown,
       thread: 'worker',
       streams: asked === 'force',
     };
@@ -663,7 +707,7 @@ export function calcGraph(trace: FullTrace, ctx: CalcContext): GraphCalc {
     // Kept, so that a change of the bundling alone does not lay the graph out again.
     if (ask && !ran.failed) LAYOUTS.set(key, { result: ran.result });
   }
-  const result: AnyResult = ran.result;
+  const result: AnyResult = shown ? wholeResult(ran.result, shown) : ran.result;
   const failed = ran.failed;
   const arrangement = failed ? 'circular' : resolved.arrangement;
   // A layout that is still to come has given nothing but the stand-in positions.
@@ -672,7 +716,6 @@ export function calcGraph(trace: FullTrace, ctx: CalcContext): GraphCalc {
   const x = new Float64Array(n);
   const y = new Float64Array(n);
   const hidden = new Uint8Array(n);
-  const hiddenGroups = hiddenGroupsOf(model, ctx.fullLayout['hiddenlabels']);
   for (let i = 0; i < n; i++) {
     const xi = result.x[i];
     const yi = result.y[i];
@@ -706,11 +749,21 @@ export function calcGraph(trace: FullTrace, ctx: CalcContext): GraphCalc {
           y: Float64Array.from(y),
         }
       : undefined;
-  // A node the layout left out has a position all the same (`preset` gives 0, a tree its nearest
-  // ancestor that shows): not one to draw at, and not one to range over.
-  if (result.hidden) {
-    for (let i = 0; i < n; i++) if (result.hidden[i] === 1) x[i] = y[i] = NaN;
+  if (tree && shown) {
+    // The nodes of hidden groups keep their parent, and sit on their nearest ancestor that shows.
+    const parents = buildForest(whole).parent;
+    for (let i = 0; i < n; i++) {
+      if (!hiddenGroups.has(model.group[i]!)) continue;
+      tree.parent[i] = parents[i]!;
+      let p = parents[i]!;
+      while (p >= 0 && hiddenGroups.has(model.group[p]!)) p = parents[p]!;
+      tree.x[i] = p >= 0 ? x[p]! : 0;
+      tree.y[i] = p >= 0 ? y[p]! : 0;
+    }
   }
+  // A node that is not drawn may have a position all the same (`preset` gives 0 for one without,
+  // a tree its nearest ancestor that shows): not one to range over.
+  for (let i = 0; i < n; i++) if (hidden[i] === 1) x[i] = y[i] = NaN;
 
   let secondary: Uint8Array | undefined;
   if (ok && asked === 'layered' && result.reversed?.includes(1)) secondary = result.reversed;
@@ -804,12 +857,13 @@ export function calcGraph(trace: FullTrace, ctx: CalcContext): GraphCalc {
   const force =
     ok && asked === 'force'
       ? {
-          graph,
+          graph: whole,
+          part: shown,
           options: plan.options as GraphForce['options'],
           simulate:
             container(trace, 'force')['simulate'] === true &&
-            n <= SIMULATE_MAX_NODES &&
-            model.links <= SIMULATE_MAX_LINKS,
+            graph.nodes <= SIMULATE_MAX_NODES &&
+            graph.source.length <= SIMULATE_MAX_LINKS,
           start,
         }
       : undefined;

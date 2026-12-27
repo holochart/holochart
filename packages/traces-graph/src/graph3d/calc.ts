@@ -22,8 +22,8 @@
  *
  * A node is not drawn (`hidden`) when it has no position under `'preset'`, when the layout left it
  * out or returned no finite position for it, or when its group is hidden through the legend
- * (`layout.hiddenlabels`). Its links are not drawn either. Hidden nodes still take part in the
- * layout and in the extents, so hiding a group does not move the rest.
+ * (`layout.hiddenlabels`). Its links are not drawn either, and the extents leave it out. The nodes
+ * of hidden groups are not laid out either (`../graph/shown.ts`).
  */
 import { isArrayLike, type FullTrace, type Scale } from '@mk7s/holochart-core';
 import type { CalcContext } from '@mk7s/holochart-runtime';
@@ -37,6 +37,7 @@ import {
 import type { GraphCalc } from '../graph/calc.ts';
 import { buildGraphModel, layoutGraphOf, type GraphModel } from '../graph/model.ts';
 import { forceOptionsOf } from '../graph/options.ts';
+import { shownGraph, shownPart, wholeResult } from '../graph/shown.ts';
 import { circularLayout } from '../layout/circular.ts';
 import { resolveCustomLayout } from '../layout/registry.ts';
 import type { LayeredRanker } from '../layout/layered/options.ts';
@@ -261,7 +262,18 @@ export function calcGraph3d(trace: FullTrace, ctx: CalcContext): Graph3dCalc {
   let arrangement: Graph3dCalc['arrangement'] = 'preset';
   let placed: Placed | undefined;
   if (asked !== 'preset') {
-    placed = place(trace, { ...layoutGraphOf(model, gx, gy), z: gz }, asked);
+    const whole = { ...layoutGraphOf(model, gx, gy), z: gz };
+    const shown = asked === 'custom' ? undefined : shownPart(model, hiddenGroups);
+    placed = place(trace, shown ? shownGraph(whole, shown) : whole, asked);
+    if (shown) {
+      const { planes, result } = placed;
+      const all = wholeResult({ ...result, ...(planes ? { rank: planes.rank } : {}) }, shown);
+      placed = {
+        ...placed,
+        result: all,
+        ...(planes ? { planes: { ...planes, rank: all.rank! } } : {}),
+      };
+    }
     arrangement = placed.arrangement;
     const r = placed.result;
     x = new Float64Array(n);
@@ -282,9 +294,12 @@ export function calcGraph3d(trace: FullTrace, ctx: CalcContext): Graph3dCalc {
   let radius = 0;
   for (let i = 0; i < n; i++) {
     const at = Number.isFinite(x[i]) && Number.isFinite(y[i]) && Number.isFinite(z[i]);
-    if (!at) x[i] = y[i] = z[i] = NaN;
-    if (!at || hiddenGroups.has(model.group[i]!)) hidden[i] = 1;
-    if (at && model.halfWidth[i]! > radius) radius = model.halfWidth[i]!;
+    if (!at || hiddenGroups.has(model.group[i]!)) {
+      x[i] = y[i] = z[i] = NaN;
+      hidden[i] = 1;
+      continue;
+    }
+    if (model.halfWidth[i]! > radius) radius = model.halfWidth[i]!;
   }
   const preset = arrangement === 'preset';
   // Planes are a box, and their outlines are part of the picture (see the module comment).

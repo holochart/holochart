@@ -431,16 +431,23 @@ describe('graph3d calc', () => {
     offFlat();
   });
 
-  it('a group hidden through the legend keeps its place and is not drawn', () => {
+  it('a group hidden through the legend is neither laid out nor drawn', () => {
     const data = [
       { node: { group: ['a', 'a', 'b', 'b'] }, link: { source: [0, 1, 2], target: [1, 2, 3] } },
     ];
-    const shown = build(data).calc;
+    const alone = build([{ node: { group: ['a', 'a'] }, link: { source: [0], target: [1] } }]).calc;
     const hidden = build(data, { hiddenlabels: ['b'] }).calc;
     expect(Array.from(hidden.hidden)).toEqual([0, 0, 1, 1]);
     expect(hidden.hiddenGroups.has(1)).toBe(true);
-    expect(Array.from(hidden.x)).toEqual(Array.from(shown.x));
-    expect(hidden.sceneExtremes).toEqual(shown.sceneExtremes);
+    for (const c of ['x', 'y', 'z'] as const) {
+      expect(Array.from(hidden[c])).toEqual([...alone[c], NaN, NaN]);
+    }
+    expect(hidden.sceneExtremes).toEqual(alone.sceneExtremes);
+    // In planes: the ranks of the nodes left are their own.
+    const planes = build([{ ...data[0], arrangement: 'layered' }], { hiddenlabels: ['a'] }).calc;
+    expect(planes.planes!.at).toHaveLength(2);
+    expect(Array.from(planes.planes!.rank)).toEqual([0, 0, 0, 1]);
+    expect(planes.x[0]).toBeNaN();
   });
 });
 

@@ -416,18 +416,7 @@ class Graph3dView implements TraceView<Graph3dCalc> {
     if (calc === this.#calc) return;
     this.#calc = calc;
     this.#drawn = drawnLinks3d(calc);
-    // Nodes hidden through the legend have a position: they are left out here.
-    const pos = { x: calc.x, y: calc.y, z: calc.z };
-    for (let i = 0; i < calc.length; i++) {
-      if (calc.hidden[i] !== 1 || Number.isNaN(calc.x[i])) continue;
-      if (pos.x === calc.x) {
-        pos.x = Float64Array.from(calc.x);
-        pos.y = Float64Array.from(calc.y);
-        pos.z = Float64Array.from(calc.z);
-      }
-      pos.x[i] = pos.y[i] = pos.z[i] = NaN;
-    }
-    this.#pos = pos;
+    this.#pos = { x: calc.x, y: calc.y, z: calc.z };
     this.#labelOrder = undefined;
     this.#labelWidths = undefined;
     // What was hovered is of the calc before.

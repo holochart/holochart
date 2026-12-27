@@ -164,6 +164,21 @@ describe('LayoutStream', () => {
     expect(typeof h.sent[0]!.run.onProgress).toBe('function');
   });
 
+  it('puts the positions of the nodes that show under the numbers of all nodes', async () => {
+    const part = {
+      nodes: Int32Array.of(0, 2),
+      links: new Int32Array(0),
+      groups: Int32Array.of(0),
+      of: { nodes: 3, links: 0, groups: 2 },
+    };
+    const h = harness(calcOf(3, { part }));
+    h.stream.follow(h.state.calc);
+    await h.flush();
+    h.sent[0]!.run.onProgress!(progress([1, 19], [0, 0]));
+    h.frame();
+    expect(Array.from(frameOf(h.state.calc).x)).toEqual([1, NaN, 19]);
+  });
+
   it('draws the positions that arrive once per animation frame, the last ones', async () => {
     const h = harness(calcOf(3, {}));
     h.stream.follow(h.state.calc);

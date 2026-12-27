@@ -47,6 +47,7 @@ import type { WorkerArrangement } from '../worker/protocol.ts';
 import type { GraphCalc } from './calc.ts';
 import { showFrame } from './frame.ts';
 import { BUNDLES, LAYOUTS, type GraphPending } from './pending.ts';
+import { wholePositions } from './shown.ts';
 import { glide } from './tween.ts';
 
 type Positions = { readonly x: Float64Array; readonly y: Float64Array };
@@ -255,7 +256,12 @@ export class LayoutStream {
           thread: pending.thread === 'main' ? 'main' : 'auto',
           ...(pending.start ? { start: pending.start } : {}),
           ...(pending.bundle ? { bundle: pending.bundle } : {}),
-          ...(streams ? { onProgress: (p: LayoutProgress) => this.#progress(request, p) } : {}),
+          ...(streams
+            ? {
+                onProgress: (p: LayoutProgress) =>
+                  this.#progress(request, pending.part ? wholePositions(p, pending.part) : p),
+              }
+            : {}),
           onDone: (i) => {
             info = i;
           },
@@ -301,7 +307,7 @@ export class LayoutStream {
     this.#host.recalc();
   }
 
-  #progress(request: Request, progress: LayoutProgress): void {
+  #progress(request: Request, progress: Positions): void {
     if (request.cancelled || request.done || this.#request !== request) return;
     request.latest = progress;
     if (this.#frame === 0) this.#frame = this.#host.requestFrame(this.#step);

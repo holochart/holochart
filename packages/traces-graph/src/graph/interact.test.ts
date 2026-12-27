@@ -439,6 +439,38 @@ describe('dragging a node whose position is data', () => {
     expect(restyles).toEqual([]);
   });
 
+  it('glides when the legend hides a group and when it shows it again', () => {
+    const input = {
+      arrangement: 'circular',
+      node: { group: ['p', 'q', 'p', 'p'] },
+      link: { source: [0, 1, 2], target: [1, 2, 3] },
+    };
+    const ctx = context(input);
+    const { interaction, frames, state, arrive } = setup(ctx);
+    const rest = () => {
+      frames();
+      state.time += GLIDE_MS;
+      frames();
+      expect(interaction.moving).toBe(false);
+    };
+    const less = context(input, { layout: { hiddenlabels: ['q'] } });
+    arrive(less);
+    expect(interaction.moving).toBe(true);
+    expect(frameOf(less.calc).x[2]).toBeCloseTo(ctx.calc.x[2]!, 9);
+    rest();
+    expect(frameOf(less.calc).x[2]).toBe(less.calc.x[2]);
+    const again = context(input);
+    arrive(again);
+    expect(interaction.moving).toBe(true);
+    // The node that was not on screen appears where it will be.
+    expect(frameOf(again.calc).x[1]).toBe(again.calc.x[1]);
+    expect(interaction.onScreen(again)!.x.every(Number.isFinite)).toBe(true);
+    rest();
+    // Another calc with the same groups is drawn at once.
+    arrive(context({ ...input, circular: {}, arrangement: 'grid' }));
+    expect(interaction.moving).toBe(false);
+  });
+
   it('glides to the calc that comes back when the axes moved under it', () => {
     const ctx = context(CHAIN);
     const { interaction, log, frames, state, arrive, restyles } = setup(ctx);

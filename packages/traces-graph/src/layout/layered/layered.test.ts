@@ -721,6 +721,39 @@ describe('layered layout: parts, edge cases and determinism', () => {
   });
 });
 
+describe('layered layout: shortened links', () => {
+  // A path of 400 nodes and 70 links over most of it: 23,100 dummies, more than the budget.
+  const links: [number, number][] = [];
+  for (let v = 1; v < 400; v++) links.push([v - 1, v]);
+  for (let k = 0; k < 70; k++) links.push([k, 399 - k]);
+  const g = graphOf(400, links);
+
+  it.each(['spline', 'polyline', 'orthogonal'] as const)(
+    'the longest links run straight over the middle (%s)',
+    (routing) => {
+      const stats = emptyStats();
+      const result = runLayered(g, { routing }, stats);
+      expectFinite(result);
+      expect(stats.dummies).toBeLessThanOrEqual(20_000);
+      expect(stats.dummies).toBeGreaterThan(19_000);
+      const { points } = route(result, 399);
+      // From the bottom of its tail down to the top of its head.
+      expect(points[1]).toBeCloseTo(result.y[0]! - 10, 6);
+      expect(points[points.length - 1]).toBeCloseTo(result.y[399]! + 10, 6);
+      for (let i = 3; i < points.length; i += 2) {
+        expect(points[i]).toBeLessThanOrEqual(points[i - 2]! + EPS);
+        if (routing !== 'orthogonal') continue;
+        const [dx, dy] = [points[i - 1]! - points[i - 3]!, points[i]! - points[i - 2]!];
+        expect(Math.min(Math.abs(dx), Math.abs(dy))).toBeLessThan(EPS);
+      }
+      // A few way points, where a link that kept its dummies has some for every rank.
+      expect(points.length).toBeLessThan(60);
+      const whole = route(result, 468).points.length;
+      if (routing === 'spline') expect(whole).toBeGreaterThan(1000);
+    },
+  );
+});
+
 describe('layered layout: options', () => {
   it('fills in the defaults and drops what it cannot use', () => {
     expect(resolveLayeredOptions(undefined)).toEqual(LAYERED_DEFAULTS);

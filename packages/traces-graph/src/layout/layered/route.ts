@@ -19,6 +19,9 @@
  * changes its coordinate across only in the free channel between two ranks and never enters the
  * box of a node that is not one of its ends.
  *
+ * The exception is a link that was shortened (`layers.ts`): between its two dummies it runs straight,
+ * over the nodes that are there.
+ *
  * - `'spline'`: one cubic Bézier per pair of way points, `3k + 1` control points for `k` pieces.
  *   The curve is the monotone cubic interpolant of Fritsch and Carlson (1980, slopes as in
  *   Fritsch and Butland 1984) of `c` over `r`, with slope 0 at both ends: it is smooth, it never
@@ -182,15 +185,23 @@ export function routeEdges(geometry: RouteGeometry): Float64Array[] {
     const head = g.edgeHead[e]!;
     const span = rank[head]! - rank[tail]!;
     const first = g.edgeSeg[e]!;
-    const last = first + span - 1;
+    const dummies = g.edgeDummies[e]!;
+    // A shortened link has no segment between its two dummies.
+    const short = dummies < span - 1;
+    const last = first + (short ? 1 : span - 1);
     const startR = rankCenter[rank[tail]!]! + thick[tail]!;
     const endR = rankCenter[rank[head]!]! - thick[head]!;
 
     if (routing === 'orthogonal') {
       const points: number[] = [topC(first), startR];
       for (let s = first; s <= last; s++) {
-        if (Number.isNaN(level[s]!)) continue;
-        points.push(topC(s), level[s]!, botC(s), level[s]!);
+        if (!Number.isNaN(level[s]!)) points.push(topC(s), level[s]!, botC(s), level[s]!);
+        if (short && s === first && botC(first) !== topC(last)) {
+          // Across in the middle of the channel below the first dummy.
+          const r = rank[segBot[first]!]!;
+          const middle = (geometry.channelStart[r]! + geometry.channelEnd[r]!) / 2;
+          points.push(botC(first), middle, topC(last), middle);
+        }
       }
       points.push(botC(last), endR);
       routes.push(Float64Array.from(points));
@@ -209,8 +220,8 @@ export function routeEdges(geometry: RouteGeometry): Float64Array[] {
     }
     /** The piece that crosses the channel of a link over one rank: the one that may bow. */
     const bowed = wc.length - 1;
-    for (let j = 1; j < span; j++) {
-      const d = g.edgeDummy[e]! + j - 1;
+    for (let j = 0; j < dummies; j++) {
+      const d = g.edgeDummy[e]! + j;
       const band = rankHalf[rank[d]!]!;
       const center = rankCenter[rank[d]!]!;
       if (band > 0) {
