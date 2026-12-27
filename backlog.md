@@ -503,8 +503,6 @@ Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no
 
 - Owner: a CARTO key and an ArcGIS token, then one live check. Only recorded responses were tested.
 - Missing attributes: `scattermap`'s `cluster.*`.
-- Graph: hidden groups still affect the layout; large cyclic graphs create 122,000 helper nodes from
-  5,000 and take seconds.
 
 ### CHART-12 — Charts that draw but don't match Plotly
 

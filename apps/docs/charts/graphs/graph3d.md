@@ -352,8 +352,8 @@ createChart(document.getElementById('chart')!, {
   `node.hoverinfo` and `link.hoverinfo`: `'none'` keeps the events without labels, `'skip'`
   turns hover and events off for that part.
 - **Legend.** With `node.group` the legend has one item per group, in order of first
-  appearance. A click hides the group's nodes and their links; the others stay where they are,
-  since hidden nodes still take part in the layout. The hidden names are in
+  appearance. A click hides the group's nodes and their links; a computed
+  arrangement then places the nodes that are left as if the figure had no others. The hidden names are in
   `layout.hiddenlabels`. A trace without groups has no legend item by default. When
   `node.color` is given per node, the legend has one item for the trace, not one per group.
 - **Events.** `hover`, `unhover` and `click` points say what they are in `kind` (`'node'` or

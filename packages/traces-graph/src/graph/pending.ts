@@ -50,6 +50,7 @@ import type { ForceStart } from '../layout/force/warm.ts';
 import type { BundleGraph, BundlePositions } from '../layout/bundle/types.ts';
 import type { LayoutGraph, LayoutResult, LinkRoute } from '../layout/types.ts';
 import type { GraphCalc } from './calc.ts';
+import type { ShownPart } from './shown.ts';
 
 type Container = Readonly<Record<string, unknown>>;
 
@@ -312,6 +313,8 @@ export interface GraphPending {
   readonly arrangement:
     'preset' | 'force' | 'layered' | 'tree' | 'radial' | 'dendrogram' | 'arc' | 'hive';
   readonly graph: LayoutGraph;
+  /** What of the calc's nodes `graph` holds, when a group is hidden (`shown.ts`). */
+  readonly part?: ShownPart | undefined;
   readonly options: unknown;
   readonly start?: ForceStart | undefined;
   readonly bundle?: BundleOptions | undefined;

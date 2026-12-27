@@ -1288,6 +1288,8 @@ export interface GraphForce {
     readonly options: ForceOptions & {
         readonly ticks: number;
     };
+    // Warning: (ae-forgotten-export) The symbol "ShownPart" needs to be exported by the entry point index.d.ts
+    readonly part?: ShownPart | undefined;
     readonly simulate: boolean;
     readonly start?: ForceStart | undefined;
 }
@@ -1433,6 +1435,7 @@ export interface GraphPending {
     readonly key: string;
     // (undocumented)
     readonly options: unknown;
+    readonly part?: ShownPart | undefined;
     // (undocumented)
     readonly start?: ForceStart | undefined;
     readonly streams: boolean;
@@ -2159,6 +2162,21 @@ export function registerGraphLayout<Options = unknown>(name: string, layout: Gra
 
 // @public
 export function setGraphWorkerUrl(address: URL | null | string): void;
+
+// @public
+interface ShownPart {
+    // (undocumented)
+    readonly groups: Int32Array;
+    // (undocumented)
+    readonly links: Int32Array;
+    // (undocumented)
+    readonly nodes: Int32Array;
+    readonly of: {
+        readonly nodes: number;
+        readonly links: number;
+        readonly groups: number;
+    };
+}
 
 // @public
 export function tidyTreeLayout(graph: LayoutGraph, options?: TidyTreeOptions): TreeLayoutResult;

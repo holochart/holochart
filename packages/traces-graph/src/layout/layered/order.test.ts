@@ -5,7 +5,12 @@ import { longestPathRanks } from './rank.ts';
 import { ends, randomDagLinks, seeded, type LinkList } from './testing.ts';
 
 /** A layered graph from ranks and links (tail in the earlier rank). */
-function layered(rank: readonly number[], links: LinkList, group?: readonly number[]): LayerGraph {
+function layered(
+  rank: readonly number[],
+  links: LinkList,
+  group?: readonly number[],
+  maxDummies?: number,
+): LayerGraph {
   const { source, target } = ends(links);
   return buildLayers({
     nodes: rank.length,
@@ -14,6 +19,7 @@ function layered(rank: readonly number[], links: LinkList, group?: readonly numb
     edgeHead: target,
     group: group ? Int32Array.from(group) : undefined,
     groups: group ? Math.max(-1, ...group) + 1 : 0,
+    maxDummies,
   });
 }
 
@@ -93,6 +99,40 @@ describe('layered layout: layers', () => {
       0, 4, 4, 5, 5, 3,
     ]);
     expect(g.layers.map((l) => Array.from(l))).toEqual([[0], [1, 4], [2, 5], [3]]);
+  });
+
+  it('keeps the first and the last dummy of the longest links over the budget', () => {
+    const links = [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [4, 5],
+      [0, 5],
+      [0, 4],
+      [1, 4],
+    ] as const;
+    // The links over 5, 4 and 3 ranks have 4 + 3 + 2 dummies.
+    const ranks = [0, 1, 2, 3, 4, 5];
+    const dummies = (budget?: number) =>
+      Array.from(layered(ranks, links, undefined, budget).edgeDummies.subarray(5));
+    expect(dummies()).toEqual([4, 3, 2]);
+    expect(dummies(9)).toEqual([4, 3, 2]);
+    expect(dummies(8)).toEqual([2, 3, 2]);
+    expect(dummies(0)).toEqual([2, 2, 2]);
+    const g = layered(ranks, links, undefined, 8);
+    const d = g.edgeDummy[5]!;
+    expect([g.rank[d], g.rank[d + 1]]).toEqual([1, 4]);
+    const s = g.edgeSeg[5]!;
+    expect([g.segTop[s], g.segBot[s], g.segTop[s + 1], g.segBot[s + 1]]).toEqual([0, d, d + 1, 5]);
+    // Every segment still joins neighbouring ranks, and the next link's begin after the two.
+    for (let i = 0; i < g.segments; i++) {
+      expect(g.rank[g.segBot[i]!]! - g.rank[g.segTop[i]!]!).toBe(1);
+    }
+    expect(g.edgeSeg[6]).toBe(s + 2);
+    // A group whose link is shortened gets spacers in the ranks between.
+    const grouped = layered(ranks, links, [0, -1, -1, -1, -1, 0], 0);
+    expect(Array.from(grouped.kind).filter((k) => k === SPACER)).toHaveLength(2);
   });
 
   it('gives a group a spacer in every rank it spans without a node', () => {
