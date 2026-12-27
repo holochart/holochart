@@ -21,6 +21,8 @@ import {
 import { mapAttributes, supplyMapLayout } from './layout.ts';
 import { densityExtent } from './density-data.ts';
 
+export { mapColor, resolveColorscale } from '@mk7s/holochart-traces-basic';
+
 export const shadedMapLayoutSchema: Children = /* @__PURE__ */ (() => ({
   map: mapAttributes,
   ...coloraxisLayoutSchema,

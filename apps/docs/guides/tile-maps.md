@@ -89,10 +89,10 @@ setMapBasemapCredentials({
 
 ## Compatibility
 
-| Trace           | Working inputs and interactions                                                                                                                                                                              |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `scattermap`    | Longitude and latitude arrays, lines, markers and polygon fills, CSS colors, bubble sizes, turned icons, label templates, vertex hover, and box/lasso selection.                                                                                |
-| `choroplethmap` | Polygon or MultiPolygon GeoJSON, `locations`, `featureidkey`, `z`, colorscales and outlines. Hover reports the region's value and properties.                                                                          |
+| Trace           | Working inputs and interactions                                                                                                                                                                                              |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scattermap`    | Longitude and latitude arrays, lines, markers and polygon fills, CSS colors, bubble sizes, turned icons, label templates, vertex hover, and box/lasso selection.                                                             |
+| `choroplethmap` | Polygon or MultiPolygon GeoJSON, `locations`, `featureidkey`, `z`, colorscales and outlines. Hover reports the region's value and properties.                                                                                |
 | `densitymap`    | Longitude and latitude, optional nonnegative `z` weights, shared or per-sample pixel `radius`, `zmin`, `zmax`, `zmid` and colorscales. The renderer uses a half-float target when available and an 8-bit fallback otherwise. |
 
 Use `fill: 'toself'` on a scatter map to close each path into a polygon. Set `fillcolor`

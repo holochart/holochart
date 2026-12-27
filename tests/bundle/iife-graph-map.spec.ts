@@ -207,7 +207,10 @@ test('map layout layers fetch their own file and read named colors', async ({ pa
     const source = { type: 'Point', coordinates: [0, 0] };
     const chart = Holochart.createChart(root, {
       data: [{ type: 'scattermap', lon: [], lat: [] }],
-      layout: { map: { layers: [{ source, color: 'rebeccapurple' }] } },
+      layout: {
+        margin: { t: 20, r: 20, b: 20, l: 20 },
+        map: { layers: [{ source, color: 'rebeccapurple' }] },
+      },
     });
     await chart.ready;
   });

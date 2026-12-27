@@ -1,12 +1,11 @@
 import { toRGBA } from '@mk7s/holochart-core';
 import { buildColorscaleLUT, type Viewport } from '@mk7s/holochart-render';
 import type { TracePlotContext, TraceRenderer } from '@mk7s/holochart-runtime';
-import { resolveColorscale } from '@mk7s/holochart-traces-basic';
 import { Vector4 } from 'three';
 import { DENSITY_PAGE_THRESHOLD } from './density-data.ts';
 import { DensityLayer } from './density-layer.ts';
 import { onMapFrame } from './map-frame.ts';
-import { orderedScale } from './palette.ts';
+import { orderedScale, resolveColorscale } from './palette.ts';
 import type { MapScatterCalc } from './scattermap.ts';
 
 const MAX_SAMPLES = 4096;

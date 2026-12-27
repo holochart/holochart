@@ -147,6 +147,11 @@ export interface ChoroplethmapTraceMarker {
 
 /**
  * Region outlines.
+ *
+ * @example
+ * ```ts
+ * const value: ChoroplethmapTraceMarkerLine = {"color":"white","width":2};
+ * ```
  */
 export interface ChoroplethmapTraceMarkerLine {
   /**

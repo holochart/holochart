@@ -22,7 +22,6 @@ import {
   type SyncTraceModule,
   type TracePlotContext,
 } from '@mk7s/holochart-runtime';
-import { mapColor } from '@mk7s/holochart-traces-basic';
 import { geojsonAssets, GeojsonRequest, geojsonUrl } from './geojson.ts';
 import { mapHoverText, valueAt } from './map-text.ts';
 import { loadMapA11y } from './a11y-loader.ts';
@@ -30,6 +29,7 @@ import { mapOf, mapSubplot, mercator, readMapLayout, shadedMapOrder } from './la
 
 import {
   mapColorbar,
+  mapColor,
   mapColorMapping,
   mapColorscaleAttributes,
   shadedMapLayoutSchema,
@@ -98,7 +98,11 @@ const schema = attr.object({
             description: 'Outline width in pixels, or one per location. 0 draws no outline.',
           }),
         },
-        { editType: 'style', description: 'Region outlines.' },
+        {
+          editType: 'style',
+          description: 'Region outlines.',
+          examples: [{ color: 'white', width: 2 }],
+        },
       ),
     },
     { editType: 'style', description: 'Region appearance.' },
