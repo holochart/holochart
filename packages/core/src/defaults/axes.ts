@@ -333,6 +333,13 @@ function lineDefaults(
   };
 }
 
+/** A text color that shows on `background` (Plotly's `Color.contrast`). */
+function contrastColor(background: string): string {
+  const [r, g, b, a] = toRGBA(background) ?? [1, 1, 1, 1];
+  const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+  return luma * a + 1 - a < 0.5 ? '#fff' : canonicalColor('#444')!;
+}
+
 /** Defaults of one axis that depend on other attributes (see the module comment). */
 function dependentDefaults(
   resolve: Resolver,
@@ -383,7 +390,10 @@ function dependentDefaults(
   ] as const) {
     out[`${prefix}.family`] = font.family;
     out[`${prefix}.size`] = scaledFontSize(font.size, scale);
-    out[`${prefix}.color`] = fontColor;
+    out[`${prefix}.color`] =
+      scale === 1 && position.includes('inside')
+        ? contrastColor(fullLayout.plot_bgcolor)
+        : fontColor;
     out[`${prefix}.weight`] = font.weight;
     out[`${prefix}.style`] = font.style;
     out[`${prefix}.variant`] = font.variant;

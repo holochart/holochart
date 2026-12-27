@@ -142,7 +142,7 @@ export function stackBars(
       let b: number;
       if (hasBase) {
         const bv = numberAt(base, i);
-        b = bv === undefined ? 0 : scale.type === 'log' ? bv : bv;
+        b = bv ?? 0;
       } else if (mode === 'stack') {
         const k = key(p);
         b = sums.get(k) ?? 0;
@@ -152,10 +152,12 @@ export function stackBars(
       }
       s0[i] = b;
       s1[i] = b + s;
-      extremeValues.push(b, b + s);
+      // Linear axes reach zero through `tozero`; other axes start at the bars' ends (Plotly).
+      if (hasBase) extremeValues.push(b);
+      extremeValues.push(b + s);
     }
     e.calc.bars = { p0, p1, s0, s1 };
-    // Radial autorange: both ends of every bar, padded like Plotly's bars.
+    // Radial autorange: the end of every bar (and its `base`), padded like Plotly's bars.
     const proxy: Scale =
       scale.type === 'category' ? createScale({ type: 'linear', range: scale.range }) : scale;
     e.calc.extremes = findExtremes(proxy, extremeValues, { padded: true, tozero: !hasBase });

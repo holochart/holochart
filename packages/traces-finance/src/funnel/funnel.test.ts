@@ -1,6 +1,6 @@
 import { holochartTemplate } from '@mk7s/holochart-core';
 import { LazyFillPrimitive, LinePrimitive, RectPrimitive } from '@mk7s/holochart-render';
-import { STACK_GROUPS } from '@mk7s/holochart-runtime';
+import { STACK_GROUPS, type CalcContext } from '@mk7s/holochart-runtime';
 import * as fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 import { calcAll, calcOne, categories, figure, hoverCtx, plotCtx } from '../__testing__/bars.ts';
@@ -217,6 +217,23 @@ describe('funnel labels', () => {
   it('fills texttemplate with the value and percentages', () => {
     const s = one({ texttemplate: '%{label}: %{value} (%{percentPrevious}, %{percentTotal:.1%})' });
     expect(funnelLabels(s.trace, s.calc, s.xaxis, s.yaxis)[1]).toBe('Sign-ups: 600 (50%, 26.7%)');
+  });
+
+  it('makes room outside for the lines of `text`, not for those of `textinfo` (Plotly)', () => {
+    const s = calcOne({
+      type: 'funnel',
+      orientation: 'v',
+      x: [1, 2],
+      y: [4, 2],
+      text: ['a', 'b'],
+      textinfo: 'text+value+percent initial',
+      textposition: 'outside',
+    });
+    const fullLayout = { ...s.fullLayout, margin: { ...s.fullLayout.margin, gutter: undefined } };
+    const ctx = { fullLayout, xaxis: s.xaxis, yaxis: s.yaxis } as unknown as CalcContext;
+    const e = funnel.extremes!(s.calc as FunnelCalc, s.trace, ctx);
+    // One line of 12 px text, 1.3 times as high, and 3 px.
+    expect(Math.max(...e.y!.max.map((v) => v.padPx))).toBeCloseTo(18.6);
   });
 
   it("hands bar the trace's marker and the labels", () => {

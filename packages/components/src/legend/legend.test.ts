@@ -4,6 +4,7 @@ import { defaults, fakeTraceModule, measure, testRegistry } from '../__testing__
 import {
   ITEM_GAP,
   layoutLegend,
+  legendMaxWidth,
   legendAnchors,
   legendEntries,
   legendMarginPush,
@@ -91,9 +92,9 @@ describe('legendEntries', () => {
     expect(legendEntries(fullData, 'grouped', glyph).map((e) => e.name)).toEqual(['a', 'c', 'b']);
     expect(legendEntries(fullData, 'reversed', glyph).map((e) => e.name)).toEqual(['c', 'b', 'a']);
     expect(legendEntries(fullData, 'reversed+grouped', glyph).map((e) => e.name)).toEqual([
-      'b',
       'c',
       'a',
+      'b',
     ]);
   });
 });
@@ -137,7 +138,6 @@ describe('layoutLegend', () => {
     const boxes = layoutLegend(legend, entries, {
       measure,
       maxWidth: 400,
-      plotWidth: 400,
       figureHeight: 450,
     });
     expect(boxes.items.map((i) => i.y)).toEqual([ITEM_GAP, ITEM_GAP + ROW]);
@@ -160,12 +160,65 @@ describe('layoutLegend', () => {
     const boxes = layoutLegend(legend, entries, {
       measure,
       maxWidth: 400,
-      plotWidth: 400,
       figureHeight: 450,
     });
-    const top = 2 + ITEM_GAP + 14 * 1.3 + ITEM_GAP;
+    const top = 2 + ITEM_GAP + 14 * 1.3;
     expect(boxes.items.map((i) => i.y)).toEqual([top, top + ROW, top + 2 * ROW + 9]);
-    expect(boxes.title).toMatchObject({ text: 'Title', x: 2 + ITEM_GAP, y: 2 + ITEM_GAP });
+    expect(boxes.title).toMatchObject({ text: 'Title', x: 4, y: 2 + 0.3 * 14 });
+  });
+
+  it('lines horizontal items up in columns as wide as the widest when they need rows', () => {
+    const { fullData, legend } = setup({ legend: { orientation: 'h' } }, [
+      { name: 'a' },
+      { name: 'bbbb' },
+      { name: 'cc' },
+    ]);
+    const entries = legendEntries(fullData, legend.traceorder, glyph);
+    const at = (maxWidth: number) =>
+      layoutLegend(legend, entries, { measure, maxWidth, figureHeight: 450 });
+    // One row: every item is as wide as its text.
+    expect(at(400).items.map((i) => i.x)).toEqual([0, 51, 120]);
+    const rows = at(145);
+    expect(rows.items.map((i) => [i.x, i.y])).toEqual([
+      [0, ITEM_GAP],
+      [69, ITEM_GAP],
+      [0, ITEM_GAP + ROW],
+    ]);
+    expect(rows.width).toBe(138);
+  });
+
+  it('gives a legend above, below or beside the plot the width Plotly does', () => {
+    const at = (attributes: Record<string, unknown>) => {
+      const legend = setup({ legend: { orientation: 'h', ...attributes } }, [{ name: 'a' }]).legend;
+      return legendMaxWidth(legend, { x: 80, width: 220 }, 400);
+    };
+    expect(at({ x: 0, y: -0.1 })).toBe(220);
+    // It starts in the left margin, or ends in the right one.
+    expect(at({ x: -0.4, y: -0.1 })).toBe(300);
+    expect(at({ x: 1.1, y: 1.1, xanchor: 'right' })).toBe(320);
+    expect(at({ x: 1.1, y: 0.5 })).toBe(200);
+    expect(at({ xref: 'container' })).toBe(400);
+  });
+
+  it("keeps more room between items in Holochart's own look", () => {
+    const { fullData, legend } = setup({ legend: { orientation: 'h' } }, [
+      { name: 'aa' },
+      { name: 'bbb' },
+    ]);
+    const entries = legendEntries(fullData, legend.traceorder, glyph);
+    const at = (roomy: boolean) =>
+      layoutLegend(legend, entries, { measure, maxWidth: 400, figureHeight: 450, roomy });
+    expect(at(true).items[1]!.x - at(false).items[1]!.x).toBe(ITEM_GAP);
+    expect(at(true).width - at(false).width).toBe(2 * ITEM_GAP);
+    // Room for a title on the left comes off the rows.
+    legend.title.text = 'A long title';
+    const { items } = layoutLegend(legend, entries, {
+      measure,
+      maxWidth: 160,
+      figureHeight: 450,
+      roomy: true,
+    });
+    expect(items[1]!.y).toBeGreaterThan(items[0]!.y);
   });
 
   it('wraps horizontal rows at the available width, title on the left', () => {
@@ -175,12 +228,11 @@ describe('layoutLegend', () => {
       { name: 'cccc' },
     ]);
     const entries = legendEntries(fullData, legend.traceorder, glyph);
-    const itemW = 40 + 24 + 2 * ITEM_GAP;
+    const itemW = 40 + 24 + ITEM_GAP;
     const titleW = ITEM_GAP + 7 + ITEM_GAP;
     const boxes = layoutLegend(legend, entries, {
       measure,
-      maxWidth: titleW + 2 * itemW + 1,
-      plotWidth: 400,
+      maxWidth: 2 * itemW + 1,
       figureHeight: 450,
     });
     expect(boxes.items.map((i) => [i.x, i.y])).toEqual([
@@ -199,16 +251,15 @@ describe('layoutLegend', () => {
     const h = layoutLegend(legend, entries, {
       measure,
       maxWidth: 400,
-      plotWidth: 400,
       figureHeight: 450,
     });
     expect(h.items[1]?.x).toBe(100);
+    expect(h.width).toBe(200);
 
     const v = setup({ legend: { maxheight: 40 } }, [{ name: 'a' }, { name: 'b' }, { name: 'c' }]);
     const cut = layoutLegend(v.legend, legendEntries(v.fullData, 'normal', glyph), {
       measure,
       maxWidth: 400,
-      plotWidth: 400,
       figureHeight: 450,
     });
     expect(cut.height).toBe(40);

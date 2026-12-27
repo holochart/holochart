@@ -40,9 +40,14 @@ export const funnel: SyncTraceModule<FunnelCalc, typeof funnelAttributes.childre
   ) => supplyFunnelLayoutDefaults(layoutIn, layoutOut, ctx),
   calc: calcFunnel,
   crossTraceCalc: crossTraceCalcFunnel,
-  // Room for `outside` labels is measured on the finished label strings.
+  // Room for `outside` labels is measured on the finished label strings (Plotly: on `text`).
   extremes: (calc, trace, ctx) =>
-    barExtremes(calc, funnelBarTrace(trace, calc, ctx.xaxis, ctx.yaxis), ctx),
+    barExtremes(
+      calc,
+      funnelBarTrace(trace, calc, ctx.xaxis, ctx.yaxis),
+      ctx,
+      trace['texttemplate'] || trace['text'],
+    ),
   categoryValues: barCategoryValues,
   plot: funnelRenderer,
   hoverPoints: funnelHoverPoints,

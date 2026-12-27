@@ -258,7 +258,7 @@ bars on histograms keep Plotly's `#444` default, which barely shows on the dark 
   });
   ```
 
-- **Selection.** Box and lasso selection select the underlying samples: a bar whose center is
+- **Selection.** Box and lasso selection select the underlying samples: a bar whose end is
   inside the selection selects every sample in its bin. `selectedpoints` holds sample indices
   (Plotly semantics), and a bar is drawn selected when any of its samples is, so setting
   `selectedpoints` to samples picked elsewhere (on a scatter of the same data) highlights their

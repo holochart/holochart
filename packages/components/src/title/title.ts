@@ -180,6 +180,9 @@ export function titleLayout(
     top += (above ? 0 : t.pad.t) - (above === 1 ? t.pad.b : 0) - above * b.height;
   }
 
+  // A horizontal colorbar over the plot area moves the title up (see `colorbarMarginPush`).
+  top -= (fullLayout['_titleShift'] as number | undefined) ?? 0;
+
   const labels: LabelItem[] = [];
   if (b.text !== '') {
     labels.push({

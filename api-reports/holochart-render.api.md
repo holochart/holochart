@@ -347,7 +347,7 @@ export function createFontMetricsOracle(options?: FontMetricsOracleOptions): Fon
 export function createGpuPicker(renderer: GpuPickRenderer, view: GpuPickView, host?: GpuPickHost): GpuPicker;
 
 // @experimental
-export function createHeatmapAxis(edges: ArrayLike<number>, n?: number): HeatmapAxis | undefined;
+export function createHeatmapAxis(edges: ArrayLike<number>, n?: number, centers?: ArrayLike<number>): HeatmapAxis | undefined;
 
 // @experimental
 export function createHeatmapPrimitive(ctx: PrimitiveContext, data: HeatmapInput): HeatmapPrimitive;
@@ -1079,6 +1079,7 @@ export const HEATMAP_TEXTURE_WIDTH = 4096;
 
 // @experimental
 export interface HeatmapAxis {
+    readonly centers?: Float64Array;
     readonly dir: -1 | 1;
     readonly extent: number;
     readonly n: number;
@@ -1116,8 +1117,11 @@ export interface HeatmapData {
     opacity: number;
     reversescale: boolean;
     smoothing: HeatmapSmoothing;
+    xCenters?: ArrayLike<number> | undefined;
     xEdges: ArrayLike<number>;
     xgap: number;
+    // (undocumented)
+    yCenters?: ArrayLike<number> | undefined;
     yEdges: ArrayLike<number>;
     // (undocumented)
     ygap: number;
@@ -1157,7 +1161,7 @@ export class HeatmapPrimitive implements Primitive<HeatmapData> {
 }
 
 // @experimental
-export type HeatmapSampleInput = Pick<HeatmapData, 'nx' | 'ny' | 'xEdges' | 'yEdges' | 'z'> & Partial<Pick<HeatmapData, 'smoothing' | 'xgap' | 'ygap'>>;
+export type HeatmapSampleInput = Pick<HeatmapData, 'nx' | 'ny' | 'xEdges' | 'yEdges' | 'z'> & Partial<Pick<HeatmapData, 'smoothing' | 'xCenters' | 'xgap' | 'yCenters' | 'ygap'>>;
 
 // @experimental
 export type HeatmapSmoothing = 'best' | 'fast' | false;
@@ -1180,6 +1184,10 @@ export function heatmapTextureSize(count: number, maxWidth?: number): {
 
 // @experimental
 export interface HeatmapUniforms extends TransformUniforms, ViewportUniforms {
+    // (undocumented)
+    uCenters: {
+        value: number;
+    };
     // (undocumented)
     uCount: {
         value: Vector2;
@@ -2116,6 +2124,7 @@ export interface PackedRects {
 // @experimental
 export function packHeatmapEdges(x: HeatmapAxis, y: HeatmapAxis, maxWidth?: number, out?: Float32Array): HeatmapTextureImage & {
     yBase: number;
+    centers: number;
 };
 
 // @experimental

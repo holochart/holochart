@@ -132,13 +132,13 @@ export function barHoverPoints(
 }
 
 /**
- * Indices of the bars whose center lies inside a box or lasso selection (Plotly: a bar is
- * selected when its center is). Bars below a log axis are centered on their visible part.
+ * Indices of the bars whose end (the middle of the top edge of a vertical bar) lies inside a box
+ * or lasso selection, as in Plotly; of a funnel, whose center does.
  * @internal
  */
 export function barSelectPoints(
   calc: BarCalc,
-  _trace: FullTrace,
+  trace: FullTrace,
   query: SelectionQuery,
   ctx: HoverContext,
 ): number[] {
@@ -151,7 +151,7 @@ export function barSelectPoints(
   for (let i = 0; i < calc.length; i++) {
     const p = calc.bars.center[i]!;
     const s0 = calc.s0[i] === -Infinity ? floor : calc.s0[i]!;
-    const s = (s0 + calc.s1[i]!) / 2;
+    const s = trace.type === 'funnel' ? (s0 + calc.s1[i]!) / 2 : calc.s1[i]!;
     const [x, y] = horizontal ? [s, p] : [p, s];
     if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
     if (x < x0 || x > x1 || y < y0 || y > y1) continue;

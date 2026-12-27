@@ -26,6 +26,8 @@ import type { FullLegend } from './schema.ts';
 export const ITEM_GAP = 5;
 /** Minimum item height before the 3 px row gap, px (Plotly). */
 const MIN_ITEM_HEIGHT = 16;
+/** Space beside a legend title, px. */
+const TITLE_PAD = 2;
 /** Plotly's `legendrank` default. */
 export const DEFAULT_RANK = 1000;
 /** Room a scrolling legend adds on its right for the scrollbar (Plotly: 6 px bar, 4 px margin). */
@@ -91,8 +93,9 @@ function legendWidthOf(trace: FullTrace): { legendwidth?: number } {
 }
 
 /**
- * Legend entries in display order. `traceorder` flags: `reversed` flips the order, `grouped`
- * gathers items by `legendgroup` (groups ordered by their best rank, then first appearance).
+ * Legend entries in display order. `traceorder` flags: `grouped` gathers items by `legendgroup`
+ * (groups ordered by their best rank, then first appearance), `reversed` flips the items: all of
+ * them, or those within each group (the groups keep their order, as in Plotly).
  * Within that, `legendrank` sorts (stable, so equal ranks keep trace order).
  *
  * Traces for which `itemsOf` returns items (pie: one per label) contribute one entry per item
@@ -159,17 +162,17 @@ export function legendEntries(
   let groups: LegendEntry[][] = [sorted];
   if (flags.includes('grouped') && sorted.some((e) => e.group !== '')) {
     const byKey = new Map<string, LegendEntry[]>();
-    for (const e of sorted) {
+    for (const e of entries) {
       // Ungrouped traces (and per-point items) each form their own group.
       const key = e.group === '' ? `\u0000${e.index}\u0000${e.key ?? ''}` : e.group;
       const list = byKey.get(key);
       if (list) list.push(e);
       else byKey.set(key, [e]);
     }
-    groups = [...byKey.values()];
+    groups = [...byKey.values()].map((g) => g.sort((a, b) => a.rank - b.rank));
+    groups.sort((a, b) => (a[0] as LegendEntry).rank - (b[0] as LegendEntry).rank);
   }
   const reversed = flags.includes('reversed');
-  if (reversed) groups.reverse();
   return groups.flatMap((group) => {
     const first = group[0] as LegendEntry;
     const titled = groupTitleFont ? group.find((e) => titles.has(e)) : undefined;
@@ -234,12 +237,37 @@ export interface LegendLayoutOptions {
   measure: MeasureLine;
   /** Width available for a row of a horizontal legend, px. */
   maxWidth: number;
-  /** Width of the plot area (for `entrywidthmode: 'fraction'`), px. */
-  plotWidth: number;
+  /** Holochart's own look (it has a gutter): more room between items in a row and at the title. */
+  roomy?: boolean;
   /** Figure height (for a fractional `maxheight`), px. */
   figureHeight: number;
   /** Plot area height (for a fractional `maxheight` of a vertical legend beside the plot), px. */
   plotHeight?: number;
+}
+
+/** Whether a legend is below or above the plot area. */
+function overOrUnder(legend: FullLegend, anchor: string): boolean {
+  const { y } = legend;
+  return y < 0 || (y === 0 && anchor === 'top') || y > 1 || (y === 1 && anchor === 'bottom');
+}
+
+/**
+ * The width a horizontal legend's rows may take, px (plotly.js `_maxWidth`): the plot's, with the
+ * margin a legend above or below the plot starts in, or half the figure for a legend beside it.
+ */
+export function legendMaxWidth(
+  legend: FullLegend,
+  plot: { x: number; width: number },
+  figureWidth: number,
+): number {
+  if (legend.xref !== 'paper') return figureWidth;
+  const anchor = legendAnchors(legend);
+  const { x } = legend;
+  const left = x < 0 || (x === 0 && anchor.x === 'right');
+  if (!left && !(x > 1 || (x === 1 && anchor.x === 'left'))) return plot.width;
+  if (!overOrUnder(legend, anchor.y) || anchor.x !== (left ? 'left' : 'right'))
+    return figureWidth / 2;
+  return left ? plot.x + plot.width : figureWidth - plot.x;
 }
 
 /**
@@ -253,9 +281,8 @@ export function legendMaxHeight(
   figureHeight: number,
 ): number {
   const anchor = legendAnchors(legend).y;
-  const below = legend.y < 0 || (legend.y === 0 && anchor === 'top');
-  const above = legend.y > 1 || (legend.y === 1 && anchor === 'bottom');
-  const figure = below || above || legend.orientation !== 'v' || legend.yref !== 'paper';
+  const figure =
+    overOrUnder(legend, anchor) || legend.orientation !== 'v' || legend.yref !== 'paper';
   const m = legend.maxheight || (figure ? 0.5 : 1);
   return Math.max(m > 1 ? m : m * (figure ? figureHeight : plotHeight), 30);
 }
@@ -277,7 +304,8 @@ function itemHeight(box: TextBox, fontSize: number): number {
 /**
  * Item and title boxes (Plotly's legend metrics: 30 px glyph area, text 40 px from the item's
  * left, `max(text height, 16) + 3` px rows, 5 px padding). Vertical legends stack items (with
- * `tracegroupgap` between groups when grouped); horizontal ones fill rows up to `maxWidth`.
+ * `tracegroupgap` between groups when grouped); horizontal ones take one row, or columns of
+ * equal width in as many rows as `maxWidth` needs.
  * @internal
  */
 export function layoutLegend(
@@ -310,8 +338,10 @@ export function layoutLegend(
   const titleLeft = hasTitle && titleSide === 'left';
 
   const items: LegendItemBox[] = [];
+  const itemGap = options.roomy ? 2 * ITEM_GAP : ITEM_GAP;
+  const titlePad = options.roomy ? ITEM_GAP : TITLE_PAD;
   const x0 = bw + (titleLeft ? ITEM_GAP + titleBox.width + ITEM_GAP : 0);
-  let y = bw + ITEM_GAP + (titleOnTop ? titleBox.height + ITEM_GAP : 0);
+  let y = bw + ITEM_GAP + (titleOnTop ? titleBox.height + (options.roomy ? ITEM_GAP : 0) : 0);
   let width = 0;
 
   const place = (i: number, x: number, yTop: number, w: number) => {
@@ -352,19 +382,23 @@ export function layoutLegend(
     y += ITEM_GAP;
   } else {
     // Item width: `legendwidth` (per trace), else `entrywidth`, else the text's (Plotly's
-    // `getTraceWidth`): a fraction of the plot width, or px of text after the glyph.
+    // `getTraceWidth`): a fraction of the available width, or px of text after the glyph.
     const fraction = legend.entrywidthmode === 'fraction';
     const entryW = legend.entrywidth !== undefined && legend.entrywidth > 0 ? legend.entrywidth : 0;
+    const titleRoom = options.roomy ? x0 - bw : 0;
+    const limit = Math.max(options.maxWidth - titleRoom, 2 * textOffset);
     const widthOf = (i: number): number => {
       const e = entries[i] as LegendEntry;
       const set = e.legendwidth ?? entryW;
-      if (set > 0 && fraction) return set * options.plotWidth;
+      if (set > 0 && fraction) return set * limit;
       const start = e.groupTitle && !set ? 2 * ITEM_GAP : textOffset;
-      return start + (set || (measured[i] as TextBox).width) + 2 * ITEM_GAP;
+      return start + (set || (measured[i] as TextBox).width);
     };
-    const rowLimit = Math.max(options.maxWidth - bw, x0 + 1);
-    let x = x0;
+    // Offsets and widths leave out the border and a title on the left, as Plotly's do (its rows can
+    // then end past the plot).
+    let dx = 0;
     let rowH = 0;
+    let used = 0;
     if (grouped) {
       // Plotly's grouped horizontal legend: each group is a column of items (its title on top),
       // columns fill rows, and `tracegroupgap` separates the rows.
@@ -375,36 +409,43 @@ export function layoutLegend(
         else columns[columns.length - 1]?.push(i);
       });
       for (const column of columns) {
-        const colW = Math.max(...column.map(widthOf));
+        const colW = Math.max(...column.map(widthOf)) + itemGap;
         const colH = column.reduce((sum, i) => sum + heightOf(i), 0);
-        if (x > x0 && x + colW > rowLimit) {
-          x = x0;
+        if (dx > 0 && dx + colW + bw > limit) {
+          dx = 0;
           y += rowH + legend.tracegroupgap;
           rowH = 0;
         }
         let yItem = y;
         for (const i of column) {
-          place(i, x, yItem, colW);
+          place(i, x0 + dx, yItem, colW);
           yItem += heightOf(i);
         }
-        x += colW;
-        width = Math.max(width, x);
+        dx += colW;
+        used = Math.max(used, dx);
         rowH = Math.max(rowH, colH);
       }
     } else {
-      entries.forEach((_, i) => {
-        const w = widthOf(i);
-        if (x > x0 && x + w > rowLimit) {
-          x = x0;
+      // One row with items as wide as their text when that fits, else columns of equal width.
+      const widths = entries.map((_, i) => widthOf(i));
+      const total = widths.reduce((sum, w) => sum + w, 0);
+      const oneRow = total + 2 * bw + (widths.length - 1) * itemGap < limit;
+      const widest = Math.max(0, ...widths);
+      const gap = fraction ? 0 : itemGap;
+      widths.forEach((w, i) => {
+        const step = (oneRow ? w : widest) + gap;
+        if (dx > 0 && step + bw + dx - itemGap >= limit) {
+          dx = 0;
           y += rowH;
           rowH = 0;
         }
-        place(i, x, y, w);
-        x += w;
-        width = Math.max(width, x);
+        place(i, x0 + dx, y, w + itemGap);
+        used = Math.max(used, oneRow ? dx + step : dx + w + itemGap);
+        dx += step;
         rowH = Math.max(rowH, heightOf(i));
       });
     }
+    width = x0 + used;
     y += rowH + ITEM_GAP;
   }
 
@@ -414,19 +455,22 @@ export function layoutLegend(
       text: titleText,
       font: titleFont,
       ...(titleStyled.runs ? { runs: titleStyled.runs } : {}),
-      x: bw + ITEM_GAP,
-      y: bw + ITEM_GAP,
+      x: bw + titlePad,
+      // Plotly puts the baseline 1.3 font sizes below the border.
+      y: bw + (options.roomy ? ITEM_GAP : 0.3 * titleFont.size),
     };
-    width = Math.max(width, bw + ITEM_GAP + titleBox.width + ITEM_GAP);
+    const pad = titleLeft ? 2 * ITEM_GAP : 0;
+    width = Math.max(width, bw + 2 * titlePad + titleBox.width + pad);
     if (titleLeft) y = Math.max(y, bw + ITEM_GAP + titleBox.height + ITEM_GAP);
   }
   if (entries.length === 0 && !hasTitle) return { width: 0, height: 0, items, title };
-  const height = y + bw;
-  width += bw;
+  const round = options.roomy ? (v: number) => v : Math.ceil;
+  const height = round(y + bw);
+  width = round(width + bw);
 
   // Centered / right-aligned top titles move once the width is known.
   if (title && titleOnTop && titleSide !== 'top' && titleSide !== 'top left') {
-    const free = width - 2 * (bw + ITEM_GAP) - titleBox.width;
+    const free = width - 2 * (bw + titlePad) - titleBox.width;
     title.x += titleSide === 'top center' ? free / 2 : free;
   }
 

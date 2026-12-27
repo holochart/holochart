@@ -224,6 +224,42 @@ describe('layoutColorbar', () => {
     for (const l of s.labels) expect(l.y).toBeGreaterThan(s.bar.y1);
   });
 
+  it('draws the lines of contour levels and puts ticks on levels', () => {
+    const levels = {
+      start: 1,
+      size: 1,
+      values: [1, 2, 3, 11],
+      colors: ['red', 'red', 'blue', 'blue'],
+      width: 2,
+    };
+    const plain = layoutColorbar(spec(), ENV);
+    const s = layoutColorbar(spec({}, { levels }), ENV);
+    // The level past the range has no line.
+    expect(s.rects.length).toBe(plain.rects.length + 3);
+    // 250 px: a tick about every second level, on multiples of the step.
+    expect(s.labels.map((l) => l.text)).toEqual(['0', '2', '4', '6', '8', '10']);
+    // The colorbar's own ticks come first.
+    const own = layoutColorbar(spec({ tickvals: [3, 7], ticktext: ['a', 'b'] }, { levels }), ENV);
+    expect(own.labels.map((l) => l.text)).toEqual(['a', 'b']);
+  });
+
+  it('writes labels inside the bar in white', () => {
+    const s = layoutColorbar(spec({ ticklabelposition: 'inside' }), ENV);
+    expect(s.labels[0]?.color).toEqual([1, 1, 1, 1]);
+  });
+
+  it("centers a horizontal bar's title in Plotly's look", () => {
+    const attributes = { orientation: 'h', title: { text: 'T', side: 'top' } };
+    const s = layoutColorbar(spec(attributes), ENV);
+    const title = s.labels.find((l) => l.text === 'T');
+    expect(title).toMatchObject({ anchorX: 'center' });
+    expect(title?.x).toBeCloseTo((s.bar.x0 + s.bar.x1) / 2);
+    const own = { ...ENV, fullLayout: { font: FONT, margin: { gutter: 8 } } as never };
+    expect(layoutColorbar(spec(attributes), own).labels.find((l) => l.text === 'T')).toMatchObject({
+      anchorX: 'left',
+    });
+  });
+
   it('pushes the right margin for the default vertical bar', () => {
     const margin = { l: 80, r: 80, t: 100, b: 100 };
     const push = colorbarMarginPush(spec(), ENV, margin);

@@ -73,7 +73,7 @@ describe('legendEntries with group titles', () => {
 
   it('keeps titles on top of reversed groups', () => {
     const { entries } = entriesOf({ legend: { traceorder: 'grouped+reversed' } }, GROUPS);
-    expect(entries.map(describeEntry)).toEqual(['c', '[B]', 'b2', 'b1', '[A]', 'a2', 'a1']);
+    expect(entries.map(describeEntry)).toEqual(['[A]', 'a2', 'a1', '[B]', 'b2', 'b1', 'c']);
   });
 
   it('puts one title on top of an ungrouped legend, not clickable', () => {
@@ -108,7 +108,7 @@ describe('legendEntries with group titles', () => {
 });
 
 describe('layoutLegend with group titles', () => {
-  const options = { measure, maxWidth: 1000, plotWidth: 400, figureHeight: 450 };
+  const options = { measure, maxWidth: 1000, figureHeight: 450 };
 
   it('stacks titles as rows in vertical legends, text at the item padding', () => {
     const { legend, entries } = entriesOf({ legend: { tracegroupgap: 9 } }, GROUPS);
@@ -135,8 +135,8 @@ describe('layoutLegend with group titles', () => {
       { legend: { orientation: 'h', tracegroupgap: 7 } },
       GROUPS,
     );
-    // Items: 40 px to the text, 12 px of text ('a1' is 2 × 6 px) and 2 × 5 px after it.
-    const colW = 40 + 12 + 2 * ITEM_GAP;
+    // Items: 40 px to the text, 12 px of text ('a1' is 2 × 6 px) and 5 px after it.
+    const colW = 40 + 12 + ITEM_GAP;
     const wide = layoutLegend(legend, entries, options);
     expect(wide.items.map((i) => [i.entry.name, i.x, i.y])).toEqual([
       ['A', 0, ITEM_GAP],
@@ -148,7 +148,7 @@ describe('layoutLegend with group titles', () => {
       ['c', 2 * colW, ITEM_GAP],
     ]);
     expect(wide.items[1]?.width).toBe(colW);
-    expect(wide.height).toBeCloseTo(2 * ITEM_GAP + TROW + 2 * ROW);
+    expect(wide.height).toBe(Math.ceil(2 * ITEM_GAP + TROW + 2 * ROW));
 
     const narrow = layoutLegend(legend, entries, { ...options, maxWidth: 2 * colW + 1 });
     expect(narrow.items.at(-1)?.x).toBe(0);
@@ -160,9 +160,9 @@ describe('layoutLegend with group titles', () => {
     const px = entriesOf({ legend: { orientation: 'h', entrywidth: 50 } }, data);
     // px of text after the glyph area (Plotly's `textGap + legendwidth`), plus the item gaps.
     expect(layoutLegend(px.legend, px.entries, options).items.map((i) => i.width)).toEqual([
-      40 + 100 + 2 * ITEM_GAP,
-      40 + 50 + 2 * ITEM_GAP,
-      40 + 0.5 + 2 * ITEM_GAP,
+      40 + 100 + ITEM_GAP,
+      40 + 50 + ITEM_GAP,
+      40 + 0.5 + ITEM_GAP,
     ]);
     const fraction = entriesOf(
       { legend: { orientation: 'h', entrywidth: 0.25, entrywidthmode: 'fraction' } },
@@ -170,7 +170,7 @@ describe('layoutLegend with group titles', () => {
     );
     expect(
       layoutLegend(fraction.legend, fraction.entries, options).items.map((i) => i.width),
-    ).toEqual([200, 100]);
+    ).toEqual([500 + ITEM_GAP, 250 + ITEM_GAP]);
   });
 });
 

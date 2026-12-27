@@ -115,6 +115,8 @@ export function placeBarText(box: BarBox, o: TextPlacementOptions): PlacedText |
   if (position === 'none') return null;
   const barWidth = Math.abs(box.x1 - box.x0);
   const barHeight = Math.abs(box.y1 - box.y0);
+  // A bar without a size shows a label only outside, when asked to (Plotly).
+  if (position !== 'outside' && !(barWidth > 0 && barHeight > 0)) return null;
   if (position === 'auto') {
     if (o.outmost) {
       const { width: w, height: h } = o.inside;
@@ -341,8 +343,24 @@ export function labelSize(text: string, font: TextFont): { width: number; height
 }
 
 /**
- * Autorange room (px) for `outside` labels past the bar ends: one line for vertical bars, the
- * widest label for horizontal ones (a Holochart addition: Plotly clips them instead).
+ * Autorange room (px) for `outside` labels past the bar ends in Plotly's look: the lines of
+ * an unrotated label over vertical bars (`textposition` one value), and nothing for horizontal ones.
+ *
+ * @param text - The trace's own `texttemplate` or `text`. Lines that `textinfo` adds don't count.
+ */
+export function plotlyTextPadding(trace: FullTrace, calc: BarCalc, text: unknown): number {
+  const angle = trace['textangle'];
+  if (trace['textposition'] !== 'outside' || calc.orientation === 'h' || !text) return 0;
+  if (angle !== 'auto' && angle !== 0) return 0;
+  let lines = 0;
+  for (const t of isArrayLike(text) ? Array.from(text) : [text])
+    if (t && typeof t === 'string') lines = Math.max(lines, t.split(/<br\s*\/?>/i).length);
+  return fontAt(trace['outsidetextfont'], 0).font.size * 1.3 * lines + TEXTPAD;
+}
+
+/**
+ * Autorange room (px) for `outside` labels past the bar ends in Holochart's own look: one line for
+ * vertical bars, the widest label for horizontal ones.
  */
 export function outsideTextPadding(trace: FullTrace, calc: BarCalc): number {
   const position = trace['textposition'];

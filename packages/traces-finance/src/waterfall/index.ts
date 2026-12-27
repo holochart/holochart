@@ -44,9 +44,14 @@ export const waterfall: SyncTraceModule<WaterfallCalc, typeof waterfallAttribute
   ) => supplyWaterfallLayoutDefaults(layoutIn, layoutOut, ctx),
   calc: calcWaterfall,
   crossTraceCalc: crossTraceCalcWaterfall,
-  // Room for `outside` labels is measured on the finished label strings.
+  // Room for `outside` labels is measured on the finished label strings (Plotly: on `text`).
   extremes: (calc, trace, ctx) =>
-    barExtremes(calc, waterfallBarTrace(trace, calc, ctx.xaxis, ctx.yaxis), ctx),
+    barExtremes(
+      calc,
+      waterfallBarTrace(trace, calc, ctx.xaxis, ctx.yaxis),
+      ctx,
+      trace['texttemplate'] || trace['text'],
+    ),
   categoryValues: barCategoryValues,
   plot: waterfallRenderer,
   hoverPoints: waterfallHoverPoints,

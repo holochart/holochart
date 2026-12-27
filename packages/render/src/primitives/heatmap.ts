@@ -110,6 +110,12 @@ export interface HeatmapData {
   xEdges: ArrayLike<number>;
   /** `ny + 1` edges, same rules. */
   yEdges: ArrayLike<number>;
+  /**
+   * Where the values are, for `smoothing: 'best'` on uneven grids: one coordinate per column and
+   * per row, each within its cell. Both or neither. Default: the middle of each cell.
+   */
+  xCenters?: ArrayLike<number> | undefined;
+  yCenters?: ArrayLike<number> | undefined;
   /** sRGB 0–1 stops (shared LUT texture). */
   colorscale: Colorscale;
   /** Space the LUT interpolates stops in. Default 'rgb'. */
@@ -140,7 +146,7 @@ export type HeatmapInput = Partial<HeatmapData> &
 
 /** Fields {@link sampleHeatmap} reads. */
 export type HeatmapSampleInput = Pick<HeatmapData, 'z' | 'nx' | 'ny' | 'xEdges' | 'yEdges'> &
-  Partial<Pick<HeatmapData, 'smoothing' | 'xgap' | 'ygap'>>;
+  Partial<Pick<HeatmapData, 'smoothing' | 'xgap' | 'ygap' | 'xCenters' | 'yCenters'>>;
 
 // ---------------------------------------------------------------------------------------------
 // Axes and cell lookup (CPU mirror of hmEdge / hmCell / hmLerp)
@@ -163,6 +169,8 @@ export interface HeatmapAxis {
   readonly uniform: boolean;
   /** Directed relative edges, `n + 1` values. */
   readonly rel: Float64Array;
+  /** Directed relative centers, when they are not all in the middle of their cells. */
+  readonly centers?: Float64Array;
 }
 
 /**
@@ -189,6 +197,7 @@ export function isUniformEdges(edges: ArrayLike<number>, n = edges.length - 1): 
 export function createHeatmapAxis(
   edges: ArrayLike<number>,
   n = edges.length - 1,
+  centers?: ArrayLike<number>,
 ): HeatmapAxis | undefined {
   if (!(n >= 1) || !Number.isInteger(n) || edges.length < n + 1) return undefined;
   const origin = edges[0]!;
@@ -202,7 +211,18 @@ export function createHeatmapAxis(
     if (!Number.isFinite(v) || !(r > rel[k - 1]!)) return undefined;
     rel[k] = r;
   }
-  return { n, origin, dir, extent: rel[n]!, uniform: isUniformEdges(edges, n), rel };
+  const axis = { n, origin, dir, extent: rel[n]!, uniform: isUniformEdges(edges, n), rel } as const;
+  if (centers === undefined || centers.length < n) return axis;
+  const at = Float64Array.from({ length: n }, (_, k) => dir * (centers[k]! - origin));
+  // Centers outside their cells would fold the interpolation over.
+  if (at.some((c, k) => !(c >= rel[k]! && c <= rel[k + 1]!))) return axis;
+  const off = at.some((c, k) => Math.abs(2 * c - rel[k]! - rel[k + 1]!) > 1e-6 * axis.extent);
+  return off ? { ...axis, centers: at } : axis;
+}
+
+/** Directed center of cell `k` (mirror of `hmCenter`). */
+function axisCenter(axis: HeatmapAxis, k: number): number {
+  return axis.centers?.[k] ?? 0.5 * (heatmapAxisEdge(axis, k) + heatmapAxisEdge(axis, k + 1));
 }
 
 /** Directed edge `k` of an axis (mirror of `hmEdge`). */
@@ -257,23 +277,23 @@ export function heatmapAxisLerp(
   out: HeatmapLerp = { i0: 0, i1: 0, f: 0 },
 ): HeatmapLerp {
   const { n } = axis;
-  const e0 = heatmapAxisEdge(axis, cell);
-  const e1 = heatmapAxisEdge(axis, cell + 1);
   if (smoothing === 'fast') {
+    const e0 = heatmapAxisEdge(axis, cell);
+    const e1 = heatmapAxisEdge(axis, cell + 1);
     const s = Math.min(n - 1, Math.max(0, cell + (a - e0) / (e1 - e0) - 0.5));
     out.i0 = Math.min(Math.floor(s), Math.max(n - 2, 0));
     out.i1 = Math.min(out.i0 + 1, n - 1);
     out.f = out.i1 === out.i0 ? 0 : s - out.i0;
     return out;
   }
-  const c = 0.5 * (e0 + e1);
+  const c = axisCenter(axis, cell);
   if (a < c) {
     if (cell === 0) return set(out, 0, 0, 0);
-    const cp = 0.5 * (heatmapAxisEdge(axis, cell - 1) + e0);
+    const cp = axisCenter(axis, cell - 1);
     return set(out, cell - 1, cell, (a - cp) / (c - cp));
   }
   if (cell === n - 1) return set(out, cell, cell, 0);
-  const cn = 0.5 * (e1 + heatmapAxisEdge(axis, cell + 2));
+  const cn = axisCenter(axis, cell + 1);
   return set(out, cell, cell + 1, (a - c) / (cn - c));
 }
 
@@ -317,8 +337,8 @@ export function sampleHeatmap(
   y: number,
   transform: DataTransform = IDENTITY_TRANSFORM,
 ): number {
-  const xAxis = createHeatmapAxis(data.xEdges, data.nx);
-  const yAxis = createHeatmapAxis(data.yEdges, data.ny);
+  const xAxis = createHeatmapAxis(data.xEdges, data.nx, data.xCenters);
+  const yAxis = createHeatmapAxis(data.yEdges, data.ny, data.yCenters);
   if (!xAxis || !yAxis) return NaN;
   return sampleHeatmapAxes(data, xAxis, yAxis, x, y, transform);
 }
@@ -462,22 +482,28 @@ export function packHeatmapValues(
 
 /**
  * Pack both axes' directed edges into the R32F layout: x edges at texels `[0, nx]`, y edges at
- * `[yBase, yBase + ny]` with `yBase = nx + 1`, wrapping rows past `maxWidth`.
+ * `[yBase, yBase + ny]` with `yBase = nx + 1`, wrapping rows past `maxWidth`. When an axis has
+ * centers of its own, the centers of both follow from texel `centers` (else 0).
  */
 export function packHeatmapEdges(
   x: HeatmapAxis,
   y: HeatmapAxis,
   maxWidth = HEATMAP_TEXTURE_WIDTH,
   out?: Float32Array,
-): HeatmapTextureImage & { yBase: number } {
+): HeatmapTextureImage & { yBase: number; centers: number } {
   const yBase = x.n + 1;
-  const count = yBase + y.n + 1;
+  const centers = x.centers || y.centers ? yBase + y.n + 1 : 0;
+  const count = centers ? centers + x.n + y.n : yBase + y.n + 1;
   const { width, height } = heatmapTextureSize(count, maxWidth);
   const data = out?.length === width * height ? out : new Float32Array(width * height);
   data.set(x.rel, 0);
   data.set(y.rel, yBase);
+  if (centers) {
+    for (let k = 0; k < x.n; k++) data[centers + k] = axisCenter(x, k);
+    for (let k = 0; k < y.n; k++) data[centers + x.n + k] = axisCenter(y, k);
+  }
   data.fill(0, count);
-  return { data, width, height, yBase };
+  return { data, width, height, yBase, centers };
 }
 
 function createFloatTexture(image: HeatmapTextureImage, name: string): DataTexture {
@@ -520,6 +546,7 @@ export interface HeatmapUniforms extends TransformUniforms, ViewportUniforms {
   uCount: { value: Vector2 };
   uUniform: { value: Vector2 };
   uYBase: { value: number };
+  uCenters: { value: number };
   uZ: { value: Texture | null };
   uEdges: { value: Texture | null };
   uLut: { value: Texture | null };
@@ -563,6 +590,7 @@ export class HeatmapPrimitive implements Primitive<HeatmapData> {
       uCount: { value: new Vector2(0, 0) },
       uUniform: { value: new Vector2(0, 0) },
       uYBase: { value: 0 },
+      uCenters: { value: 0 },
       uZ: { value: null },
       uEdges: { value: null },
       uLut: { value: null },
@@ -611,7 +639,8 @@ export class HeatmapPrimitive implements Primitive<HeatmapData> {
     if (patch.z !== undefined && patch.zRange === undefined) delete this.data.zRange;
     const shape = this.data.nx !== prev.nx || this.data.ny !== prev.ny;
     const valuesChanged = patch.z !== undefined || shape;
-    if (patch.xEdges !== undefined || patch.yEdges !== undefined || shape) this.writeEdges();
+    if (patch.xEdges || patch.yEdges || patch.xCenters || patch.yCenters || shape)
+      this.writeEdges();
     if (valuesChanged) this.writeValues();
     if (patch.colorscale !== undefined || patch.interpolation !== undefined) this.writeLut();
     this.writeStyle();
@@ -649,9 +678,9 @@ export class HeatmapPrimitive implements Primitive<HeatmapData> {
 
   /** Axes, origin, extent and the edge texture. */
   private writeEdges(): void {
-    const { nx, ny, xEdges, yEdges } = this.data;
-    this.xAxis = createHeatmapAxis(xEdges, nx);
-    this.yAxis = createHeatmapAxis(yEdges, ny);
+    const { nx, ny, xEdges, yEdges, xCenters, yCenters } = this.data;
+    this.xAxis = createHeatmapAxis(xEdges, nx, xCenters);
+    this.yAxis = createHeatmapAxis(yEdges, ny, yCenters);
     const u = this.uniforms;
     if (this.xAxis && this.yAxis) {
       const { xAxis: x, yAxis: y } = this;
@@ -669,6 +698,7 @@ export class HeatmapPrimitive implements Primitive<HeatmapData> {
           : this.drop(this.edgeTexture);
       u.uEdges.value = this.edgeTexture ?? null;
       u.uYBase.value = image.yBase;
+      u.uCenters.value = image.centers;
       u.uExtent.value.set(x.dir * x.extent, y.dir * y.extent);
       u.uUniform.value.set(x.uniform ? 1 : 0, y.uniform ? 1 : 0);
       this.origin = [x.origin, y.origin, 0];

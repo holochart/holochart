@@ -19,6 +19,9 @@ export interface BarPixels {
   readonly visible: Uint8Array;
 }
 
+/** Below any value a log axis shows. */
+const LOG_ZERO = -400;
+
 const MEMO = new WeakMap<PolarCalc, { subplot: PolarSubplot; version: number; px: BarPixels }>();
 
 export function barPixels(calc: PolarCalc, subplot: PolarSubplot): BarPixels | undefined {
@@ -34,7 +37,9 @@ export function barPixels(calc: PolarCalc, subplot: PolarSubplot): BarPixels | u
   const g1 = new Float64Array(n);
   const visible = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
-    rp0[i] = subplot.r2px(radialC2l(scale, bars.s0[i]!));
+    // A log axis has no zero: a bar without a base starts at the center, whatever the range.
+    const base = radialC2l(scale, bars.s0[i]!);
+    rp0[i] = subplot.r2px(Number.isNaN(base) && bars.s0[i]! <= 0 ? LOG_ZERO : base);
     rp1[i] = subplot.r2px(radialC2l(scale, bars.s1[i]!));
     g0[i] = subplot.c2g(bars.p0[i]!);
     g1[i] = subplot.c2g(bars.p1[i]!);

@@ -83,7 +83,9 @@ export const colorbarComponent: ComponentModule = {
     };
     const pushes: MarginPush[] = [];
     for (const e of entries) {
-      const p = colorbarMarginPush(e.spec, env, m);
+      const p = colorbarMarginPush(e.spec, env, m, (px) => {
+        ctx.fullLayout['_titleShift'] = px;
+      });
       if (p) pushes.push(p);
     }
     return pushes;

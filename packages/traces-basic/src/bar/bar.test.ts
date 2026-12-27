@@ -257,8 +257,14 @@ describe('bar calc and cross-trace calc', () => {
       x,
       y,
     );
-    const e = bar.extremes!(calcs[0]!, traces[0]!, { fullLayout, index: 0, xaxis: x, yaxis: y });
-    expect(e.y?.max[0]?.padPx).toBeCloseTo(10 * 1.2 + 6);
+    const padIn = (layout: FullLayout) =>
+      bar.extremes!(calcs[0]!, traces[0]!, { fullLayout: layout, index: 0, xaxis: x, yaxis: y }).y
+        ?.max[0]?.padPx;
+    // One line of text and Plotly's padding; Holochart's own look (a set gutter) adds more.
+    expect(padIn(fullLayout)).toBeCloseTo(10 * 1.3 + 3);
+    expect(padIn({ ...fullLayout, margin: { ...fullLayout.margin, gutter: 8 } })).toBeCloseTo(
+      10 * 1.2 + 6,
+    );
   });
 });
 
