@@ -434,18 +434,27 @@ describe('graph calc', () => {
     expect(Array.from(calc.hidden)).toEqual([0, 1, 0, 0]);
   });
 
-  it('hides the groups the legend turned off, without moving the others', () => {
+  it('hides the groups the legend turned off, and lays the others out alone', () => {
     const input = {
       ...BASIC,
       arrangement: 'circular',
       node: { ...BASIC.node, group: ['x', 'x', 'y', 'y'] },
     };
-    const all = build(input);
     const some = build(input, { hiddenlabels: ['y'] });
     expect(Array.from(some.calc.hidden)).toEqual([0, 0, 1, 1]);
     expect([...some.calc.hiddenGroups]).toEqual([1]);
-    expect(Array.from(some.calc.x)).toEqual(Array.from(all.calc.x));
-    expect(graphExtremes(some.calc, some.trace)).toEqual(graphExtremes(all.calc, all.trace));
+    const alone = build({
+      arrangement: 'circular',
+      node: { label: ['a', 'b'], group: ['x', 'x'] },
+    });
+    expect(Array.from(some.calc.x)).toEqual([...alone.calc.x, NaN, NaN]);
+    // Under 'preset' the positions are data: only autorange changes.
+    const preset = build({ ...input, arrangement: 'preset' }, { hiddenlabels: ['y'] });
+    const whole = build({ ...input, arrangement: 'preset' });
+    expect(Array.from(preset.calc.x.subarray(0, 2))).toEqual(
+      Array.from(whole.calc.x.subarray(0, 2)),
+    );
+    expect(Array.from(preset.calc.x.subarray(2))).toEqual([NaN, NaN]);
   });
 
   it('keeps loops off the side of the labels', () => {

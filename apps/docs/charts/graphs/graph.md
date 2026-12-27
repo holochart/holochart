@@ -244,6 +244,10 @@ the way the data says:
 
 <ExampleLink id="graph/layered-cycle" />
 
+In a graph of thousands of nodes with many cycles, the links that run over the most ranks are
+drawn straight across the middle of the diagram, over the nodes there. Making way for each of
+them in every rank would take most of the layout's time and most of the drawing's width.
+
 ### A larger diagram
 
 Forty modules and what each imports, left to right, colored by `node.group`. When a diagram of
@@ -668,8 +672,9 @@ createChart(document.getElementById('chart')!, {
 - **Legend.** With `node.group` the legend has one item per group, in order of first
   appearance. A click on an item hides the nodes of the group and their links (it toggles the
   name in `layout.hiddenlabels`, as for the slices of a pie), and a double-click shows that
-  group alone. The other nodes stay where they are: a hidden group still takes part in the
-  layout. When `node.color` is an array, the colors say nothing about the groups, and the
+  group alone. A computed arrangement then places the nodes that are left as if the figure
+  had no others, and the picture glides there; under `'preset'` they stay where they are. A
+  `'custom'` layout is still given every node. When `node.color` is an array, the colors say nothing about the groups, and the
   legend has one item for the trace instead. A trace without groups has no legend item unless
   `showlegend: true`. Numbers in `node.color` have a colorbar (`node.showscale`).
 - **Folding a tree.** Under `'tree'`, `'radial'` and `'dendrogram'`, a click on a node that has

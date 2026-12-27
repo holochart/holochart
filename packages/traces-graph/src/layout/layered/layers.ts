@@ -10,6 +10,13 @@
  * spacers. Segments are numbered the same way: the segments of a link are consecutive, from the
  * tail down.
  *
+ * **Shortened links.** A graph with many cycles has many links that go back over most of its
+ * ranks: 5,000 nodes and 10,000 random links make 90,000 dummies or more, which take most of the
+ * time of the layout and most of the width of the drawing. When a part would get more dummies
+ * than {@link dummyBudget}, its longest links keep only the first and the last of theirs: next to
+ * its ends such a link is ordered and placed like any other, and in between it is drawn straight
+ * from one dummy to the other, over whatever is there.
+ *
  * Clusters add two things. The dummies of a link between two nodes of one group belong to that
  * group, so the link stays inside the group's frame. And a group that has no node in some rank
  * between its first and its last gets a **spacer** there, a node without size that belongs to the
@@ -62,10 +69,12 @@ export interface LayerGraph {
   readonly edges: number;
   readonly edgeTail: Int32Array;
   readonly edgeHead: Int32Array;
-  /** First segment of each link; a link over `s` ranks has segments `edgeSeg … edgeSeg + s − 1`. */
+  /** First segment of each link: `edgeSeg … edgeSeg + edgeDummies`, but one less when shortened. */
   readonly edgeSeg: Int32Array;
-  /** First dummy of each link (`s − 1` of them, consecutive); unused when `s` is 1. */
+  /** First dummy of each link (its dummies are consecutive); unused when it has none. */
   readonly edgeDummy: Int32Array;
+  /** Dummies of each link: `s − 1` over `s` ranks, 2 for a shortened link of more than 3. */
+  readonly edgeDummies: Int32Array;
 }
 
 export interface LayerInput {
@@ -77,6 +86,33 @@ export interface LayerInput {
   /** Group per node (an index below `groups`, −1 for none) when clusters are on. */
   readonly group?: Int32Array | undefined;
   readonly groups?: number | undefined;
+  /** The most dummies to make before the longest links are shortened: {@link dummyBudget}. */
+  readonly maxDummies?: number | undefined;
+}
+
+/** Dummies any graph may have, and how many more for each of its nodes and links. */
+const DUMMIES_FREE = 20_000;
+const DUMMIES_EACH = 2;
+
+/** The dummies a part of `nodes` nodes and `edges` links may have before links are shortened. */
+export const dummyBudget = (nodes: number, edges: number): number =>
+  Math.max(DUMMIES_FREE, DUMMIES_EACH * (nodes + edges));
+
+/**
+ * The longest span (in ranks) whose links keep all of their dummies: the largest for which there
+ * are at most `budget` dummies, those of the shortened links counted.
+ */
+function longestWhole(spans: Int32Array, ranks: number, budget: number): number {
+  const bySpan = new Int32Array(ranks + 1);
+  let dummies = 0;
+  for (const span of spans) {
+    bySpan[span]!++;
+    dummies += span - 1;
+  }
+  let longest = ranks;
+  // A span of 3 has two dummies: nothing to leave out.
+  for (; longest > 3 && dummies > budget; longest--) dummies -= bySpan[longest]! * (longest - 3);
+  return longest;
 }
 
 /** Builds the layered graph of one connected part; layers start in node order. */
@@ -92,15 +128,25 @@ export function buildLayers(input: LayerInput): LayerGraph {
   // Dummies and segments of the links.
   const edgeSeg = new Int32Array(edges);
   const edgeDummy = new Int32Array(edges);
+  const edgeDummies = new Int32Array(edges);
+  const spans = new Int32Array(edges);
+  for (let e = 0; e < edges; e++) {
+    spans[e] = input.rank[edgeHead[e]!]! - input.rank[edgeTail[e]!]!;
+  }
+  const whole = longestWhole(spans, ranks, input.maxDummies ?? dummyBudget(real, edges));
   let dummies = 0;
   let segments = 0;
   for (let e = 0; e < edges; e++) {
-    const span = input.rank[edgeHead[e]!]! - input.rank[edgeTail[e]!]!;
+    const short = spans[e]! > whole;
     edgeSeg[e] = segments;
     edgeDummy[e] = real + dummies;
-    segments += span;
-    dummies += span - 1;
+    edgeDummies[e] = short ? 2 : spans[e]! - 1;
+    // Between the two dummies of a shortened link there is no segment.
+    segments += short ? 2 : spans[e]!;
+    dummies += edgeDummies[e]!;
   }
+  /** The rank of dummy `j` of link `e` below the link's tail, 1 for the one next to it. */
+  const below = (e: number, j: number): number => (j === 0 ? 1 : spans[e]! - edgeDummies[e]! + j);
 
   // Spacers: per group, the node that stands for it in each rank from its first to its last.
   let spacers = 0;
@@ -134,10 +180,9 @@ export function buildLayers(input: LayerInput): LayerGraph {
       const g = nodeGroup[edgeTail[e]!]!;
       if (g < 0 || g !== nodeGroup[edgeHead[e]!]) continue;
       const from = input.rank[edgeTail[e]!]!;
-      const span = input.rank[edgeHead[e]!]! - from;
-      for (let j = 1; j < span; j++) {
-        const at = presentStart[g]! + from + j - groupFirst[g]!;
-        if (present[at]! < 0) present[at] = edgeDummy[e]! + j - 1;
+      for (let j = 0; j < edgeDummies[e]!; j++) {
+        const at = presentStart[g]! + from + below(e, j) - groupFirst[g]!;
+        if (present[at]! < 0) present[at] = edgeDummy[e]! + j;
       }
     }
     for (let g = 0; g < groups; g++) {
@@ -166,18 +211,19 @@ export function buildLayers(input: LayerInput): LayerGraph {
     const tail = edgeTail[e]!;
     const head = edgeHead[e]!;
     const from = rank[tail]!;
-    const span = rank[head]! - from;
     const inGroup = nodeGroup && nodeGroup[tail]! >= 0 && nodeGroup[tail] === nodeGroup[head];
     let s = edgeSeg[e]!;
     let above = tail;
-    for (let j = 1; j < span; j++) {
-      const d = edgeDummy[e]! + j - 1;
-      rank[d] = from + j;
+    for (let j = 0; j < edgeDummies[e]!; j++) {
+      const d = edgeDummy[e]! + j;
+      rank[d] = from + below(e, j);
       kind[d] = DUMMY;
       if (inGroup) group[d] = nodeGroup[tail]!;
-      segTop[s] = above;
-      segBot[s] = d;
-      s++;
+      if (rank[d] === rank[above]! + 1) {
+        segTop[s] = above;
+        segBot[s] = d;
+        s++;
+      }
       above = d;
     }
     segTop[s] = above;
@@ -261,5 +307,6 @@ export function buildLayers(input: LayerInput): LayerGraph {
     edgeHead,
     edgeSeg,
     edgeDummy,
+    edgeDummies,
   };
 }

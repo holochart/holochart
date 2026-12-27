@@ -71,8 +71,9 @@ import { graphHitAt, LINK_REACH } from './hover.ts';
 import type { GraphPath } from './neighbors.ts';
 import { movingRoutes } from './pending.ts';
 import type { ForceAnimation } from './simulate.ts';
+import { forceRun } from './shown.ts';
 import { glide, throughTransform } from './tween.ts';
-import { REHEAT_ALPHA, warmForceRun } from './warm.ts';
+import { REHEAT_ALPHA } from './warm.ts';
 
 /** How long the picture takes to glide to a new calc after a release, in ms. */
 export const GLIDE_MS = 300;
@@ -118,6 +119,13 @@ export interface InteractionHost {
 
 function snapshot(t: Readonly<Transform>): Transform {
   return { scaleX: t.scaleX, scaleY: t.scaleY, offsetX: t.offsetX, offsetY: t.offsetY };
+}
+
+/** Whether the legend hides other groups in `b` than in `a`. */
+function groupsChanged(a: GraphCalc, b: GraphCalc): boolean {
+  if (a.hiddenGroups.size !== b.hiddenGroups.size) return true;
+  for (const g of a.hiddenGroups) if (!b.hiddenGroups.has(g)) return true;
+  return false;
 }
 
 function sameHit(a: GraphHit | undefined, b: GraphHit | undefined): boolean {
@@ -257,8 +265,8 @@ export class GraphInteraction {
 
   /**
    * A new context arrived, before the view draws it. With a new calc: what was hovered or dragged
-   * is of the old one and is forgotten, and if the calc answers a restyle made here, the view
-   * will glide to it from what was on screen.
+   * is of the old one and is forgotten, and if the calc answers a restyle made here, or another
+   * set of groups is hidden, the view will glide to it from what was on screen.
    */
   arrive(ctx: Ctx, calcChanged: boolean): void {
     if (!calcChanged) return;
@@ -272,7 +280,8 @@ export class GraphInteraction {
     this.#cancelDragFrame();
     this.#stopGlide();
     const seen = this.#seen;
-    if (!dropped || !seen || seen.calc.length !== ctx.calc.length || !this.#host.motion()) return;
+    const moves = dropped || (seen && groupsChanged(seen.calc, ctx.calc));
+    if (!moves || !seen || seen.calc.length !== ctx.calc.length || !this.#host.motion()) return;
     const was = frameOf(seen.calc);
     const from = throughTransform(
       { x: was.x, y: was.y, hidden: was.hidden, routes: undefined },
@@ -300,10 +309,12 @@ export class GraphInteraction {
       this.#glide = undefined;
       return;
     }
+    // A node that was not on screen starts where it ends.
+    const at = glide(g.from, calc, 0);
     showFrame(calc, {
-      ...g.from,
+      ...at,
       hidden: calc.hidden,
-      routes: movingRoutes(calc, g.from, calc.bundle?.base),
+      routes: movingRoutes(calc, at, calc.bundle?.base),
     });
     this.#glideFrame = this.#host.requestFrame(this.#glideStep);
   }
@@ -329,7 +340,10 @@ export class GraphInteraction {
       seen.transform,
       ctx.transform,
     );
-    return { x: Float64Array.from(at.x), y: Float64Array.from(at.y) };
+    // A node that was not on screen (its group was hidden) is where the calc puts it.
+    const known = (from: Float64Array, own: Float64Array): Float64Array =>
+      from.map((v, i) => (Number.isFinite(v) ? v : own[i]!));
+    return { x: known(at.x, ctx.calc.x), y: known(at.y, ctx.calc.y) };
   }
 
   /** The view drew `ctx`: remember what is on screen. */
@@ -520,7 +534,7 @@ export class GraphInteraction {
   #liveRun(calc: GraphCalc, start: Positions): ForceRun | undefined {
     const force = calc.force;
     if (!force) return undefined;
-    return warmForceRun(force.graph, force.options, { ...start, alpha: REHEAT_ALPHA });
+    return forceRun(force, { ...start, alpha: REHEAT_ALPHA });
   }
 
   #move(i: number, x: number, y: number): void {

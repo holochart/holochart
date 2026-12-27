@@ -38,7 +38,7 @@
 import type { ForceRun } from '../layout/force/index.ts';
 import type { LayoutSimulation } from '../layout/types.ts';
 import type { GraphCalc } from './calc.ts';
-import { forceRunOf } from './warm.ts';
+import { forceRun } from './shown.ts';
 
 /** What an animation needs from its view. */
 export interface AnimationHost {
@@ -116,7 +116,7 @@ export class ForceAnimation {
     this.#key = key;
     if (same) return this.running;
     this.#end();
-    this.#run = forceRunOf(force.graph, force.options, force.start);
+    this.#run = forceRun(force);
     this.#ticks = 0;
     this.#x = new Float64Array(calc.length);
     this.#y = new Float64Array(calc.length);
