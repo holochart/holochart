@@ -52,12 +52,16 @@ export function componentExtremes(
   return out;
 }
 
-/** Margins after every component's `pushMargin`, against the axes as they are now. */
+/**
+ * Margins after every component's `pushMargin`, against the axes as they are now and the plot area
+ * of the pass before (`area`), when there was one.
+ */
 export function marginsFor(
   runtime: ChartState,
   fullLayout: FullLayout,
   fullData: readonly FullTrace[],
   size: Size,
+  area?: Readonly<ViewportRect>,
 ): Margins {
   const pushes: MarginPush[] = [];
   for (const c of runtime.registry.components()) {
@@ -66,6 +70,7 @@ export function marginsFor(
       fullData,
       width: size.width,
       height: size.height,
+      ...(area && { plotArea: area }),
       axes: runtime.axes,
       traceModule: (type: string) => runtime.registry.getTrace(type),
       calcdata: (index: number) => calcdataOf(runtime, index),
@@ -94,7 +99,7 @@ export function automargin(
 ): void {
   let before: Margins | undefined;
   for (let pass = 1; pass < AUTOMARGIN_PASSES; pass++) {
-    const next = marginsFor(runtime, fullLayout, fullData, size);
+    const next = marginsFor(runtime, fullLayout, fullData, size, runtime.plotArea);
     const m = runtime.margins;
     if (marginChange(next, m) < 0.5) break;
     // Back where it was a pass ago: the labels turn in one width and not in the other. Take the

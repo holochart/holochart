@@ -578,13 +578,45 @@ export const computeTicks: ComputeTicks = (scale, axis) => {
   }
   const breaks = scale.breaks;
   if (breaks === undefined) return ticksOf(scale, axis);
-  const ticks = ticksOf(rawScale(scale), axis, breaks, scale);
+  const ticks = ticksOf(paddedScale(rawScale(scale), scale, axis), axis, breaks, scale);
   for (const t of ticks) {
     t.l = breaks.toLinear(t.l);
     if (t.labelL !== undefined) t.labelL = breaks.toLinear(t.labelL);
   }
   return ticks;
 };
+
+/** Most of an automatic range (compressed) that is padding around the data, at either end. */
+const MAX_PADDING = 0.08;
+
+/**
+ * The raw scale of an automatic range whose padding reaches past a break: Plotly pads in raw
+ * values, so its range ends inside the break. The hidden time then doesn't count in the length
+ * that chooses the step, and nothing before it gets a tick.
+ */
+function paddedScale(raw: Scale, scale: Scale, axis: FullAxis): Scale {
+  const breaks = scale.breaks;
+  const auto = (axis as { autorange?: unknown }).autorange;
+  if (!breaks || !auto) return raw;
+  const [r0, r1] = raw.range;
+  const [lo, hi] = [Math.min(r0, r1), Math.max(r0, r1)];
+  if (!Number.isFinite(hi - lo)) return raw;
+  const pad = Math.abs(scale.range[1] - scale.range[0]) * MAX_PADDING;
+  const all = breaks.breaksIn(lo, hi);
+  let from = lo;
+  let to = hi;
+  const first = all[0];
+  if (first && first.min - lo < pad) from = Math.max(first.min, first.max - (first.min - lo));
+  const last = all.at(-1);
+  if (last && last !== first && hi - last.max < pad)
+    to = Math.min(last.max, last.min + (hi - last.max));
+  if (from === lo && to === hi) return raw;
+  return createScale({
+    type: scale.type,
+    range: r1 < r0 ? [to, from] : [from, to],
+    length: scale.length,
+  });
+}
 
 /**
  * `computeTicks` on a scale without breaks. With `breaks`, `scale` is the raw scale of `outer`
@@ -631,6 +663,13 @@ function ticksOf(scale: Scale, axis: FullAxis, breaks?: BreakMap, outer?: Scale)
     const major = placeTicks(scale, spec, maxTicks, isPeriod, zone);
     const { x0 } = major;
     tmin = x0;
+    let values = major.values;
+    const tick0 = axis.tick0;
+    if (breaks?.inBreak(x0) && !axrev && !zone && !isPeriod && (tick0 ?? '') === '') {
+      // Plotly moves the first tick out of its break and counts from there, one step back.
+      const start = tickIncrement(breaks.moveOutside(x0), spec.dtick, true);
+      values = (to) => tickSequence(spec, start, to, false, maxTicks, 0).filter((l) => l >= ex[0]);
+    }
     // No visible ticks (e.g. every category off the edge): no minor ticks either.
     if (x0 < ex[0] !== axrev) visible = false;
     else {
@@ -657,7 +696,7 @@ function ticksOf(scale: Scale, axis: FullAxis, breaks?: BreakMap, outer?: Scale)
         typeof spec.dtick === 'string' &&
         spec.dtick.charAt(0) === 'D' &&
         o.minorloglabels !== 'complete';
-      for (const l of major.values(end)) {
+      for (const l of values(end)) {
         const m: MajorValue = { l };
         if (isDLog && !Number.isInteger(l)) m.simpleLabel = true;
         if (step > 1) {

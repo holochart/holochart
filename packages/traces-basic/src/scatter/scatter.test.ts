@@ -202,6 +202,10 @@ describe('scatter defaults', () => {
       font: { size: 14, color: '#333' },
     });
     expect(t?.['textposition']).toBe('middle center');
+    const words = defaults(
+      ['top', 'left'].map((textposition) => ({ y: [1], mode: 'text', text: 'a', textposition })),
+    );
+    expect(words.map((w) => w['textposition'])).toEqual(['top center', 'middle left']);
     expect(t?.['texttemplate']).toBe('');
     expect(t?.['textfont']).toMatchObject({ size: 14, color: 'rgb(51, 51, 51)' });
   });

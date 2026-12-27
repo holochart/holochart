@@ -24,6 +24,27 @@ describe('barpolar defaults (plotly.js barpolar/defaults.js)', () => {
   });
 });
 
+describe('barpolar on log and date radial axes', () => {
+  it('starts bars at the center and fits the range to their ends', () => {
+    const log = layoutFigure({
+      data: [{ type: 'barpolar', r: [100, 50, 200], theta: ['a', 'b', 'c'] }],
+      layout: { polar: { radialaxis: { type: 'log' } } },
+    });
+    const px = barPixels(log.calcs[0]!, log.subplot())!;
+    expect([...px.visible]).toEqual([1, 1, 1]);
+    expect([...px.rp0]).toEqual([0, 0, 0]);
+    // Plotly's range for these values.
+    expect(log.subplot().rl[0]).toBeCloseTo(1.6655, 3);
+    expect(log.subplot().rl[1]).toBeCloseTo(2.3345, 3);
+
+    const date = layoutFigure({
+      data: [{ type: 'barpolar', r: ['2018-08-01', '2018-10-08'], theta: ['a', 'b'] }],
+    });
+    expect(date.subplot().rl[0]).toBeGreaterThan(Date.UTC(2018, 6, 1));
+    expect([...barPixels(date.calcs[0]!, date.subplot())!.rp0]).toEqual([0, 0]);
+  });
+});
+
 describe('barpolar geometry and hover', () => {
   const f = layoutFigure({
     data: [

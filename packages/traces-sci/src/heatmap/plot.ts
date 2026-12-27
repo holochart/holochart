@@ -64,6 +64,8 @@ export function heatmapPrimitiveData(ctx: TracePlotContext<HeatmapCalc>): Heatma
     ny: calc.ny,
     xEdges: calc.x.edges,
     yEdges: calc.y.edges,
+    xCenters: calc.x.centers,
+    yCenters: calc.y.centers,
     // The mapping's stops already have the interpolation space baked in.
     colorscale: mapping.colorscale,
     interpolation: 'rgb',

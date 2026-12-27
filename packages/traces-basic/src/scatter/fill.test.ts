@@ -150,6 +150,8 @@ describe('fill modes (E9.4, Plotly scatter/plot.js)', () => {
     const inner = path([1, 3, 3, 1], [1, 1, 3, 3]);
     const g = buildFill({ mode: 'tonext', path: outer, previous: inner, ...ZERO })!;
     expect(rings(g)).toHaveLength(2);
+    // One polygon, or the renderer would fill the inner ring too.
+    expect(g.polygons).toEqual([0]);
     expect(rings(g)[1]).toEqual([
       [1, 3],
       [3, 3],

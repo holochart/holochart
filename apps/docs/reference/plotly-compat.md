@@ -11,8 +11,8 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 
 - **95.6%** draw with every trace type they use. The other 58 also draw, without the traces of a
   type Holochart doesn't have.
-- **86.3%** draw with nothing in the figure reported as unknown or invalid.
-- **83.2%** of the 1,164 that can be compared look the same as in Plotly.js: at least 90% of what
+- **86.7%** draw with nothing in the figure reported as unknown or invalid.
+- **86.4%** of the 1,164 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -537,8 +537,8 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 
 - Reached the first frame without a render or uncaught browser error: **1308/1308 (100.0%)**.
 - Reached the first frame with every trace type registered: **1250/1308 (95.6%)**.
-- Reached the first frame without validation diagnostics: **1127/1308 (86.2%)**.
-- Reached the first frame with diagnostics and all trace types registered: 123.
+- Reached the first frame without validation diagnostics: **1134/1308 (86.7%)**.
+- Reached the first frame with diagnostics and all trace types registered: 116.
 - Reached the first frame with an unsupported trace type: 58.
 - Render or uncaught browser error: 0.
 
@@ -546,7 +546,7 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 | ------------------------------ | ----: |
 | `layout.smith`                 |    10 |
 | `layout.annotations[].tag`     |     9 |
-| `data[].zmin`                  |     7 |
+| `data[].zmin`                  |     5 |
 | `layout.shapes[].fill`         |     5 |
 | `data[].xcalendar`             |     4 |
 | `data[].ycalendar`             |     4 |
@@ -556,14 +556,14 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 | `layout.xaxis.calendar`        |     4 |
 | `data[].scl`                   |     3 |
 | `data[].t`                     |     3 |
-| `data[].zmid`                  |     3 |
 | `data[].autobinx`              |     2 |
 | `data[].autobiny`              |     2 |
 | `data[].automargin`            |     2 |
-| `data[].below`                 |     2 |
 | `data[].decreasing.showlegend` |     2 |
 | `data[].increasing.name`       |     2 |
 | `data[].marker.pattern`        |     2 |
+| `data[].showgrid`              |     2 |
+| `layout.margin.bottom`         |     2 |
 
 <!-- plotly-corpus-results:end -->
 
@@ -587,60 +587,60 @@ cost 10 to 30%.
 
 The same run compared 1,164 mocks. It leaves out the 58 with unsupported trace types and 86
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 97.6%. By a strict pixel count, 792 of the 1,164 (68.0%) differ in at most 2% of all
+score is 98.0%. By a strict pixel count, 831 of the 1,164 (71.4%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1164 |          969 |  83.2% |        97.8% |
-| `bar`                |   145 |      145 |          128 |  88.3% |        97.5% |
-| `barpolar`           |    11 |       11 |            9 |  81.8% |        97.4% |
+| All mocks            |  1308 |     1164 |         1006 |  86.4% |        98.0% |
+| `bar`                |   145 |      145 |          136 |  93.8% |        97.7% |
+| `barpolar`           |    11 |       11 |           10 |  90.9% |        98.4% |
 | `box`                |    41 |       41 |           36 |  87.8% |        98.4% |
-| `candlestick`        |    12 |       12 |            8 |  66.7% |        94.7% |
+| `candlestick`        |    12 |       12 |            9 |  75.0% |        96.0% |
 | `carpet`             |    49 |        0 |            0 |      – |            – |
 | `choropleth`         |    29 |        0 |            0 |      – |            – |
 | `choroplethmap`      |     4 |        0 |            0 |      – |            – |
 | `cone`               |    20 |       20 |           14 |  70.0% |        91.5% |
-| `contour`            |    44 |       43 |           33 |  76.7% |        98.0% |
+| `contour`            |    44 |       43 |           39 |  90.7% |        98.7% |
 | `contourcarpet`      |    35 |        0 |            0 |      – |            – |
 | `densitymap`         |     5 |        0 |            0 |      – |            – |
-| `funnel`             |    34 |       33 |           29 |  87.9% |        98.2% |
+| `funnel`             |    34 |       33 |           32 |  97.0% |        98.8% |
 | `funnelarea`         |    19 |       19 |           18 |  94.7% |        98.0% |
-| `heatmap`            |    70 |       69 |           63 |  91.3% |        98.8% |
-| `histogram`          |    37 |       37 |           33 |  89.2% |        99.0% |
-| `histogram2d`        |    10 |       10 |            8 |  80.0% |        98.7% |
-| `histogram2dcontour` |     9 |        9 |            7 |  77.8% |        97.4% |
+| `heatmap`            |    70 |       69 |           63 |  91.3% |        99.0% |
+| `histogram`          |    37 |       37 |           34 |  91.9% |        99.0% |
+| `histogram2d`        |    10 |       10 |            9 |  90.0% |        98.9% |
+| `histogram2dcontour` |     9 |        9 |            8 |  88.9% |        98.9% |
 | `icicle`             |    15 |       15 |           15 | 100.0% |        99.7% |
 | `image`              |    15 |       15 |           15 | 100.0% |        99.3% |
 | `indicator`          |    12 |       12 |            9 |  75.0% |        96.6% |
 | `isosurface`         |    19 |       19 |           17 |  89.5% |        97.6% |
 | `mesh3d`             |    23 |       23 |           15 |  65.2% |        93.6% |
-| `ohlc`               |     8 |        8 |            6 |  75.0% |        96.0% |
+| `ohlc`               |     8 |        8 |            6 |  75.0% |        95.4% |
 | `parcats`            |    14 |       14 |           13 |  92.9% |        95.9% |
-| `parcoords`          |    18 |       18 |           12 |  66.7% |        91.5% |
-| `pie`                |    51 |       49 |           43 |  87.8% |        98.5% |
+| `parcoords`          |    18 |       18 |           13 |  72.2% |        91.7% |
+| `pie`                |    51 |       49 |           45 |  91.8% |        98.8% |
 | `quiver`             |     8 |        8 |            7 |  87.5% |        95.5% |
 | `sankey`             |    35 |       35 |           35 | 100.0% |        99.8% |
-| `scatter`            |   388 |      379 |          300 |  79.2% |        97.2% |
+| `scatter`            |   388 |      379 |          313 |  82.6% |        97.7% |
 | `scatter3d`          |    51 |       50 |           23 |  46.0% |        89.3% |
 | `scattercarpet`      |     8 |        0 |            0 |      – |            – |
 | `scattergeo`         |    46 |        1 |            1 | 100.0% |        96.8% |
-| `scattergl`          |    75 |       74 |           68 |  91.9% |        98.6% |
+| `scattergl`          |    75 |       74 |           71 |  95.9% |        98.9% |
 | `scattermap`         |    27 |        1 |            1 | 100.0% |        98.8% |
-| `scatterpolar`       |    27 |       22 |           19 |  86.4% |        98.5% |
-| `scatterpolargl`     |     5 |        5 |            5 | 100.0% |        97.8% |
+| `scatterpolar`       |    27 |       22 |           20 |  90.9% |        98.5% |
+| `scatterpolargl`     |     5 |        5 |            5 | 100.0% |        97.7% |
 | `scattersmith`       |    11 |        0 |            0 |      – |            – |
 | `scatterternary`     |    19 |       12 |           11 |  91.7% |        98.2% |
 | `splom`              |    19 |       19 |           17 |  89.5% |        98.2% |
-| `streamtube`         |    13 |       13 |            7 |  53.8% |        90.4% |
+| `streamtube`         |    13 |       13 |            7 |  53.8% |        90.6% |
 | `sunburst`           |    26 |       26 |           26 | 100.0% |        99.8% |
 | `surface`            |    40 |       39 |           22 |  56.4% |        91.0% |
 | `table`              |     5 |        4 |            1 |  25.0% |        87.1% |
 | `treemap`            |    28 |       28 |           28 | 100.0% |        99.8% |
 | `violin`             |    25 |       25 |           23 |  92.0% |        99.2% |
 | `volume`             |     8 |        8 |            7 |  87.5% |        97.0% |
-| `waterfall`          |    36 |       35 |           34 |  97.1% |        97.6% |
+| `waterfall`          |    36 |       35 |           35 | 100.0% |        97.8% |
 
 ## Known deviations
 
@@ -674,8 +674,8 @@ here.
 
 - Names that Plotly keeps reading from its early versions are not read: `scl` and `reversescl` (now
   `colorscale` and `reversescale`), the colorscales `YIGnBu` and `YIOrRd` (now `YlGnBu` and
-  `YlOrRd`), `layout.xaxis1` and `layout.legend1` (now `xaxis` and `legend`), and a `textposition` of
-  one word or with its words turned around (`'top'` is `'top center'`).
+  `YlOrRd`), `layout.xaxis1` and `layout.legend1` (now `xaxis` and `legend`), and a `textposition` with
+  its words turned around (`'center top'`).
 
 ### Dates and text
 
@@ -684,6 +684,8 @@ here.
   string with an offset (`Z`, `+01:00`) to UTC. [`layout.timezone`](/fundamentals/dates-time-series#time-zones), which
   shows dates in another zone, is Holochart's own. There is no non-Gregorian calendar (`xcalendar`,
   `layout.calendar`).
+- An axis whose dates have two-digit years (`'13-6-4'`) needs `type: 'date'`; Plotly recognizes them
+  without it.
 - Text is drawn from font files. A `font.family` that isn't
   [registered](/fundamentals/styling-themes#web-fonts) is drawn with the built-in font, TeX Gyre
   Heros, on every platform, where Plotly uses the fonts installed on the computer.
@@ -709,6 +711,8 @@ here.
 - A vertical legend or colorbar with only `yref: 'container'` makes room beside the plot, where it is,
   and a horizontal one with only `xref: 'container'` above or below it. Plotly makes room above or
   below the vertical one.
+- Fields left empty while a Plotly chart is `editable` ("Click to enter Plot title") are not shown
+  and take no room.
 
 ### Layout and interaction
 
@@ -722,7 +726,8 @@ here.
 - `xperiod` and `yperiod` alignment also works on linear axes; in Plotly it applies to date axes
   only.
 - On axes with `rangebreaks`, OHLC bars, candles and heatmap cells next to a break keep their
-  full width; Plotly narrows them.
+  full width; Plotly narrows them. An automatic range keeps its padding when the data ends beside a
+  break; Plotly's then starts at the break.
 - Maps move under a drag in `dragmode: 'zoom'` as in `'pan'`; Plotly moves them in `'pan'` only.
   `geo.uirevision` is not read (`layout.uirevision` is). See
   [Maps](/fundamentals/maps#plotly-compatibility).
@@ -775,7 +780,7 @@ The main deviations of each trace type, with a link to its full migration notes.
 - **`parcoords`**: Unselected lines are drawn in the same pass as selected ones. Lines are 1 px wide; Plotly's are one device pixel, so they look fainter on high-density screens and in exports. Notes: [parcoords](/charts/statistical/parallel-coordinates#plotly-migration-notes).
 - **`parcats`**: A trace-level `hovertemplate` also applies to paths. Clicking a category band emits no `click`. Notes: [parcats](/charts/statistical/parallel-categories#plotly-migration-notes).
 - **`heatmap`, `image`**: `zsmooth: 'fast'` is bilinear filtering on the GPU. Heatmap grids over 4096 × 4096 cells are not drawn. Notes: [heatmap](/charts/scientific/heatmap#plotly-migration-notes), [image](/charts/scientific/image#plotly-migration-notes).
-- **`contour`, `histogram2dcontour`**: A value exactly on a level counts as above it (Plotly: below). Contour smoothing runs in grid space, so smoothed lines differ slightly. Notes: [contour](/charts/scientific/contour#plotly-migration-notes), [histogram2dcontour](/charts/statistical/histogram2d-contour#plotly-migration-notes).
+- **`contour`, `histogram2dcontour`**: A value exactly on a level counts as above it (Plotly: below). Contour smoothing runs in grid space, so smoothed lines differ slightly. Contours that share a color axis use its range, and its colorbar is continuous. Notes: [contour](/charts/scientific/contour#plotly-migration-notes), [histogram2dcontour](/charts/statistical/histogram2d-contour#plotly-migration-notes).
 - **`scatterpolar`, `barpolar`**: `scatterpolargl` is `scatterpolar`. `thetaunit: 'gradians'` converts gradians; plotly.js reads them as radians. Notes: [scatterpolar](/charts/scientific/polar#plotly-migration-notes), [barpolar](/charts/scientific/barpolar#plotly-migration-notes).
 - **`candlestick`, `ohlc`**: In `boxmode: 'group'`, candles group with candlesticks only, not with boxes. `%{change}` and `%{changepercent}` are added to `hovertemplate`. Notes: [candlestick](/charts/financial/candlestick#plotly-migration-notes), [ohlc](/charts/financial/ohlc#plotly-migration-notes).
 - **`waterfall`, `funnel`**: In `between` mode, waterfall bars are not lengthened by the connector width. A funnel's `marker.opacity` is applied, and `%{percentTotal}` is formatted as a percentage. Notes: [waterfall](/charts/financial/waterfall#plotly-migration-notes), [funnel](/charts/financial/funnel#plotly-migration-notes).

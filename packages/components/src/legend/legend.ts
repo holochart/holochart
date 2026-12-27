@@ -40,6 +40,7 @@ import {
   legendAnchors,
   legendEntries,
   legendMarginPush,
+  legendMaxWidth,
   legendOrigin,
   legendShown,
   SCROLLBAR_ROOM,
@@ -239,7 +240,8 @@ function legendBoxes(
     legend.grouptitlefont,
     shapeLegendEntries(fullLayout, legend._id),
   );
-  return layoutLegend(legend, entries, options);
+  const roomy = fullLayout.margin?.gutter !== undefined;
+  return layoutLegend(legend, entries, { ...options, roomy });
 }
 
 /** Legend geometry for the current layout. @internal */
@@ -267,8 +269,7 @@ export function buildLegendScene(
   const legend = fullLayout[id] as FullLegend;
   const boxes = legendBoxes(legend, fullLayout, fullData, itemsOf, {
     measure,
-    maxWidth: legend.xref === 'paper' ? plotArea.width : size.width,
-    plotWidth: plotArea.width,
+    maxWidth: legendMaxWidth(legend, plotArea, size.width),
     figureHeight: size.height,
     plotHeight: plotArea.height,
   });
@@ -477,16 +478,20 @@ export const legendComponent: ComponentModule = {
   pushMargin(ctx: ComponentLayoutContext) {
     const pushes: MarginPush[] = [];
     const m = ctx.fullLayout.margin;
-    const plotWidth = Math.max(1, ctx.width - m.l - m.r);
+    // The rows of a horizontal legend depend on the width that other margins leave.
+    const plot = ctx.plotArea ?? {
+      x: m.l,
+      width: Math.max(1, ctx.width - m.l - m.r),
+      height: Math.max(1, ctx.height - m.t - m.b),
+    };
     for (const id of legendIds(ctx.fullLayout)) {
       if (!legendShown(ctx.fullLayout, id)) continue;
       const legend = ctx.fullLayout[id] as FullLegend;
       const boxes = legendBoxes(legend, ctx.fullLayout, ctx.fullData, legendItemsFor(ctx), {
         measure: oracleMeasure,
-        maxWidth: legend.xref === 'paper' ? plotWidth : ctx.width,
-        plotWidth,
+        maxWidth: legendMaxWidth(legend, plot, ctx.width),
         figureHeight: ctx.height,
-        plotHeight: Math.max(1, ctx.height - m.t - m.b),
+        plotHeight: plot.height,
       });
       // Plotly makes no room for the scrollbar of a legend taller than its space.
       const scrollbar =

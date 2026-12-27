@@ -17,7 +17,9 @@
  * live here.)
  *
  * Uniforms: `uZ` is R32F, linear texel index `k = j * nx + i`, holding `value - zOrigin` or a
- * hole; `uEdges` is R32F, the directed x edges `[0, nx]`, then the y edges from texel `uYBase`;
+ * hole; `uEdges` is R32F, the directed x edges `[0, nx]`, then the y edges from texel `uYBase`
+ * and, when `uCenters` is not 0, the cell centers of x, then y, from that texel (else a center is
+ * the middle of its cell's edges);
  * `uCount` = nx, ny; `uExtent` = signed `lastEdge - firstEdge` per axis; `uUniform` = 1 for
  * equal-width cells on that axis (no texture search); `uSmoothing` = 0 nearest, 1 `'fast'`
  * (index space), 2 `'best'` (data space); `uGap` = xgap, ygap in CSS px (smoothing off only);
@@ -63,6 +65,7 @@ uniform ivec2 uCount;
 uniform vec2 uExtent;
 uniform vec2 uUniform;
 uniform int uYBase;
+uniform int uCenters;
 uniform int uSmoothing;
 uniform vec2 uGap;
 uniform vec2 uZRange;
@@ -91,13 +94,21 @@ float hmLength(int axis) {
 }
 
 // Directed edge k of an axis (0 at the first edge, extent at the last).
+float hmTexel(int idx) {
+  int w = textureSize(uEdges, 0).x;
+  return texelFetch(uEdges, ivec2(idx % w, idx / w), 0).r;
+}
+
 float hmEdge(int axis, int k) {
   if ((axis == 0 ? uUniform.x : uUniform.y) > 0.5) {
     return hmLength(axis) * float(k) / float(hmCount(axis));
   }
-  int idx = axis == 0 ? k : uYBase + k;
-  int w = textureSize(uEdges, 0).x;
-  return texelFetch(uEdges, ivec2(idx % w, idx / w), 0).r;
+  return hmTexel(axis == 0 ? k : uYBase + k);
+}
+
+float hmCenter(int axis, int k) {
+  if (uCenters > 0) return hmTexel(uCenters + (axis == 0 ? k : uCount.x + k));
+  return 0.5 * (hmEdge(axis, k) + hmEdge(axis, k + 1));
 }
 
 // Cell containing directed coordinate a in [0, extent]: half-open [a_i, a_i+1), last edge inclusive.
@@ -120,9 +131,9 @@ int hmCell(int axis, float a) {
 // Interpolation neighbors along one axis: value = mix(z[i0], z[i1], f).
 void hmLerp(int axis, float a, int cell, out int i0, out int i1, out float f) {
   int n = hmCount(axis);
-  float e0 = hmEdge(axis, cell);
-  float e1 = hmEdge(axis, cell + 1);
   if (uSmoothing == 1) {
+    float e0 = hmEdge(axis, cell);
+    float e1 = hmEdge(axis, cell + 1);
     // Index space: continuous index, cell centers at i + 0.5, clamped like clamp-to-edge.
     float s = clamp(float(cell) + (a - e0) / (e1 - e0) - 0.5, 0.0, float(n - 1));
     i0 = min(int(floor(s)), max(n - 2, 0));
@@ -131,13 +142,13 @@ void hmLerp(int axis, float a, int cell, out int i0, out int i1, out float f) {
     return;
   }
   // Data space: between cell centers, clamped outside the outermost centers.
-  float c = 0.5 * (e0 + e1);
+  float c = hmCenter(axis, cell);
   if (a < c) {
     if (cell == 0) {
       i0 = 0; i1 = 0; f = 0.0;
       return;
     }
-    float cp = 0.5 * (hmEdge(axis, cell - 1) + e0);
+    float cp = hmCenter(axis, cell - 1);
     i0 = cell - 1; i1 = cell; f = (a - cp) / (c - cp);
     return;
   }
@@ -145,7 +156,7 @@ void hmLerp(int axis, float a, int cell, out int i0, out int i1, out float f) {
     i0 = cell; i1 = cell; f = 0.0;
     return;
   }
-  float cn = 0.5 * (e1 + hmEdge(axis, cell + 2));
+  float cn = hmCenter(axis, cell + 1);
   i0 = cell; i1 = cell + 1; f = (a - c) / (cn - c);
 }
 

@@ -50,6 +50,17 @@ export interface ColorbarSpec {
    * `thickness`, `len`, `x`, `y`, anchors, title, tick attributes, … as declared by the schema.
    */
   readonly attributes: Readonly<Record<string, unknown>>;
+  /**
+   * Contour levels, drawn as lines across the bar (`width` 0: none). Automatic ticks fall on them.
+   */
+  readonly levels?: {
+    readonly start: number;
+    readonly size: number;
+    readonly values: readonly number[];
+    /** One color per level. */
+    readonly colors: readonly string[];
+    readonly width: number;
+  };
 }
 
 /**
@@ -139,6 +150,8 @@ export interface ComponentLayoutContext {
    * defaults on first draw); the iterative automargin solve (E4.2) refines this.
    */
   readonly axes: ReadonlyMap<string, AxisInfo>;
+  /** The plot area of the pass before; `undefined` in the first pass of a draw. */
+  readonly plotArea?: Readonly<ViewportRect>;
   /** The registered module of a trace type (e.g. to ask traces for their colorbars). */
   traceModule?(type: string): TraceModule | undefined;
   /**

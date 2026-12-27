@@ -362,7 +362,15 @@ export function supplyScatterDefaults(
   ctx.coerce('text');
   if (hasLines(mode)) coerceLine(traceIn, ctx);
   if (hasMarkers(mode)) coerceMarker(traceIn, traceOut, ctx);
-  if (hasText(mode)) coerceText(ctx);
+  if (hasText(mode)) {
+    coerceText(ctx);
+    // Plotly completes the one-word positions of old figures.
+    const position = traceIn['textposition'];
+    if (position === 'top' || position === 'bottom')
+      traceOut['textposition'] = `${position} center`;
+    else if (position === 'left' || position === 'right')
+      traceOut['textposition'] = `middle ${position}`;
+  }
 
   const points = hasMarkers(mode) || hasText(mode);
   if (points) ctx.coerce('cliponaxis');

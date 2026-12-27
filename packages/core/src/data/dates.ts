@@ -11,19 +11,21 @@
  * no offset) is implementation-defined.
  */
 
-const ISO_DATE =
-  /^\s*-?\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01])([ T]([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]([01]\d|2[0-3]):?[0-5]\d)?)?)?\s*$/;
-
-// Same language as ISO_DATE, with capture groups; ranges are checked numerically in parseDateString
-// so both expressions stay readable.
-const ISO_PARTS =
-  /^\s*(-?\d{4})-(\d\d)(?:-(\d\d)(?:[ T](\d\d?):(\d\d)(?::(\d\d)(?:\.(\d+))?)?(?:(Z)|([+-])(\d\d):?(\d\d))?)?)?\s*$/;
+// The same forms as Plotly's `DATETIME_REGEXP`: a day or an hour may have one digit, and everything
+// after the year is optional from the right.
+const DATE_PARTS =
+  /^\s*(-?\d{4}|\d\d)(?:-(0?[1-9]|1[0-2])(?:-(0?[1-9]|[12]\d|3[01])(?:[ Tt]([01]?\d|2[0-3])(?::([0-5]\d)(?::([0-5]\d)(?:\.(\d+))?)?)?(?:[Zz]|([+-])([01]\d|2[0-3]):?([0-5]\d))?)?)?)?\s*$/;
 
 const MS_PER_DAY = 86_400_000;
 
-/** True if `v` is an ISO-8601-style date string. @experimental */
+/**
+ * True if `v` is an ISO-8601-style date string with a four-digit year and a month. Shorter forms
+ * that {@link parseDate} also reads (`'2024'`, `'24-03'`) could as well be numbers or number
+ * ranges, so they don't turn an axis into a date axis.
+ * @experimental
+ */
 export function isDateString(v: unknown): v is string {
-  return typeof v === 'string' && ISO_DATE.test(v);
+  return typeof v === 'string' && /^\s*-?\d{4}-/.test(v) && DATE_PARTS.test(v);
 }
 
 /** True for valid `Date` instances. @experimental */
@@ -86,33 +88,24 @@ function fractionToMs(digits: string): number {
   return Number(digits.slice(0, 3)) + Number(`0.${digits.slice(3)}`);
 }
 
+/** Two-digit years cover 70 years back and 29 ahead of today, as in Plotly. */
+function fullYear(y: string): number {
+  if (y.length > 2) return Number(y);
+  const first = new Date().getFullYear() - 70;
+  return ((Number(y) + 2000 - first) % 100) + first;
+}
+
 function parseDateString(s: string, cal: CalendarSystem): number | undefined {
-  const m = ISO_PARTS.exec(s);
+  const m = DATE_PARTS.exec(s);
   if (m === null) return undefined;
-  const month = Number(m[2]);
-  // An omitted day means the first of the month (`2024-03`).
-  const day = m[3] === undefined ? 1 : Number(m[3]);
-  // Month is range-checked here as well so a custom calendar never sees month 0 or 13.
-  if (month < 1 || month > 12 || day < 1 || day > 31) return undefined;
-  const epochDay = cal.toEpochDay(Number(m[1]), month, day);
+  const num = (i: number, missing = 0): number => (m[i] === undefined ? missing : Number(m[i]));
+  // An omitted month or day means the first (`2024-03`).
+  const epochDay = cal.toEpochDay(fullYear(m[1]!), num(2, 1), num(3, 1));
   if (epochDay === undefined || !Number.isFinite(epochDay)) return undefined;
-  let ms = epochDay * MS_PER_DAY;
-  if (m[4] !== undefined) {
-    const h = Number(m[4]);
-    const min = Number(m[5]);
-    const sec = m[6] === undefined ? 0 : Number(m[6]);
-    if (h > 23 || min > 59 || sec > 59) return undefined;
-    ms += ((h * 60 + min) * 60 + sec) * 1000;
-    if (m[7] !== undefined) ms += fractionToMs(m[7]);
-    if (m[9] !== undefined) {
-      const oh = Number(m[10]);
-      const om = Number(m[11]);
-      if (oh > 23 || om > 59) return undefined;
-      // `12:00+02:00` is 10:00 UTC.
-      ms -= (m[9] === '-' ? -1 : 1) * (oh * 60 + om) * 60_000;
-    }
-  }
-  return ms;
+  const ms = epochDay * MS_PER_DAY + ((num(4) * 60 + num(5)) * 60 + num(6)) * 1000;
+  // `12:00+02:00` is 10:00 UTC.
+  const offset = (m[8] === '-' ? -1 : 1) * (num(9) * 60 + num(10)) * 60_000;
+  return ms + (m[7] === undefined ? 0 : fractionToMs(m[7])) - offset;
 }
 
 /**
@@ -121,9 +114,10 @@ function parseDateString(s: string, cal: CalendarSystem): number | undefined {
  * Accepts:
  * - valid `Date` instances;
  * - finite numbers, which are already milliseconds;
- * - ISO-8601-style strings (every form {@link isDateString} matches). Date-only strings and
- *   strings without a UTC offset are read as UTC; `Z` and `±hh:mm`/`±hhmm` offsets are honored;
- *   fractional seconds keep sub-millisecond precision. A month without a day means its first day.
+ * - ISO-8601-style strings (every form {@link isDateString} matches, and also a year alone or a
+ *   two-digit year). Date-only strings and strings without a UTC offset are read as UTC; `Z` and
+ *   `±hh:mm`/`±hhmm` offsets are honored; fractional seconds keep sub-millisecond precision. A
+ *   missing month or day means the first one.
  *
  * @param v - The value to convert.
  * @param calendar - Calendar for the date part of strings. `undefined` and `'gregorian'` use the

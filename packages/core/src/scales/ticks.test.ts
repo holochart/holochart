@@ -1044,6 +1044,34 @@ describe('computeTicks with range breaks', () => {
     expect(visible[1]!.noTick).toBe(true);
   });
 
+  it('leaves out the break that the padding of an automatic range reaches past', () => {
+    const b = breakMap([NIGHTS]);
+    // Data from 9:00 on 6 April to 16:00 on 10 April, padded by 2.5 hours.
+    const range = ['2020-04-05 14:30', '2020-04-11 09:30'] as const;
+    const auto = breakTicks(b, 'date', range, 640, { autorange: true });
+    // Plotly steps by 12 hours here: midnight moves to 9:00, and nothing precedes the first day.
+    expect(auto.ticks.map((x) => new Date(auto.raw(x.l)).toISOString().slice(5, 13))).toEqual([
+      '04-06T12',
+      '04-07T09',
+      '04-07T12',
+      '04-08T09',
+      '04-08T12',
+      '04-09T09',
+      '04-09T12',
+      '04-10T09',
+      '04-10T12',
+    ]);
+    // A range that was set counts in full.
+    const set = breakTicks(b, 'date', range, 640, { autorange: false });
+    expect(set.ticks.length).toBeLessThan(auto.ticks.length);
+  });
+
+  it('counts day steps from where the first tick lands after its break', () => {
+    const b = breakMap([{ bounds: [16, 8], pattern: 'hour' }]);
+    const { ticks: t, raw } = breakTicks(b, 'date', ['2020-01-02 08:00', '2020-01-07 16:00'], 440);
+    expect(new Date(raw(t[0]!.l)).toISOString()).toBe('2020-01-02T08:00:00.000Z');
+  });
+
   it('moves ticks out of weekends and labels them where they land (weekday stock chart)', () => {
     const b = breakMap([WEEKENDS]);
     const { ticks: t, raw } = breakTicks(b, 'date', ['2024-01-02', '2024-04-01'], 800);

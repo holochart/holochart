@@ -39,6 +39,8 @@ export interface FillGeometry {
   readonly y: Float64Array;
   /** Start vertex of each ring. */
   readonly rings: Uint32Array;
+  /** One polygon holds every ring, so inner rings cut holes. */
+  readonly polygons: readonly number[];
   readonly fillRule: FillRule;
 }
 
@@ -111,6 +113,7 @@ class Rings {
       x: Float64Array.from(this.x),
       y: Float64Array.from(this.y),
       rings: Uint32Array.from(this.starts),
+      polygons: [0],
       fillRule,
     };
   }

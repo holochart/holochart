@@ -766,8 +766,9 @@ export function binAxis(scale: Scale): BinAxis {
     },
     r2c(v) {
       if (v === undefined || v === null || v === '') return NaN;
-      if (type === 'date') return dateToMs(v);
-      const n = cleanNumber(v);
+      const n = type === 'date' ? dateToMs(v) : cleanNumber(v);
+      // Data on an axis with range breaks is compressed, so bounds and bins are too.
+      if (scale.breaks) return scale.breaks.toLinear(n);
       return type === 'log' ? Math.pow(10, n) : n;
     },
   };

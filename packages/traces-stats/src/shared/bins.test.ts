@@ -1,4 +1,4 @@
-import { createScale, type FullLayout, type FullTrace } from '@mk7s/holochart-core';
+import { createScale, type FullLayout, type FullTrace, type Scale } from '@mk7s/holochart-core';
 import { describe, expect, it } from 'vitest';
 import * as synchronous from './bins.ts';
 import * as sliced from './bins-steps.ts';
@@ -330,6 +330,12 @@ describe.each([
       expect(g['m__x']?.dirs).toEqual(['x', 'x']);
       expect(g['m__y']?.dirs).toEqual(['y']);
     });
+  });
+
+  it('compresses bin bounds like the data on an axis with range breaks', () => {
+    const breaks = { toLinear: (raw: number) => raw - 10 };
+    const scale = { ...createScale({ type: 'linear' }), breaks } as unknown as Scale;
+    expect(binAxis(scale).r2c(25)).toBe(15);
   });
 
   describe('resolveBins (Plotly calcAllAutoBins)', () => {

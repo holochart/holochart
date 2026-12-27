@@ -1,15 +1,40 @@
 import type { FullTrace } from '@mk7s/holochart-core';
-import type { LegendGlyph, LegendIconContext } from '@mk7s/holochart-runtime';
-import { cssStops, zColorMapping } from './colorscale.ts';
+import { sampleColorscale } from '@mk7s/holochart-render';
+import type { LegendGlyph, LegendGlyphPart, LegendIconContext } from '@mk7s/holochart-runtime';
+import { zColorMapping } from './colorscale.ts';
+
+/** Strips of the legend's colorscale swatch, 2 px each. */
+const SWATCH_STRIPS = 15;
 
 /**
- * Legend glyph (only shown with `showlegend: true`): a swatch of the colorscale's middle.
+ * The colorscale of a trace from left to right, 30 px wide, between two heights from the middle of
+ * the legend item (Plotly's gradient swatch).
+ * @internal
+ */
+export function colorscaleSwatch(
+  trace: FullTrace,
+  ctx: LegendIconContext,
+  y0 = -3,
+  y1 = 3,
+): LegendGlyphPart[] {
+  const { colorscale, reversescale } = zColorMapping(trace, ctx.fullLayout, [0, 1]);
+  return Array.from({ length: SWATCH_STRIPS }, (_, i) => {
+    const t = (i + 0.5) / SWATCH_STRIPS;
+    const x = 2 * i - SWATCH_STRIPS;
+    const [r, g, b, a] = sampleColorscale(colorscale, reversescale ? 1 - t : t);
+    const rgb = [r, g, b].map((v) => Math.round(255 * v));
+    return { rect: [x, y0, x + 2, y1], color: `rgba(${rgb.join(', ')}, ${a})` };
+  });
+}
+
+/**
+ * Legend glyph (only shown with `showlegend: true`): the colorscale.
  * @internal
  */
 export function heatmapLegendIcon(trace: FullTrace, ctx?: LegendIconContext): LegendGlyph {
-  const stops = ctx ? cssStops(zColorMapping(trace, ctx.fullLayout, [0, 1])) : [];
-  const mid = stops[Math.floor(stops.length / 2)]?.[1] ?? '#888';
-  return { kind: 'fill', fill: { color: mid } };
+  return ctx
+    ? { kind: 'parts', parts: colorscaleSwatch(trace, ctx) }
+    : { kind: 'fill', fill: { color: '#888' } };
 }
 
 /**

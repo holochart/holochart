@@ -297,10 +297,35 @@ function colorbarAxis(
 /** The inputs of a colorbar layout that do not come from the spec. @internal */
 export interface ColorbarEnv {
   /** The figure font, and the locale tick labels use (plan E17.6). */
-  fullLayout: Pick<FullLayout, 'font' | '_locale'>;
+  fullLayout: Pick<FullLayout, 'font' | '_locale'> & { margin?: { gutter?: number } };
   size: { width: number; height: number };
   plotArea: Readonly<ViewportRect>;
   measure: MeasureLine;
+}
+
+/** Automatic ticks of a contour's bar: every so many levels (Plotly). */
+function levelTicks(
+  cb: FullColorbar,
+  { levels, cmin, cmax }: ColorbarSpec,
+  length: number,
+): Record<string, unknown> | undefined {
+  if (
+    !levels ||
+    (cb['tickmode'] ?? cb['tickvals'] ?? cb['dtick'] ?? 'auto') !== 'auto' ||
+    !(levels.size > 0)
+  )
+    return undefined;
+  const { start, size } = levels;
+  const count = (cb['nticks'] as number) || Math.min(15, Math.max(4, length / 50)) + 1;
+  const every = (cmax - cmin) / (count * size);
+  let dtick = size;
+  let tick0 = start;
+  if (every > 1) {
+    const power = 10 ** Math.floor(Math.log10(every));
+    dtick *= power * ([1, 2, 5].find((n) => n * power >= every) ?? 10);
+    if ((Math.abs(start) / size + 1e-6) % 1 < 2e-6) tick0 = 0;
+  }
+  return { tickmode: 'linear', tick0, dtick };
 }
 
 interface Sized {
@@ -314,7 +339,10 @@ function sizeColorbar(spec: ColorbarSpec, cb: FullColorbar, env: ColorbarEnv): S
   const { size, plotArea, measure } = env;
   const vertical = cb.orientation !== 'h';
   const base = env.fullLayout.font as FullFont;
-  const tickfont = inheritFont(cb.tickfont, base);
+  // Plotly's look: a title above or below a horizontal bar is centered, one at its side comes first.
+  const plotly = env.fullLayout.margin?.gutter === undefined;
+  const inside = cb.ticklabelposition.includes('inside');
+  const tickfont = inheritFont(cb.tickfont, inside ? { ...base, color: '#fff' } : base);
   const titleFull = inheritFont(cb.title.font, {
     ...base,
     family: tickfont.family,
@@ -343,7 +371,12 @@ function sizeColorbar(spec: ColorbarSpec, cb: FullColorbar, env: ColorbarEnv): S
   const ow = cb.outlinewidth;
   const padAlong = vertical ? cb.ypad : cb.xpad;
   const padCross = vertical ? cb.xpad : cb.ypad;
-  const full = colorbarAxis(cb, tickfont, vertical, env.fullLayout._locale);
+  const full = colorbarAxis(
+    { ...cb, ...levelTicks(cb, spec, len) },
+    tickfont,
+    vertical,
+    env.fullLayout._locale,
+  );
   const scale = createScale({ type: 'linear', range: [spec.cmin, spec.cmax], length: 1 });
 
   // Along the bar (local, from the box start): title before / after the bar takes its room.
@@ -352,7 +385,9 @@ function sizeColorbar(spec: ColorbarSpec, cb: FullColorbar, env: ColorbarEnv): S
   let a1 = len - bw - padAlong - ow;
   if (hasTitle && vertical && side === 'top') a0 += titleAlong + TITLE_GAP;
   if (hasTitle && vertical && side === 'bottom') a1 -= titleAlong + TITLE_GAP;
-  if (hasTitle && !vertical && side === 'right') a1 -= titleAlong + TITLE_GAP;
+  const titleFirst = hasTitle && !vertical && side === 'right' && plotly;
+  if (titleFirst) a0 += titleAlong + titleFull.size / 2;
+  else if (hasTitle && !vertical && side === 'right') a1 -= titleAlong + TITLE_GAP;
   a1 = Math.max(a0, a1);
   // Across: horizontal bars put a top title above the bar.
   let c0 = bw + padCross + ow;
@@ -399,6 +434,34 @@ function sizeColorbar(spec: ColorbarSpec, cb: FullColorbar, env: ColorbarEnv): S
       rects.push(r);
       borders.push(none);
     }
+    const { levels } = spec;
+    if (levels && levels.width > 0) {
+      const half = levels.width / 2;
+      levels.values.forEach((v, i) => {
+        // Within the bar, give or take a rounding error.
+        const t = (v - spec.cmin) / (spec.cmax - spec.cmin);
+        if (!(t > -0.001 && t < 1.001)) return;
+        const at = start + (end - start) * t;
+        rects.push(
+          vertical
+            ? {
+                x0: cross0,
+                x1: cross1,
+                y0: at - half,
+                y1: at + half,
+                color: rgba(levels.colors[i]),
+              }
+            : {
+                x0: at - half,
+                x1: at + half,
+                y0: cross0,
+                y1: cross1,
+                color: rgba(levels.colors[i]),
+              },
+        );
+        borders.push(none);
+      });
+    }
     if (ow > 0) {
       rects.push({
         x0: bar.x0 - ow,
@@ -441,6 +504,10 @@ function sizeColorbar(spec: ColorbarSpec, cb: FullColorbar, env: ColorbarEnv): S
         const y = side === 'top' ? A(bw + padAlong) : bar1 + ow + TITLE_GAP;
         labels.push({ ...item, x: cross0 - ow, y, anchorX: 'left', anchorY: 'top' });
         contentCross = Math.max(contentCross, cross0 - ow + tbox.width);
+      } else if (titleFirst) {
+        const x = A(bw + padAlong) + tbox.width / 2;
+        labels.push({ ...item, x, y: cross0, anchorX: 'center', anchorY: 'top' });
+        contentCross = Math.max(contentCross, cross0 + tbox.height);
       } else if (side === 'right') {
         labels.push({
           ...item,
@@ -452,9 +519,13 @@ function sizeColorbar(spec: ColorbarSpec, cb: FullColorbar, env: ColorbarEnv): S
         contentAlong = Math.max(contentAlong, bar1 + ow + TITLE_GAP + tbox.width);
       } else {
         const y = side === 'top' ? C(bw + padCross) : outer + TITLE_GAP;
-        labels.push({ ...item, x: bar0 - ow, y, anchorX: 'left', anchorY: 'top' });
         if (side === 'bottom') contentCross = outer + TITLE_GAP + tbox.height;
-        contentAlong = Math.max(contentAlong, bar0 - ow + tbox.width);
+        if (plotly) {
+          labels.push({ ...item, x: (bar0 + bar1) / 2, y, anchorX: 'center', anchorY: 'top' });
+        } else {
+          labels.push({ ...item, x: bar0 - ow, y, anchorX: 'left', anchorY: 'top' });
+          contentAlong = Math.max(contentAlong, bar0 - ow + tbox.width);
+        }
       }
     }
     const crossEnd = contentCross + padCross + bw;
@@ -500,6 +571,8 @@ export function colorbarMarginPush(
   spec: ColorbarSpec,
   env: ColorbarEnv,
   margin: { l: number; r: number; t: number; b: number; gutter?: number },
+  /** Told how far the figure title moves up to clear a bar over the plot area. */
+  onTitleRoom?: (px: number) => void,
 ): MarginPush | undefined {
   const cb = fullColorbar(spec.attributes);
   let { width, height } = sizeColorbar(spec, cb, env);
@@ -509,14 +582,15 @@ export function colorbarMarginPush(
     if (cb.orientation === 'h') height -= gap;
     else width -= gap;
   }
-  // Plotly leaves half the height again above a titled bar over the plot area, for the figure title.
+  // Plotly leaves half the height again above a bar over the plot area, for the figure title.
   if (
     margin.gutter === undefined &&
     cb.orientation === 'h' &&
-    cb.title.text &&
     cb.yanchor === 'bottom' &&
     cb.y >= 1
-  )
+  ) {
+    onTitleRoom?.(height / 2);
     height *= 1.5;
+  }
   return anchoredMarginPush(anchored(cb), env.size, margin, { width, height }, cb.orientation);
 }
