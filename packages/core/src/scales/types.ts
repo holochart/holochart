@@ -126,6 +126,12 @@ export interface AxisExtremes {
   max: ExtremePoint[];
   /** The trace wants the range to include zero (bars, `rangemode: 'tozero'`). */
   tozero?: boolean;
+  /**
+   * Grouped bars and boxes: the smallest distance between their positions and the first position
+   * (Plotly's `_minDtick`), so automatic ticks sit at the positions instead of between them.
+   * A NaN distance (positions that don't ask for it) turns it off for the axis.
+   */
+  positions?: readonly [distance: number, first: number] | undefined;
 }
 
 /** One tick mark (plan E3.3). @experimental */

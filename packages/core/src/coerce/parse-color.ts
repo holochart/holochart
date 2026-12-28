@@ -1,7 +1,8 @@
 /**
- * CSS color strings to numbers: `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, comma-separated `rgb()`,
- * `rgba()`, `hsl()` and `hsla()`, the CSS color names and `transparent`. It reads the same colors
- * as d3-color, to the same values (`parse-color.test.ts` compares them). d3-color itself is one
+ * CSS color strings to numbers: `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`, `hsl()`
+ * and `hsla()` with commas or, as in `hsl(120deg 60% 40% / 0.5)`, with spaces, the CSS color names
+ * and `transparent`. It reads the colors d3-color knows (all but those with spaces) to the same
+ * values (`parse-color.test.ts` compares them). d3-color itself is one
  * file with Lab and HCL colors, which every page would download.
  */
 
@@ -48,6 +49,8 @@ const FUNCTION = /^(rgb|hsl)(a?)\(([^()]*)\)$/;
 const INTEGER = /^\s*[+-]?\d+\s*$/;
 const NUMBER = /^\s*[+-]?(?:\d*\.)?\d+(?:e[+-]?\d+)?\s*$/;
 const PERCENT = /^\s*[+-]?(?:\d*\.)?\d+(?:e[+-]?\d+)?%\s*$/;
+/** `120deg 60% 40% / 0.5`: three parts with spaces between them, and maybe an opacity. */
+const SPACED = /^\s*([^\s/,]+)\s+([^\s/,]+)\s+([^\s/,]+)\s*(?:\/\s*([^\s/,]+)\s*)?$/;
 
 /** One channel of an HSL color; `h` in degrees from the channel's own peak. */
 function hue(h: number, low: number, high: number): number {
@@ -69,18 +72,22 @@ export function parseColor(value: string): ParsedColor | undefined {
   }
   const call = FUNCTION.exec(text);
   if (call) {
-    const parts = call[3]!.split(',');
-    if (parts.length !== (call[2] ? 4 : 3) || (call[2] && !NUMBER.test(parts[3]!))) return;
+    const spaced = SPACED.exec(call[3]!);
+    const parts = spaced ? spaced.slice(1) : call[3]!.split(',');
+    const opacity = parts[3];
+    if (!spaced && parts.length !== (call[2] ? 4 : 3)) return;
+    if (opacity && !NUMBER.test(spaced ? opacity.replace(/%$/, '') : opacity)) return;
     const all = (kind: RegExp, from: number): boolean =>
       parts.slice(from, 3).every((part) => kind.test(part));
-    const [a, b, c, opacity] = parts.map(parseFloat) as [number, number, number, number?];
-    const alpha = opacity ?? 1;
+    const [a, b, c] = parts.map(parseFloat) as [number, number, number];
+    const alpha = opacity ? parseFloat(opacity) / (opacity.endsWith('%') ? 100 : 1) : 1;
     if (call[1] === 'rgb') {
-      if (all(INTEGER, 0)) return [a, b, c, alpha];
+      if (all(spaced ? NUMBER : INTEGER, 0)) return [a, b, c, alpha];
       if (!all(PERCENT, 0)) return;
       return [(a * 255) / 100, (b * 255) / 100, (c * 255) / 100, alpha];
     }
-    if (!NUMBER.test(parts[0]!) || !all(PERCENT, 1)) return;
+    if (!NUMBER.test(spaced ? parts[0]!.replace(/deg$/, '') : parts[0]!) || !all(PERCENT, 1))
+      return;
     const light = c / 100;
     const saturation = light <= 0 || light >= 1 ? 0 : Math.max(0, b / 100);
     const high = light + Math.min(light, 1 - light) * saturation;

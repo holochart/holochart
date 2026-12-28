@@ -191,6 +191,11 @@ describe('anchors', () => {
     const r = annotationGeometry({ ...a, textangle: 90 }, ENV);
     expect(r?.box.cx).toBeCloseTo(100 + 8.5);
     expect(r?.box.cy).toBeCloseTo(50 + 12);
+    // With an arrow, the edge of the turned box is at the tail: its left edge now faces up.
+    const arrow = { ...a, xanchor: 'left', yanchor: 'middle', showarrow: true } as const;
+    const t = annotationGeometry({ ...arrow, ax: 0, ay: 40, textangle: 90 }, ENV);
+    expect(t?.box.cx).toBeCloseTo(100);
+    expect(t?.box.cy).toBeCloseTo(50 + 40 + 12);
     expect(r?.label).toMatchObject({ angle: 90, anchorX: 'center', anchorY: 'middle' });
   });
 
@@ -234,7 +239,16 @@ describe('visibility and hit testing', () => {
     );
   });
 
-  it('defaults a missing position to the middle of its reference', () => {
+  it('shows an arrow to a point outside the range when it starts inside', () => {
+    const arrow = { text: '', x: 50, y: 50, axref: 'x', ay: 0 };
+    expect(annotationGeometry(full({ ...arrow, ax: 5 }), ENV)).toBeDefined();
+    expect(annotationGeometry(full({ ...arrow, ax: 40 }), ENV)).toBeUndefined();
+    expect(annotationGeometry(full({ ...arrow, ax: 5, showarrow: false }), ENV)).toBeUndefined();
+  });
+
+  it('defaults a missing or meaningless position to the middle of its reference', () => {
+    const odd = annotationGeometry(full({ text: 't', x: 'odd', y: 50, showarrow: false }), ENV);
+    expect(odd?.head).toEqual({ x: 300, y: 150 });
     const g = annotationGeometry(full({ text: 't', showarrow: false }), ENV);
     expect(g?.head).toEqual({ x: 300, y: 150 });
   });

@@ -11,16 +11,31 @@ type RangeAxis = Pick<AxisInfo, 'id' | 'letter' | 'scale' | 'full'>;
 /** Which way the text box lies from its anchor, in box sizes (to the right and down). */
 const SIDE: Readonly<Record<string, number>> = { left: 0.5, top: 0.5, right: -0.5, bottom: -0.5 };
 
-/** Width and height of the text box as drawn, turned by `textangle`. */
-function boxSize(a: FullAnnotation, measure: MeasureLine): Record<Letter, number> {
+interface Box {
+  /** Width and height of the text box as drawn, turned by `textangle`. */
+  readonly size: Record<Letter, number>;
+  /** From the anchor to the center of the box, px to the right and down. */
+  readonly offset: Record<Letter, number>;
+}
+
+function textBox(a: FullAnnotation, measure: MeasureLine): Box {
   const text = measureStyled(styledText(a.text, textFont(a.font)), measure);
   const pad = 2 * (a.borderwidth + a.borderpad);
   const w = Math.round((a.width ?? text.width) + pad);
   const h = Math.round((a.height ?? text.height) + pad);
   const angle = (a.textangle * Math.PI) / 180;
-  const c = Math.abs(Math.cos(angle));
-  const s = Math.abs(Math.sin(angle));
-  return { x: c * w + s * h, y: s * w + c * h };
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const c = Math.abs(cos);
+  const s = Math.abs(sin);
+  const size = { x: c * w + s * h, y: s * w + c * h };
+  const right = SIDE[a.xanchor] ?? 0;
+  const down = SIDE[a.yanchor] ?? 0;
+  // As drawn: an arrow starts at an edge of the turned box.
+  const offset = a.showarrow
+    ? { x: cos * w * right - sin * h * down, y: sin * w * right + cos * h * down }
+    : { x: size.x * right, y: size.y * down };
+  return { size, offset };
 }
 
 /**
@@ -38,13 +53,13 @@ export function annotationExtremes(
   const out: Record<string, AxisExtremes> = {};
   for (const a of annotationsOf(fullLayout)) {
     if (a.visible === false) continue;
-    let size: Record<Letter, number> | undefined;
+    let box: Box | undefined;
     for (const letter of ['x', 'y'] as const) {
       const ref = a[`${letter}ref`];
       const parsed = parseRef(ref);
       const axis = parsed?.kind === 'data' ? axes.get(parsed.axis) : undefined;
       if (axis?.letter !== letter) continue;
-      size ??= boxSize(a, measure);
+      box ??= textBox(a, measure);
       const acc = (out[axis.id] ??= { min: [], max: [] });
       // Screen px grow to the right and down; values grow to the right and up.
       const up = String(axis.full.autorange).includes('reversed') === (letter === 'x') ? -1 : 1;
@@ -58,8 +73,8 @@ export function annotationExtremes(
         acc.max.push({ l, padPx: up > 0 ? hi : lo });
       };
 
-      const half = size[letter] / 2;
-      const offset = size[letter] * (SIDE[a[`${letter}anchor`]] ?? 0);
+      const half = box.size[letter] / 2;
+      const offset = box.offset[letter];
       const value = a[letter];
       if (!a.showarrow) {
         add(value, half - offset, half + offset);

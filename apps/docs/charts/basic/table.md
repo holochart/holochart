@@ -185,7 +185,7 @@ appears right of the table while the pointer moves over it. The log below has 10
 | `format`                                          | none                    | d3-format specifier for numeric values                           |
 | `prefix`, `suffix`                                | none                    | Text before and after each value                                 |
 | `align`                                           | `'center'`              | `'left'`, `'center'` or `'right'`                                |
-| `height`                                          | 28 (header), 20 (cells) | Row height in px; rows with wrapping text grow beyond it         |
+| `height`                                          | 28 (header), 20 (cells) | Row height in px; rows with wrapped text grow beyond it          |
 | `fill.color`                                      | `'white'`               | Cell background                                                  |
 | `line.color`, `line.width`                        | `'grey'`, 1             | Cell outlines, centered on the cell edges                        |
 | `font.family`, `size`, `color`, `weight`, `style` | `layout.font`           | Text font; `weight` is a number (1–1000), `'normal'` or `'bold'` |
@@ -199,8 +199,8 @@ Each of them takes one value, one per column, or one per column and row (see
   you set on the trace wins over it. `layout.template: 'plotly-classic'` gives Plotly's table:
   white cells, grey lines and 12 px `#444` text. See
   [Themes & templates](/customization/themes-templates#the-default-look).
-- **Row heights.** A row grows to fit text that has a space, a `<br>`, or markup (including a
-  prefix or suffix with a space): the text's height plus 8 px of padding above and below (Plotly's
+- **Row heights.** A row grows to fit text that wraps, or that has a `<br>` or markup: the text's
+  height plus 8 px of padding above and below (Plotly's
   `cellPad`). Other cells never grow a row. Text is 8 px from the left and right edges. Lines are
   spaced by the cell's `font.size`, also in rich text with larger spans.
 - **Zebra rows and highlights.** Use nested `fill.color` arrays with one color per row:

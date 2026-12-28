@@ -313,6 +313,7 @@ export interface AxisExtremes {
     max: ExtremePoint[];
     // (undocumented)
     min: ExtremePoint[];
+    positions?: readonly [distance: number, first: number] | undefined;
     tozero?: boolean;
 }
 
@@ -1386,6 +1387,7 @@ export type FullAxis = InferFull<typeof xaxisSchema> & {
     _id: string;
     _name: string;
     _locale?: Locale;
+    _minDtick?: readonly [step: number, tick0: number] | undefined;
 };
 
 // @public

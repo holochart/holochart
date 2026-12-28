@@ -118,6 +118,8 @@ export type FullAxis = InferFull<typeof xaxisSchema> & {
   _name: string;
   /** The chart's locale (plan E17.6; `fullLayout._locale`), which labels use. Set by supply-defaults. */
   _locale?: Locale;
+  /** Smallest tick step and its anchor, linear (see `AxisExtremes.positions`). Set by the runtime. */
+  _minDtick?: readonly [step: number, tick0: number] | undefined;
 };
 
 /** Subplots discovered during supply-defaults (plan E1.4). */

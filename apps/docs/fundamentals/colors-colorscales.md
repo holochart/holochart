@@ -13,8 +13,9 @@ covers all three, plus the palettes and scales that ship with Holochart and how 
 ## Color formats
 
 Every color attribute accepts a CSS color string: a name (`'tomato'`), hex (`'#1f77b4'`,
-`'#1f77b480'` with alpha), `rgb()`/`rgba()`, `hsl()`/`hsla()`, or `'transparent'`. Holochart
-stores colors in canonical `rgb()`/`rgba()` form in `fullLayout`/`fullData`, so the same color
+`'#1f77b480'` with alpha), `rgb()`/`rgba()`, `hsl()`/`hsla()`, or `'transparent'`. The
+functions take commas or spaces: `rgb(255, 165, 0, 0.5)` and `rgb(255 165 0 / 50%)` are the same
+color. Holochart stores colors in canonical `rgb()`/`rgba()` form in `fullLayout`/`fullData`, so the same color
 written two ways compares equal. Attributes marked `arrayOk` (such as `marker.color`) also take
 one color per point.
 

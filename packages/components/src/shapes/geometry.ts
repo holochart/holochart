@@ -69,7 +69,10 @@ function toLinear(axis: ShapeAxis, v: unknown): number {
   if (typeof v === 'string' && axis.type !== 'category' && axis.type !== 'multicategory') {
     v = v.replace('_', ' ');
   }
-  return axis.type === 'log' ? axis.scale.d2l(v) : axis.scale.r2l(v);
+  const l = axis.type === 'log' ? axis.scale.d2l(v) : axis.scale.r2l(v);
+  if (Number.isFinite(l) || !axis.type.endsWith('category')) return l;
+  const [from, to] = axis.scale.range;
+  return (from + to) / 2;
 }
 
 /** Linear coordinate → shape position (inverse of {@link toLinear}). */
@@ -230,8 +233,11 @@ export function shapeGeometry(
     });
     rings.push(...flat);
   } else {
-    const pos = (v: unknown, dim: ShapeDim, f: number): number =>
-      v === undefined || v === null ? dim.at(f) : dim.toClass(v);
+    // Positions that mean nothing on their axis take the default; unknown categories the middle.
+    const pos = (v: unknown, dim: ShapeDim, f: number): number => {
+      const u = v === undefined || v === null ? NaN : dim.toClass(v);
+      return Number.isFinite(u) ? u : dim.at(f);
+    };
     ends = [pos(src.x0, x, 0.25), pos(src.y0, y, 0.25), pos(src.x1, x, 0.75), pos(src.y1, y, 0.75)];
     if (!ends.every(Number.isFinite)) return undefined;
     const [x0, y0, x1, y1] = ends;

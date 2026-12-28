@@ -119,6 +119,20 @@ export function pxToRef(ref: string, px: number, letter: 'x' | 'y', env: Annotat
   return axis.scale.l2r(axis.scale.p2l(p));
 }
 
+/**
+ * {@link refToPx} of an annotation's own position. One that means nothing on its axis (an unknown
+ * category, a malformed date) goes to the center of the range, as in Plotly.
+ */
+function anchorPx(
+  ref: string,
+  value: unknown,
+  letter: 'x' | 'y',
+  env: AnnotationEnv,
+): number | undefined {
+  const center = (): unknown => refCenter(ref, letter, env);
+  return refToPx(ref, value ?? center(), letter, env) ?? refToPx(ref, center(), letter, env);
+}
+
 /** Whether `px` lies on the visible span of a data reference (other refs are always shown). */
 function onAxis(ref: string, px: number, env: AnnotationEnv): boolean {
   const r = parseRef(ref);
@@ -128,6 +142,18 @@ function onAxis(ref: string, px: number, env: AnnotationEnv): boolean {
   const lo = Math.min(axis.start, axis.end);
   const hi = Math.max(axis.start, axis.end);
   return px >= lo - 1 && px <= hi + 1;
+}
+
+/**
+ * Whether an annotation shows for its position along `letter`: its point is on the visible axis, or
+ * its arrow starts there, placed on the same axis.
+ */
+function inView(a: FullAnnotation, letter: 'x' | 'y', px: number, env: AnnotationEnv): boolean {
+  const ref = a[`${letter}ref`];
+  if (onAxis(ref, px, env)) return true;
+  if (!a.showarrow || a[`a${letter}ref`] !== ref) return false;
+  const tail = refToPx(ref, a[`a${letter}`], letter, env);
+  return tail !== undefined && onAxis(ref, tail, env);
 }
 
 /** What annotation geometry reads from a draw context. @internal */
@@ -216,12 +242,10 @@ export function annotationGeometry(
   drag?: DragOffset,
 ): AnnotationGeometry | undefined {
   if (a.visible === false) return undefined;
-  const x = a.x ?? refCenter(a.xref, 'x', env);
-  const y = a.y ?? refCenter(a.yref, 'y', env);
-  let hx = refToPx(a.xref, x, 'x', env);
-  let hy = refToPx(a.yref, y, 'y', env);
+  let hx = anchorPx(a.xref, a.x, 'x', env);
+  let hy = anchorPx(a.yref, a.y, 'y', env);
   if (hx === undefined || hy === undefined) return undefined;
-  if (!drag?.head && (!onAxis(a.xref, hx, env) || !onAxis(a.yref, hy, env))) return undefined;
+  if (!drag?.head && !(inView(a, 'x', hx, env) && inView(a, 'y', hy, env))) return undefined;
   if (drag?.head) {
     hx += drag.head.x;
     hy += drag.head.y;
@@ -267,8 +291,15 @@ export function annotationGeometry(
   const bw = c * outerW + s * outerH;
   const bh = s * outerW + c * outerH;
   const anchors = resolveAnchors(a, arrow && (tail.x !== head.x || tail.y !== head.y));
-  const cx = tail.x + (anchors.x === 'left' ? bw / 2 : anchors.x === 'right' ? -bw / 2 : 0);
-  const cy = tail.y + (anchors.y === 'top' ? bh / 2 : anchors.y === 'bottom' ? -bh / 2 : 0);
+  const right = anchors.x === 'left' ? 0.5 : anchors.x === 'right' ? -0.5 : 0;
+  const down = anchors.y === 'top' ? 0.5 : anchors.y === 'bottom' ? -0.5 : 0;
+  // An arrow starts at an edge of the box, whichever way that is turned; without one, the rectangle
+  // around the turned box is aligned (Plotly).
+  const toCenter = arrow
+    ? rotate(right * outerW, down * outerH, angle)
+    : { x: right * bw, y: down * bh };
+  const cx = tail.x + toCenter.x;
+  const cy = tail.y + toCenter.y;
   const box: RotatedBox = { cx, cy, hw: outerW / 2, hh: outerH / 2, angle };
 
   const opacity = a.opacity;

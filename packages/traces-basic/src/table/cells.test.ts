@@ -57,8 +57,8 @@ describe('cell text', () => {
     expect(cellText(spec, 2, 1, 1).text).toBe('≈2.0 M');
   });
 
-  it('flags wrapping (strings with spaces) and row growth (spaces, <br>, markup) like Plotly', () => {
-    expect(cellText({}, 'two words', 0, 0)).toEqual({ text: 'two words', wrap: true, grow: true });
+  it('flags wrapping (strings with spaces) and row growth (<br>, markup) like Plotly', () => {
+    expect(cellText({}, 'two words', 0, 0)).toEqual({ text: 'two words', wrap: true, grow: false });
     expect(cellText({}, 'single', 0, 0)).toEqual({ text: 'single', wrap: false, grow: false });
     expect(cellText({}, 'a<br>b', 0, 0)).toEqual({
       text: 'a\nb',
@@ -72,11 +72,11 @@ describe('cell text', () => {
       wrap: false,
       grow: true,
     });
-    // Numbers never wrap, but a suffix with a space still grows the row.
+    // Numbers never wrap.
     expect(cellText({ suffix: [' ms'] }, 12, 0, 0)).toEqual({
       text: '12 ms',
       wrap: false,
-      grow: true,
+      grow: false,
     });
     // LaTeX is shown as given, without prefix or suffix.
     expect(cellText({ prefix: ['$'] }, '$x^2$', 0, 0).text).toBe('$x^2$');
@@ -101,6 +101,8 @@ describe('wrapping and cell layout', () => {
     expect(grown.lines).toEqual(['aaa bb', 'c dddd']);
     expect(grown.height).toBeGreaterThan(2 * CELL_PAD + LINE_SPACING * FONT.size);
     expect(grown.baseline).toBe(grown.grownBaseline);
+    // Words that fit on one line don't grow the row (Plotly).
+    expect(layoutCell(cellText({}, 'aaa bb', 0, 0), FONT, 100, mono).height).toBe(0);
     const short = layoutCell(cellText({}, 42, 0, 0), FONT, 100, mono);
     expect(short.height).toBe(0);
     expect(short.baseline).toBe(CELL_PAD + 0.75 * FONT.size);

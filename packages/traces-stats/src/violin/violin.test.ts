@@ -63,6 +63,31 @@ describe('violin span on a category axis', () => {
   });
 });
 
+describe('violin x0 on a category axis', () => {
+  it('takes a category, one written as a pair, and nothing else', () => {
+    const at = (x0: unknown, x: AxisInfo): number | undefined => {
+      const { fullData, fullLayout } = supplyDefaults(
+        { data: [{ type: 'violin', y: A, x0 }], layout: { xaxis: { type: x.type } } },
+        registry.core,
+      );
+      const ctx = { fullLayout, index: 0, xaxis: x, yaxis: axis('y', 'linear') };
+      return (violin.calc!(fullData[0]!, ctx) as ViolinCalc).pos[0];
+    };
+    const plain = axis('x', 'category', ['a', 'b']);
+    expect(at('b', plain)).toBe(1);
+    expect(at('c', plain) ?? NaN).toBeNaN();
+    const pairs = [
+      ['2016', 'day 1'],
+      ['2017', 'day 2'],
+    ] as const;
+    const scale = createScale({ type: 'multicategory', range: [0, 1], multicategories: pairs });
+    const nested = { ...plain, scale, type: 'multicategory' } as AxisInfo;
+    expect(at(['2017', 'day 2'], nested)).toBe(1);
+    expect(at('2017,day 2', nested)).toBe(1);
+    expect(at('2018,day 2', nested) ?? NaN).toBeNaN();
+  });
+});
+
 describe('violin defaults', () => {
   it('defaults scalegroup to the name, spanmode from span, and hides box and meanline', () => {
     const { traces, fullLayout } = calcAll([

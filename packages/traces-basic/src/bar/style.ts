@@ -74,7 +74,9 @@ function colorsOf(
 
 /** Per-bar number from a scalar-or-array attribute. */
 export function numberAt(value: unknown, i: number, fallback: number): number {
-  const v = isArrayLike(value) ? value[i] : value;
+  const at = isArrayLike(value) ? value[i] : value;
+  // Lists may hold numbers as text (`'1e1'`).
+  const v = typeof at === 'string' && at.trim() !== '' ? Number(at) : at;
   return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
 }
 

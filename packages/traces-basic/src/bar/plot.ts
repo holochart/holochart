@@ -43,7 +43,10 @@ import { mayShowText } from './defaults.ts';
 import { barStyle, cornerRadiusPx, selectionSet, type BarStyle } from './style.ts';
 import { planBarText, valueFormatters } from './text.ts';
 
-/** Bars narrower than this (px) are not snapped to device pixels, so dense bars keep their widths. */
+/**
+ * Bars narrower than this (px) are not snapped to device pixels, so dense bars keep their widths.
+ * Plotly's look has no such limit: there no bar is thinner than a pixel.
+ */
 const SNAP_MIN_WIDTH_PX = 2;
 
 const WHITE: RGBA = [1, 1, 1, 1];
@@ -103,6 +106,30 @@ export function barGeometry(calc: BarCalc, floor: number): BarGeometry {
   return g;
 }
 
+/** Whether some bar of a `bar` trace has no height. */
+function hasFlatBars({ trace, calc }: TracePlotContext<BarCalc>): boolean {
+  return trace.type === 'bar' && calc.s0.some((s, i) => s === calc.s1[i]);
+}
+
+/**
+ * Give bars without a height a hair of one (a 10⁻⁵ of the visible range) when they have an
+ * outline, so the rect primitive draws the outline, as Plotly does. Histogram bins stay empty.
+ */
+function outlineFlatBars(
+  g: BarGeometry,
+  borderWidth: ScalarInput,
+  ctx: TracePlotContext<BarCalc>,
+): BarGeometry {
+  if (!hasFlatBars(ctx)) return g;
+  const [from, to] = ctx.calc.orientation === 'h' ? [g.x0, g.x1] : [g.y0, g.y1];
+  const hair = (visibleRange(sizeAxis(ctx.calc, ctx))?.span ?? 1) * 1e-5;
+  for (let i = 0; i < from.length; i++) {
+    const width = typeof borderWidth === 'number' ? borderWidth : borderWidth[i]!;
+    if (width > 0 && from[i] === to[i]) to[i]! += hair;
+  }
+  return g;
+}
+
 function sizeAxis(calc: BarCalc, ctx: TracePlotContext<BarCalc>): AxisInfo | undefined {
   return calc.orientation === 'h' ? ctx.xaxis : ctx.yaxis;
 }
@@ -151,8 +178,21 @@ function cornerRadii(
   return { radius: out, relative };
 }
 
-/** Snap edges to device pixels unless some bar is narrower than {@link SNAP_MIN_WIDTH_PX}. */
-function shouldSnap(calc: BarCalc, ctx: TracePlotContext<BarCalc>): boolean {
+/**
+ * Snap edges to device pixels unless some bar is narrower than {@link SNAP_MIN_WIDTH_PX}. Plotly's
+ * look snaps those too, but not with outlines thinner than a pixel, which would cover the bars.
+ */
+function shouldSnap(
+  calc: BarCalc,
+  ctx: TracePlotContext<BarCalc>,
+  borderWidth: ScalarInput,
+): boolean {
+  if (ctx.fullLayout.margin?.gutter === undefined) {
+    const widths = typeof borderWidth === 'number' ? [borderWidth] : borderWidth;
+    let thin = false;
+    for (let i = 0; i < widths.length; i++) thin ||= widths[i]! > 0 && widths[i]! < 1;
+    if (!thin) return true;
+  }
   const scale = positionScale(calc, ctx);
   let min = Infinity;
   for (let i = 0; i < calc.length; i++) {
@@ -212,16 +252,21 @@ class BarView implements TraceView<BarCalc> {
         fill: style.fill,
         borderColor: style.border,
         borderWidth: style.borderWidth,
+        // An outline that comes or goes gives bars without a height theirs, or takes it.
+        ...(hasFlatBars(ctx)
+          ? outlineFlatBars(barGeometry(ctx.calc, this.#floor), style.borderWidth, ctx)
+          : {}),
         pattern: style.pattern,
         opacity: traceOpacity(ctx.trace),
         ...(plan.transform ? {} : { cornerRadius: cornerRadii(ctx.calc, ctx).radius }),
       });
     }
     if (plan.transform) {
-      const patch: Partial<RectData> = { snap: shouldSnap(ctx.calc, ctx) };
+      const { borderWidth } = this.#style ?? this.#computeStyle(ctx);
+      const patch: Partial<RectData> = { snap: shouldSnap(ctx.calc, ctx, borderWidth) };
       if (ctx.calc.floor && !floorStillValid(this.#floor, sizeAxis(ctx.calc, ctx))) {
         this.#floor = floorFor(ctx.calc, sizeAxis(ctx.calc, ctx));
-        Object.assign(patch, barGeometry(ctx.calc, this.#floor));
+        Object.assign(patch, outlineFlatBars(barGeometry(ctx.calc, this.#floor), borderWidth, ctx));
       }
       if (this.#relativeRadius || restyle) patch.cornerRadius = cornerRadii(ctx.calc, ctx).radius;
       rects.update(patch);
@@ -279,7 +324,7 @@ class BarView implements TraceView<BarCalc> {
     const radii = cornerRadii(calc, ctx);
     this.#relativeRadius = radii.relative;
     const data: Partial<RectData> = {
-      ...barGeometry(calc, this.#floor),
+      ...outlineFlatBars(barGeometry(calc, this.#floor), style.borderWidth, ctx),
       fill: style.fill,
       borderColor: style.border,
       borderWidth: style.borderWidth,
@@ -287,7 +332,7 @@ class BarView implements TraceView<BarCalc> {
       cornerRadius: radii.radius,
       // Plotly strokes bar outlines on the edge path (SVG semantics).
       borderAlign: 'center',
-      snap: shouldSnap(calc, ctx),
+      snap: shouldSnap(calc, ctx, style.borderWidth),
       opacity: traceOpacity(ctx.trace),
     };
     if (!this.#rects) {
