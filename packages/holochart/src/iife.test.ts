@@ -19,6 +19,7 @@ import * as bundle2d from './bundle-2d.ts';
 import * as exports3d from './exports-3d.ts';
 import * as stats from './exports-stats.ts';
 import * as sci from './exports-sci.ts';
+import * as carpet from './exports-carpet.ts';
 import * as hier from './exports-hier.ts';
 import * as finance from './exports-finance.ts';
 import * as express from './exports-express.ts';
@@ -66,7 +67,7 @@ describe('script-tag build split', () => {
       expect((traces3d as Namespace)[name], name).toBe(value);
       expect((full as Namespace)[name], name).toBe(value);
     }
-    const addons = { ...exports3d, ...stats, ...sci, ...hier, ...finance, ...express };
+    const addons = { ...exports3d, ...stats, ...sci, ...carpet, ...hier, ...finance, ...express };
     for (const [name, value] of Object.entries(addons)) {
       expect(name in bundle2d, name).toBe(false);
       expect((full as Namespace)[name], name).toBe(value);

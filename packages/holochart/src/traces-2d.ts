@@ -5,7 +5,7 @@
 import type { Registrable } from '@mk7s/holochart-runtime';
 import { basicTraces } from '@mk7s/holochart-traces-basic';
 import { statsTraces } from '@mk7s/holochart-traces-stats';
-import { sciTraces } from '@mk7s/holochart-traces-sci';
+import { carpetTraces, sciTraces } from '@mk7s/holochart-traces-sci';
 import { financeTraces } from '@mk7s/holochart-traces-finance';
 import { hierTraces } from '@mk7s/holochart-traces-hier';
 
@@ -13,6 +13,7 @@ export const traces2d: readonly Registrable[] = [
   ...basicTraces,
   ...statsTraces,
   ...sciTraces,
+  ...carpetTraces,
   ...financeTraces,
   ...hierTraces,
 ];

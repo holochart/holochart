@@ -1,7 +1,7 @@
 # @mk7s/holochart-traces-sci
 
 The scientific trace types of Holochart: `heatmap`, `contour`, `image`, the polar
-`scatterpolar` and `barpolar`, and `scatterternary`, with their subplots. Part of
+`scatterpolar` and `barpolar`, and `scatterternary`, with their subplots, and `carpet`. Part of
 [Holochart](https://github.com/holochart/holochart), declarative GPU charts on three.js.
 
 > **Alpha.** Released as `0.1.0-alpha` on the npm `alpha` tag; APIs can change between 0.x
@@ -20,14 +20,16 @@ newer can also `require()` it.
 
 ## What it exports
 
-- **`sciTraces`:** every trace module below plus the polar and ternary subplots, to register at once
-- **Trace modules:** `heatmap`, `contour`, `image`, `scatterpolar`, `barpolar`, `scatterternary`
+- **`sciTraces`:** every trace module below but `carpet`, plus the polar and ternary subplots, to register at once
+- **`carpetTraces`:** the carpet plots, which `sciTraces` leaves out
+- **Trace modules:** `heatmap`, `contour`, `image`, `scatterpolar`, `barpolar`, `scatterternary`,
+  `carpet`
 - **Polar subplot:** `polarComponent` (draws `layout.polar` axes; needed by the polar traces),
   `polarAttributes`
 - **Ternary subplot:** `ternaryComponent` (draws `layout.ternary` axes; needed by `scatterternary`),
   `ternaryAttributes`
 - **Attribute schemas** (experimental): `heatmapAttributes`, `contourAttributes`, `imageAttributes`,
-  `scatterpolarAttributes`, `barpolarAttributes`, `scatterternaryAttributes`
+  `scatterpolarAttributes`, `barpolarAttributes`, `scatterternaryAttributes`, `carpetAttributes`
 
 ## Usage
 
@@ -56,7 +58,8 @@ createChart(el, {
 
 - [Chart types](https://mk7s.dev/holochart/charts/): [heatmap](https://mk7s.dev/holochart/charts/scientific/heatmap),
   [contour](https://mk7s.dev/holochart/charts/scientific/contour),
-  [polar](https://mk7s.dev/holochart/charts/scientific/polar)
+  [polar](https://mk7s.dev/holochart/charts/scientific/polar),
+  [carpet](https://mk7s.dev/holochart/charts/scientific/carpet)
 - Attribute reference: [heatmap](https://mk7s.dev/holochart/reference/heatmap),
   [contour](https://mk7s.dev/holochart/reference/contour),
   [scatterpolar](https://mk7s.dev/holochart/reference/scatterpolar)

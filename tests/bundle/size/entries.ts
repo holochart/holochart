@@ -1539,6 +1539,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     file: 'packages/holochart/dist/holochart-sci.iife.min.js',
   },
   {
+    id: 'iife-carpet',
+    name: '@mk7s/holochart carpet add-on IIFE (on demand)',
+    limit: '7.6 kB',
+    file: 'packages/holochart/dist/holochart-carpet.iife.min.js',
+  },
+  {
     id: 'iife-hier',
     name: '@mk7s/holochart hierarchy add-on IIFE',
     limit: '31.5 kB',

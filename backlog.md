@@ -538,7 +538,7 @@ and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
 **P2 · agent**
 
-Carpet (49 charts), Smith (10), world calendars (4), math text, bar and pie attribute tail (5), the
+`scattercarpet` and `contourcarpet` on the `carpet` trace (carpet charts, started 2026-12-28), Smith (10), world calendars (4), math text, bar and pie attribute tail (5), the
 rest of V2-E13, streamline, dendrogram, size legend for bubbles, copying selected rows, hiding overlapping labels, graph facets and frames, tiled export beyond the GPU limit,
 labels that wrap, current hover label in exports, Express tile-map builders, globe depth tests and
 lighting, animated `graph3d` layout, mesh loaders, pattern fills for shapes.

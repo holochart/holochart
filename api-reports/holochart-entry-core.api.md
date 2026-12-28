@@ -75,6 +75,7 @@ import { CameraVector } from '@mk7s/holochart-runtime';
 import { CandlestickTrace } from '@mk7s/holochart-traces-finance';
 import { canonicalColor } from '@mk7s/holochart-core';
 import { CanonicalEvent } from '@mk7s/holochart-runtime';
+import { CarpetTrace } from '@mk7s/holochart-traces-sci';
 import { CartesianTraceAttributes } from '@mk7s/holochart-core';
 import { cartesianTraceAttributes } from '@mk7s/holochart-core';
 import { CARTO_DIVERGING } from '@mk7s/holochart-core';
@@ -3283,6 +3284,8 @@ export interface TraceTypes {
     box: BoxTrace;
     // (undocumented)
     candlestick: CandlestickTrace;
+    // (undocumented)
+    carpet: CarpetTrace;
     // (undocumented)
     chord: ChordTrace;
     // (undocumented)

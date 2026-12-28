@@ -30,7 +30,7 @@ WHEEL_FILES = [
     "holochart/static/dash.js",
     *(
         f"holochart/static/addon-{name}.js"
-        for name in ("stats", "sci", "hier", "finance", "3d", "geo", "map")
+        for name in ("stats", "sci", "carpet", "hier", "finance", "3d", "geo", "map")
     ),
     "holochart-py.pth",
 ]

@@ -197,6 +197,1100 @@ export interface BarpolarTraceMarker {
 }
 
 /**
+ * A grid over two parameters `a` and `b`, drawn where it lies in x and y: the axes of a carpet plot.
+ *
+ * @example
+ * ```ts
+ * const value: CarpetTrace = {"type":"carpet","a":[1,2],"b":[4,6],"y":[[1,2],[3,5]]};
+ * ```
+ */
+export type CarpetTrace = CommonTraceAttributes &
+  CartesianTraceAttributes & {
+    /**
+     * Trace type.
+     */
+    type: 'carpet';
+    /**
+     * A name for this carpet, which `scattercarpet` and `contourcarpet` traces give as their `carpet` to be drawn on it. They take the figure's first carpet when none has their name.
+     */
+    carpet?: string;
+    /**
+     * `a` of each column of points, ascending or descending: numbers, dates or category names. With a flat `x` or `y`, the `a` of each point.
+     */
+    a?: DataColumn;
+    /**
+     * First `a` value when `a` is not given.
+     *
+     * @defaultValue `0`
+     */
+    a0?: number;
+    /**
+     * Step between `a` values when `a` is not given.
+     *
+     * @defaultValue `1`
+     */
+    da?: number;
+    /**
+     * `b` of each row of points, ascending or descending: numbers, dates or category names. With a flat `x` or `y`, the `b` of each point.
+     */
+    b?: DataColumn;
+    /**
+     * First `b` value when `b` is not given.
+     *
+     * @defaultValue `0`
+     */
+    b0?: number;
+    /**
+     * Step between `b` values when `b` is not given.
+     *
+     * @defaultValue `1`
+     */
+    db?: number;
+    /**
+     * x of each point: a row per `b` value with a value per `a`, or a flat list with one entry per entry of `a` and `b`. Left out, the grid is slanted by `cheaterslope` and the x axis, which then means nothing, is hidden (a cheater plot).
+     */
+    x?: DataColumn;
+    /**
+     * y of each point: a row per `b` value with a value per `a`, or a flat list with one entry per entry of `a` and `b`.
+     */
+    y?: DataColumn;
+    /**
+     * Without `x`: how far rows shift to the left from the first `b` to the last, in widths of the grid. Negative values shift them to the right.
+     *
+     * @defaultValue `1`
+     */
+    cheaterslope?: number;
+    /**
+     * Default color of the lines of both axes. Labels and titles take `font.color`.
+     */
+    color?: string;
+    /**
+     * Default font of the labels and titles.
+     */
+    font?: CarpetTraceFont;
+    /**
+     * The `a` axis: grid lines at constant `a`, with their labels and title.
+     */
+    aaxis?: CarpetTraceAaxis;
+    /**
+     * The `b` axis: grid lines at constant `b`, with their labels and title.
+     */
+    baxis?: CarpetTraceBaxis;
+    /**
+     * Drawing order among the traces of the subplot: higher is on top. At equal `zorder`, carpets are above filled contours and below lines and markers.
+     *
+     * @defaultValue `0`
+     */
+    zorder?: number;
+  };
+
+/**
+ * Default font of the labels and titles.
+ *
+ * @example
+ * ```ts
+ * const value: CarpetTraceFont = {"size":12};
+ * ```
+ */
+export interface CarpetTraceFont {
+  /**
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
+   */
+  family?: string;
+  /**
+   * Font size in CSS pixels.
+   *
+   * Minimum: 1
+   */
+  size?: number;
+  /**
+   * Text color.
+   */
+  color?: string;
+  /**
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
+   *
+   * Range: 1 – 1000
+   */
+  weight?: number | 'normal' | 'bold';
+  /**
+   * Font style.
+   */
+  style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
+}
+
+/**
+ * The `a` axis: grid lines at constant `a`, with their labels and title.
+ *
+ * @example
+ * ```ts
+ * const value: CarpetTraceAaxis = {"title":{"text":"Wing sweep"},"ticksuffix":"°","minorgridcount":4};
+ * ```
+ */
+export interface CarpetTraceAaxis {
+  /**
+   * Axis type. `'-'` detects it from `a`.
+   *
+   * @defaultValue `"-"`
+   */
+  type?: '-' | 'linear' | 'date' | 'category';
+  /**
+   * How type detection treats numeric strings: `convert types` counts `'12'` as a number; `strict` counts only real numbers, so numeric strings make a `category` axis.
+   *
+   * @defaultValue `"convert types"`
+   */
+  autotypenumbers?: 'convert types' | 'strict';
+  /**
+   * Default color of everything on this axis: labels, title and lines. Grid lines take it at 30% opacity. Default: the trace's `color`, which leaves labels and title in `font.color`.
+   */
+  color?: string;
+  /**
+   * How much the lines along `a` curve between the points: 0 for straight lines, 1 for a Catmull-Rom spline. Needs three `a` values.
+   *
+   * Range: 0 – 1.3
+   *
+   * @defaultValue `1`
+   */
+  smoothing?: number;
+  /**
+   * Axis title, drawn along the edge of the carpet.
+   */
+  title?: CarpetTraceAaxisTitle;
+  /**
+   * Without `x`: space the grid by the `a` values, or evenly.
+   *
+   * @defaultValue `"value"`
+   */
+  cheatertype?: 'index' | 'value';
+  /**
+   * Where grid lines go: `array` follows the `a` values (see `arraytick0`, `arraydtick`), `linear` steps by `dtick` from `tick0`.
+   *
+   * @defaultValue `"array"`
+   */
+  tickmode?: 'linear' | 'array';
+  /**
+   * A value with a grid line, for `tickmode: linear`.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `0`
+   */
+  tick0?: number;
+  /**
+   * Step between grid lines, for `tickmode: linear`.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  dtick?: number;
+  /**
+   * Index of the first `a` value with a grid line, for `tickmode: array`.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `0`
+   */
+  arraytick0?: number;
+  /**
+   * Draw every how many `a` values a grid line, for `tickmode: array`.
+   *
+   * Minimum: 1
+   *
+   * @defaultValue `1`
+   */
+  arraydtick?: number;
+  /**
+   * At which ends of the grid lines their values are written.
+   *
+   * @defaultValue `"start"`
+   */
+  showticklabels?: 'start' | 'end' | 'both' | 'none';
+  /**
+   * Which tick labels get `tickprefix`.
+   *
+   * @defaultValue `"all"`
+   */
+  showtickprefix?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * Text before each tick label.
+   *
+   * @defaultValue `""`
+   */
+  tickprefix?: string;
+  /**
+   * Which tick labels get `ticksuffix`.
+   *
+   * @defaultValue `"all"`
+   */
+  showticksuffix?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * Text after each tick label.
+   *
+   * @defaultValue `""`
+   */
+  ticksuffix?: string;
+  /**
+   * Replacement text by label, for tick and hover labels: `{ US: "United States" }`. Keys match the whole label, with `tickprefix` and `ticksuffix`; negative numbers use the minus sign `−` (U+2212). `ticktext` is not replaced.
+   */
+  labelalias?: unknown;
+  /**
+   * Which tick labels show the exponent.
+   *
+   * @defaultValue `"all"`
+   */
+  showexponent?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹).
+   *
+   * @defaultValue `"B"`
+   */
+  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B';
+  /**
+   * Smallest decimal exponent written in exponent form (`SI`/`B` and exponent formats); smaller magnitudes are written out in full.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `3`
+   */
+  minexponent?: number;
+  /**
+   * Always separate thousands (1,000). By default only numbers with 5 or more integer digits are separated.
+   *
+   * @defaultValue `false`
+   */
+  separatethousands?: boolean;
+  /**
+   * Tick-label rotation in degrees. `auto` rotates x-axis labels by the first `autotickangles` entry that avoids overlap.
+   *
+   * @defaultValue `"auto"`
+   */
+  tickangle?: number | 'auto';
+  /**
+   * Tick-label format: a [d3-format](https://github.com/d3/d3-format) specifier for numbers (`.2f`, `~s`, `$,`) or a [d3-time-format](https://github.com/d3/d3-time-format) specifier for dates (`%b %Y`), plus `%{n}f` for `n` digits of fractional seconds and `%h` for the half year. Empty picks a format automatically.
+   *
+   * @defaultValue `""`
+   */
+  tickformat?: string;
+  /**
+   * Zoom-dependent tick formats: the first enabled stop whose `dtickrange` contains the current tick step replaces `tickformat`.
+   */
+  tickformatstops?: readonly CarpetTraceAaxisTickformatstop[];
+  /**
+   * Tick-label font. Defaults to `layout.font`.
+   */
+  tickfont?: CarpetTraceAaxisTickfont;
+  /**
+   * Space between a grid line and its label, in px.
+   *
+   * @defaultValue `10`
+   */
+  labelpadding?: number;
+  /**
+   * What hover labels write before the `a` value of traces on this carpet. Default: `a = `.
+   */
+  labelprefix?: string;
+  /**
+   * What hover labels write after the `a` value of traces on this carpet.
+   *
+   * @defaultValue `""`
+   */
+  labelsuffix?: string;
+  /**
+   * Draw the grid lines.
+   *
+   * @defaultValue `true`
+   */
+  showgrid?: boolean;
+  /**
+   * Color of the grid lines. Default: the axis' `color` at 30% opacity.
+   */
+  gridcolor?: string;
+  /**
+   * Width of the grid lines, in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  gridwidth?: number;
+  /**
+   * Dash style: `solid`, `dot`, `dash`, `longdash`, `dashdot`, `longdashdot`, or a CSS-like list of dash lengths in px (`5px,10px,2px,2px`).
+   *
+   * @defaultValue `"solid"`
+   */
+  griddash?: string;
+  /**
+   * How many thinner lines to draw between two grid lines.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `0`
+   */
+  minorgridcount?: number;
+  /**
+   * Color of the minor grid lines. Default: `gridcolor` at 6% opacity.
+   */
+  minorgridcolor?: string;
+  /**
+   * Width of the minor grid lines, in px. Default: `gridwidth`.
+   *
+   * Minimum: 0
+   */
+  minorgridwidth?: number;
+  /**
+   * Dash style: `solid`, `dot`, `dash`, `longdash`, `dashdot`, `longdashdot`, or a CSS-like list of dash lengths in px (`5px,10px,2px,2px`).
+   *
+   * @defaultValue `"solid"`
+   */
+  minorgriddash?: string;
+  /**
+   * Accepted because Plotly's templates set it, but not drawn, as in Plotly: see `startlinecolor` and `endlinecolor`.
+   */
+  linecolor?: string;
+  /**
+   * Draw a line where the axis begins, over the grid lines.
+   *
+   * @defaultValue `true`
+   */
+  startline?: boolean;
+  /**
+   * Color of the start line. Default: the axis' `color`.
+   */
+  startlinecolor?: string;
+  /**
+   * Width of the start line, in px. Default: `gridwidth`.
+   *
+   * Minimum: 0
+   */
+  startlinewidth?: number;
+  /**
+   * Draw a line where the axis ends, over the grid lines.
+   *
+   * @defaultValue `true`
+   */
+  endline?: boolean;
+  /**
+   * Color of the end line. Default: the axis' `color`.
+   */
+  endlinecolor?: string;
+  /**
+   * Width of the end line, in px. Default: `gridwidth`.
+   *
+   * Minimum: 0
+   */
+  endlinewidth?: number;
+}
+
+/**
+ * Axis title, drawn along the edge of the carpet.
+ *
+ * @example
+ * ```ts
+ * const value: CarpetTraceAaxisTitle = {"text":"Wing sweep"};
+ * ```
+ */
+export interface CarpetTraceAaxisTitle {
+  /**
+   * Title of the axis.
+   *
+   * @defaultValue `""`
+   */
+  text?: string;
+  /**
+   * Axis title font. Defaults to `layout.font` with 1.2× size.
+   */
+  font?: CarpetTraceAaxisTitleFont;
+  /**
+   * Space between the title and the tick labels, in px.
+   *
+   * @defaultValue `10`
+   */
+  offset?: number;
+}
+
+/**
+ * Axis title font. Defaults to `layout.font` with 1.2× size.
+ *
+ * @example
+ * ```ts
+ * const value: CarpetTraceAaxisTitleFont = {"size":14};
+ * ```
+ */
+export interface CarpetTraceAaxisTitleFont {
+  /**
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
+   */
+  family?: string;
+  /**
+   * Font size in CSS pixels.
+   *
+   * Minimum: 1
+   */
+  size?: number;
+  /**
+   * Text color.
+   */
+  color?: string;
+  /**
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
+   *
+   * Range: 1 – 1000
+   */
+  weight?: number | 'normal' | 'bold';
+  /**
+   * Font style.
+   */
+  style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
+}
+
+/**
+ * One item of `tickformatstops`.
+ *
+ * Template defaults for every item go in `tickformatstopdefaults`.
+ *
+ * @example
+ * ```ts
+ * const value: CarpetTraceAaxisTickformatstop = {"dtickrange":[null,0.1],"value":".2f"};
+ * ```
+ */
+export interface CarpetTraceAaxisTickformatstop {
+  /**
+   * Whether this stop is used.
+   *
+   * @defaultValue `true`
+   */
+  enabled?: boolean;
+  /**
+   * Set to `false` (by the template machinery) when `templateitemname` names no template stop; hidden stops are ignored like disabled ones.
+   *
+   * @defaultValue `true`
+   */
+  visible?: boolean;
+  /**
+   * Range `[min, max]` of the tick step (`dtick`) this format applies to; `null` for an open end. Date steps are in ms or `M<n>`.
+   */
+  dtickrange?: readonly unknown[];
+  /**
+   * The `tickformat` to use while the tick step is inside `dtickrange`.
+   *
+   * @defaultValue `""`
+   */
+  value?: string;
+  /**
+   * Name of this tickformatstop, used to reference it from a template via `templateitemname`.
+   */
+  name?: string;
+  /**
+   * Name of a template tickformatstop to inherit from. If no template item matches, this tickformatstop is hidden (`visible: false`).
+   */
+  templateitemname?: string;
+}
+
+/**
+ * Tick-label font. Defaults to `layout.font`.
+ *
+ * @example
+ * ```ts
+ * const value: CarpetTraceAaxisTickfont = {"size":11,"color":"#666"};
+ * ```
+ */
+export interface CarpetTraceAaxisTickfont {
+  /**
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
+   */
+  family?: string;
+  /**
+   * Font size in CSS pixels.
+   *
+   * Minimum: 1
+   */
+  size?: number;
+  /**
+   * Text color.
+   */
+  color?: string;
+  /**
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
+   *
+   * Range: 1 – 1000
+   */
+  weight?: number | 'normal' | 'bold';
+  /**
+   * Font style.
+   */
+  style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
+}
+
+/**
+ * The `b` axis: grid lines at constant `b`, with their labels and title.
+ *
+ * @example
+ * ```ts
+ * const value: CarpetTraceBaxis = {"title":{"text":"Wing sweep"},"ticksuffix":"°","minorgridcount":4};
+ * ```
+ */
+export interface CarpetTraceBaxis {
+  /**
+   * Axis type. `'-'` detects it from `b`.
+   *
+   * @defaultValue `"-"`
+   */
+  type?: '-' | 'linear' | 'date' | 'category';
+  /**
+   * How type detection treats numeric strings: `convert types` counts `'12'` as a number; `strict` counts only real numbers, so numeric strings make a `category` axis.
+   *
+   * @defaultValue `"convert types"`
+   */
+  autotypenumbers?: 'convert types' | 'strict';
+  /**
+   * Default color of everything on this axis: labels, title and lines. Grid lines take it at 30% opacity. Default: the trace's `color`, which leaves labels and title in `font.color`.
+   */
+  color?: string;
+  /**
+   * How much the lines along `b` curve between the points: 0 for straight lines, 1 for a Catmull-Rom spline. Needs three `b` values.
+   *
+   * Range: 0 – 1.3
+   *
+   * @defaultValue `1`
+   */
+  smoothing?: number;
+  /**
+   * Axis title, drawn along the edge of the carpet.
+   */
+  title?: CarpetTraceBaxisTitle;
+  /**
+   * Without `x`: space the grid by the `b` values, or evenly.
+   *
+   * @defaultValue `"value"`
+   */
+  cheatertype?: 'index' | 'value';
+  /**
+   * Where grid lines go: `array` follows the `b` values (see `arraytick0`, `arraydtick`), `linear` steps by `dtick` from `tick0`.
+   *
+   * @defaultValue `"array"`
+   */
+  tickmode?: 'linear' | 'array';
+  /**
+   * A value with a grid line, for `tickmode: linear`.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `0`
+   */
+  tick0?: number;
+  /**
+   * Step between grid lines, for `tickmode: linear`.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  dtick?: number;
+  /**
+   * Index of the first `b` value with a grid line, for `tickmode: array`.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `0`
+   */
+  arraytick0?: number;
+  /**
+   * Draw every how many `b` values a grid line, for `tickmode: array`.
+   *
+   * Minimum: 1
+   *
+   * @defaultValue `1`
+   */
+  arraydtick?: number;
+  /**
+   * At which ends of the grid lines their values are written.
+   *
+   * @defaultValue `"start"`
+   */
+  showticklabels?: 'start' | 'end' | 'both' | 'none';
+  /**
+   * Which tick labels get `tickprefix`.
+   *
+   * @defaultValue `"all"`
+   */
+  showtickprefix?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * Text before each tick label.
+   *
+   * @defaultValue `""`
+   */
+  tickprefix?: string;
+  /**
+   * Which tick labels get `ticksuffix`.
+   *
+   * @defaultValue `"all"`
+   */
+  showticksuffix?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * Text after each tick label.
+   *
+   * @defaultValue `""`
+   */
+  ticksuffix?: string;
+  /**
+   * Replacement text by label, for tick and hover labels: `{ US: "United States" }`. Keys match the whole label, with `tickprefix` and `ticksuffix`; negative numbers use the minus sign `−` (U+2212). `ticktext` is not replaced.
+   */
+  labelalias?: unknown;
+  /**
+   * Which tick labels show the exponent.
+   *
+   * @defaultValue `"all"`
+   */
+  showexponent?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹).
+   *
+   * @defaultValue `"B"`
+   */
+  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B';
+  /**
+   * Smallest decimal exponent written in exponent form (`SI`/`B` and exponent formats); smaller magnitudes are written out in full.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `3`
+   */
+  minexponent?: number;
+  /**
+   * Always separate thousands (1,000). By default only numbers with 5 or more integer digits are separated.
+   *
+   * @defaultValue `false`
+   */
+  separatethousands?: boolean;
+  /**
+   * Tick-label rotation in degrees. `auto` rotates x-axis labels by the first `autotickangles` entry that avoids overlap.
+   *
+   * @defaultValue `"auto"`
+   */
+  tickangle?: number | 'auto';
+  /**
+   * Tick-label format: a [d3-format](https://github.com/d3/d3-format) specifier for numbers (`.2f`, `~s`, `$,`) or a [d3-time-format](https://github.com/d3/d3-time-format) specifier for dates (`%b %Y`), plus `%{n}f` for `n` digits of fractional seconds and `%h` for the half year. Empty picks a format automatically.
+   *
+   * @defaultValue `""`
+   */
+  tickformat?: string;
+  /**
+   * Zoom-dependent tick formats: the first enabled stop whose `dtickrange` contains the current tick step replaces `tickformat`.
+   */
+  tickformatstops?: readonly CarpetTraceBaxisTickformatstop[];
+  /**
+   * Tick-label font. Defaults to `layout.font`.
+   */
+  tickfont?: CarpetTraceBaxisTickfont;
+  /**
+   * Space between a grid line and its label, in px.
+   *
+   * @defaultValue `10`
+   */
+  labelpadding?: number;
+  /**
+   * What hover labels write before the `b` value of traces on this carpet. Default: `b = `.
+   */
+  labelprefix?: string;
+  /**
+   * What hover labels write after the `b` value of traces on this carpet.
+   *
+   * @defaultValue `""`
+   */
+  labelsuffix?: string;
+  /**
+   * Draw the grid lines.
+   *
+   * @defaultValue `true`
+   */
+  showgrid?: boolean;
+  /**
+   * Color of the grid lines. Default: the axis' `color` at 30% opacity.
+   */
+  gridcolor?: string;
+  /**
+   * Width of the grid lines, in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  gridwidth?: number;
+  /**
+   * Dash style: `solid`, `dot`, `dash`, `longdash`, `dashdot`, `longdashdot`, or a CSS-like list of dash lengths in px (`5px,10px,2px,2px`).
+   *
+   * @defaultValue `"solid"`
+   */
+  griddash?: string;
+  /**
+   * How many thinner lines to draw between two grid lines.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `0`
+   */
+  minorgridcount?: number;
+  /**
+   * Color of the minor grid lines. Default: `gridcolor` at 6% opacity.
+   */
+  minorgridcolor?: string;
+  /**
+   * Width of the minor grid lines, in px. Default: `gridwidth`.
+   *
+   * Minimum: 0
+   */
+  minorgridwidth?: number;
+  /**
+   * Dash style: `solid`, `dot`, `dash`, `longdash`, `dashdot`, `longdashdot`, or a CSS-like list of dash lengths in px (`5px,10px,2px,2px`).
+   *
+   * @defaultValue `"solid"`
+   */
+  minorgriddash?: string;
+  /**
+   * Accepted because Plotly's templates set it, but not drawn, as in Plotly: see `startlinecolor` and `endlinecolor`.
+   */
+  linecolor?: string;
+  /**
+   * Draw a line where the axis begins, over the grid lines.
+   *
+   * @defaultValue `true`
+   */
+  startline?: boolean;
+  /**
+   * Color of the start line. Default: the axis' `color`.
+   */
+  startlinecolor?: string;
+  /**
+   * Width of the start line, in px. Default: `gridwidth`.
+   *
+   * Minimum: 0
+   */
+  startlinewidth?: number;
+  /**
+   * Draw a line where the axis ends, over the grid lines.
+   *
+   * @defaultValue `true`
+   */
+  endline?: boolean;
+  /**
+   * Color of the end line. Default: the axis' `color`.
+   */
+  endlinecolor?: string;
+  /**
+   * Width of the end line, in px. Default: `gridwidth`.
+   *
+   * Minimum: 0
+   */
+  endlinewidth?: number;
+}
+
+/**
+ * Axis title, drawn along the edge of the carpet.
+ *
+ * @example
+ * ```ts
+ * const value: CarpetTraceBaxisTitle = {"text":"Wing sweep"};
+ * ```
+ */
+export interface CarpetTraceBaxisTitle {
+  /**
+   * Title of the axis.
+   *
+   * @defaultValue `""`
+   */
+  text?: string;
+  /**
+   * Axis title font. Defaults to `layout.font` with 1.2× size.
+   */
+  font?: CarpetTraceBaxisTitleFont;
+  /**
+   * Space between the title and the tick labels, in px.
+   *
+   * @defaultValue `10`
+   */
+  offset?: number;
+}
+
+/**
+ * Axis title font. Defaults to `layout.font` with 1.2× size.
+ *
+ * @example
+ * ```ts
+ * const value: CarpetTraceBaxisTitleFont = {"size":14};
+ * ```
+ */
+export interface CarpetTraceBaxisTitleFont {
+  /**
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
+   */
+  family?: string;
+  /**
+   * Font size in CSS pixels.
+   *
+   * Minimum: 1
+   */
+  size?: number;
+  /**
+   * Text color.
+   */
+  color?: string;
+  /**
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
+   *
+   * Range: 1 – 1000
+   */
+  weight?: number | 'normal' | 'bold';
+  /**
+   * Font style.
+   */
+  style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
+}
+
+/**
+ * One item of `tickformatstops`.
+ *
+ * Template defaults for every item go in `tickformatstopdefaults`.
+ *
+ * @example
+ * ```ts
+ * const value: CarpetTraceBaxisTickformatstop = {"dtickrange":[null,0.1],"value":".2f"};
+ * ```
+ */
+export interface CarpetTraceBaxisTickformatstop {
+  /**
+   * Whether this stop is used.
+   *
+   * @defaultValue `true`
+   */
+  enabled?: boolean;
+  /**
+   * Set to `false` (by the template machinery) when `templateitemname` names no template stop; hidden stops are ignored like disabled ones.
+   *
+   * @defaultValue `true`
+   */
+  visible?: boolean;
+  /**
+   * Range `[min, max]` of the tick step (`dtick`) this format applies to; `null` for an open end. Date steps are in ms or `M<n>`.
+   */
+  dtickrange?: readonly unknown[];
+  /**
+   * The `tickformat` to use while the tick step is inside `dtickrange`.
+   *
+   * @defaultValue `""`
+   */
+  value?: string;
+  /**
+   * Name of this tickformatstop, used to reference it from a template via `templateitemname`.
+   */
+  name?: string;
+  /**
+   * Name of a template tickformatstop to inherit from. If no template item matches, this tickformatstop is hidden (`visible: false`).
+   */
+  templateitemname?: string;
+}
+
+/**
+ * Tick-label font. Defaults to `layout.font`.
+ *
+ * @example
+ * ```ts
+ * const value: CarpetTraceBaxisTickfont = {"size":11,"color":"#666"};
+ * ```
+ */
+export interface CarpetTraceBaxisTickfont {
+  /**
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
+   */
+  family?: string;
+  /**
+   * Font size in CSS pixels.
+   *
+   * Minimum: 1
+   */
+  size?: number;
+  /**
+   * Text color.
+   */
+  color?: string;
+  /**
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
+   *
+   * Range: 1 – 1000
+   */
+  weight?: number | 'normal' | 'bold';
+  /**
+   * Font style.
+   */
+  style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
+}
+
+/**
  * Contour plot: level lines of a grid of values (uneven grids allowed), drawn as filled bands, a smooth heatmap or lines, with level labels along the lines, or constraint contours shading where the values break an inequality.
  */
 export type ContourTrace = Omit<CommonTraceAttributes, 'hovertext'> &
@@ -2067,6 +3161,7 @@ export type ScatterternaryTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & {
  */
 export type TracesSci =
   | BarpolarTrace
+  | CarpetTrace
   | ContourTrace
   | BaseHeatmapTrace
   | ImageTrace

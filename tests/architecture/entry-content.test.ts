@@ -38,6 +38,7 @@ const CROSS_TYPE: Readonly<Record<string, readonly string[]>> = {
   // Box and violin points (`boxpoints`) are drawn as scatter markers.
   box: ['traces-basic/scatter'],
   candlestick: [],
+  carpet: [],
   cone: ['traces-3d/mesh3d'],
   // Contour and heatmap labels use bar's text helpers.
   contour: ['traces-basic/bar'],

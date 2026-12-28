@@ -22,6 +22,7 @@ import { BaseWaterfallTrace } from '@mk7s/holochart-traces-finance';
 import { BeeswarmTrace } from '@mk7s/holochart-traces-stats';
 import { BoxTrace } from '@mk7s/holochart-traces-stats';
 import { CandlestickTrace } from '@mk7s/holochart-traces-finance';
+import { CarpetTrace } from '@mk7s/holochart-traces-sci';
 import { Chart } from '@mk7s/holochart-runtime';
 import { ChartOptions } from '@mk7s/holochart-runtime';
 import { ChartRegistry } from '@mk7s/holochart-runtime';
@@ -2040,6 +2041,8 @@ interface TraceTypes {
     box: BoxTrace;
     // (undocumented)
     candlestick: CandlestickTrace;
+    // (undocumented)
+    carpet: CarpetTrace;
     // (undocumented)
     chord: ChordTrace;
     // (undocumented)

@@ -3,18 +3,13 @@
  * `plots/ternary/layout_attributes.js`. The axis attributes reuse the cartesian declarations, as
  * the polar ones do.
  */
-import { attr, xaxisSchema, type ItemsNode, type SchemaNode } from '@mk7s/holochart-core';
-import { LINE_GRID, pick, polarDomain, TICKS, withEdit } from '../polar/layout-attributes.ts';
+import { attr, xaxisSchema, type ItemsNode } from '@mk7s/holochart-core';
+import { LINE_GRID, polarDomain, TICKS } from '../polar/layout-attributes.ts';
+import { pick, withEdit, withExample } from '../shared/axis-attributes.ts';
 
 const uirevision = attr.any({
   editType: 'none',
   description: 'Persistence of zooming and panning. Defaults to the `uirevision` of its parent.',
-});
-
-/** `node` with an example value, for its generated type. */
-const withExample = <N extends SchemaNode>(node: N, example: unknown): N => ({
-  ...node,
-  examples: [example],
 });
 
 /** Plotly's tick attributes of a ternary axis. */

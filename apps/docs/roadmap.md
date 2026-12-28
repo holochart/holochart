@@ -30,7 +30,7 @@ Maps and network graphs are in packages of their own that the full bundle leaves
 that draws neither pays nothing for them.
 
 Holochart draws with WebGL 2 only. It has no
-<!-- claim:missing-charts-or -->Smith or carpet charts<!-- /claim --> yet.
+<!-- claim:missing-charts-or -->Smith, carpet scatter or carpet contour charts<!-- /claim --> yet.
 
 ## What comes next
 

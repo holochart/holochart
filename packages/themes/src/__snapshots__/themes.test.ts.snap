@@ -208,6 +208,7 @@ exports[`built-in themes (E8.1) > ggplot2: layout values snapshot 1`] = `
   "dataTypes": [
     "bar",
     "barpolar",
+    "carpet",
     "choropleth",
     "cone",
     "contour",
@@ -668,6 +669,7 @@ exports[`built-in themes (E8.1) > plotly: layout values snapshot 1`] = `
   "dataTypes": [
     "bar",
     "barpolar",
+    "carpet",
     "choropleth",
     "cone",
     "contour",
@@ -753,6 +755,7 @@ exports[`built-in themes (E8.1) > plotly_dark: layout values snapshot 1`] = `
   "dataTypes": [
     "bar",
     "barpolar",
+    "carpet",
     "choropleth",
     "cone",
     "contour",
@@ -840,6 +843,7 @@ exports[`built-in themes (E8.1) > plotly_white: layout values snapshot 1`] = `
   "dataTypes": [
     "bar",
     "barpolar",
+    "carpet",
     "choropleth",
     "cone",
     "contour",
@@ -1102,6 +1106,7 @@ exports[`built-in themes (E8.1) > seaborn: layout values snapshot 1`] = `
   "dataTypes": [
     "bar",
     "barpolar",
+    "carpet",
     "choropleth",
     "cone",
     "contour",
@@ -1187,6 +1192,7 @@ exports[`built-in themes (E8.1) > simple_white: layout values snapshot 1`] = `
   "dataTypes": [
     "bar",
     "barpolar",
+    "carpet",
     "choropleth",
     "cone",
     "contour",

@@ -78,6 +78,7 @@ import type {
 import type {
   BarpolarTrace,
   BaseHeatmapTrace,
+  CarpetTrace,
   ContourTrace,
   ImageTrace,
   ScatterpolarTrace,
@@ -268,6 +269,7 @@ export interface TraceTypes {
   splom: SplomTrace;
   violin: ViolinTrace;
   barpolar: BarpolarTrace;
+  carpet: CarpetTrace;
   contour: ContourTrace;
   heatmap: HeatmapTrace;
   image: ImageTrace;

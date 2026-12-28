@@ -9,10 +9,10 @@ reviewed: 2026-12-27
 
 Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own source:
 
-- **95.6%** draw with every trace type they use. The other 58 also draw, without the traces of a
+- **96.0%** draw with every trace type they use. The other 52 also draw, without the traces of a
   type Holochart doesn't have.
-- **86.8%** draw with nothing in the figure reported as unknown or invalid.
-- **86.4%** of the 1,164 that can be compared look the same as in Plotly.js: at least 90% of what
+- **87.2%** draw with nothing in the figure reported as unknown or invalid.
+- **86.5%** of the 1,170 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -49,8 +49,8 @@ Compared with **plotly.js 4.1.1**.
 
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
-| Trace types                             | 4          | 39      | 4       | 47    |
-| Attributes of the 43 shared trace types | 6511 (98%) | 52      | 53      | 6616  |
+| Trace types                             | 4          | 40      | 3       | 47    |
+| Attributes of the 44 shared trace types | 6683 (98%) | 54      | 75      | 6812  |
 | Top-level layout keys                   | 65         | 11      | 12      | 88    |
 | Layout attributes                       | 1557 (92%) | 17      | 126     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
@@ -69,12 +69,12 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `barpolar`           | Partial   | 155 (99%)  | 1       | 1       | [Attributes](/reference/barpolar)                                            |
 | `box`                | Partial   | 95 (90%)   | 0       | 10      | [Attributes](/reference/box)                                                 |
 | `candlestick`        | Partial   | 65 (98%)   | 0       | 1       | [Attributes](/reference/candlestick)                                         |
-| `carpet`             | Missing   |            |         |         | No carpet axes.                                                              |
+| `carpet`             | Partial   | 172 (88%)  | 2       | 22      | [Attributes](/reference/carpet)                                              |
 | `choropleth`         | Partial   | 129 (99%)  | 1       | 0       | [Attributes](/reference/choropleth). Needs `import '@mk7s/holochart/geo'`    |
 | `choroplethmap`      | Partial   | 129 (99%)  | 1       | 0       | [Attributes](/reference/choroplethmap). Needs `import '@mk7s/holochart/map'` |
 | `cone`               | Partial   | 144 (99%)  | 1       | 0       | [Attributes](/reference/cone)                                                |
 | `contour`            | Partial   | 179 (98%)  | 1       | 2       | [Attributes](/reference/contour)                                             |
-| `contourcarpet`      | Missing   |            |         |         | No carpet axes.                                                              |
+| `contourcarpet`      | Missing   |            |         |         | No contours on a carpet; the `carpet` trace itself is there.                 |
 | `densitymap`         | Partial   | 124 (99%)  | 1       | 0       | [Attributes](/reference/densitymap). Needs `import '@mk7s/holochart/map'`    |
 | `funnel`             | Partial   | 193 (99%)  | 1       | 0       | [Attributes](/reference/funnel)                                              |
 | `funnelarea`         | Partial   | 96 (99%)   | 0       | 1       | [Attributes](/reference/funnelarea)                                          |
@@ -95,7 +95,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `sankey`             | Supported | 117 (100%) | 0       | 0       | [Attributes](/reference/sankey)                                              |
 | `scatter`            | Partial   | 229 (96%)  | 6       | 4       | [Attributes](/reference/scatter)                                             |
 | `scatter3d`          | Partial   | 278 (97%)  | 5       | 3       | [Attributes](/reference/scatter3d)                                           |
-| `scattercarpet`      | Missing   |            |         |         | No carpet axes.                                                              |
+| `scattercarpet`      | Missing   |            |         |         | No points on a carpet; the `carpet` trace itself is there.                   |
 | `scattergeo`         | Partial   | 175 (99%)  | 1       | 1       | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'`    |
 | `scattergl`          | Partial   | 202 (98%)  | 2       | 2       | [Attributes](/reference/scatter). Alias of `scatter`                         |
 | `scattermap`         | Partial   | 158 (99%)  | 1       | 0       | [Attributes](/reference/scattermap). Needs `import '@mk7s/holochart/map'`    |
@@ -133,6 +133,17 @@ Missing: `marker.pattern.path`, `xcalendar`, `ycalendar`
 <summary><code>box</code>: 8 missing</summary>
 
 Missing: `selected.marker.size`, `unselected.marker.size`, `xperiod`, `xperiod0`, `xperiodalignment`, `yperiod`, `yperiod0`, `yperiodalignment`
+
+</details>
+
+<details>
+<summary><code>carpet</code>: 2 partial, 22 missing</summary>
+
+Partial:
+
+- `aaxis.exponentformat`, `baxis.exponentformat`: without `'SI extended'`
+
+Missing: `aaxis.autorange`, `aaxis.categoryarray`, `aaxis.categoryorder`, `aaxis.fixedrange`, `aaxis.linewidth`, `aaxis.nticks`, `aaxis.range`, `aaxis.rangemode`, `aaxis.showline`, `aaxis.ticktext`, `aaxis.tickvals`, `baxis.autorange`, `baxis.categoryarray`, `baxis.categoryorder`, `baxis.fixedrange`, `baxis.linewidth`, `baxis.nticks`, `baxis.range`, `baxis.rangemode`, `baxis.showline`, `baxis.ticktext`, `baxis.tickvals`
 
 </details>
 
@@ -524,15 +535,15 @@ includes mocks that need remote resources and mocks with unsupported trace types
 first frame can omit those traces or use defaults for unsupported values. The test covers the
 initial frame. Animation and interaction are tracked in separate suites.
 
-The December 27, 2026 run in headless Chromium on Linux produced these results.
+The December 28, 2026 run in headless Chromium on Linux produced these results.
 
 <!-- plotly-corpus-results:start -->
 
 - Reached the first frame without a render or uncaught browser error: **1308/1308 (100.0%)**.
-- Reached the first frame with every trace type registered: **1250/1308 (95.6%)**.
-- Reached the first frame without validation diagnostics: **1135/1308 (86.8%)**.
-- Reached the first frame with diagnostics and all trace types registered: 115.
-- Reached the first frame with an unsupported trace type: 58.
+- Reached the first frame with every trace type registered: **1256/1308 (96.0%)**.
+- Reached the first frame without validation diagnostics: **1140/1308 (87.2%)**.
+- Reached the first frame with diagnostics and all trace types registered: 116.
+- Reached the first frame with an unsupported trace type: 52.
 - Render or uncaught browser error: 0.
 
 | Dropped attribute              | Mocks |
@@ -578,20 +589,20 @@ From 90% on, two charts count as the same picture. A lower score isn't always a 
 area a few pixels larger moves every mark, and in small 3D charts the upright axis labels alone
 cost 10 to 30%.
 
-The same run compared 1,164 mocks. It leaves out the 58 with unsupported trace types and 86
+The same run compared 1,170 mocks. It leaves out the 52 with unsupported trace types and 86
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 98.0%. By a strict pixel count, 831 of the 1,164 (71.4%) differ in at most 2% of all
+score is 98.0%. By a strict pixel count, 837 of the 1,170 (71.5%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1164 |         1006 |  86.4% |        98.0% |
+| All mocks            |  1308 |     1170 |         1012 |  86.5% |        98.0% |
 | `bar`                |   145 |      145 |          136 |  93.8% |        97.7% |
 | `barpolar`           |    11 |       11 |           10 |  90.9% |        98.4% |
 | `box`                |    41 |       41 |           36 |  87.8% |        98.4% |
 | `candlestick`        |    12 |       12 |            9 |  75.0% |        96.0% |
-| `carpet`             |    49 |        0 |            0 |      – |            – |
+| `carpet`             |    49 |        6 |            6 | 100.0% |        98.2% |
 | `choropleth`         |    29 |        0 |            0 |      – |            – |
 | `choroplethmap`      |     4 |        0 |            0 |      – |            – |
 | `cone`               |    20 |       20 |           14 |  70.0% |        91.5% |
@@ -775,6 +786,7 @@ The main deviations of each trace type, with a link to its full migration notes.
 - **`heatmap`, `image`**: `zsmooth: 'fast'` is bilinear filtering on the GPU. Heatmap grids over 4096 × 4096 cells are not drawn. Notes: [heatmap](/charts/scientific/heatmap#plotly-migration-notes), [image](/charts/scientific/image#plotly-migration-notes).
 - **`contour`, `histogram2dcontour`**: A value exactly on a level counts as above it (Plotly: below). Contour smoothing runs in grid space, so smoothed lines differ slightly. Contours that share a color axis use its range, and its colorbar is continuous. Notes: [contour](/charts/scientific/contour#plotly-migration-notes), [histogram2dcontour](/charts/statistical/histogram2d-contour#plotly-migration-notes).
 - **`scatterpolar`, `barpolar`**: `scatterpolargl` is `scatterpolar`. `thetaunit: 'gradians'` converts gradians; plotly.js reads them as radians. Notes: [scatterpolar](/charts/scientific/polar#plotly-migration-notes), [barpolar](/charts/scientific/barpolar#plotly-migration-notes).
+- **`carpet`**: The attributes of `aaxis` and `baxis` listed as missing have no effect in Plotly either. `a0` and `b0` stand in for a missing `a` or `b`, and both can be dates or category names. Notes: [carpet](/charts/scientific/carpet#plotly-migration-notes).
 - **`candlestick`, `ohlc`**: In `boxmode: 'group'`, candles group with candlesticks only, not with boxes. `%{change}` and `%{changepercent}` are added to `hovertemplate`. Notes: [candlestick](/charts/financial/candlestick#plotly-migration-notes), [ohlc](/charts/financial/ohlc#plotly-migration-notes).
 - **`waterfall`, `funnel`**: In `between` mode, waterfall bars are not lengthened by the connector width. A funnel's `marker.opacity` is applied, and `%{percentTotal}` is formatted as a percentage. Notes: [waterfall](/charts/financial/waterfall#plotly-migration-notes), [funnel](/charts/financial/funnel#plotly-migration-notes).
 - **`indicator`**: Transitions lay the number out for every in-between value, and animate `delta.reference`. Notes: [indicator](/charts/financial/indicator#plotly-migration-notes).
