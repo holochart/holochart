@@ -57,12 +57,13 @@ def storms(path):
         for i in (0, 1, 2, 4):
             column = columns[i]
             columns[i] = [column[0]] + [b - a for a, b in zip(column, column[1:])]
-        out.append([name, season, *columns])
+        texts = [" ".join(map(str, column)) for column in columns]
+        out.append("|".join([name, str(season), *texts]))
     return {"status": STATUS, "storms": out}
 
 
 def coast(path, west=-105, east=5, south=3, north=62):
-    """Coastlines inside the box, as flat [lon, lat, lon, lat, …] lists in degrees."""
+    """Coastlines inside the box, each as "lon lat lon lat …" in degrees."""
     topology = json.load(open(path))
     (sx, sy), (tx, ty) = topology["transform"]["scale"], topology["transform"]["translate"]
     lines = []
@@ -83,11 +84,11 @@ def coast(path, west=-105, east=5, south=3, north=62):
         if len(line) > 4 and abs(line[0] - line[-2]) + abs(line[1] - line[-1]) < 0.8:
             line += line[:2]
         lines.append(line)
-    return [line for line in lines if len(line) > 4]
+    return [" ".join(f"{v:g}" for v in line) for line in lines if len(line) > 4]
 
 
 def write(name, value):
-    (HERE / name).write_text(json.dumps(value, separators=(",", ":"), ensure_ascii=False) + "\n")
+    (HERE / name).write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":

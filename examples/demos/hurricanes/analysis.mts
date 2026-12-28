@@ -57,12 +57,13 @@ const running = (steps: readonly number[]): number[] => {
   return steps.map((step) => (sum += step));
 };
 
-function decode(row: (typeof raw.storms)[number]): Storm | undefined {
-  const [name, season, hours, lats, lons, wind, pressures, status] = row as [
-    string,
-    number,
-    ...number[][],
-  ];
+/** The numbers in a space-separated list. */
+const numbers = (list: string): number[] => list.split(' ').map(Number);
+
+function decode(row: string): Storm | undefined {
+  const [name, year, ...columns] = row.split('|') as [string, string, ...string[]];
+  const season = Number(year);
+  const [hours, lats, lons, wind, pressures, status] = columns.map(numbers);
   const lat = running(lats!);
   const lon = running(lons!);
   const pressure = running(pressures!);
@@ -207,10 +208,11 @@ export function motion(months: readonly number[], size = 5, least = 8): Cell[] {
     .map((cell) => ({ ...cell, u: cell.u / cell.n, v: cell.v / cell.n }));
 }
 
+const COASTLINES = coast.map(numbers);
 /** Coastlines around the Atlantic as one line, broken by `null`s. */
 export const COAST = {
-  lon: coast.flatMap((line) => [...line.filter((_, i) => i % 2 === 0), null]),
-  lat: coast.flatMap((line) => [...line.filter((_, i) => i % 2 === 1), null]),
+  lon: COASTLINES.flatMap((line) => [...line.filter((_, i) => i % 2 === 0), null]),
+  lat: COASTLINES.flatMap((line) => [...line.filter((_, i) => i % 2 === 1), null]),
 };
 
 // --- Wind, latitude and pressure --------------------------------------------------------------------

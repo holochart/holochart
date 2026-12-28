@@ -7,8 +7,9 @@ government work in the public domain, as packaged in the `storms` table of the R
 [dplyr](https://dplyr.tidyverse.org/reference/storms.html) 1.2.1 (MIT license), downloaded on
 2026-12-28. The table has the seasons 1975 to 2024. `convert.py` turns it into this file.
 
-`status` lists the kinds of system. Each entry of `storms` is
-`[name, season, hours, latitudes, longitudes, winds, pressures, statuses]`:
+`status` lists the kinds of system. Each entry of `storms` is a
+line of text, `name|season|hours|latitudes|longitudes|winds|pressures|statuses`, with spaces between
+the numbers of a list:
 
 - `hours`: hours since 1970 in UTC, `latitudes` and `longitudes`: tenths of a degree, `pressures`:
   millibars. The first number is the value, the others are the change from the one before.
@@ -37,4 +38,4 @@ is the time the National Hurricane Center gave. It was not in the table.
 Coastlines around the North Atlantic from [Natural Earth](https://www.naturalearthdata.com/) 1:50m
 (public domain), through the `world-atlas` 2.0.2 package's `land-50m.json`. `convert.py` keeps the
 part between 105° W and 5° E, rounds it to a tenth of a degree and drops points closer than 0.4° to
-the one before. Each line is a flat `[longitude, latitude, longitude, latitude, …]` list.
+the one before. Each line is `longitude latitude longitude latitude …`.
