@@ -71,16 +71,18 @@ test('createChart and addTraces automatically register missing families in a cus
     await chart.react({
       data: [{ type: 'treemap', labels: ['A', 'B'], parents: ['', 'A'], values: [3, 2] }],
     });
-    return ['box', 'indicator', 'treemap']
+    await chart.addTraces({ type: 'carpet', y: [[1, 2], [3, 5]] }); // prettier-ignore
+    return ['box', 'indicator', 'treemap', 'carpet']
       .map((name) => registry.getTrace(name)?.type)
       .concat(chart.fullData[0]?.type);
   });
-  expect(traces).toEqual(['box', 'indicator', 'treemap', 'treemap']);
+  expect(traces).toEqual(['box', 'indicator', 'treemap', 'carpet', 'treemap']);
   expect(iifes(requests)).toEqual([
     BUNDLE,
     'holochart-stats.iife.min.js',
     'holochart-finance.iife.min.js',
     'holochart-hier.iife.min.js',
+    'holochart-carpet.iife.min.js',
   ]);
   expect(errors).toEqual([]);
 });

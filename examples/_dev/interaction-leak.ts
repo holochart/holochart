@@ -187,7 +187,7 @@ const FAMILIES: Record<string, Family> = {
         type: 'carpet',
         a: seq(4 + v, (i) => i),
         b: [1, 2, 3],
-        y: seq(3, (j) => seq(4 + v, (i) => i + j * j)),
+        y: [0, 1, 4].map((up) => seq(4 + v, (i) => i + up)),
         aaxis: { minorgridcount: 1, title: { text: 'a' } },
       },
     ],

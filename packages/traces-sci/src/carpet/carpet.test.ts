@@ -270,7 +270,7 @@ it('describes its size and axes', () => {
     baxis: { title: { text: 'Load' } },
   });
   const describeIt = (c: CarpetCalc) =>
-    carpet.describe!({ trace, index: 0, calc: c, fullLayout } as never).summary;
+    carpet.describe!({ trace, index: 0, calc: c, fullLayout } as never)?.summary;
   expect(describeIt(calc())).toBe(
     'Carpet "Wing": a grid of 3 by 3 points, a from x to z, Load from 0 to 2.',
   );
