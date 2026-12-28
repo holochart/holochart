@@ -111,6 +111,7 @@ export const chartFamilies: readonly ChartFamily[] = [
       subtype('image', 'Image', '/charts/scientific/image', ['imshow']),
       subtype('scatterternary', 'Ternary', '/charts/scientific/ternary', ['ternary']),
       subtype('quiver', 'Quiver', '/charts/scientific/quiver', ['vector field']),
+      subtype('carpet', 'Carpet', '/charts/scientific/carpet', ['cheater plot']),
       subtype('log', 'Logarithmic plots', '/charts/scientific/log-plots'),
     ],
   },

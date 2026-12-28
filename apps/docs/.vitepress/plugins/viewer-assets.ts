@@ -14,6 +14,7 @@ const REQUIRED = [
   'holochart-geo.iife.min.js',
   'holochart-stats.iife.min.js',
   'holochart-sci.iife.min.js',
+  'holochart-carpet.iife.min.js',
   'holochart-hier.iife.min.js',
   'holochart-finance.iife.min.js',
   'holochart-geo-base-50m.json',

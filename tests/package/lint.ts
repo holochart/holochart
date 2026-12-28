@@ -41,6 +41,7 @@ const ATTW_EXCLUDE: Record<string, string[]> = {
     './holochart-all.iife.min.js',
     './holochart-stats.iife.min.js',
     './holochart-sci.iife.min.js',
+    './holochart-carpet.iife.min.js',
     './holochart-hier.iife.min.js',
     './holochart-finance.iife.min.js',
     './holochart-express.iife.min.js',

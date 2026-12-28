@@ -181,6 +181,18 @@ const FAMILIES: Record<string, Family> = {
     ],
     layout: { margin: SMALL_MARGIN, ternary: { sum: 10 } },
   }),
+  carpet: (v) => ({
+    data: [
+      {
+        type: 'carpet',
+        a: seq(4 + v, (i) => i),
+        b: [1, 2, 3],
+        y: [0, 1, 4].map((up) => seq(4 + v, (i) => i + up)),
+        aaxis: { minorgridcount: 1, title: { text: 'a' } },
+      },
+    ],
+    layout: { margin: SMALL_MARGIN },
+  }),
   quiver: (v) => ({
     data: [
       {

@@ -35,7 +35,9 @@ const FEATURES = ['objects', 'controls', 'density', 'animation'].map(
   (name) => `holochart-${name}.iife.min.js`,
 );
 /** Chart families the main script loads on demand (SPLIT-2); statistics before scientific. */
-const FAMILIES = ['stats', 'sci', 'hier', 'finance'].map((name) => `holochart-${name}.iife.min.js`);
+const FAMILIES = ['stats', 'sci', 'carpet', 'hier', 'finance'].map(
+  (name) => `holochart-${name}.iife.min.js`,
+);
 
 const HTML = `<!doctype html><meta charset="utf-8"><title>Holochart export</title>
 <script src="/${MAIN}"></script><script src="/${ADDON}"></script><script src="/${GEO}"></script>`;

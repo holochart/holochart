@@ -33,6 +33,7 @@
     "./src/iife-all.ts",
     "./src/iife/stats.ts",
     "./src/iife/sci.ts",
+    "./src/iife/carpet.ts",
     "./src/iife/hier.ts",
     "./src/iife/finance.ts",
     "./src/iife/express.ts",
@@ -58,6 +59,7 @@
     "./dist/holochart-all.iife.min.js",
     "./dist/holochart-stats.iife.min.js",
     "./dist/holochart-sci.iife.min.js",
+    "./dist/holochart-carpet.iife.min.js",
     "./dist/holochart-hier.iife.min.js",
     "./dist/holochart-finance.iife.min.js",
     "./dist/holochart-express.iife.min.js",
@@ -193,6 +195,12 @@
       "types": "./dist/traces/candlestick.d.ts",
       "import": "./dist/traces/candlestick.js",
       "default": "./dist/traces/candlestick.js"
+    },
+    "./carpet": {
+      "source": "./src/generated/entries/carpet.ts",
+      "types": "./dist/traces/carpet.d.ts",
+      "import": "./dist/traces/carpet.js",
+      "default": "./dist/traces/carpet.js"
     },
     "./cone": {
       "source": "./src/generated/entries/cone.ts",
@@ -390,6 +398,7 @@
     "./holochart-all.iife.min.js": "./dist/holochart-all.iife.min.js",
     "./holochart-stats.iife.min.js": "./dist/holochart-stats.iife.min.js",
     "./holochart-sci.iife.min.js": "./dist/holochart-sci.iife.min.js",
+    "./holochart-carpet.iife.min.js": "./dist/holochart-carpet.iife.min.js",
     "./holochart-hier.iife.min.js": "./dist/holochart-hier.iife.min.js",
     "./holochart-finance.iife.min.js": "./dist/holochart-finance.iife.min.js",
     "./holochart-express.iife.min.js": "./dist/holochart-express.iife.min.js",
@@ -550,6 +559,11 @@
         "types": "./dist/traces/candlestick.d.ts",
         "import": "./dist/traces/candlestick.js",
         "default": "./dist/traces/candlestick.js"
+      },
+      "./carpet": {
+        "types": "./dist/traces/carpet.d.ts",
+        "import": "./dist/traces/carpet.js",
+        "default": "./dist/traces/carpet.js"
       },
       "./cone": {
         "types": "./dist/traces/cone.d.ts",
@@ -715,6 +729,7 @@
       "./holochart-all.iife.min.js": "./dist/holochart-all.iife.min.js",
       "./holochart-stats.iife.min.js": "./dist/holochart-stats.iife.min.js",
       "./holochart-sci.iife.min.js": "./dist/holochart-sci.iife.min.js",
+      "./holochart-carpet.iife.min.js": "./dist/holochart-carpet.iife.min.js",
       "./holochart-hier.iife.min.js": "./dist/holochart-hier.iife.min.js",
       "./holochart-finance.iife.min.js": "./dist/holochart-finance.iife.min.js",
       "./holochart-express.iife.min.js": "./dist/holochart-express.iife.min.js",

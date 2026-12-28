@@ -128,6 +128,23 @@ import { CandlestickTraceIncreasingLine } from '@mk7s/holochart-traces-finance';
 import { CandlestickTraceLine } from '@mk7s/holochart-traces-finance';
 import { canonicalColor } from '@mk7s/holochart-core';
 import { CanonicalEvent } from '@mk7s/holochart-runtime';
+import { carpet } from '@mk7s/holochart-traces-sci';
+import { carpetAttributes } from '@mk7s/holochart-traces-sci';
+import { CarpetCalc } from '@mk7s/holochart-traces-sci';
+import { CarpetGrid } from '@mk7s/holochart-traces-sci';
+import { CarpetTrace } from '@mk7s/holochart-traces-sci';
+import { CarpetTraceAaxis } from '@mk7s/holochart-traces-sci';
+import { CarpetTraceAaxisTickfont } from '@mk7s/holochart-traces-sci';
+import { CarpetTraceAaxisTickformatstop } from '@mk7s/holochart-traces-sci';
+import { CarpetTraceAaxisTitle } from '@mk7s/holochart-traces-sci';
+import { CarpetTraceAaxisTitleFont } from '@mk7s/holochart-traces-sci';
+import { CarpetTraceBaxis } from '@mk7s/holochart-traces-sci';
+import { CarpetTraceBaxisTickfont } from '@mk7s/holochart-traces-sci';
+import { CarpetTraceBaxisTickformatstop } from '@mk7s/holochart-traces-sci';
+import { CarpetTraceBaxisTitle } from '@mk7s/holochart-traces-sci';
+import { CarpetTraceBaxisTitleFont } from '@mk7s/holochart-traces-sci';
+import { CarpetTraceFont } from '@mk7s/holochart-traces-sci';
+import { carpetTraces } from '@mk7s/holochart-traces-sci';
 import { CartesianTraceAttributes } from '@mk7s/holochart-core';
 import { cartesianTraceAttributes } from '@mk7s/holochart-core';
 import { CARTO_DIVERGING } from '@mk7s/holochart-core';
@@ -1282,6 +1299,40 @@ export { CandlestickTraceLine }
 export { canonicalColor }
 
 export { CanonicalEvent }
+
+export { carpet }
+
+export { carpetAttributes }
+
+export { CarpetCalc }
+
+export { CarpetGrid }
+
+export { CarpetTrace }
+
+export { CarpetTraceAaxis }
+
+export { CarpetTraceAaxisTickfont }
+
+export { CarpetTraceAaxisTickformatstop }
+
+export { CarpetTraceAaxisTitle }
+
+export { CarpetTraceAaxisTitleFont }
+
+export { CarpetTraceBaxis }
+
+export { CarpetTraceBaxisTickfont }
+
+export { CarpetTraceBaxisTickformatstop }
+
+export { CarpetTraceBaxisTitle }
+
+export { CarpetTraceBaxisTitleFont }
+
+export { CarpetTraceFont }
+
+export { carpetTraces }
 
 export { CartesianTraceAttributes }
 
@@ -4654,6 +4705,8 @@ export interface TraceTypes {
     box: BoxTrace;
     // (undocumented)
     candlestick: CandlestickTrace;
+    // (undocumented)
+    carpet: CarpetTrace;
     // (undocumented)
     chord: ChordTrace;
     // (undocumented)

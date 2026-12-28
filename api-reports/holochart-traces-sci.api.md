@@ -239,6 +239,454 @@ export type BaseHeatmapTrace = Omit<CommonTraceAttributes, 'hovertext'> & Cartes
 };
 
 // @experimental
+export const carpet: SyncTraceModule<CarpetCalc, typeof carpetAttributes.children>;
+
+// @experimental
+export const carpetAttributes: ObjectNode<    {
+readonly carpet: AttrSpec<string, string | undefined>;
+readonly a: AttrSpec<DataArray, DataArray | undefined>;
+readonly a0: AttrSpec<number, number>;
+readonly da: AttrSpec<number, number>;
+readonly b: AttrSpec<DataArray, DataArray | undefined>;
+readonly b0: AttrSpec<number, number>;
+readonly db: AttrSpec<number, number>;
+readonly x: AttrSpec<DataArray, DataArray | undefined>;
+readonly y: AttrSpec<DataArray, DataArray | undefined>;
+readonly cheaterslope: AttrSpec<number, number>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly font: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+}>;
+readonly aaxis: ObjectNode<    {
+readonly tickformatstops: {
+readonly item: ObjectNode<Children>;
+readonly kind: "items";
+readonly itemName: string;
+readonly editType?: EditType;
+readonly description?: string;
+readonly examples?: readonly unknown[];
+readonly since?: string;
+readonly deprecated?: string;
+readonly plotlyPath?: string;
+readonly animatable?: boolean;
+readonly role?: AttrRole;
+};
+readonly tickfont: ObjectNode<    {
+readonly color: AttrSpec<string, string | undefined>;
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+}>;
+readonly labelpadding: AttrSpec<number, number>;
+readonly labelprefix: AttrSpec<string, string | undefined>;
+readonly labelsuffix: AttrSpec<string, string>;
+readonly showgrid: AttrSpec<boolean, boolean>;
+readonly gridcolor: AttrSpec<string, string | undefined>;
+readonly gridwidth: AttrSpec<number, number>;
+readonly griddash: AttrSpec<string, string>;
+readonly minorgridcount: AttrSpec<number, number>;
+readonly minorgridcolor: AttrSpec<string, string | undefined>;
+readonly minorgridwidth: AttrSpec<number, number | undefined>;
+readonly minorgriddash: AttrSpec<string, string>;
+readonly linecolor: AttrSpec<string, string | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly smoothing: AttrSpec<number, number>;
+readonly title: ObjectNode<    {
+readonly text: AttrSpec<string, string>;
+readonly font: ObjectNode<    {
+readonly color: AttrSpec<string, string | undefined>;
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+}>;
+readonly offset: AttrSpec<number, number>;
+}>;
+readonly cheatertype: EnumeratedAttrSpec<readonly ["index", "value"], false, true, false>;
+readonly tickmode: EnumeratedAttrSpec<readonly ["linear", "array"], false, true, false>;
+readonly tick0: AttrSpec<number, number>;
+readonly dtick: AttrSpec<number, number>;
+readonly arraytick0: AttrSpec<number, number>;
+readonly arraydtick: AttrSpec<number, number>;
+readonly showticklabels: EnumeratedAttrSpec<readonly ["start", "end", "both", "none"], false, true, false>;
+readonly type: EnumeratedAttrSpec<readonly ["-", "linear", "date", "category"], false, true, false>;
+}>;
+readonly baxis: ObjectNode<    {
+readonly tickformatstops: {
+readonly item: ObjectNode<Children>;
+readonly kind: "items";
+readonly itemName: string;
+readonly editType?: EditType;
+readonly description?: string;
+readonly examples?: readonly unknown[];
+readonly since?: string;
+readonly deprecated?: string;
+readonly plotlyPath?: string;
+readonly animatable?: boolean;
+readonly role?: AttrRole;
+};
+readonly tickfont: ObjectNode<    {
+readonly color: AttrSpec<string, string | undefined>;
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+}>;
+readonly labelpadding: AttrSpec<number, number>;
+readonly labelprefix: AttrSpec<string, string | undefined>;
+readonly labelsuffix: AttrSpec<string, string>;
+readonly showgrid: AttrSpec<boolean, boolean>;
+readonly gridcolor: AttrSpec<string, string | undefined>;
+readonly gridwidth: AttrSpec<number, number>;
+readonly griddash: AttrSpec<string, string>;
+readonly minorgridcount: AttrSpec<number, number>;
+readonly minorgridcolor: AttrSpec<string, string | undefined>;
+readonly minorgridwidth: AttrSpec<number, number | undefined>;
+readonly minorgriddash: AttrSpec<string, string>;
+readonly linecolor: AttrSpec<string, string | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly smoothing: AttrSpec<number, number>;
+readonly title: ObjectNode<    {
+readonly text: AttrSpec<string, string>;
+readonly font: ObjectNode<    {
+readonly color: AttrSpec<string, string | undefined>;
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+}>;
+readonly offset: AttrSpec<number, number>;
+}>;
+readonly cheatertype: EnumeratedAttrSpec<readonly ["index", "value"], false, true, false>;
+readonly tickmode: EnumeratedAttrSpec<readonly ["linear", "array"], false, true, false>;
+readonly tick0: AttrSpec<number, number>;
+readonly dtick: AttrSpec<number, number>;
+readonly arraytick0: AttrSpec<number, number>;
+readonly arraydtick: AttrSpec<number, number>;
+readonly showticklabels: EnumeratedAttrSpec<readonly ["start", "end", "both", "none"], false, true, false>;
+readonly type: EnumeratedAttrSpec<readonly ["-", "linear", "date", "category"], false, true, false>;
+}>;
+readonly zorder: AttrSpec<number, number>;
+}>;
+
+// @public
+interface CarpetAxisCalc {
+    // (undocumented)
+    readonly end: CarpetLines;
+    // Warning: (ae-forgotten-export) The symbol "CarpetLabel" needs to be exported by the entry point index.d.ts
+    //
+    // (undocumented)
+    readonly labels: readonly CarpetLabel[];
+    // Warning: (ae-forgotten-export) The symbol "CarpetLines" needs to be exported by the entry point index.d.ts
+    //
+    // (undocumented)
+    readonly major: CarpetLines;
+    // (undocumented)
+    readonly minor: CarpetLines;
+    // (undocumented)
+    readonly start: CarpetLines;
+}
+
+// @experimental
+export interface CarpetCalc {
+    // Warning: (ae-forgotten-export) The symbol "CarpetAxisCalc" needs to be exported by the entry point index.d.ts
+    //
+    // (undocumented)
+    readonly a: CarpetAxisCalc;
+    // (undocumented)
+    readonly b: CarpetAxisCalc;
+    readonly grid: CarpetGrid | undefined;
+}
+
+// @experimental
+export class CarpetGrid {
+    // Warning: (ae-forgotten-export) The symbol "CarpetPoints" needs to be exported by the entry point index.d.ts
+    constructor(input: CarpetPoints, smoothA: number, smoothB: number);
+    // (undocumented)
+    readonly a: Float64Array;
+    at(i: number, j: number, along?: 'a' | 'b'): [x: number, y: number];
+    // (undocumented)
+    readonly b: Float64Array;
+    column(a: number): number;
+    contains(a: number, b: number): boolean;
+    point(a: number, b: number): [x: number, y: number];
+    row(b: number): number;
+}
+
+// @public
+interface CarpetLabel {
+    readonly dx: number;
+    // (undocumented)
+    readonly dy: number;
+    readonly end: 'end' | 'start';
+    // (undocumented)
+    readonly text: string;
+    // (undocumented)
+    readonly x: number;
+    // (undocumented)
+    readonly y: number;
+}
+
+// @public
+interface CarpetLines {
+    // (undocumented)
+    readonly x: Float64Array;
+    // (undocumented)
+    readonly y: Float64Array;
+}
+
+// @public
+interface CarpetPoints {
+    readonly a: Float64Array;
+    readonly b: Float64Array;
+    // (undocumented)
+    readonly x: Float64Array;
+    // (undocumented)
+    readonly y: Float64Array;
+}
+
+// @public
+export type CarpetTrace = CommonTraceAttributes & CartesianTraceAttributes & {
+    type: 'carpet';
+    carpet?: string;
+    a?: DataColumn;
+    a0?: number;
+    da?: number;
+    b?: DataColumn;
+    b0?: number;
+    db?: number;
+    x?: DataColumn;
+    y?: DataColumn;
+    cheaterslope?: number;
+    color?: string;
+    font?: CarpetTraceFont;
+    aaxis?: CarpetTraceAaxis;
+    baxis?: CarpetTraceBaxis;
+    zorder?: number;
+};
+
+// @public
+export interface CarpetTraceAaxis {
+    arraydtick?: number;
+    arraytick0?: number;
+    autotypenumbers?: 'convert types' | 'strict';
+    cheatertype?: 'index' | 'value';
+    color?: string;
+    dtick?: number;
+    endline?: boolean;
+    endlinecolor?: string;
+    endlinewidth?: number;
+    exponentformat?: 'B' | 'E' | 'SI extended' | 'SI' | 'e' | 'none' | 'power';
+    gridcolor?: string;
+    griddash?: string;
+    gridwidth?: number;
+    labelalias?: unknown;
+    labelpadding?: number;
+    labelprefix?: string;
+    labelsuffix?: string;
+    linecolor?: string;
+    minexponent?: number;
+    minorgridcolor?: string;
+    minorgridcount?: number;
+    minorgriddash?: string;
+    minorgridwidth?: number;
+    separatethousands?: boolean;
+    showexponent?: 'all' | 'first' | 'last' | 'none';
+    showgrid?: boolean;
+    showticklabels?: 'both' | 'end' | 'none' | 'start';
+    showtickprefix?: 'all' | 'first' | 'last' | 'none';
+    showticksuffix?: 'all' | 'first' | 'last' | 'none';
+    smoothing?: number;
+    startline?: boolean;
+    startlinecolor?: string;
+    startlinewidth?: number;
+    tick0?: number;
+    tickangle?: 'auto' | number;
+    tickfont?: CarpetTraceAaxisTickfont;
+    tickformat?: string;
+    tickformatstops?: readonly CarpetTraceAaxisTickformatstop[];
+    tickmode?: 'array' | 'linear';
+    tickprefix?: string;
+    ticksuffix?: string;
+    title?: CarpetTraceAaxisTitle;
+    type?: '-' | 'category' | 'date' | 'linear';
+}
+
+// @public
+export interface CarpetTraceAaxisTickfont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @public
+export interface CarpetTraceAaxisTickformatstop {
+    dtickrange?: readonly unknown[];
+    enabled?: boolean;
+    name?: string;
+    templateitemname?: string;
+    value?: string;
+    visible?: boolean;
+}
+
+// @public
+export interface CarpetTraceAaxisTitle {
+    font?: CarpetTraceAaxisTitleFont;
+    offset?: number;
+    text?: string;
+}
+
+// @public
+export interface CarpetTraceAaxisTitleFont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @public
+export interface CarpetTraceBaxis {
+    arraydtick?: number;
+    arraytick0?: number;
+    autotypenumbers?: 'convert types' | 'strict';
+    cheatertype?: 'index' | 'value';
+    color?: string;
+    dtick?: number;
+    endline?: boolean;
+    endlinecolor?: string;
+    endlinewidth?: number;
+    exponentformat?: 'B' | 'E' | 'SI extended' | 'SI' | 'e' | 'none' | 'power';
+    gridcolor?: string;
+    griddash?: string;
+    gridwidth?: number;
+    labelalias?: unknown;
+    labelpadding?: number;
+    labelprefix?: string;
+    labelsuffix?: string;
+    linecolor?: string;
+    minexponent?: number;
+    minorgridcolor?: string;
+    minorgridcount?: number;
+    minorgriddash?: string;
+    minorgridwidth?: number;
+    separatethousands?: boolean;
+    showexponent?: 'all' | 'first' | 'last' | 'none';
+    showgrid?: boolean;
+    showticklabels?: 'both' | 'end' | 'none' | 'start';
+    showtickprefix?: 'all' | 'first' | 'last' | 'none';
+    showticksuffix?: 'all' | 'first' | 'last' | 'none';
+    smoothing?: number;
+    startline?: boolean;
+    startlinecolor?: string;
+    startlinewidth?: number;
+    tick0?: number;
+    tickangle?: 'auto' | number;
+    tickfont?: CarpetTraceBaxisTickfont;
+    tickformat?: string;
+    tickformatstops?: readonly CarpetTraceBaxisTickformatstop[];
+    tickmode?: 'array' | 'linear';
+    tickprefix?: string;
+    ticksuffix?: string;
+    title?: CarpetTraceBaxisTitle;
+    type?: '-' | 'category' | 'date' | 'linear';
+}
+
+// @public
+export interface CarpetTraceBaxisTickfont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @public
+export interface CarpetTraceBaxisTickformatstop {
+    dtickrange?: readonly unknown[];
+    enabled?: boolean;
+    name?: string;
+    templateitemname?: string;
+    value?: string;
+    visible?: boolean;
+}
+
+// @public
+export interface CarpetTraceBaxisTitle {
+    font?: CarpetTraceBaxisTitleFont;
+    offset?: number;
+    text?: string;
+}
+
+// @public
+export interface CarpetTraceBaxisTitleFont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @public
+export interface CarpetTraceFont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @experimental
+export const carpetTraces: readonly Registrable[];
+
+// @experimental
 export type Colormodel = 'hsl' | 'hsla' | 'rgb' | 'rgba' | 'rgba256';
 
 // Warning: (ae-forgotten-export) The symbol "COMPONENTS" needs to be exported by the entry point index.d.ts
@@ -1502,7 +1950,7 @@ class TernarySubplot implements PlanarSubplot<TernaryCoordinates> {
 }
 
 // @public
-export type TracesSci = BarpolarTrace | BaseHeatmapTrace | ContourTrace | ImageTrace | ScatterpolarTrace | ScatterternaryTrace;
+export type TracesSci = BarpolarTrace | BaseHeatmapTrace | CarpetTrace | ContourTrace | ImageTrace | ScatterpolarTrace | ScatterternaryTrace;
 
 // (No @packageDocumentation comment for this package)
 

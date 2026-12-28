@@ -3,7 +3,7 @@ import { tracesDecisionTree, tracesGraph, tracesGraph3d } from '@mk7s/holochart-
 import * as graphPackage from '@mk7s/holochart-traces-graph';
 import { hierTraces } from '@mk7s/holochart-traces-hier';
 import { tracesMap } from '@mk7s/holochart-traces-map';
-import { sciTraces } from '@mk7s/holochart-traces-sci';
+import { carpetTraces, sciTraces } from '@mk7s/holochart-traces-sci';
 import { statsTraces } from '@mk7s/holochart-traces-stats';
 import type { Registrable } from '@mk7s/holochart-runtime';
 import { expect, it } from 'vitest';
@@ -17,6 +17,7 @@ it('lists every trace each on-demand family registers', () => {
   expect(FAMILY_TRACES).toEqual({
     stats: types(statsTraces),
     sci: types(sciTraces),
+    carpet: types(carpetTraces),
     hier: types(hierTraces),
     finance: types(financeTraces),
     graph: types([...tracesGraph, ...tracesDecisionTree]),
