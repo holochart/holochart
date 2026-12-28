@@ -11,7 +11,7 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 
 - **95.6%** draw with every trace type they use. The other 58 also draw, without the traces of a
   type Holochart doesn't have.
-- **86.8%** draw with nothing in the figure reported as unknown or invalid.
+- **86.9%** draw with nothing in the figure reported as unknown or invalid.
 - **89.9%** of the 1,164 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
@@ -467,8 +467,8 @@ The December 27, 2026 run in headless Chromium on Linux produced these results.
 
 - Reached the first frame without a render or uncaught browser error: **1308/1308 (100.0%)**.
 - Reached the first frame with every trace type registered: **1250/1308 (95.6%)**.
-- Reached the first frame without validation diagnostics: **1135/1308 (86.8%)**.
-- Reached the first frame with diagnostics and all trace types registered: 115.
+- Reached the first frame without validation diagnostics: **1136/1308 (86.9%)**.
+- Reached the first frame with diagnostics and all trace types registered: 114.
 - Reached the first frame with an unsupported trace type: 58.
 - Render or uncaught browser error: 0.
 
