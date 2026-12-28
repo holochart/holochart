@@ -11,8 +11,8 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 
 - **96.0%** draw with every trace type they use. The other 52 also draw, without the traces of a
   type Holochart doesn't have.
-- **87.2%** draw with nothing in the figure reported as unknown or invalid.
-- **90.9%** of the 1,170 that can be compared look the same as in Plotly.js: at least 90% of what
+- **88.0%** draw with nothing in the figure reported as unknown or invalid.
+- **92.5%** of the 1,170 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -50,9 +50,9 @@ Compared with **plotly.js 4.1.1**.
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
 | Trace types                             | 17         | 27      | 3       | 47    |
-| Attributes of the 44 shared trace types | 6719 (99%) | 18      | 75      | 6812  |
-| Top-level layout keys                   | 67         | 9       | 12      | 88    |
-| Layout attributes                       | 1568 (92%) | 6       | 126     | 1700  |
+| Attributes of the 44 shared trace types | 6723 (99%) | 15      | 74      | 6812  |
+| Top-level layout keys                   | 68         | 8       | 12      | 88    |
+| Layout attributes                       | 1585 (93%) | 4       | 111     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
 
 A trace type or a layout key counts as supported only when every one of its Plotly attributes is, and as partial when Holochart has it but lacks or limits some of its attributes.
@@ -90,7 +90,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `ohlc`               | Partial   | 66 (99%)   | 0       | 1       | [Attributes](/reference/ohlc)                                                |
 | `parcats`            | Supported | 134 (100%) | 0       | 0       | [Attributes](/reference/parcats)                                             |
 | `parcoords`          | Supported | 144 (100%) | 0       | 0       | [Attributes](/reference/parcoords)                                           |
-| `pie`                | Partial   | 106 (95%)  | 3       | 2       | [Attributes](/reference/pie)                                                 |
+| `pie`                | Partial   | 110 (99%)  | 0       | 1       | [Attributes](/reference/pie)                                                 |
 | `quiver`             | Supported | 156 (100%) | 0       | 0       | [Attributes](/reference/quiver)                                              |
 | `sankey`             | Supported | 117 (100%) | 0       | 0       | [Attributes](/reference/sankey)                                              |
 | `scatter`            | Partial   | 230 (96%)  | 5       | 4       | [Attributes](/reference/scatter)                                             |
@@ -143,17 +143,6 @@ Missing: `aaxis.autorange`, `aaxis.categoryarray`, `aaxis.categoryorder`, `aaxis
 <summary><code>mesh3d</code>: 1 missing</summary>
 
 Missing: `zcalendar`
-
-</details>
-
-<details>
-<summary><code>pie</code>: 3 partial, 1 missing</summary>
-
-Partial:
-
-- `legend`, `legendrank`, `showlegend`: one value only, no array
-
-Missing: `automargin`
 
 </details>
 
@@ -297,7 +286,7 @@ Missing: `selected.marker.size`, `unselected.marker.size`
 | `selectionrevision`      | Missing   | 0         | 0       | 1       |                                            |
 | `selections`             | Supported | 14        | 0       | 0       |                                            |
 | `separators`             | Supported | 1         | 0       | 0       |                                            |
-| `shapes`                 | Partial   | 42        | 2       | 15      |                                            |
+| `shapes`                 | Supported | 59        | 0       | 0       |                                            |
 | `showlegend`             | Supported | 1         | 0       | 0       |                                            |
 | `sliders`                | Supported | 55        | 0       | 0       |                                            |
 | `smith`                  | Missing   | 0         | 0       | 71      |                                            |
@@ -395,17 +384,6 @@ Missing: `scene.xaxis.calendar`, `scene.yaxis.calendar`, `scene.zaxis.calendar`
 </details>
 
 <details>
-<summary><code>shapes</code>: 2 partial, 15 missing</summary>
-
-Partial:
-
-- `shapes[].xref`, `shapes[].yref`: one value only, no array
-
-Missing: `shapes[].legendgrouptitle.*` (10), `shapes[].legendwidth`, `shapes[].x0shift`, `shapes[].x1shift`, `shapes[].y0shift`, `shapes[].y1shift`
-
-</details>
-
-<details>
 <summary><code>xaxis</code>: 5 missing</summary>
 
 Missing: `xaxis.calendar`, `xaxis.modebardisable`, `xaxis.uirevision`, `xaxis.unifiedhovertitle.*`, `xaxis.zerolinelayer`
@@ -474,8 +452,8 @@ The December 28, 2026 run in headless Chromium on Linux produced these results.
 
 - Reached the first frame without a render or uncaught browser error: **1308/1308 (100.0%)**.
 - Reached the first frame with every trace type registered: **1256/1308 (96.0%)**.
-- Reached the first frame without validation diagnostics: **1141/1308 (87.2%)**.
-- Reached the first frame with diagnostics and all trace types registered: 115.
+- Reached the first frame without validation diagnostics: **1151/1308 (88.0%)**.
+- Reached the first frame with diagnostics and all trace types registered: 105.
 - Reached the first frame with an unsupported trace type: 52.
 - Render or uncaught browser error: 0.
 
@@ -495,12 +473,12 @@ The December 28, 2026 run in headless Chromium on Linux produced these results.
 | `data[].t`                     |     3 |
 | `data[].autobinx`              |     2 |
 | `data[].autobiny`              |     2 |
-| `data[].automargin`            |     2 |
 | `data[].decreasing.showlegend` |     2 |
 | `data[].increasing.name`       |     2 |
 | `data[].marker.pattern`        |     2 |
 | `data[].showgrid`              |     2 |
 | `layout.margin.bottom`         |     2 |
+| `layout.margin.top`            |     2 |
 
 <!-- plotly-corpus-results:end -->
 
@@ -524,14 +502,14 @@ cost 10 to 30%.
 
 The same run compared 1,170 mocks. It leaves out the 52 with unsupported trace types and 86
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 98.8%. By a strict pixel count, 884 of the 1,170 (75.6%) differ in at most 2% of all
+score is 98.8%. By a strict pixel count, 891 of the 1,170 (76.2%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1170 |         1076 |  92.0% |        98.8% |
-| `bar`                |   145 |      145 |          137 |  94.5% |        98.0% |
+| All mocks            |  1308 |     1170 |         1082 |  92.5% |        98.8% |
+| `bar`                |   145 |      145 |          138 |  95.2% |        98.0% |
 | `barpolar`           |    11 |       11 |           10 |  90.9% |        98.6% |
 | `box`                |    41 |       41 |           38 |  92.7% |        99.1% |
 | `candlestick`        |    12 |       12 |           10 |  83.3% |        97.5% |
@@ -545,7 +523,7 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `funnel`             |    34 |       33 |           32 |  97.0% |        98.8% |
 | `funnelarea`         |    19 |       19 |           19 | 100.0% |        98.0% |
 | `heatmap`            |    70 |       69 |           63 |  91.3% |        99.1% |
-| `histogram`          |    37 |       37 |           34 |  91.9% |        99.0% |
+| `histogram`          |    37 |       37 |           35 |  94.6% |        99.0% |
 | `histogram2d`        |    10 |       10 |            9 |  90.0% |        98.9% |
 | `histogram2dcontour` |     9 |        9 |            8 |  88.9% |        99.5% |
 | `icicle`             |    15 |       15 |           15 | 100.0% |        99.7% |
@@ -556,10 +534,10 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `ohlc`               |     8 |        8 |            7 |  87.5% |        97.2% |
 | `parcats`            |    14 |       14 |           14 | 100.0% |        95.9% |
 | `parcoords`          |    18 |       18 |           17 |  94.4% |        96.2% |
-| `pie`                |    51 |       49 |           45 |  91.8% |        99.1% |
+| `pie`                |    51 |       49 |           48 |  98.0% |        99.2% |
 | `quiver`             |     8 |        8 |            8 | 100.0% |        98.5% |
 | `sankey`             |    35 |       35 |           35 | 100.0% |       100.0% |
-| `scatter`            |   388 |      379 |          345 |  91.0% |        98.9% |
+| `scatter`            |   388 |      379 |          346 |  91.3% |        99.0% |
 | `scatter3d`          |    51 |       50 |           30 |  60.0% |        91.2% |
 | `scattercarpet`      |     8 |        0 |            0 |      – |            – |
 | `scattergeo`         |    46 |        1 |            1 | 100.0% |        99.7% |
@@ -660,6 +638,10 @@ here.
 - Colors are read as hex codes, names, `rgb()` and `hsl()`, with commas or spaces
   (`rgb(0 0 0 / 50%)`). The other CSS forms (`hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()` and
   `color()`) count as invalid, and the default is used.
+- Small capitals (`font.variant`) are capitals of one reduced size, also where the text has capitals.
+- Subplots start and end on whole pixels, so an axis can be up to a pixel shorter than Plotly's and,
+  at the limit, have a tick label less.
+- Lines through values near the largest numbers (`1e100` and up) are not drawn as steep as in Plotly.
 - Text has one shadow: only the first of a list in `font.shadow` is drawn, and only the common color
   names are known there. A color in a hex code or `rgb()` works.
 - `scattergl` traces lie in their subplot like any other. In Plotly they are above every subplot's
@@ -723,8 +705,8 @@ here.
 The main deviations of each trace type, with a link to its full migration notes.
 
 - **`scatter`**: `scattergl` is `scatter`, so on a log axis its line runs on toward a value of zero or less, where Plotly's `scattergl` leaves a gap. A spline leaves a gap there too. `line.simplify` decimates per pixel column and re-runs on zoom. A `'tonext…'` fill keeps the trace order instead of moving the trace down. Markers and text with `cliponaxis: false` draw above the other traces of their subplot. Notes: [scatter](/charts/basic/scatter#plotly-migration-notes), [lines](/charts/basic/line#plotly-migration-notes), [areas](/charts/basic/area#plotly-migration-notes).
-- **`bar`**: No `marker.pattern.path`. Default pattern colors are computed when drawing, so they are not in `fullData` (see [patterns](/customization/markers-patterns#differences-from-plotly)). Notes: [bar](/charts/basic/bar#plotly-migration-notes).
-- **`pie`**: Hiding a slice re-flows the others without a transition. Outside labels don't push the margins. Notes: [pie](/charts/basic/pie#plotly-migration-notes).
+- **`bar`**: No `marker.pattern.path`: such bars are drawn in their plain color. Default pattern colors are computed when drawing, so they are not in `fullData` (see [patterns](/customization/markers-patterns#differences-from-plotly)). Notes: [bar](/charts/basic/bar#plotly-migration-notes).
+- **`pie`**: Hiding a slice re-flows the others without a transition. Notes: [pie](/charts/basic/pie#plotly-migration-notes).
 - **`table`**: Rows are virtualized. Cells of a wrapped row share one baseline. `columnorder` in `fullData` is normalized to display ranks. Notes: [table](/charts/basic/table#plotly-migration-notes).
 - **`quiver`**: Small vectors are not rounded to whole pixels before they are scaled, and arrows on log axes scale to the spacing in decades. Notes: [quiver](/charts/scientific/quiver#plotly-migration-notes).
 - **`histogram`**: Restyling one member of a `bingroup` re-bins that trace only, until the next full recalculation. No `xbins.adaptive`. Notes: [histogram](/charts/statistical/histogram#plotly-migration-notes).

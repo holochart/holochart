@@ -92,7 +92,8 @@ fits and outside when it doesn't. `rotation` (degrees) turns the start angle, an
 
 With many small slices, outside labels would overlap. Holochart spreads them apart vertically on
 each side of the pie, like Plotly, and draws a leader line from each label to its slice. Give
-outside labels room with `layout.margin`: pie labels don't push the margins yet.
+outside labels room with `layout.margin`, or set `automargin: true` and the margins grow until they
+fit.
 
 <ExampleLink id="pie/many-slices" />
 
@@ -123,6 +124,10 @@ Simpler, set `layout.grid: { rows, columns }` and pick a cell with `domain.row` 
 By default every pie fills its cell, so a pie of 400 looks as big as a pie of 900. Give the pies
 the same `scalegroup` to make their areas proportional to their totals. The legend shows each
 label once, and a legend click hides that label in every pie.
+
+`showlegend`, `legend` and `legendrank` also take a list with one entry per slice. That leaves
+slices out of the legend, sorts it, or gives one slice another
+[legend](/fundamentals/layout-axes-subplots#multiple-legends): `legend: ['legend', 'legend2']`.
 
 <ExampleLink id="pie/grid-scalegroup" />
 
@@ -276,6 +281,4 @@ The pie layout options `piecolorway`, `extendpiecolors`, `hiddenlabels`, and `gr
     overlays its own color (see the
     [pattern differences](/customization/markers-patterns#differences-from-plotly)).
   - `layout.uniformtext` (one font size for all slice labels).
-  - `automargin` on pies: outside labels don't push the margins yet, so set `layout.margin`
-    wide enough for them.
 - Pie extrusion (`depth`, `tilt`) is a planned Holochart extension (plan E9.12).

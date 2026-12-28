@@ -345,10 +345,20 @@ function sizeExtremes(calc: BarCalc, scale: Scale | undefined, padPx: number): A
 }
 
 /** Add error-bar ends to an axis' extremes (Plotly pads them like markers, 5% extra). */
-function withErrorBars(extremes: AxisExtremes, bars: ErrorBarCalc | undefined): AxisExtremes {
+function withErrorBars(
+  extremes: AxisExtremes,
+  bars: ErrorBarCalc | undefined,
+  zero: boolean,
+): AxisExtremes {
   if (!bars || bars.count === 0) return extremes;
   const ends = linearExtremes(errorBarExtremeValues(bars), 0, { padded: true });
-  return { ...extremes, min: [...extremes.min, ...ends.min], max: [...extremes.max, ...ends.max] };
+  // An error bar that ends at zero doesn't lift the bars off the axis (Plotly).
+  const lifts = (e: { l: number }): boolean => !zero || e.l !== 0;
+  return {
+    ...extremes,
+    min: [...extremes.min, ...ends.min.filter(lifts)],
+    max: [...extremes.max, ...ends.max.filter(lifts)],
+  };
 }
 
 /**
@@ -388,5 +398,9 @@ export function barExtremes(
       : outsideTextPadding(trace, calc);
   const size = sizeExtremes(calc, sa?.scale, padding);
   const [x, y] = calc.orientation === 'h' ? [size, pos] : [pos, size];
-  return { x: withErrorBars(x, calc.errorX), y: withErrorBars(y, calc.errorY) };
+  const zero = calc.bars.tozero && calc.sizeType === 'linear';
+  return {
+    x: withErrorBars(x, calc.errorX, zero && x === size),
+    y: withErrorBars(y, calc.errorY, zero && y === size),
+  };
 }

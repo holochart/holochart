@@ -3222,7 +3222,9 @@ export interface LayoutShape {
     layer?: 'above' | 'below' | 'between';
     legend?: 'legend' | `legend${number}`;
     legendgroup?: string;
+    legendgrouptitle?: TraceLegendgrouptitle;
     legendrank?: number;
+    legendwidth?: number;
     line?: LayoutShapeLine;
     name?: string;
     opacity?: number;
@@ -3232,14 +3234,18 @@ export interface LayoutShape {
     type?: 'circle' | 'line' | 'path' | 'rect';
     visible?: 'legendonly' | false | true;
     x0?: unknown;
+    x0shift?: number;
     x1?: unknown;
+    x1shift?: number;
     xanchor?: unknown;
-    xref?: string;
+    xref?: readonly string[] | string;
     xsizemode?: 'pixel' | 'scaled';
     y0?: unknown;
+    y0shift?: number;
     y1?: unknown;
+    y1shift?: number;
     yanchor?: unknown;
-    yref?: string;
+    yref?: readonly string[] | string;
     ysizemode?: 'pixel' | 'scaled';
 }
 

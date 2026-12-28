@@ -6,7 +6,7 @@
  * with `register(pie)` (ADR-019).
  *
  * `marker.pattern` draws pattern fills (E8.10). Deferred: animated re-flow and pull transitions
- * (E7.3), `uniformtext` (E4.6), `automargin`.
+ * (E7.3), `uniformtext` (E4.6).
  */
 import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { pieAttributes, pieLayoutAttributes } from './attributes.ts';
@@ -14,6 +14,7 @@ import { calcPie, type PieCalc } from './calc.ts';
 import { supplyPieDefaults, supplyPieLayoutDefaults } from './defaults.ts';
 import { pieHoverPoints, pieKeyboardPoints } from './hover.ts';
 import { crossTraceLayoutPie } from './layout.ts';
+import { pushPieMargins } from './margins.ts';
 import { pieLegendIcon, pieLegendItems } from './legend.ts';
 import { pieRenderer } from './renderer.ts';
 import { describePie } from './describe.ts';
@@ -33,6 +34,7 @@ export const pie: SyncTraceModule<PieCalc, typeof pieAttributes.children> = {
   supplyLayoutDefaults: supplyPieLayoutDefaults,
   calc: calcPie,
   crossTraceLayout: crossTraceLayoutPie,
+  pushMargin: pushPieMargins,
   plot: pieRenderer,
   hoverPoints: pieHoverPoints,
   keyboardPoints: pieKeyboardPoints,

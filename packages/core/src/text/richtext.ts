@@ -224,8 +224,9 @@ const UNSAFE_VALUE = /[;{}<>\\]|\/\*|url\s*\(|expression\s*\(/i;
 function declaration(property: string, value: string): RichTextDeclaration | undefined {
   if (value === '' || UNSAFE_VALUE.test(value)) return undefined;
   switch (property) {
+    case 'fill': // the same thing in Plotly, whose text is SVG
     case 'color':
-      return toRGBA(value) ? { property, value } : undefined;
+      return toRGBA(value) ? { property: 'color', value } : undefined;
     case 'font-size':
       return FONT_SIZE.test(value) ? { property, value } : undefined;
     case 'font-family':

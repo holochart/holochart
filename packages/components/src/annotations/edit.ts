@@ -6,7 +6,7 @@ import { findChart, fireAndForget } from '../shared/host.ts';
 import { autoAnchorAt } from '../shared/placement.ts';
 import { oracleMeasure } from '../shared/text.ts';
 import { annotationEnv, pxToRef, refCenter, refToPx, type AnnotationGeometry } from './layout.ts';
-import { annotationsOf } from './schema.ts';
+import { annotationsOf } from './refs.ts';
 
 /**
  * Move an annotation's anchor point, or its arrow's tail, by `dx`/`dy` px in one `relayout`.

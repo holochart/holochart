@@ -21,6 +21,8 @@ export interface PathSegment {
   type: 'M' | 'L' | 'Q' | 'C' | 'Z';
   x: PathValue[];
   y: PathValue[];
+  /** How many commands set an x, and a y, before this one (see {@link FlattenOptions}). */
+  at?: readonly [number, number];
 }
 
 /** Result of {@link parsePath}. @internal */
@@ -38,12 +40,16 @@ export interface FlatRing {
   closed: boolean;
 }
 
-/** How {@link flattenPath} maps coordinates and how finely it subdivides curves. @internal */
+/**
+ * How {@link flattenPath} maps coordinates and how finely it subdivides curves. `at` counts the
+ * commands that moved this coordinate before (`PathSegment.at`): which entry of a list of axes it is on.
+ * @internal
+ */
 export interface FlattenOptions {
   /** Coordinate → class-space number (non-finite results drop that point). */
-  mapX(v: PathValue): number;
+  mapX(v: PathValue, at: number): number;
   /** Coordinate → class-space number (non-finite results drop that point). */
-  mapY(v: PathValue): number;
+  mapY(v: PathValue, at: number): number;
   /** |screen px per class-space unit| along x, for the flattening tolerance. */
   scaleX: number;
   /** |screen px per class-space unit| along y, for the flattening tolerance. */
@@ -86,11 +92,15 @@ export function parsePath(d: string): ParsedPath {
   let lastC: Point | undefined;
   let lastQ: Point | undefined;
   let afterZ = false;
+  // Commands that set an x and a y so far (Plotly's index into lists of axes).
+  let atX = -1;
+  let atY = -1;
   const fail = (msg: string): ParsedPath => ({ segments, error: `${msg} at ${i}` });
   // Interleaved x, y values; the last pair becomes the current point.
   const emit = (type: PathSegment['type'], xy: readonly PathValue[]): void => {
     segments.push({
       type,
+      at: [Math.max(0, atX), Math.max(0, atY)],
       x: xy.filter((_, k) => k % 2 === 0),
       y: xy.filter((_, k) => k % 2 === 1),
     });
@@ -150,6 +160,8 @@ export function parsePath(d: string): ParsedPath {
     // After Z a drawing command starts a new subpath at the old start: make that explicit.
     if (afterZ && up !== 'M') emit('M', [cx, cy]);
     afterZ = false;
+    if (up !== 'V') atX++;
+    if (up !== 'H') atY++;
     const X = (v: PathValue | undefined): PathValue => (rel ? Number(v) + Number(cx) : (v ?? 0));
     const Y = (v: PathValue | undefined): PathValue => (rel ? Number(v) + Number(cy) : (v ?? 0));
     const [a, b, c, e, f, g] = p;
@@ -302,8 +314,8 @@ export function flattenPath(segments: readonly PathSegment[], options: FlattenOp
       [px, py] = [sx, sy];
       continue;
     }
-    const xs = s.x.map((v) => options.mapX(v));
-    const ys = s.y.map((v) => options.mapY(v));
+    const xs = s.x.map((v) => options.mapX(v, s.at?.[0] ?? 0));
+    const ys = s.y.map((v) => options.mapY(v, s.at?.[1] ?? 0));
     if (s.type === 'M' || !ring || ring.closed) {
       // A drawing segment without its own M (hand-built input) continues from the current point.
       done();

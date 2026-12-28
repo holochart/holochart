@@ -1259,7 +1259,9 @@ interface LegendItem {
     readonly glyph: LegendGlyph;
     readonly hidden: boolean;
     readonly key: string;
+    readonly legend?: string;
     readonly name: string;
+    readonly rank?: number;
 }
 
 // @experimental
@@ -1730,6 +1732,7 @@ interface TraceModule<Calc = unknown, C extends Children = Children> extends Cor
     // Warning: (ae-forgotten-export) The symbol "TraceUpdatePlan" needs to be exported by the entry point share.d.ts
     prepareInteraction?(calc: Calc, trace: FullTrace, ctx: CalcContext, plan: TraceUpdatePlan): PromiseLike<void> | void;
     readonly prepareInteractionStage?: 'calc' | 'layout';
+    pushMargin?(ctx: ComponentLayoutContext): MarginPush | readonly MarginPush[] | undefined;
     selectionBins?(calc: Calc, trace: FullTrace, selection: Iterable<number>, ctx: HoverContext, curveNumber: number): SelectionEventData['bins'];
     // Warning: (ae-forgotten-export) The symbol "SelectionQuery" needs to be exported by the entry point share.d.ts
     selectPoints?(calc: Calc, trace: FullTrace, query: SelectionQuery, ctx: HoverContext): number[];

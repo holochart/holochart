@@ -178,6 +178,10 @@
     "x1": 1,
     "y0": 0,
     "y1": 1,
+    "x0shift": 0,
+    "x1shift": 0,
+    "y0shift": 0,
+    "y1shift": 0,
     "opacity": 1,
     "line": {
      "color": "rgb(0, 0, 0)",
@@ -191,6 +195,10 @@
     "legend": "legend",
     "legendgroup": "",
     "legendrank": 1000,
+    "legendgrouptitle": {
+     "text": "",
+     "font": {}
+    },
     "label": {
      "text": "",
      "texttemplate": "",
@@ -1248,6 +1256,7 @@
     "lineposition": "none",
     "shadow": "none"
    },
+   "automargin": false,
    "insidetextorientation": "auto",
    "hole": 0,
    "title": {

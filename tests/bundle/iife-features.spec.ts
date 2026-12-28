@@ -4,9 +4,9 @@ import { BUNDLE, ORIGIN, requireBuilt, servePage } from './iife-page.ts';
 
 /**
  * The classic script's feature companions (SPLIT-2): menus, sliders and range controls, marker
- * density, and animation each come from a file of their own, fetched when a figure first uses one.
+ * density, animation and editing each come from a file of their own, fetched when a figure first uses one.
  */
-const FEATURES = ['controls', 'density', 'animation'] as const;
+const FEATURES = ['controls', 'density', 'animation', 'editing'] as const;
 const file = (name: string) => `holochart-${name}.iife.min.js`;
 
 const pattern = new RegExp(`/holochart-(${FEATURES.join('|')})\\.iife\\.min\\.js$`);
@@ -142,6 +142,35 @@ test('a chart fetches the animation companion when it first animates', async ({ 
   });
   expect(result).toEqual({ frames: ['a', 'b'], y: [7, 8, 9] });
   expect(fetched(requests)).toEqual(['animation']);
+  expect(errors).toEqual([]);
+});
+
+test('an editable chart fetches the editing companion, and only such a chart', async ({ page }) => {
+  requireBuilt(BUNDLE, file('editing'));
+  const { errors, requests } = await servePage(page);
+  await page.goto(ORIGIN);
+  await draw(page, { data: [line], layout: { ...size, title: { text: 'Before' } } });
+  expect(fetched(requests)).toEqual([]);
+
+  await draw(page, {
+    data: [line],
+    layout: { ...size, title: { text: 'Before' } },
+    config: { editable: true },
+  });
+  // Only the title: the axes have none.
+  await page.locator('.hc-text-edit').first().press('Enter');
+  await page.locator('.hc-text-edit-input').fill('After');
+  await page.locator('.hc-text-edit-input').press('Enter');
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const { Holochart: hc } = window as unknown as HostWindow;
+        const { title } = hc.getChart(document.getElementById('root')!)!.fullLayout!;
+        return (title as { text?: string }).text;
+      }),
+    )
+    .toBe('After');
+  expect(fetched(requests)).toEqual(['editing']);
   expect(errors).toEqual([]);
 });
 

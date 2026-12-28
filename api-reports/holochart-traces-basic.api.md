@@ -525,9 +525,12 @@ type BaseColorscaleChildren = {
 };
 
 // @public
-export type BasePieTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainTraceAttributes & {
+export type BasePieTrace = Omit<CommonTraceAttributes, 'hoverinfo' | 'legend' | 'legendrank' | 'showlegend'> & DomainTraceAttributes & {
     type: 'pie';
+    showlegend?: PerPoint<boolean>;
+    legend?: PerPoint<'legend' | `legend${number}`>;
     hoverinfo?: PerPoint<'all' | 'label' | 'name' | 'none' | 'percent' | 'skip' | 'text' | 'value' | `${'label' | 'name' | 'percent' | 'text' | 'value'}+${string}`>;
+    legendrank?: PerPointNumber;
     labels?: DataColumn;
     label0?: number;
     dlabel?: number;
@@ -543,6 +546,7 @@ export type BasePieTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainTrac
     insidetextorientation?: 'auto' | 'horizontal' | 'radial' | 'tangential';
     insidetextfont?: PieTraceInsidetextfont;
     outsidetextfont?: PieTraceOutsidetextfont;
+    automargin?: boolean;
     title?: PieTraceTitle;
     hole?: number;
     sort?: boolean;
@@ -1050,6 +1054,10 @@ readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
 readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
+readonly automargin: AttrSpec<boolean, boolean>;
+readonly showlegend: AttrSpec<StyleFunction<boolean> | boolean | readonly boolean[], boolean | readonly boolean[]>;
+readonly legend: AttrSpec<"legend" | StyleFunction<"legend" | `legend${number}`> | `legend${number}` | readonly ("legend" | `legend${number}`)[], "legend" | `legend${number}` | readonly ("legend" | `legend${number}`)[]>;
+readonly legendrank: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
 readonly title: ObjectNode<    {
 readonly text: AttrSpec<string, string>;
 readonly font: ObjectNode<    {

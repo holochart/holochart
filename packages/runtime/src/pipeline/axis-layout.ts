@@ -64,8 +64,9 @@ export function marginsFor(
   area?: Readonly<ViewportRect>,
 ): Margins {
   const pushes: MarginPush[] = [];
-  for (const c of runtime.registry.components()) {
-    const p = c.pushMargin?.({
+  const modules = runtime.traces.map((t) => t?.module);
+  for (const c of new Set([...runtime.registry.components(), ...modules])) {
+    const p = c?.pushMargin?.({
       fullLayout,
       fullData,
       width: size.width,

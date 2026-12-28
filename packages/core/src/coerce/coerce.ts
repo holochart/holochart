@@ -51,7 +51,6 @@ function hasExtra(spec: AttrSpec, v: unknown): boolean {
 }
 
 function coerceNumeric(spec: AttrSpec, v: unknown, integer: boolean): CoerceResult {
-  if (spec.arrayOk === true && isArrayLike(v)) return valid(v);
   if (hasExtra(spec, v)) return valid(v);
   const n = toNumber(v);
   if (n === undefined || (integer && !Number.isInteger(n))) return INVALID;
@@ -160,30 +159,29 @@ function coerceInfoArray(spec: AttrSpec, v: unknown): CoerceResult {
 export function coerceValue(spec: AttrSpec, v: unknown): CoerceResult {
   // Where an array is accepted, so are Plotly's `{ dtype, bdata }` encoding and 64-bit integer
   // arrays (as plotly.js decodes specs when coercing `data_array` and `arrayOk` attributes).
-  if (spec.valType === 'data_array' || spec.arrayOk === true) v = inputDataArray(v);
+  if (spec.valType === 'data_array' || spec.arrayOk === true) {
+    v = inputDataArray(v);
+    if (isArrayLike(v)) return valid(v);
+  }
   switch (spec.valType) {
     case 'number':
       return coerceNumeric(spec, v, false);
     case 'integer':
       return coerceNumeric(spec, v, true);
     case 'angle': {
-      if (spec.arrayOk === true && isArrayLike(v)) return valid(v);
       if (hasExtra(spec, v)) return valid(v);
       const n = toNumber(v);
       return n === undefined ? INVALID : valid(normalizeAngle(n));
     }
     case 'string': {
-      if (spec.arrayOk === true && isArrayLike(v)) return valid(v);
       if (typeof v === 'number' && spec.strict !== true && Number.isFinite(v))
         return valid(String(v));
       if (typeof v !== 'string') return INVALID;
       return spec.noBlank === true && v.trim() === '' ? INVALID : valid(v);
     }
     case 'boolean':
-      if (spec.arrayOk === true && isArrayLike(v)) return valid(v);
       return typeof v === 'boolean' ? valid(v) : INVALID;
     case 'enumerated': {
-      if (spec.arrayOk === true && isArrayLike(v)) return valid(v);
       const values = spec.values ?? [];
       if (values.includes(v as PrimitiveValue) || spec.accepts?.(v) === true) return valid(v);
       // '1' for a numeric enum: same leniency as numeric attributes.
@@ -191,10 +189,8 @@ export function coerceValue(spec: AttrSpec, v: unknown): CoerceResult {
       return n !== undefined && values.includes(n) ? valid(n) : INVALID;
     }
     case 'flaglist':
-      if (spec.arrayOk === true && isArrayLike(v)) return valid(v);
       return coerceFlaglist(spec, v);
     case 'color': {
-      if (spec.arrayOk === true && isArrayLike(v)) return valid(v);
       const c = canonicalColor(v);
       return c === null ? INVALID : valid(c);
     }
@@ -215,7 +211,7 @@ export function coerceValue(spec: AttrSpec, v: unknown): CoerceResult {
     case 'subplotid':
       return coerceSubplotId(spec, v);
     case 'data_array':
-      return isArrayLike(v) ? valid(v) : INVALID;
+      return INVALID;
     case 'info_array':
       return coerceInfoArray(spec, v);
     case 'any':
@@ -292,7 +288,7 @@ export function describeExpected(spec: AttrSpec): string {
     case 'colorscale':
       return 'a colorscale name, a list of colors, or [position, color] stops from 0 to 1';
     case 'subplotid':
-      return `a subplot id like '${String(spec.dflt)}', '${String(spec.dflt)}2'${extras}`;
+      return `a subplot id like '${String(spec.dflt)}', '${String(spec.dflt)}2'${extras}${arr}`;
     case 'data_array':
       return 'an array or typed array';
     case 'info_array': {
