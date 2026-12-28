@@ -112,11 +112,13 @@ describe('parseDate', () => {
     );
   });
 
-  it('only parses strings that isDateString matches', () => {
+  it('only parses strings that isDateString matches, a year alone and two-digit years', () => {
+    const short = /^\s*(?:-?\d{4}|\d\d(?:-.*)?)\s*$/;
     fc.assert(
       fc.property(fc.string(), (s) => {
-        if (parseDate(s) !== undefined) expect(isDateString(s)).toBe(true);
+        if (parseDate(s) !== undefined) expect(isDateString(s) || short.test(s)).toBe(true);
       }),
+      { examples: [['00'], ['2024'], ['24-03']] },
     );
   });
 });

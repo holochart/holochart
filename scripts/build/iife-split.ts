@@ -381,6 +381,7 @@ function addonPlugin(spec: AddonSpec, options: AddonOptions) {
 export const CLASSIC_FAMILIES = [
   'stats',
   'sci',
+  'carpet',
   'hier',
   'finance',
   'express',
@@ -415,13 +416,22 @@ const FAMILY_COPIES: Partial<Record<ClassicFamily, readonly string[]>> = {
 };
 const GRAPH_COPIED_MODULE = /^packages\/(?:runtime\/src\/worker|render\/src\/picking)[/.]/;
 
+/** Carpets are a part of the scientific package with a script of their own, which bundles this. */
+const CARPET_ENTRY = path.join(WORKSPACE_ROOT, 'packages/traces-sci/src/carpet/index.ts');
+const CARPET_MODULE = /^packages\/traces-sci\/src\/(?:carpet\/.+|shared\/axis-attributes)\.ts$/;
+
 /** Check classic family entry points against the same boundary as the 3D and geo add-ons. */
 export function iifeFamilyAddonPlugin(family: ClassicFamily, options: AddonOptions) {
-  const folder =
-    family === 'express' ? 'express' : `traces-${family === 'graph3d' ? 'graph' : family}`;
+  const packages: Partial<Record<ClassicFamily, string>> = {
+    express: 'express',
+    graph3d: 'traces-graph',
+    carpet: 'traces-sci',
+  };
+  const folder = packages[family] ?? `traces-${family}`;
   const owns = (id: string): boolean => {
     const relativeId = relative(id).replaceAll('\\', '/');
-    if (relativeId.startsWith(`packages/${folder}/src/`)) return true;
+    if (family === 'carpet' && CARPET_MODULE.test(relativeId)) return true;
+    if (family !== 'carpet' && relativeId.startsWith(`packages/${folder}/src/`)) return true;
     const part = relativeId.replace(/^packages\/holochart\/src\//, '');
     return (
       part === `exports-${family}.ts` ||
@@ -434,7 +444,7 @@ export function iifeFamilyAddonPlugin(family: ClassicFamily, options: AddonOptio
       (family === 'hier' && (part === 'view3d/hierarchy.ts' || part === 'view3d/domain.ts'))
     );
   };
-  return addonPlugin(
+  const base = addonPlugin(
     {
       name: `iife-${family}`,
       label: `${family} add-on`,
@@ -444,6 +454,17 @@ export function iifeFamilyAddonPlugin(family: ClassicFamily, options: AddonOptio
     },
     options,
   );
+  if (family !== 'carpet') return base;
+  return {
+    ...base,
+    resolveId: {
+      order: 'pre' as const,
+      handler: (source: string, importer: string | undefined) =>
+        source === '@mk7s/holochart-traces-sci'
+          ? CARPET_ENTRY
+          : base.resolveId.handler(source, importer),
+    },
+  };
 }
 
 /**

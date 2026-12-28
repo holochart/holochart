@@ -54,6 +54,7 @@ const TYPES = new Set([
   'scatterpolar',
   'barpolar',
   'scatterternary',
+  'carpet',
 ]);
 
 type Tpl = { layout?: object; data?: Record<string, object[]> };

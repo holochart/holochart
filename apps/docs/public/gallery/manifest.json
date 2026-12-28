@@ -2880,6 +2880,181 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "carpet/basic",
+      "title": "Carpet: lift and drag of a wing",
+      "description": "A grid of flap settings and angles of attack, drawn over lift and drag.",
+      "tags": ["carpet", "engineering", "aerodynamics"],
+      "category": "carpet",
+      "traceTypes": ["carpet"],
+      "size": { "width": 640, "height": 460 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/carpet/basic.webp",
+      "thumbnailSize": { "width": 640, "height": 460 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["carpet"],
+      "contentKind": "chart",
+      "features": ["aerodynamics", "engineering"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/carpet"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/carpet/basic.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/carpet/basic.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "carpet/categories",
+      "title": "Carpet: alloys over time",
+      "description": "A carpet whose axes are alloy names and dates.",
+      "tags": ["carpet", "categories", "dates", "materials"],
+      "category": "carpet",
+      "traceTypes": ["carpet"],
+      "size": { "width": 640, "height": 460 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/carpet/categories.webp",
+      "thumbnailSize": { "width": 640, "height": 460 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["carpet"],
+      "contentKind": "chart",
+      "features": ["categories", "dates", "materials"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/carpet"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/carpet/categories.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/carpet/categories.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "carpet/cheater",
+      "title": "Carpet: one value of two variables",
+      "description": "Without x, the grid is slanted and only the height of a point means something.",
+      "tags": ["carpet", "cheater", "cheaterslope", "engineering"],
+      "category": "carpet",
+      "traceTypes": ["carpet"],
+      "size": { "width": 640, "height": 460 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/carpet/cheater.webp",
+      "thumbnailSize": { "width": 640, "height": 460 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["carpet"],
+      "contentKind": "chart",
+      "features": ["cheater", "cheaterslope", "engineering"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/carpet"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/carpet/cheater.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/carpet/cheater.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "carpet/flow-grid",
+      "title": "Carpet: a grid around a cylinder",
+      "description": "Rings and rays around a cylinder, with sensors placed on top.",
+      "tags": ["carpet", "coordinates", "overlay", "scatter"],
+      "category": "carpet",
+      "traceTypes": ["carpet", "scatter"],
+      "size": { "width": 640, "height": 460 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/carpet/flow-grid.webp",
+      "thumbnailSize": { "width": 640, "height": 460 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": ["relationships"],
+      "chartTypes": ["carpet", "scatter"],
+      "contentKind": "chart",
+      "features": ["coordinates", "overlay"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/carpet", "/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/carpet/flow-grid.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/carpet/flow-grid.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "carpet/styled-axes",
+      "title": "Carpet: styled axes",
+      "description": "A color per axis, minor grid lines and dashes on a carpet.",
+      "tags": ["carpet", "styling", "minorgridcount", "griddash"],
+      "category": "carpet",
+      "traceTypes": ["carpet"],
+      "size": { "width": 640, "height": 460 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/carpet/styled-axes.webp",
+      "thumbnailSize": { "width": 640, "height": 460 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["carpet"],
+      "contentKind": "chart",
+      "features": ["griddash", "minorgridcount", "styling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/carpet"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/carpet/styled-axes.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/carpet/styled-axes.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "chord/basic",
       "title": "Chord: basic",
       "description": "Trips between five districts, from a square matrix.",

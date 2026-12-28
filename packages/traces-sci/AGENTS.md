@@ -2,7 +2,9 @@
 
 Scientific trace types: heatmap, contour, image, the polar subplot with scatterpolar and
 barpolar, and the ternary subplot with scatterternary (which shares `src/polar/planar.ts` and the
-scatterpolar view).
+scatterpolar view), and carpet plots (`src/carpet/`). Carpets are in `carpetTraces`, not `sciTraces`,
+because the script-tag build gives them a file of their own (`iifeFamilyAddonPlugin` in
+`scripts/build/iife-split.ts` lists the modules it may hold).
 
 The general rules are in the [root AGENTS.md](../../AGENTS.md); the trace module contract is in
 [ARCHITECTURE.md § Trace module contract](../../ARCHITECTURE.md#trace-module-contract).
@@ -10,7 +12,7 @@ The general rules are in the [root AGENTS.md](../../AGENTS.md); the trace module
 ## Tests
 
 - Unit: `pnpm test packages/traces-sci` (colocated `*.test.ts`).
-- Visual: `pnpm test:visual -g 'heatmap|contour|image|polar|ternary'` over the examples of the families you changed.
+- Visual: `pnpm test:visual -g 'heatmap|contour|image|polar|ternary|carpet'` over the examples of the families you changed.
 - Interaction (hover, selection, drag): `pnpm test:interaction`.
 
 ## Rules
@@ -31,5 +33,6 @@ The general rules are in the [root AGENTS.md](../../AGENTS.md); the trace module
 
 Everything `src/index.ts` exports is public and stable unless its TSDoc says `@experimental`
 or `@internal` ([root AGENTS.md § Public API](../../AGENTS.md#public-api)). A new stable or
-experimental export is also listed by name in `packages/holochart/src/exports-sci.ts`. After any
+experimental export is also listed by name in `packages/holochart/src/exports-sci.ts`
+(`exports-carpet.ts` for carpets). After any
 export change run `pnpm api:report` and read the diff of `api-reports/holochart-traces-sci.api.md`.

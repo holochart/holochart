@@ -34,6 +34,11 @@
       "source": "./src/generated/entries/candlestick.ts"
     },
     {
+      "type": "carpet",
+      "family": "@mk7s/holochart-traces-sci",
+      "source": "./src/generated/entries/carpet.ts"
+    },
+    {
       "type": "cone",
       "family": "@mk7s/holochart-traces-3d",
       "source": "./src/generated/entries/cone.ts"

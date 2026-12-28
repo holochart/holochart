@@ -33,6 +33,7 @@ const TRACES: Readonly<Record<AutoTrace, () => Promise<unknown>>> = {
   beeswarm: distributions,
   box: () => import('../generated/entries/box.ts'),
   candlestick: () => import('../generated/entries/candlestick.ts'),
+  carpet: () => import('../generated/entries/carpet.ts'),
   chord: graph,
   choropleth: geo,
   cone: () => import('../generated/entries/cone.ts'),

@@ -12,6 +12,7 @@ export default defineConfig(
       polar: 'src/polar/component.ts',
       ternary: 'src/ternary/component.ts',
       barpolar: 'src/barpolar/index.ts',
+      carpet: 'src/carpet/index.ts',
       contour: 'src/contour/index.ts',
       heatmap: 'src/heatmap/index.ts',
       image: 'src/image/index.ts',

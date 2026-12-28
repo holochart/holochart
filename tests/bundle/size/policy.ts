@@ -2077,6 +2077,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'CHART-9 measured 1.29 kB minified plus level-9 gzip for the same grouping as a file of its own, so that the tile-map script keeps its unchanged 23 kB budget.',
   },
   {
+    id: 'iife-carpet',
+    from: 'new',
+    to: '7.6 kB',
+    date: '2026-12-28',
+    cause:
+      'CHART-11 adds carpet plots as a script of their own, fetched for figures with a carpet (7.26 kB measured minified plus level-9 gzip), so that the full scientific script keeps its unchanged 37 kB budget.',
+  },
+  {
     id: 'iife-map-layers',
     from: 'new',
     to: '2.1 kB',

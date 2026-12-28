@@ -2,7 +2,8 @@
  * Plotly's templates (plotly.py `plotly.io.templates`): `plotly`, `plotly_white`, `plotly_dark`,
  * `simple_white`, `ggplot2`, `seaborn`, `presentation`, `xgridoff`, `ygridoff`, `gridon` and
  * `none`, with plotly.py's values for everything Holochart draws: backgrounds, fonts, colorways,
- * automatic colorscales, axis grid/line/zero-line/tick styling (cartesian, polar and ternary), colorbars,
+ * automatic colorscales, axis grid/line/zero-line/tick styling (cartesian, polar, ternary and
+ * carpet), colorbars,
  * bar outlines, error bars, annotation/shape defaults and table fills.
  *
  * Blocks for subplot types Holochart does not have yet (geo, mapbox, 3D scenes)
@@ -44,6 +45,8 @@ interface FamilyOptions {
   polarGrid?: string;
   /** Ternary grid and line colors, when not the polar ones (`plotly_white`). */
   ternaryAxis?: Record<string, unknown>;
+  /** Carpet grid lines, and the lines at the ends of its axes when not in the ink color. */
+  carpet?: readonly [grid: string, ends?: string];
   /** Extra per-type trace defaults, merged over the family's. */
   data?: TemplateData;
   /** `title.x`: 0.05 unless given; `null` leaves it unset (ggplot2 and seaborn set none). */
@@ -67,6 +70,14 @@ function family(o: FamilyOptions): Template {
     Object.entries(o.axis).filter(([k]) => !/^(title|zero)/.test(k)),
   );
   if (o.polarGrid) polarAxis['gridcolor'] = o.polarGrid;
+  const [carpetGrid, carpetEnds = o.ink] = o.carpet ?? ['white'];
+  const carpetAxis = {
+    endlinecolor: carpetEnds,
+    gridcolor: carpetGrid,
+    linecolor: carpetGrid,
+    minorgridcolor: carpetGrid,
+    startlinecolor: carpetEnds,
+  };
   const ternaryAxis = { ...polarAxis, ...o.ternaryAxis };
   return {
     layout: {
@@ -90,6 +101,7 @@ function family(o: FamilyOptions): Template {
       ...colorbars.data,
       bar: [{ type: 'bar', error_x: errors, error_y: errors, marker }],
       barpolar: [{ type: 'barpolar', marker }],
+      carpet: [{ type: 'carpet', aaxis: carpetAxis, baxis: carpetAxis }],
       histogram: [{ type: 'histogram', marker: { pattern: PATTERN } }],
       // Holochart's scatter is GPU-drawn (plotly.js scattergl), so it takes scattergl's colorbar
       // defaults as well as scatter's fill pattern.
@@ -148,6 +160,7 @@ export const plotly_white: Template = /* @__PURE__ */ family({
   colorbar: { outlinewidth: 0, ticks: '' },
   barLine: { color: 'white', width: 0.5 },
   table: ['#EBF0F8', '#C8D4E3', 'white'],
+  carpet: ['#C8D4E3'],
 });
 
 const DARK = 'rgb(17,17,17)';
@@ -171,6 +184,7 @@ export const plotly_dark: Template = /* @__PURE__ */ family({
   colorbar: { outlinewidth: 0, ticks: '' },
   barLine: { color: DARK, width: 0.5 },
   table: ['#506784', '#2a3f5f', DARK],
+  carpet: ['#506784', '#A2B1C6'],
   polarGrid: '#506784',
   layout: {
     sliderdefaults: { bgcolor: '#C8D4E3', bordercolor: DARK, borderwidth: 1, tickwidth: 0 },

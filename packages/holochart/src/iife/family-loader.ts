@@ -11,6 +11,7 @@ interface Pack {
 const loaders = {
   stats: companion<Pack>('stats', 'HolochartStats'),
   sci: companion<Pack>('sci', 'HolochartSci'),
+  carpet: companion<Pack>('carpet', 'HolochartCarpet'),
   hier: companion<Pack>('hier', 'HolochartHier'),
   finance: companion<Pack>('finance', 'HolochartFinance'),
   express: companion<Pack>('express', 'HolochartExpress'),

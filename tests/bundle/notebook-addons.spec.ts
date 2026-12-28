@@ -38,6 +38,7 @@ const FIGURES = {
     layout: { map: { style: 'white-bg', center: { lon: 5, lat: 45 }, zoom: 3 } },
   },
   heatmap: { data: [{ type: 'heatmap', z: [[1, 2], [3, 4]] }], layout: { polar: {} } }, // prettier-ignore
+  carpet: { data: [{ type: 'carpet', y: [[1, 2], [3, 4]] }] }, // prettier-ignore
   box: { data: [{ type: 'box', y: [1, 2, 4] }], layout: { boxmode: 'group' } },
   candlestick: {
     data: [{ type: 'candlestick', open: [1, 2], high: [3, 4], low: [0, 1], close: [2, 1] }],

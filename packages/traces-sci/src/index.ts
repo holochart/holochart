@@ -1,7 +1,8 @@
 /**
  * @mk7s/holochart-traces-sci — scientific trace types (plan E11, milestone M4): `heatmap`,
- * `contour`, `image`, `scatterpolar`, `barpolar` and `scatterternary`. Register them like any trace module
- * (`register(...sciTraces)`); the `@mk7s/holochart` bundle registers them for you.
+ * `contour`, `image`, `scatterpolar`, `barpolar`, `scatterternary` and `carpet`. Register them like
+ * any trace module (`register(...sciTraces, ...carpetTraces)`); the `@mk7s/holochart` bundle
+ * registers them for you.
  */
 import type { Registrable } from '@mk7s/holochart-runtime';
 import { heatmap } from './heatmap/index.ts';
@@ -29,7 +30,10 @@ export { scatterternary, scatterternaryAttributes } from './scatterternary/index
 export { ternaryComponent } from './ternary/component.ts';
 export { ternaryAttributes } from './ternary/layout-attributes.ts';
 
-/** Every scientific trace module, for `register(...sciTraces)`. */
+export { carpet, carpetAttributes, carpetTraces } from './carpet/index.ts';
+export type { CarpetCalc, CarpetGrid } from './carpet/index.ts';
+
+/** Every scientific trace module but the carpets, for `register(...sciTraces)`. */
 export const sciTraces: readonly Registrable[] = [
   heatmap,
   image,
