@@ -502,7 +502,6 @@ Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no
 **P1 · M · agent, owner for keys** · Was: V2-E3, V2-E17
 
 - Owner: a CARTO key and an ArcGIS token, then one live check. Only recorded responses were tested.
-- Missing attributes: `scattermap`'s `cluster.*`.
 
 ### CHART-12 — Charts that draw but don't match Plotly
 

@@ -263,8 +263,8 @@ const COMPANIONS = [
  * - `dist/holochart-{stats,sci,hier,finance,express,graph,graph3d,map}.iife.min.js`: the chart
  *   families the main script loads when a figure needs one. The graph script's workers are in
  *   `dist/graph/`; MapLibre, its worker and stylesheet are in `dist/maplibre/`, and the map's Maki
- *   icons and `layout.map.layers` in `dist/holochart-map-{icons,layers}.js`, each fetched on first
- *   use.
+ *   icons, marker clusters and `layout.map.layers` in `dist/holochart-map-{icons,clusters,layers}.js`,
+ *   each fetched on first use.
  *
  * The IIFE sourcemaps map to file names and lines but leave out `sourcesContent` (10 MB of
  * TypeScript sources, most of the package's unpacked size); the ESM build's maps keep theirs.
@@ -701,6 +701,15 @@ export default defineConfig([
   },
   {
     entry: { 'holochart-map-icons': '../traces-map/src/maki-icons.ts' },
+    format: 'esm',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+  },
+  {
+    entry: { 'holochart-map-clusters': '../traces-map/src/clusters.ts' },
     format: 'esm',
     platform: 'browser',
     target: 'es2022',

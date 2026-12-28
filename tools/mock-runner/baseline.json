@@ -844,7 +844,7 @@
   "map_osm-style": "clean",
   "map_predefined-styles1": "clean",
   "map_predefined-styles2": "clean",
-  "map_scattercluster": "diagnostics",
+  "map_scattercluster": "clean",
   "map_stamen-style": "clean",
   "map_symbol-text": "clean",
   "map_texttemplate": "clean",

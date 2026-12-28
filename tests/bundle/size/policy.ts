@@ -2061,6 +2061,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'SPLIT-2 measured 56.33 kB minified plus level-9 gzip for the Maki icon paths, fetched only for a map marker with a named symbol.',
   },
   {
+    id: 'map-clusters-lazy',
+    from: 'new',
+    to: '1.7 kB',
+    date: '2026-12-27',
+    cause:
+      'CHART-9 measured 1.29 kB for the grouping behind `scattermap` clusters, loaded only for a trace with `cluster`.',
+  },
+  {
+    id: 'iife-map-clusters',
+    from: 'new',
+    to: '1.7 kB',
+    date: '2026-12-27',
+    cause:
+      'CHART-9 measured 1.29 kB minified plus level-9 gzip for the same grouping as a file of its own, so that the tile-map script keeps its unchanged 23 kB budget.',
+  },
+  {
     id: 'iife-map-layers',
     from: 'new',
     to: '2.1 kB',

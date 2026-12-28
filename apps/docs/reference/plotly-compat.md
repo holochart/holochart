@@ -2,7 +2,7 @@
 title: Plotly compatibility
 description: Which plotly.js trace types, attributes, layout keys and config options Holochart supports, generated from the two schemas, and the known differences in behavior.
 status: complete
-reviewed: 2026-12-24
+reviewed: 2026-12-27
 ---
 
 # Plotly compatibility
@@ -49,8 +49,8 @@ Compared with **plotly.js 4.1.1**.
 
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
-| Trace types                             | 16         | 27      | 4       | 47    |
-| Attributes of the 43 shared trace types | 6539 (99%) | 18      | 59      | 6616  |
+| Trace types                             | 17         | 26      | 4       | 47    |
+| Attributes of the 43 shared trace types | 6545 (99%) | 18      | 53      | 6616  |
 | Top-level layout keys                   | 67         | 9       | 12      | 88    |
 | Layout attributes                       | 1568 (92%) | 6       | 126     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
@@ -98,7 +98,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `scattercarpet`      | Missing   |            |         |         | No carpet axes.                                                              |
 | `scattergeo`         | Partial   | 176 (99%)  | 0       | 1       | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'`    |
 | `scattergl`          | Partial   | 203 (99%)  | 1       | 2       | [Attributes](/reference/scatter). Alias of `scatter`                         |
-| `scattermap`         | Partial   | 153 (96%)  | 0       | 6       | [Attributes](/reference/scattermap). Needs `import '@mk7s/holochart/map'`    |
+| `scattermap`         | Supported | 159 (100%) | 0       | 0       | [Attributes](/reference/scattermap). Needs `import '@mk7s/holochart/map'`    |
 | `scatterpolar`       | Partial   | 183 (99%)  | 0       | 1       | [Attributes](/reference/scatterpolar)                                        |
 | `scatterpolargl`     | Partial   | 168 (99%)  | 2       | 0       | [Attributes](/reference/scatterpolar). Alias of `scatterpolar`               |
 | `scattersmith`       | Missing   |            |         |         | No Smith charts (`layout.smith`).                                            |
@@ -185,13 +185,6 @@ Missing: `marker.line.dash`
 Partial:
 
 - `textfont.weight`: value type `integer` (Plotly: `enumerated`)
-
-</details>
-
-<details>
-<summary><code>scattermap</code>: 6 missing</summary>
-
-Missing: `cluster.*` (6)
 
 </details>
 

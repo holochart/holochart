@@ -1737,6 +1737,87 @@ test('scattermap labels come from `texttemplate`', async ({ page }) => {
   expect(svg).toContain('South 8M at 10, 20px ?');
 });
 
+test('scattermap clusters come apart as the camera zooms in', async ({ page }) => {
+  await startFigure(page, {
+    data: [
+      {
+        type: 'scattermap',
+        mode: 'markers+text',
+        lon: [-3, 0, 3, 60],
+        lat: [0, 0, 0, 0],
+        text: ['A', 'B', 'C', 'Alone'],
+        textposition: 'top center',
+        marker: { size: 16, color: '#c00000' },
+        cluster: { size: [18, 30], step: [3], color: ['#c0c000', '#0000c0'], maxzoom: 5 },
+      },
+    ],
+    layout: { map: { zoom: 2 } },
+  });
+  const chart = page.locator('#chart');
+  const at = async (x: number, y: number) => {
+    const png = PNG.sync.read(await chart.screenshot());
+    return pixel(png, x, y).slice(0, 3);
+  };
+  const svg = async () => {
+    const encoded = await page.evaluate(() =>
+      (window as unknown as { mapHarness: Harness }).mapHarness.image({
+        format: 'svg',
+        width: 640,
+        height: 420,
+      }),
+    );
+    return encoded.includes(';base64,')
+      ? Buffer.from(encoded.split(',')[1]!, 'base64').toString()
+      : decodeURIComponent(encoded.slice(encoded.indexOf(',') + 1));
+  };
+  // One degree is 512 · 2² / 360 pixels: the first three points are 17 pixels apart.
+  const alone = 320 + Math.round((60 * 2048) / 360) - 90;
+  await page.evaluate(() =>
+    (window as unknown as { mapHarness: Harness }).mapHarness.camera({
+      'map.center.lon': (90 * 360) / 2048,
+    }),
+  );
+  await expect.poll(() => at(230 + 25, 210)).toEqual([0, 0, 192]);
+  expect(await at(230 + 33, 210)).toEqual([255, 255, 255]);
+  expect(await at(alone, 210)).toEqual([192, 0, 0]);
+  const together = await svg();
+  expect(together).toMatch(/>3</);
+  expect(together).toContain('Alone');
+  expect(together).not.toMatch(/>[ABC]</);
+
+  // Only the point outside the cluster has a hover label.
+  const box = (await chart.boundingBox())!;
+  const hovered = () =>
+    page.evaluate(() => (window as unknown as { mapHarness: Harness }).mapHarness.events.hover);
+  await page.mouse.move(box.x + alone, box.y + 210);
+  await expect.poll(hovered).toEqual([[3]]);
+  await page.mouse.move(box.x + 230, box.y + 210);
+  await page.mouse.move(box.x + alone, box.y + 211);
+  await expect.poll(async () => (await hovered())!.length).toBeGreaterThan(1);
+  expect(new Set((await hovered())!.flat() as number[])).toEqual(new Set([3]));
+
+  // At zoom 5 the points are 137 pixels apart.
+  await page.evaluate(() =>
+    (window as unknown as { mapHarness: Harness }).mapHarness.camera({
+      'map.zoom': 5,
+      'map.center.lon': 0,
+    }),
+  );
+  await expect.poll(() => at(320, 210)).toEqual([192, 0, 0]);
+  expect(await at(320 + 137, 210)).toEqual([192, 0, 0]);
+  expect(await svg()).toMatch(/>B</);
+
+  await page.evaluate(() =>
+    (window as unknown as { mapHarness: Harness }).mapHarness.camera({ 'map.zoom': 2 }).then(() =>
+      (window as unknown as { mapHarness: Harness }).mapHarness.restyle({
+        'cluster.enabled': false,
+      }),
+    ),
+  );
+  await expect.poll(() => at(320 + 28, 210)).toEqual([255, 255, 255]);
+  expect(await at(320 + 17, 210)).toEqual([192, 0, 0]);
+});
+
 test('choroplethmap outlines its regions and centers the colors on zmid', async ({ page }) => {
   const square = (id: string, west: number) => ({
     type: 'Feature',
