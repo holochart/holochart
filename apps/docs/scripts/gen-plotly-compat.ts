@@ -62,8 +62,7 @@ export interface HolochartSchema {
  */
 const MISSING_TRACE_NOTES: Readonly<Record<string, string>> = {
   scattersmith: 'No Smith charts (`layout.smith`).',
-  scattercarpet: 'No points on a carpet; the `carpet` trace itself is there.',
-  contourcarpet: 'No contours on a carpet; the `carpet` trace itself is there.',
+  contourcarpet: 'No contours on a carpet; `carpet` and `scattercarpet` are there.',
 };
 
 // The core and tile-map registries resolve aliases to their canonical trace schemas.

@@ -63,6 +63,7 @@ const TRACES: Readonly<Record<AutoTrace, () => Promise<unknown>>> = {
   scatter: () => import('../generated/entries/scatter.ts'),
   scatter3d: () => import('../generated/entries/scatter3d.ts'),
   scattergeo: geo,
+  scattercarpet: () => import('../generated/entries/scattercarpet.ts'),
   scatterpolar: () => import('../generated/entries/scatterpolar.ts'),
   scatterternary: () => import('../generated/entries/scatterternary.ts'),
   splom: () => import('../generated/entries/splom.ts'),

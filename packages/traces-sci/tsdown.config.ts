@@ -16,6 +16,7 @@ export default defineConfig(
       contour: 'src/contour/index.ts',
       heatmap: 'src/heatmap/index.ts',
       image: 'src/image/index.ts',
+      scattercarpet: 'src/scattercarpet/index.ts',
       scatterpolar: 'src/scatterpolar/index.ts',
       scatterternary: 'src/scatterternary/index.ts',
     },

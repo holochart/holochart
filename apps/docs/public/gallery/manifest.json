@@ -2985,6 +2985,41 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "carpet/filled-region",
+      "title": "Carpet: a filled region with measurements",
+      "description": "The economical range of a van and the trips it made, on a grid of speed and load.",
+      "tags": ["carpet", "scattercarpet", "cheater", "fill", "bubbles"],
+      "category": "carpet",
+      "traceTypes": ["carpet", "scattercarpet"],
+      "size": { "width": 640, "height": 460 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/carpet/filled-region.webp",
+      "thumbnailSize": { "width": 640, "height": 460 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["carpet"],
+      "contentKind": "chart",
+      "features": ["bubbles", "cheater", "fill"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/carpet"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/carpet/filled-region.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/carpet/filled-region.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "carpet/flow-grid",
       "title": "Carpet: a grid around a cylinder",
       "description": "Rings and rays around a cylinder, with sensors placed on top.",
@@ -3013,6 +3048,41 @@
             "state": "rendered",
             "method": "gallery-thumbnail",
             "artifact": "gallery/thumbs/carpet/flow-grid.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "carpet/operating-points",
+      "title": "Carpet: operating points of a wing",
+      "description": "Flight phases and the approach between them, placed by angle and flap setting.",
+      "tags": ["carpet", "scattercarpet", "engineering", "aerodynamics"],
+      "category": "carpet",
+      "traceTypes": ["carpet", "scattercarpet"],
+      "size": { "width": 640, "height": 460 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/carpet/operating-points.webp",
+      "thumbnailSize": { "width": 640, "height": 460 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["carpet"],
+      "contentKind": "chart",
+      "features": ["aerodynamics", "engineering"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/carpet"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/carpet/operating-points.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/carpet/operating-points.webp"
           }
         }
       ],

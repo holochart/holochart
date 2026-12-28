@@ -22,7 +22,7 @@ ADDON_TRACES: dict[str, tuple[str, ...]] = {
         "heatmap", "image", "contour", "scatterpolar", "scatterpolargl", "barpolar",
         "scatterternary",
     ),
-    "carpet": ("carpet",),
+    "carpet": ("carpet", "scattercarpet"),
     "hier": ("sunburst", "treemap", "icicle", "sankey"),
     "finance": ("ohlc", "candlestick", "waterfall", "funnel", "funnelarea", "indicator"),
     "3d": (

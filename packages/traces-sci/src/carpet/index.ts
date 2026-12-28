@@ -1,9 +1,8 @@
 /**
  * The `carpet` trace module (CHART-11): a grid over two parameters, drawn where it lies in x and y.
- * Registered with `register(carpet)` (ADR-019). The script build's carpet file bundles this module
- * in place of the package (`scripts/build/iife-split.ts`): it holds everything carpets export.
+ * Registered with `register(carpet)` (ADR-019).
  */
-import type { Registrable, SyncTraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { carpetAttributes } from './attributes.ts';
 import { calcCarpet, carpetExtremes, type CarpetCalc } from './calc.ts';
 import { supplyCarpetDefaults } from './defaults.ts';
@@ -44,20 +43,6 @@ export const carpet: SyncTraceModule<CarpetCalc, typeof carpetAttributes.childre
   keyboardPoints: () => [],
   describe: describeCarpet,
 };
-
-/**
- * Carpet plots, for `register(...carpetTraces)`. The full bundle registers them; the script build
- * loads them from a file of their own.
- *
- * @experimental
- * @example
- * ```ts
- * import { register, carpetTraces } from '@mk7s/holochart';
- *
- * register(...carpetTraces);
- * ```
- */
-export const carpetTraces: readonly Registrable[] = [carpet];
 
 export { carpetAttributes } from './attributes.ts';
 export type { CarpetCalc } from './calc.ts';
