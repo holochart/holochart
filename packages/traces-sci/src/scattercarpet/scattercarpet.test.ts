@@ -9,7 +9,7 @@ import type {
 } from '@mk7s/holochart-runtime';
 import { describe, expect, it, vi } from 'vitest';
 import { calcCarpet, type CarpetCalc } from '../carpet/calc.ts';
-import { carpetTraces } from '../carpets.ts';
+import { carpet } from '../carpet/index.ts';
 import { calcScattercarpet, placeOnCarpets, type ScattercarpetCalc } from './calc.ts';
 import { clipToCarpet } from './clip.ts';
 import { describeScattercarpet, scattercarpetHoverPoints } from './hover.ts';
@@ -17,7 +17,7 @@ import { scattercarpet } from './index.ts';
 
 type Container = Record<string, unknown>;
 
-const registry = createRegistry().register(...carpetTraces);
+const registry = createRegistry().register(carpet, scattercarpet);
 
 /** A square: `a` from 0 to 4 along x, `b` from 0 to 2 along y. */
 const square = {

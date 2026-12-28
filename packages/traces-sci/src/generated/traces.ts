@@ -2108,6 +2108,11 @@ export type ScattercarpetTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
 
 /**
  * Line style (`mode` `lines`). `shape` and `smoothing` also shape fills.
+ *
+ * @example
+ * ```ts
+ * const value: ScattercarpetTraceLine = {"color":"#5e74d5","width":3,"shape":"spline"};
+ * ```
  */
 export interface ScattercarpetTraceLine {
   /**

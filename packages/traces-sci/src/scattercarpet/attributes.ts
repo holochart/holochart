@@ -34,7 +34,10 @@ export const scattercarpetAttributes = /* @__PURE__ */ (() =>
       b: coordinate('b'),
       ...planarScatterAttributes,
       // Containers of their own, for types of their own.
-      line: { ...planarScatterAttributes.line },
+      line: {
+        ...planarScatterAttributes.line,
+        examples: [{ color: '#5e74d5', width: 3, shape: 'spline' }],
+      },
       marker: { ...planarScatterAttributes.marker },
       fill: attr.enumerated({
         values: ['none', 'toself', 'tonext'],

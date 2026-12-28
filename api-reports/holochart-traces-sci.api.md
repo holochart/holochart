@@ -1445,6 +1445,11 @@ export const scattercarpet: SyncTraceModule<ScattercarpetCalc, typeof scattercar
 // @experimental
 export const scattercarpetAttributes: ObjectNode<    {
 readonly line: {
+readonly examples: readonly [{
+readonly color: "#5e74d5";
+readonly width: 3;
+readonly shape: "spline";
+}];
 readonly kind: "object";
 readonly children: {
 readonly color: AttrSpec<string, string | undefined>;
@@ -1457,7 +1462,6 @@ readonly smoothing: AttrSpec<number, number>;
 readonly subplot?: string;
 readonly editType?: EditType;
 readonly description?: string;
-readonly examples?: readonly unknown[];
 readonly since?: string;
 readonly deprecated?: string;
 readonly plotlyPath?: string;
