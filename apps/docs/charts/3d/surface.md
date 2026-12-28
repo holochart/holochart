@@ -272,8 +272,8 @@ the layout reference.
   `lighting`, `lightposition`, `text`, `hovertext`, the hover formats, `hoverinfo`,
   `hovertemplate` and `scene`. Surfaces are hidden from the legend unless `showlegend: true`.
 - `wireframe` and `material` are Holochart extensions.
-- Plotly resamples grids smaller than its minimum resolution (`refineData`) for smoother shading;
-  Holochart draws the grid as given.
+- Grids of fewer than 120 points along an axis are refined for smoother shading and colors, as in
+  Plotly. Hover and `wireframe` keep to the points of your data.
 - Contour levels are evenly spaced: without `start` / `end` / `size`, the axis ticks (uneven
   ticks, such as months, are spread evenly between the first and the last). Levels take the
   current tick spacing, not the camera's (Plotly's follow the view).

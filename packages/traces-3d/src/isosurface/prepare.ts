@@ -1,10 +1,7 @@
 import { isArrayLike, type Scale } from '@mk7s/holochart-core/worker';
 import type { IsoMeshOptions } from './extract.ts';
+import { num } from '../shared/values.ts';
 type Container = Record<string, unknown>;
-function num(v: unknown, fallback: number): number {
-  return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
-}
-
 /** A column in linear coordinates: numeric typed arrays on plain linear axes are used as given. */
 export function linearColumn(scale: Scale, raw: unknown): ArrayLike<number> {
   const values = isArrayLike(raw) ? (raw as ArrayLike<unknown>) : [];

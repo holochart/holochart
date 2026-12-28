@@ -127,6 +127,12 @@ describe('colorbarEntries', () => {
     expect(entries.map((e) => e.key)).toEqual(['coloraxis', 'trace2']);
   });
 
+  it('draws every colorbar of a trace that has more than one', () => {
+    const module = { colorbar: () => spec({}, { next: spec({}, { next: spec() }) }) };
+    const entries = colorbarEntries([trace(0)], {} as FullLayout, () => module);
+    expect(entries.map((e) => e.key)).toEqual(['trace0', 'trace0.1', 'trace0.2']);
+  });
+
   it('skips modules without the hook and hooks that throw', () => {
     const entries = colorbarEntries([trace(0), trace(1)], {} as FullLayout, (t) =>
       t._index === 0

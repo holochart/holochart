@@ -20,6 +20,7 @@ import type { CalcContext } from '@mk7s/holochart-runtime';
 import { sceneExtent, sceneScales } from '../scene/axes.ts';
 import type { SceneCalc } from '../scene/layout.ts';
 import { sceneOf } from '../scene/layout-defaults.ts';
+import { numbersOf } from '../shared/values.ts';
 
 export type ConeSizemode = 'scaled' | 'absolute' | 'raw';
 export type ConeAnchor = 'tip' | 'tail' | 'cm' | 'center';
@@ -64,16 +65,6 @@ export interface ConeCalc extends SceneCalc {
   readonly offset: number;
 }
 
-function numbers(v: unknown, n: number): Float64Array {
-  const out = new Float64Array(n);
-  const a = isArrayLike(v) ? (v as ArrayLike<unknown>) : [];
-  for (let i = 0; i < n; i++) {
-    const x = a[i];
-    out[i] = typeof x === 'number' ? x : typeof x === 'string' && x.trim() !== '' ? +x : NaN;
-  }
-  return out;
-}
-
 /**
  * gl-cone3d's `vectorScale`: the smallest `2 |p − p′| / (|u| + |u′|)` over successive points
  * (`p′` the last point kept: a pair with a zero or undefined ratio — coinciding points, zero
@@ -115,9 +106,9 @@ export function calcCone(trace: FullTrace, ctx: CalcContext): ConeCalc {
   const x = s.x.d2lArray(col('x')).subarray(0, count);
   const y = s.y.d2lArray(col('y')).subarray(0, count);
   const z = s.z.d2lArray(col('z')).subarray(0, count);
-  const u = numbers(trace['u'], count);
-  const v = numbers(trace['v'], count);
-  const w = numbers(trace['w'], count);
+  const u = numbersOf(trace['u'], count);
+  const v = numbersOf(trace['v'], count);
+  const w = numbersOf(trace['w'], count);
   const norm = new Float64Array(count);
   let normMin = Infinity;
   let normMax = -Infinity;

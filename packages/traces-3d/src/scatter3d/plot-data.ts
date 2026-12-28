@@ -1,7 +1,7 @@
 import { textFontFrom } from '@mk7s/holochart-render';
 import {
+  isArrayLike,
   richTextLabel,
-  toRGBA,
   type FullLayout,
   type FullTrace,
   type RGBAColor,
@@ -13,6 +13,7 @@ import type { Scene3D } from '../scene/scene.ts';
 import type { Scatter3dCalc } from './calc.ts';
 import { hasLines3d } from './mode.ts';
 import { ribbonMesh, tubeMesh, type LineMesh } from './line-mesh.ts';
+import { at, rgba } from '../shared/values.ts';
 type Container = Record<string, unknown>;
 
 /**
@@ -26,16 +27,8 @@ export function lineWidth3d(line: Container): number {
   return (typeof line['width'] === 'number' ? line['width'] : 2) * LINE_SCALE;
 }
 
-export function at(v: unknown, i: number): unknown {
-  return Array.isArray(v) || ArrayBuffer.isView(v) ? (v as ArrayLike<unknown>)[i] : v;
-}
-
 export function opacityOf(trace: FullTrace): number {
   return typeof trace['opacity'] === 'number' ? trace['opacity'] : 1;
-}
-
-export function rgba(css: unknown, fallback: RGBAColor): RGBAColor {
-  return (typeof css === 'string' ? toRGBA(css) : null) ?? fallback;
 }
 
 type Range = readonly [number, number];
@@ -65,13 +58,37 @@ export function pointsInside(
   return x === calc.x ? calc : { length: calc.length, x, y: calc.y, z: calc.z };
 }
 
+/** `c` with its list `key` filled up to `length`: Plotly's defaults for points past the end. */
+function filled(
+  c: Container | undefined,
+  key: 'color' | 'symbol',
+  length: number,
+): Container | undefined {
+  const v = c?.[key];
+  return isArrayLike(v) && v.length < length
+    ? {
+        ...c,
+        [key]: Array.from({ length }, (_, i) =>
+          i < v.length ? v[i] : key === 'color' ? '#444' : 'circle',
+        ),
+      }
+    : c;
+}
+
+/** The trace with short `marker` color and symbol lists filled up to `length`, as Plotly does. */
+export function fillMarkerLists(trace: FullTrace, length: number): FullTrace {
+  const marker = filled(filled(trace['marker'] as Container, 'color', length), 'symbol', length);
+  const line = filled(marker?.['line'] as Container | undefined, 'color', length);
+  return { ...trace, marker: { ...marker, line } } as FullTrace;
+}
+
 /** Line colors: one color, or per point through `line.colorscale` (mapped on the CPU). */
 export function lineColors(
   trace: FullTrace,
   length: number,
   fullLayout: FullLayout | undefined,
 ): RGBAColor | Float32Array {
-  const line = (trace['line'] ?? {}) as Container;
+  const line = filled((trace['line'] ?? {}) as Container, 'color', length)!;
   const mapping = resolveColorMapping(line, fullLayout);
   const c = line['color'];
   if (Array.isArray(c) || ArrayBuffer.isView(c)) {

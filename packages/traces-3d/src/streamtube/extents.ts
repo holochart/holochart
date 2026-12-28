@@ -1,5 +1,5 @@
 import { isArrayLike, type FullTrace } from '@mk7s/holochart-core';
-import { numbersOf } from '../mesh3d/colors.ts';
+import { numbersOf } from '../shared/values.ts';
 import { normExtent } from './calc.ts';
 
 const NORMS = new WeakMap<

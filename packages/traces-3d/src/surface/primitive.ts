@@ -162,6 +162,18 @@ export function centerOf(values: ArrayLike<number>): number {
   return e ? (e[0] + e[1]) / 2 : 0;
 }
 
+/** Grids are refined to at least this many points per axis, unless one is longer than the maximum. */
+const REFINE_TO = 120;
+const REFINE_MAX = 840;
+
+/** Steps per cell along x and y a grid is refined by (Plotly's `estimateScale` of an even grid). */
+export function refinement(nx: number, ny: number): [number, number] {
+  if (nx > REFINE_MAX || ny > REFINE_MAX) return [1, 1];
+  const steps = (n: number): number =>
+    n < REFINE_TO ? 2 ** Math.ceil(Math.log2(REFINE_TO / n)) : 1;
+  return [steps(nx), steps(ny)];
+}
+
 /** 256 opacities sampled from `[position, opacity]` stops (linear between stops). */
 export function opacityscaleTable(
   stops: readonly (readonly [number, number])[],
@@ -263,6 +275,7 @@ interface SurfaceUniforms {
   uCoordY: IUniform<DataTexture | null>;
   uValue: IUniform<DataTexture | null>;
   uGrid: IUniform<[number, number]>;
+  uSub: IUniform<[number, number]>;
   uMatrix: IUniform<[number, number]>;
   uOrder: IUniform<[number, number, number]>;
   uWorldScale: IUniform<Vector3>;
@@ -295,14 +308,9 @@ interface SurfaceUniforms {
 
 /** Splice the surface hooks into the mesh fragment shader at its `// @mesh-…` lines. */
 function fragmentShader(mod: MeshModule): string {
-  const parts: Record<string, string> = {
-    'fragment-decl': SURFACE_FRAGMENT_HOOKS.fragmentDecl,
-    color: SURFACE_FRAGMENT_HOOKS.color,
-    lit: SURFACE_FRAGMENT_HOOKS.lit,
-  };
   return mod.MESH_FRAGMENT_SHADER.replace(
     /\/\/ @mesh-([a-z-]+)/g,
-    (line, name: string) => parts[name] ?? line,
+    (line, name: string) => SURFACE_FRAGMENT_HOOKS[name] ?? line,
   );
 }
 
@@ -349,6 +357,7 @@ export class SurfacePrimitive implements Primitive<SurfaceData>, PickablePrimiti
       uCoordY: { value: null },
       uValue: { value: null },
       uGrid: { value: [2, 2] },
+      uSub: { value: [1, 1] },
       uMatrix: { value: [0, 0] },
       uOrder: { value: [0, 0, 0] },
       uWorldScale: { value: new Vector3(1, 1, 1) },
@@ -479,8 +488,6 @@ export class SurfacePrimitive implements Primitive<SurfaceData>, PickablePrimiti
         uniforms.uPickBase.value = state.base;
         const defines = material.defines as Record<string, unknown>;
         if (setDefine(defines, 'HC_CLIP', this.#d.clip !== null)) material.needsUpdate = true;
-        material.depthTest = true;
-        material.depthWrite = true;
       },
       dispose: () => material.dispose(),
     };
@@ -546,8 +553,9 @@ export class SurfacePrimitive implements Primitive<SurfaceData>, PickablePrimiti
     this.#colorOrigin = packed.colorOrigin;
     u.uColorByZ.value = this.#d.color ? 0 : 1;
     u.uGrid.value = [nx, ny];
+    const [sx, sy] = (u.uSub.value = refinement(nx, ny));
     u.uMatrix.value = [g.xMatrix ? 1 : 0, g.yMatrix ? 1 : 0];
-    this.#geometry.setDrawRange(0, (nx - 1) * (ny - 1) * 6);
+    this.#geometry.setDrawRange(0, (nx - 1) * sx * (ny - 1) * sy * 6);
     // Traversal axes: the middle row's and column's ends, and the middle point.
     const im = nx >> 1;
     const jm = ny >> 1;
@@ -626,7 +634,10 @@ export class SurfacePrimitive implements Primitive<SurfaceData>, PickablePrimiti
     const m = this.#material;
     if (!m) return;
     m.transparent = translucent;
-    m.depthWrite = !translucent;
+    // Walking the cells from the far side orders height fields only: a surface that folds over
+    // itself (x or y per point) shows its nearest layer instead, as in Plotly.
+    const folds = d.grid?.xMatrix || d.grid?.yMatrix;
+    m.depthWrite = !translucent || (!!folds && !d.hidesurface);
     const defines = m.defines as Record<string, unknown>;
     let dirty = setDefine(defines, 'HC_UNLIT', d.unlit);
     dirty = setDefine(defines, 'HC_CLIP', d.clip !== null) || dirty;

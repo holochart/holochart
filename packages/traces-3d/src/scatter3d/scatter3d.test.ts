@@ -15,7 +15,7 @@ import { SCATTER3D_SYMBOLS } from './attributes.ts';
 import { calcScatter3d, errorBars3d, markerDiameters3d, type Scatter3dCalc } from './calc.ts';
 import { scatter3d, scatter3dHoverPoint } from './index.ts';
 import { errorSegments, lineColors, textAnchor3d, textLabels3d } from './plot.ts';
-import { pointsInside } from './plot-data.ts';
+import { fillMarkerLists, pointsInside } from './plot-data.ts';
 import { surfaceTriangles } from './surface.ts';
 
 const registry = createChartRegistry().register(scatter3d, sceneComponent);
@@ -339,6 +339,25 @@ describe('scatter3d drawing data', () => {
     expect(labels[0]!.font?.size).toBe(14);
   });
 
+  it("fills short marker and line lists with Plotly's defaults", () => {
+    const points = { x: [0, 1, 2], y: [0, 1, 2], z: [0, 1, 2] };
+    const short = trace({
+      ...points,
+      line: { color: ['red'] },
+      marker: { color: ['red'], symbol: ['square', 'cross'], line: { color: ['blue', 'red'] } },
+    }).trace;
+    expect(fillMarkerLists(short, 3)['marker']).toMatchObject({
+      color: ['red', '#444', '#444'],
+      symbol: ['square', 'cross', 'circle'],
+      line: { color: ['blue', 'red', '#444'] },
+    });
+    const colors = lineColors(short, 3, undefined) as Float32Array;
+    expect(colors[0]).toBe(1);
+    expect(colors[4]).toBeCloseTo(4 / 15);
+    const whole = trace({ ...points, marker: { color: [1, 2, 3] } }).trace;
+    expect(fillMarkerLists(whole, 3)['marker']).toMatchObject({ color: [1, 2, 3] });
+  });
+
   it('maps line colors through a colorscale', () => {
     const { fullData, fullLayout } = build([
       {
@@ -544,5 +563,18 @@ describe('scatter3d module', () => {
       { x: [0, 1], y: [0, 1], z: [0, 1], marker: { color: [0, 1], showscale: true } },
     ]);
     expect(scatter3d.colorbar!(fullData[0]!, { fullLayout })).toMatchObject({ cmin: 0, cmax: 1 });
+  });
+
+  it("reports the line's colorbar after the markers'", () => {
+    const line = { color: [0, 5], showscale: true };
+    const points = { x: [0, 1], y: [0, 1], z: [0, 1], mode: 'lines+markers', line };
+    const { fullData, fullLayout } = build([
+      { ...points, marker: { color: [0, 1], showscale: true } },
+      { ...points, marker: { color: 'red' } },
+    ]);
+    const [both, one] = fullData.map((t) => scatter3d.colorbar!(t, { fullLayout }));
+    expect(both).toMatchObject({ cmax: 1, next: { cmax: 5 } });
+    expect(one).toMatchObject({ cmax: 5 });
+    expect(one!.next).toBeUndefined();
   });
 });

@@ -64,16 +64,17 @@ import { surfaceTriangles } from './surface.ts';
 import { ScatterClip } from './clip-view.ts';
 
 import {
+  fillMarkerLists,
   opacityOf,
   lineWidth3d,
   pointsInside,
-  rgba,
   lineColors,
   textLabels3d,
   errorSegments,
   lineRender3d,
   lineMesh3d,
 } from './plot-data.ts';
+import { rgba } from '../shared/values.ts';
 
 const WORLD = { scaleX: 1, scaleY: 1, scaleZ: 1, offsetX: 0, offsetY: 0, offsetZ: 0 };
 type Container = Record<string, unknown>;
@@ -241,7 +242,7 @@ class Scatter3dView implements TraceView<Scatter3dCalc> {
 
   #markerData(): { style: Partial<MarkerData>; translucent: boolean } {
     const { trace, calc, fullLayout } = this.#ctx;
-    const style = markerStyle(trace, {
+    const style = markerStyle(fillMarkerLists(trace, calc.length), {
       calc: { length: calc.length, markerSize: calc.markerSize } as unknown as ScatterCalc,
       fullLayout,
     });

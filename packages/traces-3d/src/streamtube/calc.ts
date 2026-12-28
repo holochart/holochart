@@ -20,7 +20,7 @@ import type { CalcContext } from '@mk7s/holochart-runtime';
 import { sceneExtent, sceneScales } from '../scene/axes.ts';
 import type { SceneCalc } from '../scene/layout.ts';
 import { sceneOf } from '../scene/layout-defaults.ts';
-import { numbersOf } from '../mesh3d/colors.ts';
+import { numbersOf } from '../shared/values.ts';
 import { detectStreamGrid, type StreamGrid } from './grid.ts';
 import {
   defaultStreamStarts,

@@ -18,17 +18,13 @@ import {
 } from '../scene/hover.ts';
 import { traceColorMapping } from '../mesh3d/colors.ts';
 import type { ConeCalc } from './calc.ts';
+import { at, hoverFlagsOf } from '../shared/values.ts';
 
 const ALL = ['x', 'y', 'z', 'u', 'v', 'w', 'norm', 'text', 'name'];
 
 /** The `hoverinfo` flags of a cone label. */
 export function coneHoverFlags(info: unknown): Set<string> {
-  const s = typeof info === 'string' && info !== '' ? info : 'all';
-  return new Set(s === 'all' ? ALL : s.split('+'));
-}
-
-function perPoint(v: unknown, i: number): unknown {
-  return Array.isArray(v) || ArrayBuffer.isView(v) ? (v as ArrayLike<unknown>)[i] : v;
+  return hoverFlagsOf(info, ALL);
 }
 
 /** The `cone` `hoverPoints`. */
@@ -76,12 +72,12 @@ export function coneHoverPoint(
   });
   // Plotly's line order: position, vector, norm, then the text.
   const input = trace._input ?? {};
-  const flags = coneHoverFlags(perPoint(trace['hoverinfo'] ?? input['hoverinfo'], i));
+  const flags = coneHoverFlags(at(trace['hoverinfo'] ?? input['hoverinfo'], i));
   const extra: string[] = [];
   for (const k of ['u', 'v', 'w'] as const) if (flags.has(k)) extra.push(`${k}: ${labels[k]}`);
   if (flags.has('norm')) extra.push(`norm: ${labels.norm}`);
   // Plotly: `hovertext || text` (an empty `hovertext` falls back to `text`).
-  const text = perPoint(trace['hovertext'], i) || perPoint(trace['text'], i);
+  const text = at(trace['hovertext'], i) || at(trace['text'], i);
   if (flags.has('text') && typeof text === 'string' && text !== '') extra.push(text);
   const position = point.labels as { x: string; y: string; z: string };
   return {

@@ -381,6 +381,12 @@ its default. Scene attributes (camera, axes, spikes, annotations) are under
   `'screen'`, is Plotly's line; Plotly ignores the others and draws screen lines.
 - Marker sizes are Plotly's ([marker sizes](#marker-sizes)); an outline (`marker.line.width`) is
   drawn at its px, where Plotly's is about 1 px whatever its width.
+- A `marker.color`, `marker.line.color`, `line.color` or `marker.symbol` list shorter than the data
+  leaves the remaining points `#444` or a circle, as in Plotly.
+- Translucent marker colors, such as `rgba(255, 0, 0, 0.1)`, keep their opacity; Plotly draws them
+  brighter.
+- An error bar that reaches zero or less on a log axis doesn't stretch the axis (in Plotly the axis
+  then runs many decades down).
 - Error bars have no caps (as in Plotly); `width` is accepted but ignored.
 - Projections are camera-facing sprites drawn on the walls (Plotly flattens them onto the wall).
 - The `surfaceaxis` surface is flat-shaded (unlit).

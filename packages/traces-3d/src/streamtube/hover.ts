@@ -24,13 +24,13 @@ import {
 import type { Scene3D } from '../scene/scene.ts';
 import type { StreamtubeCalc } from './calc.ts';
 import { TUBE_FACETS } from './tube.ts';
+import { hoverFlagsOf } from '../shared/values.ts';
 
 const ALL = ['x', 'y', 'z', 'u', 'v', 'w', 'norm', 'divergence', 'text', 'name'];
 
 /** The `hoverinfo` flags of a stream tube label. */
 export function streamtubeHoverFlags(info: unknown): Set<string> {
-  const s = typeof info === 'string' && info !== '' ? info : 'all';
-  return new Set(s === 'all' ? ALL : s.split('+'));
+  return hoverFlagsOf(info, ALL);
 }
 
 /**

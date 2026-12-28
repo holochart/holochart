@@ -12,6 +12,7 @@ import { sceneExtent, sceneScales } from '../scene/axes.ts';
 import type { SceneCalc } from '../scene/layout.ts';
 import { sceneOf } from '../scene/layout-defaults.ts';
 import { hasLines3d, hasMarkers3d } from './defaults.ts';
+import { num } from '../shared/values.ts';
 
 type Container = Readonly<Record<string, unknown>>;
 
@@ -35,10 +36,6 @@ export interface Scatter3dCalc extends SceneCalc {
   /** Marker diameters in px: one for all, or per point (bubbles). */
   readonly markerSize: number | Float32Array;
   readonly errors: readonly ErrorBar3d[];
-}
-
-function num(v: unknown, dflt: number): number {
-  return typeof v === 'number' && Number.isFinite(v) ? v : dflt;
 }
 
 /** A `marker.size` value as a number (numeric strings count, as in Plotly). */

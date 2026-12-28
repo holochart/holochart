@@ -22,6 +22,7 @@ import type { CalcContext, DomainTraceEntry } from '@mk7s/holochart-runtime';
 import { sceneScales } from '../scene/axes.ts';
 import type { SceneCalc } from '../scene/layout.ts';
 import { sceneOf } from '../scene/layout-defaults.ts';
+import { numbersOf } from '../shared/values.ts';
 
 /** Share of the smallest position spacing a default bar footprint covers. */
 export const BAR3D_FILL = 0.8;
@@ -52,16 +53,6 @@ export interface Bar3dCalc extends SceneCalc {
   /** The scene's cross-trace step: stacking (see the module comment). */
   readonly sceneCrossTrace: typeof stackBar3d;
   readonly sceneExtremes: { x?: [number, number]; y?: [number, number]; z?: [number, number] };
-}
-
-function numbers(v: unknown, n: number): Float64Array {
-  const out = new Float64Array(n);
-  const a = isArrayLike(v) ? (v as ArrayLike<unknown>) : [];
-  for (let i = 0; i < n; i++) {
-    const x = a[i];
-    out[i] = typeof x === 'number' ? x : typeof x === 'string' && x.trim() !== '' ? +x : NaN;
-  }
-  return out;
 }
 
 /** The smallest distance between distinct finite values (Infinity with fewer than two). */
@@ -160,11 +151,11 @@ export function calcBar3d(trace: FullTrace, ctx: CalcContext): Bar3dCalc {
   const count = Math.min(col('x').length, col('y').length, col('z').length);
   const x = s.x.d2lArray(col('x')).slice(0, count);
   const y = s.y.d2lArray(col('y')).slice(0, count);
-  const value = numbers(trace['z'], count);
+  const value = numbersOf(trace['z'], count);
   const baseIn = trace['base'];
   const base = new Float64Array(count);
   const hasBase = new Uint8Array(count);
-  const baseArr = isArrayLike(baseIn) ? numbers(baseIn, count) : undefined;
+  const baseArr = isArrayLike(baseIn) ? numbersOf(baseIn, count) : undefined;
   for (let i = 0; i < count; i++) {
     const b = baseArr ? baseArr[i]! : typeof baseIn === 'number' ? baseIn : NaN;
     if (Number.isFinite(b)) {
