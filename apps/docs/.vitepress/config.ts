@@ -23,6 +23,7 @@ import { openParquetAssets } from './plugins/open-parquet-assets.ts';
 import { optionalGlobeEffect } from './plugins/optional-globe-effect.ts';
 import { buildSidebar, nav } from './sidebar.ts';
 import { canonicalUrl } from './site-seo.ts';
+import { releaseBuildGraph } from './plugins/release-build-graph.ts';
 import { searchAccessibilityPlugin } from './plugins/search-accessibility.ts';
 import { sidebarAccessibilityPlugin } from './plugins/sidebar-accessibility.ts';
 import { viewerAssets } from './plugins/viewer-assets.ts';
@@ -176,6 +177,7 @@ export default defineConfig({
     },
     plugins: [
       cpuSdfPlugin(),
+      releaseBuildGraph(),
       navigationStubGate(DOCS_ROOT, nav, sidebar),
       optionalGlobeEffect(path.join(REPO_ROOT, 'examples')),
       sidebarAccessibilityPlugin(),
