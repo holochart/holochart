@@ -77,6 +77,7 @@ import { QuiverTrace } from '@mk7s/holochart-traces-basic';
 import { RidgelineTrace } from '@mk7s/holochart-traces-stats';
 import { SankeyTrace } from '@mk7s/holochart-traces-hier';
 import { Scatter3dTrace } from '@mk7s/holochart-traces-3d';
+import { ScattercarpetTrace } from '@mk7s/holochart-traces-sci';
 import { ScattergeoTrace } from '@mk7s/holochart-traces-geo';
 import { ScattermapboxTrace } from '@mk7s/holochart-traces-map';
 import { ScattermapTrace } from '@mk7s/holochart-traces-map';
@@ -2124,6 +2125,8 @@ interface TraceTypes {
     scatter: ScatterTrace;
     // (undocumented)
     scatter3d: Scatter3dTrace;
+    // (undocumented)
+    scattercarpet: ScattercarpetTrace;
     // (undocumented)
     scattergeo: ScattergeoTrace;
     // (undocumented)

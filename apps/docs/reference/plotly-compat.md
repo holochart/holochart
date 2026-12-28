@@ -9,10 +9,10 @@ reviewed: 2026-12-28
 
 Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own source:
 
-- **96.0%** draw with every trace type they use. The other 52 also draw, without the traces of a
+- **96.4%** draw with every trace type they use. The other 47 also draw, without the traces of a
   type Holochart doesn't have.
-- **88.0%** draw with nothing in the figure reported as unknown or invalid.
-- **92.5%** of the 1,170 that can be compared look the same as in Plotly.js: at least 90% of what
+- **88.3%** draw with nothing in the figure reported as unknown or invalid.
+- **92.5%** of the 1,174 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -49,8 +49,8 @@ Compared with **plotly.js 4.1.1**.
 
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
-| Trace types                             | 17         | 27      | 3       | 47    |
-| Attributes of the 44 shared trace types | 6723 (99%) | 15      | 74      | 6812  |
+| Trace types                             | 17         | 28      | 2       | 47    |
+| Attributes of the 45 shared trace types | 6903 (99%) | 15      | 75      | 6993  |
 | Top-level layout keys                   | 68         | 8       | 12      | 88    |
 | Layout attributes                       | 1585 (93%) | 4       | 111     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
@@ -74,7 +74,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `choroplethmap`      | Supported | 130 (100%) | 0       | 0       | [Attributes](/reference/choroplethmap). Needs `import '@mk7s/holochart/map'` |
 | `cone`               | Supported | 145 (100%) | 0       | 0       | [Attributes](/reference/cone)                                                |
 | `contour`            | Partial   | 180 (99%)  | 0       | 2       | [Attributes](/reference/contour)                                             |
-| `contourcarpet`      | Missing   |            |         |         | No contours on a carpet; the `carpet` trace itself is there.                 |
+| `contourcarpet`      | Missing   |            |         |         | No contours on a carpet; `carpet` and `scattercarpet` are there.             |
 | `densitymap`         | Supported | 125 (100%) | 0       | 0       | [Attributes](/reference/densitymap). Needs `import '@mk7s/holochart/map'`    |
 | `funnel`             | Supported | 194 (100%) | 0       | 0       | [Attributes](/reference/funnel)                                              |
 | `funnelarea`         | Partial   | 96 (99%)   | 0       | 1       | [Attributes](/reference/funnelarea)                                          |
@@ -95,7 +95,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `sankey`             | Supported | 117 (100%) | 0       | 0       | [Attributes](/reference/sankey)                                              |
 | `scatter`            | Partial   | 230 (96%)  | 5       | 4       | [Attributes](/reference/scatter)                                             |
 | `scatter3d`          | Partial   | 280 (98%)  | 3       | 3       | [Attributes](/reference/scatter3d)                                           |
-| `scattercarpet`      | Missing   |            |         |         | No points on a carpet; the `carpet` trace itself is there.                   |
+| `scattercarpet`      | Partial   | 180 (99%)  | 0       | 1       | [Attributes](/reference/scattercarpet)                                       |
 | `scattergeo`         | Partial   | 176 (99%)  | 0       | 1       | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'`    |
 | `scattergl`          | Partial   | 203 (99%)  | 1       | 2       | [Attributes](/reference/scatter). Alias of `scatter`                         |
 | `scattermap`         | Supported | 159 (100%) | 0       | 0       | [Attributes](/reference/scattermap). Needs `import '@mk7s/holochart/map'`    |
@@ -165,6 +165,13 @@ Partial:
 - `error_x.width`, `error_y.width`, `error_z.width`: Accepted for Plotly compatibility: 3D error bars are drawn without caps (Plotly draws them with a width of 0 by default)
 
 Missing: `zcalendar`
+
+</details>
+
+<details>
+<summary><code>scattercarpet</code>: 1 missing</summary>
+
+Missing: `marker.line.dash`
 
 </details>
 
@@ -451,10 +458,10 @@ The December 28, 2026 run in headless Chromium on Linux produced these results.
 <!-- plotly-corpus-results:start -->
 
 - Reached the first frame without a render or uncaught browser error: **1308/1308 (100.0%)**.
-- Reached the first frame with every trace type registered: **1256/1308 (96.0%)**.
-- Reached the first frame without validation diagnostics: **1151/1308 (88.0%)**.
-- Reached the first frame with diagnostics and all trace types registered: 105.
-- Reached the first frame with an unsupported trace type: 52.
+- Reached the first frame with every trace type registered: **1261/1308 (96.4%)**.
+- Reached the first frame without validation diagnostics: **1155/1308 (88.3%)**.
+- Reached the first frame with diagnostics and all trace types registered: 106.
+- Reached the first frame with an unsupported trace type: 47.
 - Render or uncaught browser error: 0.
 
 | Dropped attribute              | Mocks |
@@ -500,27 +507,27 @@ From 90% on, two charts count as the same picture. A lower score isn't always a 
 area a few pixels larger moves every mark, and in small 3D charts the upright axis labels alone
 cost 10 to 30%.
 
-The same run compared 1,170 mocks. It leaves out the 52 with unsupported trace types and 86
+The same run compared 1,174 mocks. It leaves out the 47 with unsupported trace types and 87
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 98.8%. By a strict pixel count, 891 of the 1,170 (76.2%) differ in at most 2% of all
+score is 98.8%. By a strict pixel count, 895 of the 1,174 (76.2%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1170 |         1082 |  92.5% |        98.8% |
+| All mocks            |  1308 |     1174 |         1086 |  92.5% |        98.8% |
 | `bar`                |   145 |      145 |          138 |  95.2% |        98.0% |
 | `barpolar`           |    11 |       11 |           10 |  90.9% |        98.6% |
 | `box`                |    41 |       41 |           38 |  92.7% |        99.1% |
 | `candlestick`        |    12 |       12 |           10 |  83.3% |        97.5% |
-| `carpet`             |    49 |        6 |            6 | 100.0% |        98.2% |
+| `carpet`             |    49 |       10 |           10 | 100.0% |        97.9% |
 | `choropleth`         |    29 |        0 |            0 |      – |            – |
 | `choroplethmap`      |     4 |        0 |            0 |      – |            – |
 | `cone`               |    20 |       20 |           15 |  75.0% |        92.5% |
 | `contour`            |    44 |       43 |           40 |  93.0% |        99.1% |
 | `contourcarpet`      |    35 |        0 |            0 |      – |            – |
 | `densitymap`         |     5 |        0 |            0 |      – |            – |
-| `funnel`             |    34 |       33 |           32 |  97.0% |        98.8% |
+| `funnel`             |    34 |       34 |           33 |  97.1% |        98.8% |
 | `funnelarea`         |    19 |       19 |           19 | 100.0% |        98.0% |
 | `heatmap`            |    70 |       69 |           63 |  91.3% |        99.1% |
 | `histogram`          |    37 |       37 |           35 |  94.6% |        99.0% |
@@ -537,9 +544,9 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `pie`                |    51 |       49 |           48 |  98.0% |        99.2% |
 | `quiver`             |     8 |        8 |            8 | 100.0% |        98.5% |
 | `sankey`             |    35 |       35 |           35 | 100.0% |       100.0% |
-| `scatter`            |   388 |      379 |          346 |  91.3% |        99.0% |
+| `scatter`            |   388 |      380 |          347 |  91.3% |        99.0% |
 | `scatter3d`          |    51 |       50 |           30 |  60.0% |        91.2% |
-| `scattercarpet`      |     8 |        0 |            0 |      – |            – |
+| `scattercarpet`      |     8 |        4 |            4 | 100.0% |        97.7% |
 | `scattergeo`         |    46 |        1 |            1 | 100.0% |        99.7% |
 | `scattergl`          |    75 |       74 |           71 |  95.9% |        99.0% |
 | `scattermap`         |    27 |        1 |            1 | 100.0% |        98.8% |
@@ -555,7 +562,7 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `treemap`            |    28 |       28 |           28 | 100.0% |        99.8% |
 | `violin`             |    25 |       25 |           24 |  96.0% |        99.6% |
 | `volume`             |     8 |        8 |            8 | 100.0% |        97.0% |
-| `waterfall`          |    36 |       35 |           35 | 100.0% |        98.1% |
+| `waterfall`          |    36 |       36 |           36 | 100.0% |        98.1% |
 
 ## Known deviations
 

@@ -414,7 +414,7 @@ function nearRing(poly: readonly [number, number][], x: number, y: number): bool
  * Returns the input arrays unchanged when every segment is inside a convex region.
  */
 export function clipPolyline(
-  tester: RegionTester,
+  tester: Omit<RegionTester, 'region'>,
   x: ArrayLike<number>,
   y: ArrayLike<number>,
 ): { x: Float64Array; y: Float64Array } {

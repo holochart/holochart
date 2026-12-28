@@ -16,8 +16,9 @@ lines for each value of the first variable, `a`, and one for each value of the s
 find the two lines they need, and read the result where they cross. Engineers use carpets for wing and
 engine performance, and for the strength of composite materials.
 
-The `carpet` trace is that grid with its two axes: lines, labels and titles. It lies on ordinary x and
-y axes, so it can share them with a [scatter](/charts/basic/scatter) trace.
+The `carpet` trace is that grid with its two axes: lines, labels and titles. `scattercarpet` puts
+points, lines and areas on it, placed by their values of `a` and `b`. Carpets lie on ordinary x and y
+axes, so they can share them with a [scatter](/charts/basic/scatter) trace too.
 
 Pick a different chart when:
 
@@ -65,9 +66,27 @@ The live example shows the lift and drag of a wing for each angle of attack and 
   [cheater plots](#cheater-plots).
 - **Missing values** (`null` in `x` or `y`) are filled in smoothly from the points around them.
 
+A `scattercarpet` trace takes one `a` and one `b` per point, in any order, and `null` for a gap. With
+more than one carpet in the figure, give each a name in its `carpet` attribute, and the same name to the
+traces on it. Without a match, a trace goes on the first carpet.
+
 ## Variations
 
 <ChartVariations />
+
+### Points and lines
+
+`scattercarpet` has the modes, markers, lines and text of [scatter](/charts/basic/scatter), with `a` and
+`b` in place of `x` and `y`:
+
+<ExampleLink id="carpet/operating-points" />
+
+### Filled regions
+
+`fill: 'toself'` fills the shape of a line, for example a range that is safe or economical. Lines go
+straight from point to point. To follow a curved line of the grid, give a few more points along it:
+
+<ExampleLink id="carpet/filled-region" />
 
 ### Cheater plots
 
@@ -111,33 +130,42 @@ the grid, and put other traces on top:
   `'none'`. They take the usual `tickformat`, `tickprefix`, `ticksuffix` and `tickfont`.
 - **Color.** `aaxis.color` colors everything on that axis; `color` on the trace colors the lines of both.
 - **Order.** Carpets are drawn over bars and heatmaps and under lines and markers. `zorder` changes that.
+- **Edges.** Markers and text outside the carpet are hidden, and lines stop at its edge. Fills go on past
+  it.
 
 ## Interactivity
 
 - **Zoom and pan** work as on any x and y axes. Labels and titles keep their size and their distance from
   the grid, and turn with its lines.
-- **Hover.** A carpet is a pair of axes, so it has no hover labels of its own. Traces on top of it do.
-- A carpet has no legend entry.
+- **Hover.** A carpet is a pair of axes, so it has no hover labels of its own. Those of `scattercarpet`
+  show `a`, `b` and y. They call an axis by its `labelprefix` without the equals sign (`'speed = '` gives
+  `speed`), or by its title if the prefix is empty. `labelsuffix` adds a unit. In a `hovertemplate`, use
+  `%{a}`, `%{b}` and `%{y}`.
+- **Selection and events.** Box and lasso selection work on the points of `scattercarpet`, and event data
+  has their `a` and `b`.
+- `scattercarpet` traces have legend entries; a carpet has none.
 
 ## Performance notes
 
 - All lines of one kind are one draw call. A pan only moves them; a zoom also places the labels again.
-- In the script-tag build, `carpet` has its own file, `holochart-carpet.iife.min.js`, which the main
-  script loads when a figure needs it.
+- In the script-tag build, `carpet` and `scattercarpet` have a file of their own,
+  `holochart-carpet.iife.min.js`, which the main script loads when a figure needs it.
 - With `@mk7s/holochart-runtime` and your own module list, register `...carpetTraces` from
   `@mk7s/holochart-traces-sci`. They are not part of `sciTraces`.
 
 ## Accessibility notes
 
 - **Screen readers:** the hidden description (see the [accessibility guide](/guides/accessibility))
-  gives the size of the grid and the range of each axis, by its title.
+  gives the size of the grid and the range of each axis, by its title. For `scattercarpet` it gives the
+  ranges of the points, and a table of them.
 - **Keyboard:** a carpet has no points to stop at. The arrow keys step through the traces drawn with it.
 - **Reading the chart:** give both axes a title and a unit in the labels, since the grid itself doesn't
   say which lines belong to which variable. A color per axis helps too.
 
 ## Attribute reference
 
-See the [carpet attribute reference](/reference/carpet) for every trace attribute.
+See the attribute references of [carpet](/reference/carpet) and
+[scattercarpet](/reference/scattercarpet) for every trace attribute.
 
 ## Related charts
 
@@ -147,8 +175,9 @@ See the [carpet attribute reference](/reference/carpet) for every trace attribut
 
 ## Plotly migration notes
 
-- Attribute names, defaults and drawing match Plotly's `carpet`. The traces that Plotly draws on a
-  carpet, `scattercarpet` and `contourcarpet`, are not supported yet.
+- Attribute names, defaults and drawing match Plotly's `carpet` and `scattercarpet`. Contours on a
+  carpet, `contourcarpet`, are not supported yet.
+- Hover labels of `scattercarpet` write values as the axes do. Plotly gives each three decimals.
 - `a0`, `da`, `b0` and `db` work when `a` or `b` is missing. Plotly draws nothing then.
 - Dates and category names work as `a` and `b`. On a log axis, lines curve on the axis' own scale.
 - With `smoothing: 0` on `baxis` only, Plotly's grid lines miss the given points. Holochart's go through

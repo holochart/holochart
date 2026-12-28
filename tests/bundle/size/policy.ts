@@ -2244,6 +2244,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'The companion takes the layout, screen model and hover labels from the hierarchy add-on instead of carrying its own copy (`scripts/build/iife-sankey-shared.ts`): 8.08 kB minified plus level-9 gzip, against 13.13 kB.',
   },
+  {
+    id: 'iife-carpet',
+    from: '7.6 kB',
+    to: '11.5 kB',
+    date: '2026-12-28',
+    cause:
+      'CHART-11 adds scattercarpet to the script. It draws with scatter from the main script; the 3.9 kB are its own attributes, clipping to the carpet, line paths, hover and arrows. Only pages with a carpet chart load it. Measured 7.25 to 11.17 kB.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

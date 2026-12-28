@@ -425,6 +425,7 @@ import { ScaleRegistry } from '@mk7s/holochart-core';
 import { scales } from '@mk7s/holochart-core';
 import { ScaleTickContext } from '@mk7s/holochart-core';
 import { Scatter3dTrace } from '@mk7s/holochart-traces-3d';
+import { ScattercarpetTrace } from '@mk7s/holochart-traces-sci';
 import { ScattergeoTrace } from '@mk7s/holochart-traces-geo';
 import { ScattermapboxTrace } from '@mk7s/holochart-traces-map';
 import { ScattermapTrace } from '@mk7s/holochart-traces-map';
@@ -3358,6 +3359,8 @@ export interface TraceTypes {
     scatter: ScatterTrace;
     // (undocumented)
     scatter3d: Scatter3dTrace;
+    // (undocumented)
+    scattercarpet: ScattercarpetTrace;
     // (undocumented)
     scattergeo: ScattergeoTrace;
     // (undocumented)

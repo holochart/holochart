@@ -328,6 +328,12 @@
       "import": "./dist/traces/scatter3d.js",
       "default": "./dist/traces/scatter3d.js"
     },
+    "./scattercarpet": {
+      "source": "./src/generated/entries/scattercarpet.ts",
+      "types": "./dist/traces/scattercarpet.d.ts",
+      "import": "./dist/traces/scattercarpet.js",
+      "default": "./dist/traces/scattercarpet.js"
+    },
     "./scatterpolar": {
       "source": "./src/generated/entries/scatterpolar.ts",
       "types": "./dist/traces/scatterpolar.d.ts",
@@ -669,6 +675,11 @@
         "types": "./dist/traces/scatter3d.d.ts",
         "import": "./dist/traces/scatter3d.js",
         "default": "./dist/traces/scatter3d.js"
+      },
+      "./scattercarpet": {
+        "types": "./dist/traces/scattercarpet.d.ts",
+        "import": "./dist/traces/scattercarpet.js",
+        "default": "./dist/traces/scattercarpet.js"
       },
       "./scatterpolar": {
         "types": "./dist/traces/scatterpolar.d.ts",

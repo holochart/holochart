@@ -728,6 +728,12 @@ import { Scatter3dTraceProjectionZ } from '@mk7s/holochart-traces-3d';
 import { Scatter3dTraceTextfont } from '@mk7s/holochart-traces-3d';
 import { scatterAttributes } from '@mk7s/holochart-traces-basic';
 import { ScatterCalc } from '@mk7s/holochart-traces-basic';
+import { scattercarpet } from '@mk7s/holochart-traces-sci';
+import { scattercarpetAttributes } from '@mk7s/holochart-traces-sci';
+import { ScattercarpetCalc } from '@mk7s/holochart-traces-sci';
+import { ScattercarpetTrace } from '@mk7s/holochart-traces-sci';
+import { ScattercarpetTraceLine } from '@mk7s/holochart-traces-sci';
+import { ScattercarpetTraceMarker } from '@mk7s/holochart-traces-sci';
 import { ScattergeoTrace } from '@mk7s/holochart-traces-geo';
 import { ScatterGroup } from '@mk7s/holochart-traces-basic';
 import { ScatterLink } from '@mk7s/holochart-traces-basic';
@@ -4213,6 +4219,18 @@ export { scatterAttributes }
 
 export { ScatterCalc }
 
+export { scattercarpet }
+
+export { scattercarpetAttributes }
+
+export { ScattercarpetCalc }
+
+export { ScattercarpetTrace }
+
+export { ScattercarpetTraceLine }
+
+export { ScattercarpetTraceMarker }
+
 export { ScatterGroup }
 
 export { ScatterLink }
@@ -4777,6 +4795,8 @@ export interface TraceTypes {
     scatter: ScatterTrace;
     // (undocumented)
     scatter3d: Scatter3dTrace;
+    // (undocumented)
+    scattercarpet: ScattercarpetTrace;
     // (undocumented)
     scattergeo: ScattergeoTrace;
     // (undocumented)

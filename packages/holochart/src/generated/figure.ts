@@ -82,6 +82,7 @@ import type {
   CarpetTrace,
   ContourTrace,
   ImageTrace,
+  ScattercarpetTrace,
   ScatterpolarTrace,
   ScatterternaryTrace,
 } from '@mk7s/holochart-traces-sci';
@@ -274,6 +275,7 @@ export interface TraceTypes {
   contour: ContourTrace;
   heatmap: HeatmapTrace;
   image: ImageTrace;
+  scattercarpet: ScattercarpetTrace;
   scatterpolar: ScatterpolarTrace;
   scatterternary: ScatterternaryTrace;
 }

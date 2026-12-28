@@ -11,6 +11,7 @@ import {
   createTickFormatter,
   isArrayLike,
   type FullAxis,
+  type FullLayout,
   type FullTrace,
   type Scale,
 } from '@mk7s/holochart-core';
@@ -212,6 +213,24 @@ function gridValues(axis: Axis, values: Float64Array): { major: number[]; minor:
   return { major, minor };
 }
 
+/** Writes the values of one parameter as its axis does; `values` are those of the grid. */
+export function parameterFormatter(
+  trace: FullTrace,
+  letter: Letter,
+  values: Float64Array,
+  { _locale }: FullLayout,
+) {
+  const axis = axisOf(trace, letter);
+  const scale = parameterScale(trace, letter);
+  scale.setRange(values[0]!, values.at(-1)!);
+  return createTickFormatter(scale, {
+    ...axis,
+    _id: 'x',
+    _locale,
+    ...(axis['tickmode'] === 'array' && { tickvals: Array.from(values, (v) => scale.l2d(v)) }),
+  } as unknown as FullAxis);
+}
+
 function calcAxis(
   trace: FullTrace,
   ctx: CalcContext,
@@ -225,14 +244,7 @@ function calcAxis(
   const at = major.map(place);
   const last = values.length - 1;
 
-  const scale = parameterScale(trace, letter);
-  scale.setRange(values[0]!, values[last]!);
-  const formatter = createTickFormatter(scale, {
-    ...axis,
-    _id: 'x',
-    _locale: ctx.fullLayout._locale,
-    ...(axis['tickmode'] === 'array' && { tickvals: Array.from(values, (v) => scale.l2d(v)) }),
-  } as unknown as FullAxis);
+  const formatter = parameterFormatter(trace, letter, values, ctx.fullLayout);
   [formatter.first, formatter.last] = [major[0], major.at(-1)];
   const texts = major.map((v) => formatter.label(v).text);
   const far = (letter === 'a' ? grid.b : grid.a).length - 1;
