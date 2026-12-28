@@ -5,6 +5,8 @@ The Python bridge is not an npm package, so changesets do not cover it. Its vers
 
 ## Unreleased
 
+- `extend_traces`, `restyle` and similar updates no longer get lost when a widget's views close
+  while one of them is still drawing. The next view started from the figure without them.
 - Notebooks, app components and `to_html` pages get the code for statistical, scientific,
   hierarchical, financial and 3D charts only with a figure that uses it. The script every figure
   needs went from 3.6 to 2.7 MB. On a page of `to_html` snippets, name the chart types of later

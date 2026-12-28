@@ -38,7 +38,7 @@ function newState() {
     views: new Set(),
     /** Whether Python has updated the figure in place. */
     dirty: false,
-    /** The updated figure, kept when the last view closed. */
+    /** The updated figure, kept when the last view that shows it closed. */
     snapshot: undefined,
     /** Updates that `snapshot`, or else the model's figure, lacks while no view has drawn it. */
     waiting: [],
@@ -543,7 +543,7 @@ function renderView(holochart, state, model, el) {
 
   function startFigure() {
     // A later view of a model that Python has updated in place starts from a live view's
-    // chart, or from the copy kept when the last view closed.
+    // chart, or from the copy kept when the last one closed.
     if (state.dirty) {
       for (const other of state.views) {
         if (other !== view && other.current) {
@@ -783,7 +783,8 @@ function renderView(holochart, state, model, el) {
     for (const off of unsubscribe) off();
     unsubscribe = [];
     state.views.delete(view);
-    if (state.dirty && state.views.size === 0 && view.current) {
+    // Views that are left may close before they have drawn anything to copy.
+    if (state.dirty && view.current && ![...state.views].some((other) => other.current)) {
       state.snapshot = snapshotOf(chart);
       state.waiting = queue;
     }

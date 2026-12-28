@@ -65,6 +65,8 @@ const CROSS_TYPE: Readonly<Record<string, readonly string[]>> = {
   scatter3d: ['traces-basic/scatter'],
   scatterpolar: ['traces-basic/scatter'],
   // Ternary subplots share the polar ones' scatter view.
+  // `polar` holds the clipping of lines.
+  scattercarpet: ['traces-basic/scatter', 'traces-sci/carpet', 'traces-sci/scatterpolar'],
   scatterternary: ['traces-basic/scatter', 'traces-sci/scatterpolar'],
   splom: ['traces-basic/scatter'],
   streamtube: ['traces-3d/isosurface', 'traces-3d/mesh3d'],

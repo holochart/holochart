@@ -497,6 +497,7 @@ exports[`built-in themes (E8.1) > holochart: layout values snapshot 1`] = `
     "sankey",
     "scatter",
     "scatter3d",
+    "scattercarpet",
     "scattergeo",
     "scatterpolar",
     "scatterternary",

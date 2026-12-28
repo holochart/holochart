@@ -417,8 +417,9 @@ const FAMILY_COPIES: Partial<Record<ClassicFamily, readonly string[]>> = {
 const GRAPH_COPIED_MODULE = /^packages\/(?:runtime\/src\/worker|render\/src\/picking)[/.]/;
 
 /** Carpets are a part of the scientific package with a script of their own, which bundles this. */
-const CARPET_ENTRY = path.join(WORKSPACE_ROOT, 'packages/traces-sci/src/carpet/index.ts');
-const CARPET_MODULE = /^packages\/traces-sci\/src\/(?:carpet\/.+|shared\/axis-attributes)\.ts$/;
+const CARPET_ENTRY = path.join(WORKSPACE_ROOT, 'packages/traces-sci/src/carpets.ts');
+const CARPET_MODULE =
+  /^packages\/traces-sci\/src\/(?:carpets|(?:scatter)?carpet\/.+|shared\/axis-attributes|scatterpolar\/(?:attributes|calc|defaults)|polar\/(?:defaults|fill|geometry|point-fields))\.ts$/;
 
 /** Check classic family entry points against the same boundary as the 3D and geo add-ons. */
 export function iifeFamilyAddonPlugin(family: ClassicFamily, options: AddonOptions) {

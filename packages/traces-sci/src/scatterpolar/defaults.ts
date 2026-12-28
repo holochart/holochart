@@ -4,8 +4,20 @@
  * a context restricted to the scatterpolar schema), then `cliponaxis`.
  */
 import type { FullTrace, ObjectNode, SchemaNode, TraceDefaultsContext } from '@mk7s/holochart-core';
-import type { LegendIconContext } from '@mk7s/holochart-runtime';
-import { coloraxisLayoutSchema, scatter } from '@mk7s/holochart-traces-basic';
+import type {
+  HoverContext,
+  HoverPoint,
+  HoverQuery,
+  LegendIconContext,
+  TracePlotContext,
+  TraceView,
+} from '@mk7s/holochart-runtime';
+import {
+  coloraxisLayoutSchema,
+  scatter,
+  scatterArrows,
+  type ScatterCalc,
+} from '@mk7s/holochart-traces-basic';
 import { restrictedContext, supplyRThetaDefaults } from '../polar/defaults.ts';
 import { scatterpolarAttributes } from './attributes.ts';
 
@@ -13,13 +25,25 @@ function hasFlag(mode: unknown, flag: string): boolean {
   return typeof mode === 'string' && mode.split('+').includes(flag);
 }
 
-/** The parts scatter lends to the module of a scatter trace on such a subplot. */
+/** The parts scatter lends to the modules of the scatter traces of this package. */
 export const planarScatterParts = {
   layoutSchema: coloraxisLayoutSchema as Record<string, SchemaNode>,
   supplyLayoutDefaults: (...args: Parameters<NonNullable<typeof scatter.supplyLayoutDefaults>>) =>
     scatter.supplyLayoutDefaults?.(...args),
   legendIcon: (trace: FullTrace, ctx: LegendIconContext) => scatter.legendIcon!(trace, ctx),
   colorbar: (trace: FullTrace, ctx: LegendIconContext) => scatter.colorbar!(trace, ctx),
+  arrows: (trace: FullTrace): ReturnType<typeof scatterArrows> => scatterArrows(trace),
+  view: (ctx: TracePlotContext<ScatterCalc>): TraceView<ScatterCalc> => scatter.plot!.create(ctx),
+  hoverPoints: (
+    calc: ScatterCalc,
+    trace: FullTrace,
+    query: HoverQuery,
+    ctx: HoverContext,
+  ): HoverPoint[] => scatter.hoverPoints!(calc, trace, query, ctx),
+  selectPoints: (...args: Parameters<NonNullable<typeof scatter.selectPoints>>) =>
+    scatter.selectPoints!(...args),
+  prepareInteraction: (...args: Parameters<NonNullable<typeof scatter.prepareInteraction>>) =>
+    scatter.prepareInteraction!(...args),
 };
 
 /** Scatter's own defaults for `len` points, restricted to the attributes of `schema`. */

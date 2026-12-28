@@ -361,7 +361,7 @@ export interface TraceModule<
    * be idempotent: it reruns on already-processed calcs when another member changes.
    *
    * The group is the trace type, unless the module's `categories` list a shared stack group
-   * (currently `'bar-like'`, see the runtime's `STACK_GROUPS`): then all traces whose modules list
+   * (currently `'bar-like'` and `'carpet'`, see the runtime's `STACK_GROUPS`): then all traces whose modules list
    * it stack together — bar and histogram; waterfall and funnel lay out per type, as in Plotly —
    * and the group's first module (in trace order) that has `crossTraceCalc` runs it for all of
    * them.
