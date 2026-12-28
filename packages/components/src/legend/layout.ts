@@ -52,6 +52,10 @@ export interface LegendEntry {
   glyph: LegendGlyph;
   /** The trace's `legendwidth` (horizontal legends), when set. */
   legendwidth?: number;
+  /** The trace's or shape's opacity, when it isn't 1. */
+  opacity?: number;
+  /** The `legendgrouptitle` it brings to its group. */
+  title?: GroupTitleIn;
   /**
    * Set on a group title (Plotly's `legendgrouptitle` pseudo-item heading its group): its font,
    * and whether clicking it toggles the group (not for per-point items or ungrouped traces). The
@@ -83,13 +87,21 @@ interface GroupTitleIn {
   font?: Partial<FullFont>;
 }
 
-function legendGroupOf(trace: FullTrace): string {
-  return typeof trace['legendgroup'] === 'string' ? trace['legendgroup'] : '';
+/** What a trace and a shape give their entries alike. */
+export function entryExtras(
+  source: Readonly<Record<string, unknown>>,
+): Pick<LegendEntry, 'legendwidth' | 'opacity' | 'title'> {
+  const { legendwidth, opacity } = source;
+  const title = source['legendgrouptitle'] as Partial<GroupTitleIn> | undefined;
+  return {
+    ...(typeof legendwidth === 'number' && legendwidth > 0 && { legendwidth }),
+    ...(typeof opacity === 'number' && opacity < 1 && { opacity }),
+    ...(title?.text && { title: title as GroupTitleIn }),
+  };
 }
 
-function legendWidthOf(trace: FullTrace): { legendwidth?: number } {
-  const w = trace['legendwidth'];
-  return typeof w === 'number' && w > 0 ? { legendwidth: w } : {};
+function legendGroupOf(trace: FullTrace): string {
+  return typeof trace['legendgroup'] === 'string' ? trace['legendgroup'] : '';
 }
 
 /**
@@ -117,11 +129,8 @@ export function legendEntries(
 ): LegendEntry[] {
   const entries: LegendEntry[] = [];
   const shown = new Set<string>();
-  const titles = new Map<LegendEntry, GroupTitleIn>();
   for (const trace of fullData) {
     if (!hasLegendEntry(trace)) continue;
-    const gt = trace['legendgrouptitle'] as Partial<GroupTitleIn> | undefined;
-    const title = typeof gt?.text === 'string' && gt.text !== '' ? (gt as GroupTitleIn) : undefined;
     const items = itemsOf?.(trace);
     if (items) {
       const group = typeof trace['legendgroup'] === 'string' ? trace['legendgroup'] : '';
@@ -129,32 +138,28 @@ export function legendEntries(
         const id = `${group}\u0000${item.key}`;
         if (shown.has(id)) continue;
         shown.add(id);
-        const entry: LegendEntry = {
+        entries.push({
           index: trace._index,
           key: item.key,
           ...entryText(item.name),
           group,
-          rank: rankOf(trace),
+          rank: item.rank ?? rankOf(trace),
           visible: item.hidden ? 'legendonly' : true,
           glyph: item.glyph,
-          ...legendWidthOf(trace),
-        };
-        entries.push(entry);
-        if (title) titles.set(entry, title);
+          ...entryExtras(trace),
+        });
       }
       continue;
     }
-    const entry: LegendEntry = {
+    entries.push({
       index: trace._index,
       ...entryText(String(trace.name ?? '')),
       group: legendGroupOf(trace),
       rank: rankOf(trace),
       visible: trace.visible,
       glyph: glyphOf(trace),
-      ...legendWidthOf(trace),
-    };
-    entries.push(entry);
-    if (title) titles.set(entry, title);
+      ...entryExtras(trace),
+    });
   }
   entries.push(...shapeEntries);
   const flags = traceorder.split('+');
@@ -175,10 +180,10 @@ export function legendEntries(
   const reversed = flags.includes('reversed');
   return groups.flatMap((group) => {
     const first = group[0] as LegendEntry;
-    const titled = groupTitleFont ? group.find((e) => titles.has(e)) : undefined;
+    const titled = groupTitleFont ? group.find((e) => e.title) : undefined;
     if (reversed) group.reverse();
-    if (!titled || !groupTitleFont) return group;
-    const t = titles.get(titled) as GroupTitleIn;
+    const t = titled?.title;
+    if (!t || !groupTitleFont) return group;
     const g = first.group;
     const anyShown =
       group.some((entry) => entry.visible === true) ||

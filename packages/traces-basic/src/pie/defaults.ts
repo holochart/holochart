@@ -81,6 +81,7 @@ export function supplyPieDefaults(
   if (texttemplate || (textinfo && textinfo !== 'none')) {
     const textposition = ctx.coerce('textposition');
     supplyTextFonts(traceIn, traceOut, ctx);
+    if (textposition !== 'inside') ctx.coerce('automargin');
     if (textposition === 'inside' || textposition === 'auto' || isArrayLike(textposition)) {
       ctx.coerce('insidetextorientation');
     }

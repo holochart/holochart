@@ -1722,6 +1722,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     file: 'packages/holochart/dist/holochart-animation.iife.min.js',
   },
   {
+    id: 'iife-editing',
+    name: '@mk7s/holochart text editing companion IIFE (on demand)',
+    limit: '5.25 kB',
+    file: 'packages/holochart/dist/holochart-editing.iife.min.js',
+  },
+  {
     id: 'iife-svg-export',
     name: '@mk7s/holochart SVG export companion (on demand)',
     limit: '9.3 kB',

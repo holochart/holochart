@@ -34,6 +34,10 @@ export interface LegendItem {
   readonly glyph: LegendGlyph;
   /** The item's points are hidden (drawn faded, like a `legendonly` trace). */
   readonly hidden: boolean;
+  /** The legend the item is shown in, instead of the trace's. */
+  readonly legend?: string;
+  /** The item's `legendrank`, instead of the trace's. */
+  readonly rank?: number;
 }
 
 /** A colorbar request from one trace (E5.3). @experimental */

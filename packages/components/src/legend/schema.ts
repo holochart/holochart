@@ -188,6 +188,12 @@ export function legendIdOf(trace: Readonly<Record<string, unknown>>): string {
   return typeof id === 'string' && id !== '' ? id : 'legend';
 }
 
+/** Whether a trace has items in legend `id` (a pie may give one legend per slice). */
+export function usesLegend(trace: Readonly<Record<string, unknown>>, id: string): boolean {
+  const ids = trace['legend'];
+  return legendIdOf(trace) === id || (Array.isArray(ids) && ids.includes(id));
+}
+
 /** The legend ids of a defaulted layout (`['legend']` before defaults). */
 export function legendIds(fullLayout: FullLayout | undefined): readonly string[] {
   const ids = fullLayout?.[LEGENDS];
@@ -213,8 +219,10 @@ export function supplyLegendDefaults(
 ): void {
   const ids = ['legend'];
   for (const t of ctx.fullData) {
-    const id = legendIdOf(t);
-    if (t.visible !== false && !ids.includes(id)) ids.push(id);
+    if (t.visible === false) continue;
+    const own: unknown = t['legend'];
+    for (const id of Array.isArray(own) ? own : [legendIdOf(t)])
+      if (typeof id === 'string' && !ids.includes(id)) ids.push(id);
   }
   for (const shape of legendShapes(layoutOut)) {
     const id = shape.legend ?? 'legend';
@@ -234,7 +242,7 @@ export function supplyLegendDefaults(
     fillLegendDefaults(
       layoutOut,
       id,
-      ctx.fullData.filter((t) => legendIdOf(t) === id),
+      ctx.fullData.filter((t) => usesLegend(t, id)),
     );
   }
 }

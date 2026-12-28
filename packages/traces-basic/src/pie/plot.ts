@@ -16,8 +16,7 @@
  * Labels may be rich text with clickable links (E2.10); `layout.uniformtext` (E4.6) sizes the
  * slice labels of every pie of the chart alike (see `shared/uniform-text.ts`).
  * `marker.pattern` (E8.10) hatches the slices (not the outline rims), with tiles anchored at the pie
- * center. Deferred: animated re-flow when slices are hidden and pull transitions (E7.3),
- * `automargin`.
+ * center. Deferred: animated re-flow when slices are hidden and pull transitions (E7.3).
  */
 import { toRGBA, uniformTextOf, type FullTrace, type UniformText } from '@mk7s/holochart-core';
 import {

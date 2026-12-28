@@ -21,7 +21,7 @@ function seg(type: PathSegment['type'], ...xy: PathValue[]): PathSegment {
 const segs = (d: string): PathSegment[] => {
   const r = parsePath(d);
   expect(r.error).toBeUndefined();
-  return r.segments;
+  return r.segments.map(({ type, x, y }) => ({ type, x, y }));
 };
 
 const num = (v: PathValue): number => (typeof v === 'number' ? v : NaN);
@@ -265,7 +265,7 @@ describe('parsePath: malformed input', () => {
 
   it('stops at an unknown command, keeping what parsed', () => {
     const r = parsePath('M0 0 L1 1 X2 2 L3 3');
-    expect(r.segments).toEqual([seg('M', 0, 0), seg('L', 1, 1)]);
+    expect(r.segments).toMatchObject([seg('M', 0, 0), seg('L', 1, 1)]);
     expect(r.error).toMatch(/unknown command 'X'/);
     expect(parsePath('M0 0 e1').error).toBeDefined();
   });
@@ -276,7 +276,7 @@ describe('parsePath: malformed input', () => {
     expect(parsePath('M0 0 C1 1 2 2 L3 3').segments).toHaveLength(1);
     expect(parsePath('M')).toEqual({ segments: [], error: expect.any(String) as string });
     const trailing = parsePath('M0 0 L1 1 2');
-    expect(trailing.segments).toEqual([seg('M', 0, 0), seg('L', 1, 1)]);
+    expect(trailing.segments).toMatchObject([seg('M', 0, 0), seg('L', 1, 1)]);
     expect(trailing.error).toBeDefined();
     const afterZ = parsePath('M0 0 L1 1 Z 2 2');
     expect(afterZ.segments).toHaveLength(3);

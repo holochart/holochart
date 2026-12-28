@@ -252,6 +252,15 @@ describe('bar calc and cross-trace calc', () => {
     expect(e.y?.max).toEqual([{ l: 4, padPx: 0, extrapad: true }]);
   });
 
+  it('keeps the axis at zero when an error bar ends there', () => {
+    const [x, y] = [lin(), lin()];
+    const data = [{ x: [1, 2], y: [0, 4], error_y: { array: [0, 1] } }];
+    const { traces, calcs, fullLayout } = calcAll(data, {}, x, y);
+    const e = bar.extremes!(calcs[0]!, traces[0]!, { fullLayout, index: 0, xaxis: x, yaxis: y });
+    expect(e.y?.min).toEqual([{ l: 0, padPx: 0, extrapad: false }]);
+    expect(e.y?.max.at(-1)).toEqual({ l: 5, padPx: 0, extrapad: true });
+  });
+
   it('reports the distance and the first position of grouped bars, for the ticks', () => {
     const [x, y] = [lin(), lin()];
     const data = [

@@ -25,11 +25,13 @@ import type {
 import type { Chart } from '../chart.ts';
 import type { SelectionEventData } from '../events.ts';
 import type {
+  ComponentLayoutContext,
   ComponentPointerEvent,
   LegendIconContext,
   LegendGlyph,
   ColorbarSpec,
   LegendItem,
+  MarginPush,
 } from './components.ts';
 import type { HoverQuery, HoverContext, HoverPoint, SelectionQuery } from './interaction.ts';
 import type {
@@ -399,6 +401,11 @@ export interface TraceModule<
    * members of every such module.
    */
   crossTraceLayout?(entries: readonly DomainTraceEntry<Calc>[], ctx: DomainLayoutContext): void;
+  /**
+   * Room the traces of this type need around the plot area (pie labels with `automargin`), asked
+   * once per layout pass like a component's `pushMargin`. The first pass runs before `calc`.
+   */
+  pushMargin?(ctx: ComponentLayoutContext): readonly MarginPush[] | MarginPush | undefined;
   /**
    * Traces placed by a layout container instead of their own `domain` (M4 wave 1: polar traces,
    * `layout[trace.subplot].domain`): the domain the trace draws in, or `undefined` when it has

@@ -9,6 +9,7 @@ const loaders = {
   controls: companion<object>('controls', 'HolochartControls'),
   density: companion<object>('density', 'HolochartDensity'),
   animation: companion<object>('animation', 'HolochartAnimation'),
+  editing: companion<object>('editing', 'HolochartEditing'),
 };
 
 export type ClassicFeature = keyof typeof loaders;

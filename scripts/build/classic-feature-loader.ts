@@ -18,9 +18,10 @@ const COMPANIONS: Readonly<Record<string, readonly [specifier: string, name: str
   'components/src/rangeselector/component.ts': ['./rangeselector.ts', 'controls'],
   'traces-basic/src/scatter/density-loader.ts': ['./density.ts', 'density'],
   'runtime/src/pipeline/animation.ts': ['../anim/animation.ts', 'animation'],
+  'components/src/shared/editing.ts': ['./edit-controls.ts', 'editing'],
 };
 const companionImport =
-  /[\\/](runtime[\\/]src[\\/]pipeline[\\/](?:objects|animation)|components[\\/]src[\\/](?:updatemenus[\\/]updatemenus|sliders[\\/]sliders|rangeslider[\\/]rangeslider|rangeselector[\\/]component)|traces-basic[\\/]src[\\/]scatter[\\/]density-loader)\.ts$/;
+  /[\\/](runtime[\\/]src[\\/]pipeline[\\/](?:objects|animation)|components[\\/]src[\\/](?:updatemenus[\\/]updatemenus|sliders[\\/]sliders|rangeslider[\\/]rangeslider|rangeselector[\\/]component|shared[\\/]editing)|traces-basic[\\/]src[\\/]scatter[\\/]density-loader)\.ts$/;
 const helper = fileURLToPath(
   new URL('../../packages/holochart/src/iife/companion.ts', import.meta.url),
 );

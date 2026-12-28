@@ -2213,6 +2213,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'SPLIT-2 moved the animation code out of the default script. It measures 7.59 kB gzipped and is fetched with the first transition or animation frame.',
   },
   {
+    id: 'iife-editing',
+    from: 'new',
+    to: '5.25 kB',
+    date: '2026-12-28',
+    cause:
+      'CHART-12 moved the text editing controls out of the default script, to make room there for pie margins and shapes across axes. They measure 5.01 kB gzipped and are fetched with the first editable chart.',
+  },
+  {
     id: 'subpath-auto',
     from: 'new',
     to: '172.5 kB',

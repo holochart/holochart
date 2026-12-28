@@ -18,6 +18,7 @@ import type {
   LayoutXaxisTickformatstop,
   LayoutYaxis,
   TraceDomain,
+  TraceLegendgrouptitle,
 } from '@mk7s/holochart-core';
 
 import type {
@@ -5628,17 +5629,17 @@ export interface LayoutShape {
    */
   layer?: 'below' | 'above' | 'between';
   /**
-   * Reference of the x coordinates: `'paper'` (0–1 across the plot area), an axis id (`'x'`, `'x2'`: data units of that axis — on log axes data values, not exponents; on category axes names or fractional indices) or `'<axis> domain'` (0–1 across that axis' domain).
+   * Reference of the x coordinates: `'paper'` (0–1 across the plot area), an axis id (`'x'`, `'x2'`: data units of that axis — on log axes data values, not exponents; on category axes names or fractional indices) or `'<axis> domain'` (0–1 across that axis' domain). A list draws the shape across subplots: one reference for `x0` and one for `x1`, or one per point of a `path`.
    *
    * @defaultValue `"x"`
    */
-  xref?: string;
+  xref?: string | readonly string[];
   /**
-   * Reference of the y coordinates: `'paper'` (0–1 across the plot area), an axis id (`'x'`, `'x2'`: data units of that axis — on log axes data values, not exponents; on category axes names or fractional indices) or `'<axis> domain'` (0–1 across that axis' domain).
+   * Reference of the y coordinates: `'paper'` (0–1 across the plot area), an axis id (`'x'`, `'x2'`: data units of that axis — on log axes data values, not exponents; on category axes names or fractional indices) or `'<axis> domain'` (0–1 across that axis' domain). A list draws the shape across subplots: one reference for `y0` and one for `y1`, or one per point of a `path`.
    *
    * @defaultValue `"y"`
    */
-  yref?: string;
+  yref?: string | readonly string[];
   /**
    * `scaled`: `x0`/`x1` (and path x values) are in `xref` units. `pixel`: they are px offsets from `xanchor`, so the shape keeps its size when zooming.
    *
@@ -5675,6 +5676,38 @@ export interface LayoutShape {
    * End y. Default: 75% up the reference (px 10 when `pixel`).
    */
   y1?: unknown;
+  /**
+   * Moves `x0` by a part of a category's width, on a category axis.
+   *
+   * Range: -1 – 1
+   *
+   * @defaultValue `0`
+   */
+  x0shift?: number;
+  /**
+   * Moves `x1` by a part of a category's width, on a category axis.
+   *
+   * Range: -1 – 1
+   *
+   * @defaultValue `0`
+   */
+  x1shift?: number;
+  /**
+   * Moves `y0` by a part of a category's width, on a category axis.
+   *
+   * Range: -1 – 1
+   *
+   * @defaultValue `0`
+   */
+  y0shift?: number;
+  /**
+   * Moves `y1` by a part of a category's width, on a category axis.
+   *
+   * Range: -1 – 1
+   *
+   * @defaultValue `0`
+   */
+  y1shift?: number;
   /**
    * SVG path (`type: path`) with coordinates in `xref`/`yref` units: M, L, H, V, C, S, Q, T, A, Z and their relative forms. Dates use `_` between date and time (`2024-01-05_12:00`); relative commands and arcs need numbers.
    */
@@ -5733,6 +5766,16 @@ export interface LayoutShape {
    * @defaultValue `1000`
    */
   legendrank?: number;
+  /**
+   * Title of the legend group this trace belongs to.
+   */
+  legendgrouptitle?: TraceLegendgrouptitle;
+  /**
+   * Width of this trace's item in horizontal legends, overriding `legend.entrywidth` (same units). Default: its text's.
+   *
+   * Minimum: 0
+   */
+  legendwidth?: number;
   /**
    * Text label drawn with the shape.
    */
