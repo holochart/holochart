@@ -7,18 +7,19 @@ interface OpenPath {
   path: ContourPath;
   start: number;
   end: number;
+  /** Distance from the end to a start at the same place: 0, or the whole way around. */
+  around: number;
 }
 
-/** Whether the grid boundary lies in `{z ≥ level}` (used when no open path crosses it). */
+/** Whether the grid boundary lies in `{z > level}` (used when no open path crosses it). */
 function* boundaryAboveSteps(grid: ContourGrid, level: number): Generator<void, boolean, void> {
   const { z, nx, ny } = grid;
   let any = false;
   const check = (idx: number): boolean => {
     const v = z[idx] as number;
-    if (!Number.isFinite(v)) return true;
-    if (v < level) return false;
-    any = true;
-    return true;
+    // Gaps (NaN) don't count, and single corners at the level leave no path: the rest decides.
+    if (v > level) any = true;
+    return !(v < level);
   };
   for (let i = 0; i < nx; i++) {
     if ((i + 1) % CALC_CHUNK === 0) yield;
@@ -32,7 +33,7 @@ function* boundaryAboveSteps(grid: ContourGrid, level: number): Generator<void, 
 }
 
 /**
- * The region `{z ≥ level}` as rings for the nonzero fill rule, from the paths
+ * The region `{z > level}` as rings for the nonzero fill rule, from the paths
  * {@link marchingSquares} returned for that level (index coordinates).
  *
  * Open paths are chained counter-clockwise along the grid boundary: from the end of a path, walk
@@ -65,11 +66,7 @@ export function* levelRegionSteps(
     [2 * w + h, 0, h],
   ];
   /** Counter-clockwise boundary distance from a to b, in [0, perimeter). */
-  const ccw = (a: number, b: number): number => {
-    let d = (b - a) % perimeter;
-    if (d < 0) d += perimeter;
-    return d > perimeter - eps ? 0 : d;
-  };
+  const ccw = (a: number, b: number): number => (b - a + perimeter) % perimeter;
 
   const open: OpenPath[] = [];
   for (const path of paths) {
@@ -85,10 +82,16 @@ export function* levelRegionSteps(
       }
       continue;
     }
+    const [ex, ey] = [path.x[n - 1] as number, path.y[n - 1] as number];
+    // A path starts and another ends at one place where the level touches a grid point. A point
+    // above the level lies between them; from one that isn't, the region is the rest of the
+    // boundary.
+    const above = (grid.z[Math.round(ey) * nx + Math.round(ex)] as number) > level;
     open.push({
       path,
+      around: above ? 0 : perimeter,
       start: perimeterParam(path.x[0] as number, path.y[0] as number, w, h),
-      end: perimeterParam(path.x[n - 1] as number, path.y[n - 1] as number, w, h),
+      end: perimeterParam(ex, ey, w, h),
     });
   }
 
@@ -112,29 +115,26 @@ export function* levelRegionSteps(
         const n = o.path.x.length;
         for (let k = 0; k < n; k++) {
           if (++work % CALC_CHUNK === 0) yield;
-          if (++work % CALC_CHUNK === 0) yield;
           xs.push(o.path.x[k] as number);
           ys.push(o.path.y[k] as number);
         }
         // Nearest path start counter-clockwise from this end (the ring's first path included).
         let next = first;
-        let best = ccw(o.end, (open[first] as OpenPath).start);
+        let best = ccw(o.end, (open[first] as OpenPath).start) || o.around;
         for (let c = 0; c < open.length; c++) {
           if (++work % CALC_CHUNK === 0) yield;
           if (used[c]) continue;
-          const d = ccw(o.end, (open[c] as OpenPath).start);
+          const d = ccw(o.end, (open[c] as OpenPath).start) || o.around;
           if (d < best) {
             best = d;
             next = c;
           }
         }
         // Boundary corners strictly between the end and that start.
-        const passed: [number, number, number][] = [];
-        for (const [p, cx, cy] of corners) {
-          const d = ccw(o.end, p);
-          if (d > eps && d < best - eps) passed.push([d, cx, cy]);
-        }
-        passed.sort((a, b) => a[0] - b[0]);
+        const passed = corners
+          .map(([p, cx, cy]) => [ccw(o.end, p), cx, cy] as const)
+          .filter(([d]) => d > eps && d < best - eps)
+          .sort((a, b) => a[0] - b[0]);
         for (const [, cx, cy] of passed) {
           xs.push(cx);
           ys.push(cy);

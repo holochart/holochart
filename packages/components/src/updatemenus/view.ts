@@ -593,8 +593,9 @@ export function createUpdatemenusView<Ctx extends UpdatemenusViewContext>(
     }
     root ??= mount(chart.element);
     const next: MenuDom[] = [];
+    const plotly = c.fullLayout.margin.gutter === undefined;
     for (const { menu, position } of shown) {
-      const layout = layoutUpdatemenu(menu, measure);
+      const layout = layoutUpdatemenu(menu, measure, plotly);
       let m = menus.find((d) => d.position === position);
       if (!m) {
         const el: HTMLDivElement = root.ownerDocument.createElement('div');

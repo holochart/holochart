@@ -95,6 +95,7 @@ export function anchoredMarginPush(a: AnchoredBox, size: {
     r: number;
     t: number;
     b: number;
+    gutter?: number;
 }, box: {
     width: number;
     height: number;
@@ -365,13 +366,13 @@ export interface AxisMarginNeed {
 }
 
 // @internal
-export function axisMarginNeeds(axes: ReadonlyMap<string, AxisLike>, fullLayout: Pick<FullLayout, 'margin'>, size: {
+export function axisMarginNeeds(axes: ReadonlyMap<string, AxisLike>, fullLayout: Pick<FullLayout, '_subplots' | 'margin'>, size: {
     width: number;
     height: number;
 }, measure: MeasureLine, lengthHint?: (axis: AxisLike) => number): AxisMarginNeed[];
 
 // @internal
-export function axisMarginSide(axis: AxisLike, axes: ReadonlyMap<string, AxisLike>): MarginSide | undefined;
+export function axisMarginSide(axis: AxisLike, axes: ReadonlyMap<string, AxisLike>, side?: "bottom" | "left" | "right" | "top", anchor?: string): MarginSide | undefined;
 
 // @internal
 export interface AxisPlacement {
@@ -1370,10 +1371,10 @@ export function layoutLegend(legend: FullLegend, entries: readonly LegendEntry[]
 export function layoutRangeselector(selector: FullRangeselector, plotArea: Readonly<ViewportRect>, measure: MeasureLine): RangeselectorLayout;
 
 // @internal
-export function layoutSlider(slider: FullSlider, measure: MeasureLine, plotWidth: number): SliderLayout;
+export function layoutSlider(slider: FullSlider, measure: MeasureLine, plotWidth: number, plotly?: boolean): SliderLayout;
 
 // @internal
-export function layoutUpdatemenu(menu: FullUpdatemenu, measure: MeasureLine): MenuLayout;
+export function layoutUpdatemenu(menu: FullUpdatemenu, measure: MeasureLine, plotly?: boolean): MenuLayout;
 
 // @internal
 export interface LazyComponentRenderer extends ComponentRenderer {
@@ -2464,7 +2465,6 @@ export const SLIDER_METRICS: {
     readonly gripWidth: 20;
     readonly gripHeight: 20;
     readonly tickOffset: 25;
-    readonly labelOffset: 0;
     readonly labelPadding: 8;
 };
 
@@ -2477,6 +2477,7 @@ export function sliderBoxMarginPush(slider: FullSlider, layout: SliderLayout, si
     r: number;
     t: number;
     b: number;
+    gutter?: number;
 }): MarginPush | undefined;
 
 // @public

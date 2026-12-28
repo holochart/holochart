@@ -31,8 +31,8 @@ const ON_DEMAND =
  *
  * - The DOM helpers every on-demand control shares (0.5 kB) stay with the loader of those controls.
  *   In a chunk of their own they would be one more request for each figure with a control.
- * - `shared/layers.ts` and `shared/placement.ts` serve the components drawn in the plot area and
- *   the boxes around it, which the axes and titles don't need.
+ * - `shared/layers.ts`, `placement.ts`, `shapes.ts` and `dom-colors.ts` serve the components drawn
+ *   in the plot area and the boxes around it, which the axes and titles don't need.
  */
 const codeSplitting = {
   includeDependenciesRecursively: false,
@@ -44,7 +44,11 @@ const codeSplitting = {
       test: /[\\/]src[\\/]shapes[\\/](?:batch|drag|outline)\.ts$/,
       priority: 2,
     },
-    { name: 'placed', test: /[\\/]src[\\/]shared[\\/](?:layers|placement)\.ts$/, priority: 2 },
+    {
+      name: 'placed',
+      test: /[\\/]src[\\/]shared[\\/](?:layers|placement|shapes|dom-colors)\.ts$/,
+      priority: 2,
+    },
     {
       name: (id: string): string | null =>
         ON_DEMAND.test(id)

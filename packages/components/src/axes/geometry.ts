@@ -265,7 +265,7 @@ export function axisTicks(
 
 /**
  * `tickmode: 'sync'` (Plotly's `syncTicks`): a tick of `axis` at the position of every tick of the
- * axis it overlays, labelled with the precision of `tickvals` ticks.
+ * axis it overlays, labelled with the precision of its own automatic ticks.
  */
 function syncTicks(
   { scale, full }: Pick<AxisLike, 'scale' | 'full'>,
@@ -283,7 +283,7 @@ function syncTicks(
     }));
   const major = ticks.filter((t) => !t.minor);
   const { tickvals: _vals, ticktext: _text, ...rest } = full;
-  const fmt = createTickFormatter(scale, { ...rest, tickmode: 'array' } as FullAxis);
+  const fmt = createTickFormatter(scale, { ...rest, tickmode: 'auto' } as FullAxis);
   fmt.inCalcTicks = true;
   fmt.first = major[0]?.l;
   fmt.last = major.at(-1)?.l;
@@ -559,9 +559,12 @@ export function axisGeometry(
       ...(plotly && { plotly: angleRule(f, axis.type, position) }),
     });
     angle = lay.angle;
+    // Labels beside the ticks need no room for them in Plotly's look.
+    const beside = plotly && position.includes(' ') && f.tickson !== 'boundaries';
     const startCross = inside
-      ? cross - sgn * ((ticksPlacement === 'inside' ? f.ticklen : 0) + LABEL_GAP)
-      : cross + sgn * (lw + outsideTicks + LABEL_GAP);
+      ? cross - sgn * ((ticksPlacement === 'inside' && !beside ? f.ticklen : 0) + LABEL_GAP)
+      : cross + sgn * (lw + (beside ? 0 : outsideTicks) + LABEL_GAP);
+    const nudge = beside ? (f.tickwidth + lw) / 2 : 0;
     const base = startCross + labelSgn * f.ticklabelstandoff;
     const color = rgba(tickfont.color);
     const limits: [number, number] =
@@ -578,7 +581,9 @@ export function axisGeometry(
       const styled = styledText(t.text, textFont(tickfont, t.fontScale ?? 1));
       const { text, font } = styled;
       const box = measureStyled(styled, options.measure);
-      const anchor = tickLabelAnchor(letter, labelSgn, angle, box.width, box.height);
+      // Slanted y labels end (or start) at the tick in Plotly's look, as unrotated ones do.
+      const slanted = plotly && letter === 'y' && normAngle(angle) % 90 !== 0;
+      const anchor = tickLabelAnchor(letter, labelSgn, slanted ? 0 : angle, box.width, box.height);
       let { anchorX, anchorY } = anchor;
       // `ticklabelposition: '… left' | '… right' | '… top' | '… bottom'` moves labels beside the
       // tick instead of centering them on it (unrotated labels only).
@@ -591,7 +596,7 @@ export function axisGeometry(
       const c = base + labelSgn * anchor.shift;
       const item: LabelItem = {
         text,
-        x: letter === 'x' ? p : c,
+        x: letter === 'x' ? p + (anchorX === 'left' ? nudge : -nudge) : c,
         y: letter === 'x' ? c : p,
         anchorX,
         anchorY,
@@ -612,7 +617,13 @@ export function axisGeometry(
     let rowsEnd = base + labelSgn * row1Reach;
     if (axis.type === 'multicategory') {
       const levels = multicategoryLevels(axis.scale, ticks);
-      const row2 = rowsEnd + labelSgn * ROW_GAP;
+      // Plotly keeps 2 px to the ink of the labels, which ends above their line box, and a line
+      // more to slanted ones.
+      const gap =
+        plotly && letter === 'x'
+          ? 2 + (normAngle(angle) === 0 ? -0.183 : LINE_HEIGHT) * tickfont.size
+          : ROW_GAP;
+      const row2 = rowsEnd + labelSgn * gap;
       let row2Reach = 0;
       for (const g of levels.groups) {
         const p = axis.l2c(g.l);
@@ -763,7 +774,8 @@ export function gridGeometry(
   };
 
   const lines = (minor: boolean): void => {
-    const show = minor ? f.minor.showgrid : f.showgrid;
+    // The overlaid axis draws the grid that both share.
+    const show = f.tickmode !== 'sync' && (minor ? f.minor.showgrid : f.showgrid);
     const width = minor ? (f.minor.gridwidth ?? f.gridwidth) : f.gridwidth;
     if (!show || width <= 0) return;
     const color = rgba(minor ? (f.minor.gridcolor ?? f.gridcolor) : f.gridcolor);

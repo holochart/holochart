@@ -159,6 +159,24 @@ describe('slider layout and step math', () => {
     expect(currentValueText(s, undefined)).toBe('Year:  AD');
   });
 
+  it('keeps Plotly’s sizes for any font in Plotly’s look', () => {
+    const s = full({ steps: steps(3), font: { size: 24 } });
+    const l = layoutSlider(s, measure, 400, true);
+    expect(l.scale).toBe(1);
+    expect(l.grip.height).toBe(20);
+    // A line of 24 px text measures 27 px there.
+    expect(l.labelHeight).toBeCloseTo(24 * 1.117);
+    expect(l.height).toBeLessThan(layoutSlider(s, measure, 400).height);
+  });
+
+  it('stands a one-line current value on the last line of the room for longer ones', () => {
+    const two = [{ label: 'a' }, { label: 'b<br>c' }];
+    const at = (active: number) =>
+      layoutSlider(full({ steps: two, active }), measure, 400, true).currentValue?.y ?? 0;
+    const { size } = full({ steps: two }).currentvalue.font;
+    expect(at(0) - at(1)).toBeCloseTo(1.3 * size);
+  });
+
   it('scales with the font (dense default look)', () => {
     const l = layoutSlider(full({ steps: steps(3) }, 'holochart'), measure, 400);
     expect(l.scale).toBe(0.75);
@@ -174,14 +192,19 @@ describe('slider layout and step math', () => {
       s,
       l,
       { width: 560, height: 400 },
-      { l: 80, r: 80, t: 100, b: 80 },
+      { l: 80, r: 80, t: 100, b: 80, gutter: 4 },
     );
     expect(push).toEqual({ b: l.height });
     // Pixel-length sliders push sideways when they stick out.
     const px = full({ steps: steps(3), lenmode: 'pixels', len: 300, x: 1, xanchor: 'left' });
     const pl = layoutSlider(px, measure, 400);
     expect(
-      sliderBoxMarginPush(px, pl, { width: 560, height: 400 }, { l: 80, r: 80, t: 100, b: 80 })?.r,
+      sliderBoxMarginPush(
+        px,
+        pl,
+        { width: 560, height: 400 },
+        { l: 80, r: 80, t: 100, b: 80, gutter: 4 },
+      )?.r,
     ).toBe(300);
   });
 

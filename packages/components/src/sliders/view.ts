@@ -491,8 +491,9 @@ export function createSlidersView<Ctx extends SlidersViewContext>(
     root ??= mount(chart.element, chart);
     const doc = root.ownerDocument;
     const next: SliderDom[] = [];
+    const plotly = c.fullLayout.margin.gutter === undefined;
     for (const { slider, position } of shown) {
-      const layout = layoutSlider(slider, measure, c.plotArea.width);
+      const layout = layoutSlider(slider, measure, c.plotArea.width, plotly);
       let d = sliders.find((x) => x.position === position);
       if (!d) {
         const el = doc.createElement('div');

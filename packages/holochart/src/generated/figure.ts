@@ -1414,7 +1414,7 @@ export interface LayoutColoraxisColorbar {
    */
   bgcolor?: string;
   /**
-   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`, or `sync` on an overlaying axis in Plotly's look.
    */
   tickmode?: 'auto' | 'linear' | 'array' | 'sync';
   /**
@@ -1528,11 +1528,11 @@ export interface LayoutColoraxisColorbar {
    */
   separatethousands?: boolean;
   /**
-   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹).
+   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹), `SI extended` (SI with prefixes for 10⁻³⁰ to 10³²).
    *
    * @defaultValue `"B"`
    */
-  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B';
+  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B' | 'SI extended';
   /**
    * Smallest decimal exponent written in exponent form (`SI`/`B` and exponent formats); smaller magnitudes are written out in full.
    *
@@ -2304,7 +2304,7 @@ export interface LayoutPolarRadialaxis {
    */
   linewidth?: number;
   /**
-   * Grid line color.
+   * Grid line color. Default: `color`, mostly blended to the plot background (`#eee` on white).
    *
    * @defaultValue `"#eee"`
    */
@@ -2324,7 +2324,7 @@ export interface LayoutPolarRadialaxis {
    */
   griddash?: string;
   /**
-   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`, or `sync` on an overlaying axis in Plotly's look.
    */
   tickmode?: 'auto' | 'linear' | 'array' | 'sync';
   /**
@@ -2432,11 +2432,11 @@ export interface LayoutPolarRadialaxis {
    */
   showexponent?: 'all' | 'first' | 'last' | 'none';
   /**
-   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹).
+   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹), `SI extended` (SI with prefixes for 10⁻³⁰ to 10³²).
    *
    * @defaultValue `"B"`
    */
-  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B';
+  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B' | 'SI extended';
   /**
    * Smallest decimal exponent written in exponent form (`SI`/`B` and exponent formats); smaller magnitudes are written out in full.
    *
@@ -2822,7 +2822,7 @@ export interface LayoutPolarAngularaxis {
    */
   linewidth?: number;
   /**
-   * Grid line color.
+   * Grid line color. Default: `color`, mostly blended to the plot background (`#eee` on white).
    *
    * @defaultValue `"#eee"`
    */
@@ -2842,7 +2842,7 @@ export interface LayoutPolarAngularaxis {
    */
   griddash?: string;
   /**
-   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`, or `sync` on an overlaying axis in Plotly's look.
    */
   tickmode?: 'auto' | 'linear' | 'array' | 'sync';
   /**
@@ -2950,11 +2950,11 @@ export interface LayoutPolarAngularaxis {
    */
   showexponent?: 'all' | 'first' | 'last' | 'none';
   /**
-   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹).
+   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹), `SI extended` (SI with prefixes for 10⁻³⁰ to 10³²).
    *
    * @defaultValue `"B"`
    */
-  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B';
+  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B' | 'SI extended';
   /**
    * Smallest decimal exponent written in exponent form (`SI`/`B` and exponent formats); smaller magnitudes are written out in full.
    *
@@ -3265,7 +3265,7 @@ export interface LayoutTernaryAaxis {
    */
   linewidth?: number;
   /**
-   * Grid line color.
+   * Grid line color. Default: `color`, mostly blended to the plot background (`#eee` on white).
    *
    * @defaultValue `"#eee"`
    */
@@ -3285,7 +3285,7 @@ export interface LayoutTernaryAaxis {
    */
   griddash?: string;
   /**
-   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`, or `sync` on an overlaying axis in Plotly's look.
    */
   tickmode?: 'auto' | 'linear' | 'array' | 'sync';
   /**
@@ -3379,11 +3379,11 @@ export interface LayoutTernaryAaxis {
    */
   showexponent?: 'all' | 'first' | 'last' | 'none';
   /**
-   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹).
+   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹), `SI extended` (SI with prefixes for 10⁻³⁰ to 10³²).
    *
    * @defaultValue `"B"`
    */
-  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B';
+  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B' | 'SI extended';
   /**
    * Smallest decimal exponent written in exponent form (`SI`/`B` and exponent formats); smaller magnitudes are written out in full.
    *
@@ -3694,7 +3694,7 @@ export interface LayoutTernaryBaxis {
    */
   linewidth?: number;
   /**
-   * Grid line color.
+   * Grid line color. Default: `color`, mostly blended to the plot background (`#eee` on white).
    *
    * @defaultValue `"#eee"`
    */
@@ -3714,7 +3714,7 @@ export interface LayoutTernaryBaxis {
    */
   griddash?: string;
   /**
-   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`, or `sync` on an overlaying axis in Plotly's look.
    */
   tickmode?: 'auto' | 'linear' | 'array' | 'sync';
   /**
@@ -3808,11 +3808,11 @@ export interface LayoutTernaryBaxis {
    */
   showexponent?: 'all' | 'first' | 'last' | 'none';
   /**
-   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹).
+   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹), `SI extended` (SI with prefixes for 10⁻³⁰ to 10³²).
    *
    * @defaultValue `"B"`
    */
-  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B';
+  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B' | 'SI extended';
   /**
    * Smallest decimal exponent written in exponent form (`SI`/`B` and exponent formats); smaller magnitudes are written out in full.
    *
@@ -4123,7 +4123,7 @@ export interface LayoutTernaryCaxis {
    */
   linewidth?: number;
   /**
-   * Grid line color.
+   * Grid line color. Default: `color`, mostly blended to the plot background (`#eee` on white).
    *
    * @defaultValue `"#eee"`
    */
@@ -4143,7 +4143,7 @@ export interface LayoutTernaryCaxis {
    */
   griddash?: string;
   /**
-   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`, or `sync` on an overlaying axis in Plotly's look.
    */
   tickmode?: 'auto' | 'linear' | 'array' | 'sync';
   /**
@@ -4237,11 +4237,11 @@ export interface LayoutTernaryCaxis {
    */
   showexponent?: 'all' | 'first' | 'last' | 'none';
   /**
-   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹).
+   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹), `SI extended` (SI with prefixes for 10⁻³⁰ to 10³²).
    *
    * @defaultValue `"B"`
    */
-  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B';
+  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B' | 'SI extended';
   /**
    * Smallest decimal exponent written in exponent form (`SI`/`B` and exponent formats); smaller magnitudes are written out in full.
    *
@@ -7117,7 +7117,7 @@ export interface LayoutSceneXaxis {
    */
   maxallowed?: unknown;
   /**
-   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`, or `sync` on an overlaying axis in Plotly's look.
    */
   tickmode?: 'auto' | 'linear' | 'array' | 'sync';
   /**
@@ -7227,11 +7227,11 @@ export interface LayoutSceneXaxis {
    */
   showexponent?: 'all' | 'first' | 'last' | 'none';
   /**
-   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹).
+   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹), `SI extended` (SI with prefixes for 10⁻³⁰ to 10³²).
    *
    * @defaultValue `"B"`
    */
-  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B';
+  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B' | 'SI extended';
   /**
    * Smallest decimal exponent written in exponent form (`SI`/`B` and exponent formats); smaller magnitudes are written out in full.
    *
@@ -7281,7 +7281,7 @@ export interface LayoutSceneXaxis {
    */
   showgrid?: boolean;
   /**
-   * Grid line color.
+   * Grid line color. Default: `color`, mostly blended to the plot background (`#eee` on white).
    *
    * @defaultValue `"#eee"`
    */

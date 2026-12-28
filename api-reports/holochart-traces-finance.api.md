@@ -806,7 +806,7 @@ export interface IndicatorTraceGauge {
 // @public
 export interface IndicatorTraceGaugeAxis {
     dtick?: unknown;
-    exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    exponentformat?: 'B' | 'E' | 'SI extended' | 'SI' | 'e' | 'none' | 'power';
     labelalias?: unknown;
     minexponent?: number;
     nticks?: number;

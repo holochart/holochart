@@ -28,7 +28,7 @@ import { histogram2d } from '../histogram2d/index.ts';
 import { regionArea } from '../shared/contour.ts';
 import { calcHistogram2dContour, type Histogram2dContourCalc } from './calc.ts';
 import { histogram2dcontour } from './index.ts';
-import { fillData, labelLayout, levelText, showsLines } from '../shared/contour/plot.ts';
+import { fillData, labelLayout, levelTexts, showsLines } from '../shared/contour/plot.ts';
 import { bandColors, contourMapping } from '../shared/contour/style.ts';
 
 // troika typesets in a worker with browser globals; the view tests only need its object graph.
@@ -243,8 +243,16 @@ describe('histogram2dcontour colors', () => {
 
 describe('histogram2dcontour labels', () => {
   it('formats levels with labelformat', () => {
-    expect(levelText(0.25, '.1f')).toBe('0.3');
-    expect(levelText(12, '')).toBe('12');
+    const texts = (levels: number[], size: number, extra: object) =>
+      levelTexts(
+        { start: levels[0]!, end: levels.at(-1)!, size, levels },
+        extra as unknown as Parameters<typeof levelTexts>[1],
+      );
+    expect(texts([0.25, 0.5], 0.25, { contours: { labelformat: '.1f' } })).toEqual(['0.3', '0.5']);
+    expect(texts([12], 0, { contours: { labelformat: '' } })).toEqual(['12']);
+    expect(texts([3545.448, 12345.448], 100, {})).toEqual(['3.545k', '12.345k']);
+    const colorbar = { ticksuffix: ' m' };
+    expect(texts([1, 2], 1, { showscale: true, colorbar })).toEqual(['1 m', '2 m']);
   });
 
   it('places labels on the lines in px and cuts the lines under them', () => {

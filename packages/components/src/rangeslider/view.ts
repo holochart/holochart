@@ -15,6 +15,7 @@ import type {
 import type { RGBA } from '@mk7s/holochart-render';
 import type { RectItem } from '../axes/geometry.ts';
 import { RectBatch } from '../shared/batches.ts';
+import { nextFrame } from '../shared/dom.ts';
 import { findChart, fireAndForget, overlayTransform } from '../shared/host.ts';
 import { oracleMeasure } from '../shared/text.ts';
 import {
@@ -105,7 +106,8 @@ export class RangesliderView implements ComponentView {
   #drag: Drag | undefined;
   /** The last press (for a click on the background: center the window there). */
   #press: { id: string; target: SliderTarget; p: number } | undefined;
-  #frame = 0;
+  /** Cancels the preview that waits for the next frame. */
+  #cancel: (() => void) | undefined;
 
   constructor(ctx: ComponentDrawContext) {
     this.#ctx = ctx;
@@ -378,24 +380,20 @@ export class RangesliderView implements ComponentView {
   }
 
   #schedulePreview(): void {
-    if (this.#frame) return;
-    const run = (): void => {
-      this.#frame = 0;
+    this.#cancel ??= nextFrame(() => {
+      this.#cancel = undefined;
       const drag = this.#drag;
       const slider = drag && this.#sliders.find((s) => s.id === drag.id);
       if (!drag?.last || !slider) return;
       findChart(this.#ctx)?.previewRanges({
         [drag.id]: windowRange(drag.last, slider.range, slider.rect.width, slider.reversed),
       });
-    };
-    if (typeof requestAnimationFrame === 'function') this.#frame = requestAnimationFrame(run);
-    else run();
+    });
   }
 
   #cancelFrame(): void {
-    if (this.#frame && typeof cancelAnimationFrame === 'function')
-      cancelAnimationFrame(this.#frame);
-    this.#frame = 0;
+    this.#cancel?.();
+    this.#cancel = undefined;
   }
 
   #commit(slider: Slider, window: readonly [number, number]): void {

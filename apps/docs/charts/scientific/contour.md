@@ -265,7 +265,6 @@ reference.
   between grid points on either side of a break can land elsewhere than in Plotly.
 - Not supported yet: `xcalendar` / `ycalendar`.
 - Differences:
-  - A value exactly equal to a level counts as above it (Plotly: below).
   - Smoothing is applied in grid-index space (Plotly smooths in pixels), so smoothed lines can
     differ slightly.
   - Label placement follows Plotly's optimizer on polylines; labels can land a few pixels away

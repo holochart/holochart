@@ -942,11 +942,8 @@ exports[`built-in themes (E8.1) > plotly-classic: layout values snapshot 1`] = `
   "plot_bgcolor": "#fff",
   "xaxis": {
     "color": "#444",
-    "gridcolor": "#eee",
   },
-  "yaxis": {
-    "gridcolor": "#eee",
-  },
+  "yaxis": {},
 }
 `;
 

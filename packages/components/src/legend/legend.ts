@@ -293,6 +293,7 @@ export function buildLegendScene(
 
   const textColor = rgba(legend.font.color);
   const constant = legend.itemsizing === 'constant';
+  const plotly = fullLayout.margin?.gutter === undefined;
   for (const item of boxes.items) {
     const e: LegendEntry = item.entry;
     const hidden = e.visible === 'legendonly';
@@ -344,8 +345,11 @@ export function buildLegendScene(
       }
     }
     if ((g.kind === 'bar' || g.kind === 'fill') && g.fill) {
-      const w = g.kind === 'bar' ? 6 : half - 3;
-      const h = g.kind === 'bar' ? 6 : 5;
+      const lineWidth = Math.min(g.fill.lineWidth ?? 0, 2);
+      // Plotly draws the outline of a bar or box half outside of its swatch.
+      const swatch = 6 + (plotly ? lineWidth / 2 : 0);
+      const w = g.kind === 'bar' ? swatch : half - 3;
+      const h = g.kind === 'bar' ? swatch : 5;
       const color = rgba(g.fill.color, [0.5, 0.5, 0.5, 1]);
       const attributes = g.fill.pattern;
       scene.rects.push({
@@ -365,7 +369,7 @@ export function buildLegendScene(
       });
       scene.rectBorders.push({
         color: faded(rgba(g.fill.lineColor), hidden),
-        width: Math.min(g.fill.lineWidth ?? 0, 2),
+        width: lineWidth,
       });
     }
     for (const p of g.parts ?? []) {

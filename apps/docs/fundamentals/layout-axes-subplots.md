@@ -107,7 +107,8 @@ Without a [`range`](/reference/layout#xaxis.range), an axis fits its data (`auto
   how many. Setting `dtick` places a tick every `dtick` from `tick0`: a number, or on date axes
   milliseconds or `'M<n>'` for `n` months. Setting `tickvals` (with optional `ticktext`) places
   ticks at exactly those values. On an axis that overlays another (`overlaying: 'y'`),
-  `tickmode: 'sync'` puts a tick at each tick of the other axis, so one grid serves both. On a
+  `tickmode: 'sync'` puts a tick at each tick of the other axis, so one grid serves both. In
+  [Plotly's look](/getting-started/from-plotly#default-look) an axis with `overlaying` does so by default. On a
   category axis, `tickson: 'boundaries'` draws ticks and grid lines between the categories
   instead of at their labels.
 - **Tick labels.** [`tickformat`](/reference/layout#xaxis.tickformat) takes a d3-format specifier

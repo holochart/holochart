@@ -141,7 +141,8 @@ The public demo uses local financial fixtures; its complete download includes th
   (comparing two assets), `'overlay'` (the default) draws them over each other.
 - **Wick caps.** `whiskerwidth` (0 to 1 of the candle width; default 0, no caps).
 - **Opacity and order.** Trace `opacity`; `zorder`.
-- **Legend.** Each trace shows a falling and a rising candle side by side.
+- **Legend.** Each trace shows a falling and a rising candle side by side, where
+  Plotly splits one candle along its diagonal.
 
 ```ts
 import { createChart } from '@mk7s/holochart';

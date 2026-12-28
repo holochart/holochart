@@ -34,7 +34,10 @@ async function opened(page: Page): Promise<unknown[][]> {
   return page.evaluate(() => (window as unknown as { __opened: unknown[][] }).__opened);
 }
 
-/** The cursor the chart shows at a page point (the element under it and its ancestors). */
+/**
+ * The cursor the chart shows at a page point (the element under it and its ancestors). The first
+ * move loads the hover code, so poll for a cursor that should change.
+ */
 async function cursorAt(page: Page, p: Pt): Promise<string> {
   await page.mouse.move(p.x, p.y);
   await page.evaluate(
@@ -72,7 +75,7 @@ test.describe('rich-text links', () => {
     const center = await toPage(page, 5, 50);
     const outside = await toPage(page, 5, 20);
     expect(await cursorAt(page, outside)).not.toBe('pointer');
-    expect(await cursorAt(page, center)).toBe('pointer');
+    await expect.poll(() => cursorAt(page, center)).toBe('pointer');
     await page.mouse.click(center.x, center.y);
     await expect
       .poll(() => opened(page))
@@ -84,7 +87,7 @@ test.describe('rich-text links', () => {
   test('a title link opens in a new tab by default', async ({ page }) => {
     // The default look puts an 11 px title at the top left (x: 0.01, pad 6 px).
     const p = await containerToPage(page, 6.4 + 12, 6 + 6);
-    expect(await cursorAt(page, p)).toBe('pointer');
+    await expect.poll(() => cursorAt(page, p)).toBe('pointer');
     await page.mouse.click(p.x, p.y);
     await expect
       .poll(() => opened(page))
@@ -95,7 +98,7 @@ test.describe('rich-text links', () => {
     // `middle right` label of the point (2, 20): starts a few px right of the marker.
     const point = await toPage(page, 2, 20);
     const p = { x: point.x + 30, y: point.y };
-    expect(await cursorAt(page, p)).toBe('pointer');
+    await expect.poll(() => cursorAt(page, p)).toBe('pointer');
     await page.mouse.click(p.x, p.y);
     await expect
       .poll(() => opened(page))
@@ -136,7 +139,7 @@ test.describe('rich-text links', () => {
 
     // Trusted, the assembled text is a link: this is what an untrusted figure could do.
     await assembled(false);
-    expect(await cursorAt(page, p)).toBe('pointer');
+    await expect.poll(() => cursorAt(page, p)).toBe('pointer');
     await page.mouse.click(p.x, p.y);
     await expect
       .poll(() => opened(page))

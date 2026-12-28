@@ -101,6 +101,16 @@ describe('formatNumber', () => {
     expect(formatNumber(1e-18, { exponentformat: 'SI' })).toBe(`1×10<sup>${M}18</sup>`);
   });
 
+  it('has more prefixes with SI extended', () => {
+    const si = (v: number) => formatNumber(v, { exponentformat: 'SI extended' });
+    expect(si(1e18)).toBe('1E');
+    expect(si(1e30)).toBe('1Q');
+    expect(si(1e-18)).toBe('1a');
+    expect(si(1e-30)).toBe('1q');
+    expect(si(2e6)).toBe('2M');
+    expect(si(1e33)).toBe('1×10<sup>33</sup>');
+  });
+
   it('honors minexponent', () => {
     expect(formatNumber(12345, { minexponent: 5 })).toBe('12,345');
     expect(formatNumber(0.0001234, { minexponent: 5 })).toBe('0.0001234');
@@ -583,7 +593,7 @@ describe('createTickFormatter / formatValue', () => {
         fc.double({ min: -1e15, max: 1e15, noNaN: true }),
         fc.boolean(),
         fc.constantFrom('', '.2f', '%Y', 'bad%', '~s'),
-        fc.constantFrom('none', 'e', 'E', 'power', 'SI', 'B'),
+        fc.constantFrom('none', 'e', 'E', 'power', 'SI', 'B', 'SI extended'),
         (type, l, a, b, hover, fmt, ef) => {
           const s = scale(type, [a, b], 300, {
             categories: ['a', 'b'],

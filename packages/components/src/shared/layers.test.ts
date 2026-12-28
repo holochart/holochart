@@ -23,7 +23,7 @@ function axis(id: string, start: number, end: number) {
 }
 
 /** Two stacked subplots (xy over xy2) and an overlaying one (xy3 on xy's rect). */
-function context(withRoot: boolean) {
+function context(withRoot: boolean, fullData: unknown[] = []) {
   const added: { order: number; rect: unknown }[] = [];
   const removed: unknown[] = [];
   const sp = (id: string, rect: { x: number; y: number; width: number; height: number }) =>
@@ -46,6 +46,7 @@ function context(withRoot: boolean) {
     width: 500,
     height: 300,
     subplots,
+    fullData,
     overlay: viewport({ x: 0, y: 0, width: 500, height: 300 }),
     ...(withRoot ? { chart: { destroyed: false, three: { root } } } : {}),
   } as unknown as ComponentDrawContext;
@@ -137,6 +138,19 @@ describe('LayerHost', () => {
     host.begin(ctx);
     const [p] = host.place(req({ stack: 'upper' }));
     expect(p?.viewport).toBe(ctx.overlay);
+  });
+
+  it('covers pies, which draw in the overlay, unless clipped to axes', () => {
+    const pie = { type: 'pie', visible: true, domain: { x: [0, 1], y: [0, 1] } };
+    const { ctx, added } = context(true, [pie]);
+    const host = new LayerHost(ctx, 'shapes');
+    host.begin(ctx);
+    const [p] = host.place(req({ stack: 'upper' }));
+    expect(p?.viewport).toBe(ctx.overlay);
+    expect(p?.order).toBeLessThan(0);
+    expect(added).toHaveLength(0);
+    host.place(req({ stack: 'upper', clipX: axis('x', 50, 450) as never }));
+    expect(added).toHaveLength(1);
   });
 
   it('places items without a subplot in the lower layer', () => {

@@ -98,7 +98,6 @@ export type {
   ContourFieldGrid,
 } from './shared/contour/field.ts';
 export { createContourRenderer } from './shared/contour/renderer.ts';
-export { levelText as contourLevelText } from './shared/contour/level-text.ts';
 export type {
   ContourAxisGrid,
   ContourCalc,

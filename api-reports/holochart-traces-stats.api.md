@@ -705,9 +705,6 @@ export interface ContourLevels {
 export function contourLevelsOf(trace: FullTrace, zExtent: readonly [number, number]): ContourLevels;
 
 // @internal
-export function contourLevelText(level: number, labelformat: unknown, locale?: Locale): string;
-
-// @internal
 export function contourMapping(trace: FullTrace, fullLayout: FullLayout, extent?: readonly [number, number]): ZColorMapping | undefined;
 
 // @experimental
@@ -884,7 +881,7 @@ readonly tickprefix: AttrSpec<string, string>;
 readonly showtickprefix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
 readonly ticksuffix: AttrSpec<string, string>;
 readonly showticksuffix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
-readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B"], false, true, false>;
+readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B", "SI extended"], false, true, false>;
 readonly showexponent: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
 readonly minexponent: AttrSpec<number, number>;
 readonly separatethousands: AttrSpec<boolean, boolean>;
@@ -1053,7 +1050,7 @@ readonly tickprefix: AttrSpec<string, string>;
 readonly showtickprefix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
 readonly ticksuffix: AttrSpec<string, string>;
 readonly showticksuffix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
-readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B"], false, true, false>;
+readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B", "SI extended"], false, true, false>;
 readonly showexponent: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
 readonly minexponent: AttrSpec<number, number>;
 readonly separatethousands: AttrSpec<boolean, boolean>;
@@ -1716,7 +1713,7 @@ readonly tickprefix: AttrSpec<string, string>;
 readonly showtickprefix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
 readonly ticksuffix: AttrSpec<string, string>;
 readonly showticksuffix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
-readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B"], false, true, false>;
+readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B", "SI extended"], false, true, false>;
 readonly showexponent: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
 readonly minexponent: AttrSpec<number, number>;
 readonly separatethousands: AttrSpec<boolean, boolean>;
@@ -1969,7 +1966,7 @@ readonly tickprefix: AttrSpec<string, string>;
 readonly showtickprefix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
 readonly ticksuffix: AttrSpec<string, string>;
 readonly showticksuffix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
-readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B"], false, true, false>;
+readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B", "SI extended"], false, true, false>;
 readonly showexponent: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
 readonly minexponent: AttrSpec<number, number>;
 readonly separatethousands: AttrSpec<boolean, boolean>;
@@ -2724,7 +2721,7 @@ export function zColorscaleAttributes(editType: 'calc' | 'style'): {
     readonly showtickprefix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
     readonly ticksuffix: AttrSpec<string, string>;
     readonly showticksuffix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
-    readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B"], false, true, false>;
+    readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B", "SI extended"], false, true, false>;
     readonly showexponent: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
     readonly minexponent: AttrSpec<number, number>;
     readonly separatethousands: AttrSpec<boolean, boolean>;

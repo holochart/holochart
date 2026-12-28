@@ -287,7 +287,7 @@ describe('axisGeometry', () => {
   });
 
   it('splits joined multicategory labels into two rows with dividers', () => {
-    const { fullLayout } = defaults({ xaxis: { type: 'multicategory' } });
+    const { fullLayout } = defaults({ xaxis: { type: 'multicategory', tickson: 'labels' } });
     const axis = layoutAxis(fullLayout.xaxis as FullAxis, AREA, [-0.5, 3.5], {
       type: 'multicategory',
       categories: ['2024/Q1', '2024/Q2', '2025/Q1', '2025/Q2'],

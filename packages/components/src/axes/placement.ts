@@ -51,9 +51,9 @@ function sideOf(axis: AxisLike): 'bottom' | 'top' | 'left' | 'right' {
 export function axisMarginSide(
   axis: AxisLike,
   axes: ReadonlyMap<string, AxisLike>,
+  side = sideOf(axis),
+  anchor = String(axis.full.anchor),
 ): MarginSide | undefined {
-  const side = sideOf(axis);
-  const anchor = String(axis.full.anchor);
   let lo: number;
   let hi: number;
   if (anchor === 'free') {
@@ -75,6 +75,30 @@ export function axisMarginSide(
     case 'right':
       return hi >= 1 ? 'r' : undefined;
   }
+}
+
+const OPPOSITE = { bottom: 'top', top: 'bottom', left: 'right', right: 'left' } as const;
+
+/**
+ * The margin the mirrored line of an axis grows into: across its own subplot, or with `all` across
+ * any of `subplots` (ids such as `x2y`) that has the axis.
+ * @internal
+ */
+export function mirrorMarginSide(
+  axis: AxisLike,
+  axes: ReadonlyMap<string, AxisLike>,
+  subplots: readonly string[],
+): MarginSide | undefined {
+  const { mirror, anchor } = axis.full;
+  const isX = axis.letter === 'x';
+  let side: MarginSide | undefined;
+  for (const { id } of mirror ? axes.values() : []) {
+    const crosses = String(mirror).startsWith('all')
+      ? anchor !== 'free' && subplots.includes(isX ? axis.id + id : id + axis.id)
+      : id === anchor;
+    if (crosses) side ??= axisMarginSide(axis, axes, OPPOSITE[sideOf(axis)], id);
+  }
+  return side;
 }
 
 /** Whether `automargin` lets an axis on `side` grow that margin. @internal */
@@ -144,7 +168,8 @@ export function axisPlacement(
         const key = Math.round(pos);
         if (seen.has(key)) continue;
         seen.add(key);
-        mirrors.push({ cross: pos + s * pad, sgn: s, ticks });
+        // `all` repeats the line everywhere, and the ticks across the axis' own subplot (Plotly).
+        mirrors.push({ cross: pos + s * pad, sgn: s, ticks: ticks || pos === opposite });
       }
     }
   }

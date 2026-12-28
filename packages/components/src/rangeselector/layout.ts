@@ -9,7 +9,12 @@
 import { DEFAULT_FONT_FAMILY, type FullLayout } from '@mk7s/holochart-core';
 import type { ViewportRect } from '@mk7s/holochart-render';
 import type { MarginPush } from '@mk7s/holochart-runtime';
-import { anchoredMarginPush } from '../shared/placement.ts';
+import {
+  anchoredMarginPush,
+  anchoredOrigin,
+  resolveXAnchor,
+  resolveYAnchor,
+} from '../shared/placement.ts';
 import {
   LINE_HEIGHT,
   plainText,
@@ -176,21 +181,10 @@ export function measureRangeselector(
 export function resolveRangeselectorAnchors(
   selector: Pick<FullRangeselector, 'x' | 'y' | 'xanchor' | 'yanchor'>,
 ): RangeselectorAnchors {
-  const { x, y } = selector;
-  const auto = (a: string): boolean => a === 'auto';
-  const xanchor =
-    selector.xanchor === 'right' || (auto(selector.xanchor) && x >= 2 / 3)
-      ? 'right'
-      : selector.xanchor === 'center' || (auto(selector.xanchor) && x > 1 / 3 && x < 2 / 3)
-        ? 'center'
-        : 'left';
-  const yanchor =
-    selector.yanchor === 'bottom' || (auto(selector.yanchor) && y <= 1 / 3)
-      ? 'bottom'
-      : selector.yanchor === 'middle' || (auto(selector.yanchor) && y > 1 / 3 && y < 2 / 3)
-        ? 'middle'
-        : 'top';
-  return { xanchor, yanchor };
+  return {
+    xanchor: resolveXAnchor(selector.xanchor, selector.x),
+    yanchor: resolveYAnchor(selector.yanchor, selector.y),
+  };
 }
 
 /**
@@ -205,12 +199,8 @@ export function layoutRangeselector(
 ): RangeselectorLayout {
   const size = measureRangeselector(selector, measure);
   const anchors = resolveRangeselectorAnchors(selector);
-  let left = plotArea.x + plotArea.width * selector.x;
-  let top = plotArea.y + plotArea.height * (1 - selector.y);
-  if (anchors.xanchor === 'right') left -= size.width;
-  else if (anchors.xanchor === 'center') left -= size.width / 2;
-  if (anchors.yanchor === 'bottom') top -= size.height;
-  else if (anchors.yanchor === 'middle') top -= size.height / 2;
+  const box = { x: selector.x, y: selector.y, xref: 'paper', yref: 'paper', ...anchors } as const;
+  const { left, top } = anchoredOrigin(box, size, plotArea, size);
   return {
     ...anchors,
     buttons: size.buttons,
