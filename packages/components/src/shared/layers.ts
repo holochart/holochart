@@ -16,7 +16,8 @@
  *   background clear erased). Each pixel is still drawn once.
  * - Upper-layer items draw into a viewport drawn after every subplot and before the overlay, so
  *   they cover traces; unlike Plotly, axis lines, tick labels, legend and annotations (overlay) stay
- *   on top of them.
+ *   on top of them. With pies and other traces that draw in the overlay, they go under everything
+ *   else there.
  *
  * Extra viewports are keyed by their clip axes and drawn only when something uses them.
  */
@@ -165,6 +166,13 @@ export class LayerHost {
     });
     const clip = clipRect(req.clipX, req.clipY, ctx.width, ctx.height);
     if (req.stack === 'upper') {
+      // Pies and other traces with a `domain` draw in the overlay: what covers them must too.
+      if (!req.clipX && !req.clipY && ctx.fullData.some((t) => t.visible === true && t['domain'])) {
+        const { overlay } = ctx;
+        const order = this.#kind === 'images' ? -2 : -1;
+        const world = rectTransform(overlay.rect);
+        return [{ key: `${overlay.id}:${order}`, viewport: overlay, world, order }];
+      }
       const vp = this.#extra(VIEWPORT_ORDER[this.#kind].upper, req, clip);
       return vp ? [vp] : [];
     }

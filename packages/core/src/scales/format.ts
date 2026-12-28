@@ -44,7 +44,7 @@ export const MINUS_SIGN = '−';
 /** Which labels a `showtickprefix` / `showticksuffix` / `showexponent` applies to. @internal */
 export type ShowMode = 'all' | 'first' | 'last' | 'none';
 /** How large and small numbers are written (`exponentformat`). @internal */
-export type ExponentFormat = 'none' | 'e' | 'E' | 'power' | 'SI' | 'B';
+export type ExponentFormat = 'none' | 'e' | 'E' | 'power' | 'SI' | 'B' | 'SI extended';
 /** Resolved `tickmode` (`sync` is `auto` here: the axes component places synced ticks). @internal */
 export type TickMode = 'auto' | 'linear' | 'array';
 /**
@@ -160,8 +160,17 @@ export type MinorLogLabels = 'small digits' | 'complete' | 'none';
 
 const SHOW_MODES: readonly ShowMode[] = ['all', 'first', 'last', 'none'];
 const MINOR_LOG_LABELS: readonly MinorLogLabels[] = ['small digits', 'complete', 'none'];
-const EXPONENT_FORMATS: readonly ExponentFormat[] = ['none', 'e', 'E', 'power', 'SI', 'B'];
-const SI_PREFIXES = ['f', 'p', 'n', 'μ', 'm', '', 'k', 'M', 'G', 'T'];
+const EXPONENT_FORMATS: readonly ExponentFormat[] = [
+  'none',
+  'e',
+  'E',
+  'power',
+  'SI',
+  'B',
+  'SI extended',
+];
+/** By thousands from 10⁻³⁰: `SI extended` uses them all, `SI` and `B` those from `f` to `T`. */
+const SI_PREFIXES = 'qryzafpnμm kMGTPEZYRQ';
 
 /** Plotly's rounding sets: auto steps are a power of ten times one of these. @internal */
 export const ROUND_BASE_10: readonly number[] = [2, 5, 10];
@@ -442,11 +451,14 @@ function isValidDtick(dtick: Dtick | undefined): dtick is Dtick {
 }
 
 function isSIFormat(f: string): boolean {
-  return f === 'SI' || f === 'B';
+  return f === 'SI extended' || f === 'SI' || f === 'B';
 }
 
-function beyondSI(exponent: number): boolean {
-  return exponent > 14 || exponent < -15;
+/** Whether an SI format `f` has no prefix for the exponent. */
+function beyondSI(exponent: number, f: string): boolean {
+  return f === 'SI extended'
+    ? exponent > 32 || exponent < -30
+    : isSIFormat(f) && (exponent > 14 || exponent < -15);
 }
 
 /** `_tickround` / `_tickexponent` for a numeric step and the largest |value| on the axis. */
@@ -463,7 +475,7 @@ function linearRound(
   const rangeexp = Math.floor(Math.log(maxend) / Math.LN10 + 0.01);
   if (Number.isFinite(rangeexp) && Math.abs(rangeexp) > minexponent) {
     tickexponent =
-      isSIFormat(exponentformat) && !beyondSI(rangeexp)
+      isSIFormat(exponentformat) && !beyondSI(rangeexp, exponentformat)
         ? 3 * Math.round((rangeexp - 1) / 3)
         : rangeexp;
   }
@@ -829,7 +841,7 @@ export function formatNumber(v: number, options: NumberFormatOptions = {}): stri
   }
 
   if (exponent && exponentFormat !== 'hide') {
-    if (isSIFormat(exponentFormat) && beyondSI(exponent)) exponentFormat = 'power';
+    if (beyondSI(exponent, exponentFormat)) exponentFormat = 'power';
     let signed: string;
     if (exponent < 0) signed = MINUS_SIGN + String(-exponent);
     else if (exponentFormat !== 'power') signed = `+${exponent}`;
@@ -837,7 +849,7 @@ export function formatNumber(v: number, options: NumberFormatOptions = {}): stri
     if (exponentFormat === 'e' || exponentFormat === 'E') s += exponentFormat + signed;
     else if (exponentFormat === 'power') s += `×10<sup>${signed}</sup>`;
     else if (exponentFormat === 'B' && exponent === 9) s += 'B';
-    else s += SI_PREFIXES[exponent / 3 + 5] ?? '';
+    else s += (SI_PREFIXES[exponent / 3 + 10] ?? '').trim();
   }
   return isNeg ? MINUS_SIGN + s : s;
 }
@@ -1049,7 +1061,7 @@ function rawTickFormatter(scale: Scale, axis: FullAxis, spec: TickSpec): TickFor
       const p = Math.round(x);
       const absP = Math.abs(p);
       const ef = o.exponentformat;
-      if (ef === 'power' || (isSIFormat(ef) && beyondSI(p))) {
+      if (ef === 'power' || beyondSI(p, ef)) {
         let text: string;
         if (p === 0) text = '1';
         else if (p === 1) text = '10';
@@ -1071,7 +1083,7 @@ function rawTickFormatter(scale: Scale, axis: FullAxis, spec: TickSpec): TickFor
       const absP = Math.abs(p);
       const ef = o.exponentformat;
       const sign = p > 0 ? '' : MINUS_SIGN;
-      if ((ef === 'power' || (isSIFormat(ef) && beyondSI(p))) && absP > 1) {
+      if ((ef === 'power' || beyondSI(p, ef)) && absP > 1) {
         return { text: `${digit}×10<sup>${sign}${absP}</sup>` };
       }
       if ((ef === 'e' || ef === 'E') && absP > 2) {

@@ -385,13 +385,13 @@ export const holochartTemplate: Template = /* @__PURE__ */ (() => {
 
 /**
  * Plotly's look, spelled out: the library's schema defaults (white paper and plot area, `#444`
- * text in Open Sans 12 px, the D3 category10 colorway, a light `#eee` grid, Plotly's automatic
+ * text in Open Sans 12 px, the D3 category10 colorway, a light grid, Plotly's automatic
  * colorscales Reds / Blues / RdBu). `layout.template: 'plotly-classic'` renders exactly what
  * `layout.template: 'none'` (or `null`) renders; unlike `none` it can be the base of a
  * composition (`composeTemplates(plotlyClassicTemplate, …)`).
  */
 export const plotlyClassicTemplate: Template = /* @__PURE__ */ (() => {
-  const axis = { gridcolor: '#eee', color: '#444' };
+  const axis = { color: '#444' };
   return {
     layout: {
       paper_bgcolor: '#fff',

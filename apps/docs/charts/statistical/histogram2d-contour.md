@@ -237,7 +237,6 @@ attribute, its type, and its default. Shared color axes are under
   `fillcolor`), which Plotly's `histogram2dcontour` ignores.
 - Not supported: `xcalendar` / `ycalendar`.
 - Differences:
-  - A bin value exactly equal to a level counts as above it (Plotly: below).
   - Label placement follows Plotly's optimizer on polylines; labels can land a few pixels away
     from Plotly's on curvy lines.
   - With trace `opacity` below 1, filled contours show the band overlaps: bands are painted over

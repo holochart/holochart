@@ -40,6 +40,7 @@ import {
 } from '../axes/geometry.ts';
 import { anchoredMarginPush, anchoredOrigin, type AnchoredBox } from '../shared/placement.ts';
 import {
+  LINE_HEIGHT,
   inheritFont,
   measureStyled,
   rgba,
@@ -391,7 +392,12 @@ function sizeColorbar(spec: ColorbarSpec, cb: FullColorbar, env: ColorbarEnv): S
   a1 = Math.max(a0, a1);
   // Across: horizontal bars put a top title above the bar.
   let c0 = bw + padCross + ow;
-  if (hasTitle && !vertical && side === 'top') c0 += tbox.height + TITLE_GAP;
+  const breaks = styled.text.split('\n').length - 1;
+  const lineHeight = LINE_HEIGHT * titleFull.size;
+  // The height of the title's ink in Plotly's look: from the first ascender to the last descender.
+  const ink = Math.round(0.905 * titleFull.size) + Math.round(0.212 * titleFull.size);
+  if (hasTitle && !vertical && side === 'top')
+    c0 += plotly ? ink + breaks * lineHeight : tbox.height + TITLE_GAP;
   const barLength = a1 - a0;
   scale.setLength(Math.max(1, barLength));
   const ticks = axisTicks({ type: 'linear', scale, full });
@@ -421,6 +427,7 @@ function sizeColorbar(spec: ColorbarSpec, cb: FullColorbar, env: ColorbarEnv): S
       measure,
       width: size.width,
       height: size.height,
+      ...(plotly && { titleRoom: Infinity }),
     });
     const bar = vertical
       ? { x0: cross0, x1: cross1, y0: bar0, y1: bar1 }
@@ -473,6 +480,9 @@ function sizeColorbar(spec: ColorbarSpec, cb: FullColorbar, env: ColorbarEnv): S
       borders.push({ color: rgba(cb.outlinecolor), width: ow });
     }
     for (const r of geo.rects) {
+      const mid = vertical ? r.y0 + r.y1 : r.x0 + r.x1;
+      // Plotly draws no inside ticks on the ends of the bar.
+      if (plotly && cb.ticks === 'inside' && Math.min(mid / 2 - bar0, bar1 - mid / 2) < 1) continue;
       rects.push(r);
       borders.push(none);
     }
@@ -518,11 +528,23 @@ function sizeColorbar(spec: ColorbarSpec, cb: FullColorbar, env: ColorbarEnv): S
         });
         contentAlong = Math.max(contentAlong, bar1 + ow + TITLE_GAP + tbox.width);
       } else {
-        const y = side === 'top' ? C(bw + padCross) : outer + TITLE_GAP;
-        if (side === 'bottom') contentCross = outer + TITLE_GAP + tbox.height;
         if (plotly) {
+          // Its first baseline is a fixed distance from the bar, whatever the labels need.
+          const below =
+            10 + (inside ? 0 : tickfont.size) + (cb.ticks === 'inside' ? 0 : cb.ticklen);
+          const y =
+            side === 'top'
+              ? cross0 + 10 - lineHeight * (breaks + 1) - titleFull.size
+              : cross1 + below - titleFull.size;
+          if (side === 'bottom')
+            contentCross = Math.max(
+              outer,
+              cross1 + below + (breaks * LINE_HEIGHT + 0.212) * titleFull.size,
+            );
           labels.push({ ...item, x: (bar0 + bar1) / 2, y, anchorX: 'center', anchorY: 'top' });
         } else {
+          const y = side === 'top' ? C(bw + padCross) : outer + TITLE_GAP;
+          if (side === 'bottom') contentCross = outer + TITLE_GAP + tbox.height;
           labels.push({ ...item, x: bar0 - ow, y, anchorX: 'left', anchorY: 'top' });
           contentAlong = Math.max(contentAlong, bar0 - ow + tbox.width);
         }
@@ -578,9 +600,12 @@ export function colorbarMarginPush(
   let { width, height } = sizeColorbar(spec, cb, env);
   if (margin.gutter === undefined && cb.showticklabels) {
     // Plotly measures the bar and its tick labels, but not the gap and outline between them.
-    const gap = cb.outlinewidth + (cb.ticks === 'outside' ? 0 : LABEL_GAP);
-    if (cb.orientation === 'h') height -= gap;
-    else width -= gap;
+    // Ticks inside the bar are part of the axis, so they count, unless the labels are inside too.
+    const inside = cb.ticklabelposition.startsWith('inside') ? 0 : cb.ticklen;
+    const ticks = { '': -LABEL_GAP, inside, outside: 0 }[cb.ticks];
+    const gap = ticks - cb.outlinewidth - cb.borderwidth;
+    if (cb.orientation === 'h') height += gap;
+    else width += gap;
   }
   // Plotly leaves half the height again above a bar over the plot area, for the figure title.
   if (

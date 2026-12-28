@@ -16,6 +16,8 @@ import { fileURLToPath } from 'node:url';
 const EXAMPLE = '_dev/interaction-text-atlas';
 const COUNT = 6;
 const ENGINE_URL = `/@fs${fileURLToPath(new URL('../../packages/render/src/primitives/text-engine.ts', import.meta.url))}`;
+/** Text without a font makes the engine download one from a CDN, so the test would need that host. */
+const FONT_URL = `/@fs${fileURLToPath(new URL('../../packages/render/fonts/holochart-latin-regular.otf', import.meta.url))}`;
 
 interface Hook {
   charts: { three: { root: { shared: boolean; renderNow(): void } } }[];
@@ -93,23 +95,27 @@ for (const workers of [true, false]) {
         } as unknown as typeof Worker;
       });
     await open(page);
-    const result = await page.evaluate(async (url) => {
-      const { loadTextEngine } = await import(url);
-      const engine = await loadTextEngine();
-      const text = new engine.Text();
-      text.text = 'Worker atlas';
-      text.sdfGlyphSize = 128; // A separate atlas: these glyphs cannot reuse the first test's cache.
-      text.gpuAccelerateSDF = false;
-      await new Promise<void>((resolve) => text.sync(resolve));
-      const image = text.textRenderInfo.sdfTexture.image;
-      const result = {
-        bytes: image.data instanceof Uint8Array,
-        nonempty: image.data.some((value: number) => value > 0),
-        dataTexture: text.textRenderInfo.sdfTexture.isDataTexture,
-      };
-      text.dispose();
-      return result;
-    }, ENGINE_URL);
+    const result = await page.evaluate(
+      async ({ engineUrl, fontUrl }) => {
+        const { loadTextEngine } = await import(engineUrl);
+        const engine = await loadTextEngine();
+        const text = new engine.Text();
+        text.text = 'Worker atlas';
+        text.font = fontUrl;
+        text.sdfGlyphSize = 128; // A separate atlas: these glyphs cannot reuse the first test's cache.
+        text.gpuAccelerateSDF = false;
+        await new Promise<void>((resolve) => text.sync(resolve));
+        const image = text.textRenderInfo.sdfTexture.image;
+        const result = {
+          bytes: image.data instanceof Uint8Array,
+          nonempty: image.data.some((value: number) => value > 0),
+          dataTexture: text.textRenderInfo.sdfTexture.isDataTexture,
+        };
+        text.dispose();
+        return result;
+      },
+      { engineUrl: ENGINE_URL, fontUrl: FONT_URL },
+    );
     expect(result).toEqual({ bytes: true, nonempty: true, dataTexture: true });
   });
 }

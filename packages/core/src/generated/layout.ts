@@ -807,7 +807,7 @@ export interface LayoutXaxis {
     | true
     | false;
   /**
-   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`, or `sync` on an overlaying axis in Plotly's look.
    */
   tickmode?: 'auto' | 'linear' | 'array' | 'sync';
   /**
@@ -835,7 +835,7 @@ export interface LayoutXaxis {
    */
   ticktext?: DataArray;
   /**
-   * Category and multicategory axes: draw ticks and grid lines at the labels, or at the `boundaries` between categories.
+   * Category and multicategory axes: draw ticks and grid lines at the labels, or at the `boundaries` between categories (the default of multicategory axes in Plotly's look).
    *
    * @defaultValue `"labels"`
    */
@@ -903,11 +903,11 @@ export interface LayoutXaxis {
    */
   showticksuffix?: 'all' | 'first' | 'last' | 'none';
   /**
-   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹).
+   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹), `SI extended` (SI with prefixes for 10⁻³⁰ to 10³²).
    *
    * @defaultValue `"B"`
    */
-  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B';
+  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B' | 'SI extended';
   /**
    * Which tick labels show the exponent.
    *
@@ -1089,7 +1089,7 @@ export interface LayoutXaxis {
    */
   showgrid?: boolean;
   /**
-   * Grid line color.
+   * Grid line color. Default: `color`, mostly blended to the plot background (`#eee` on white).
    *
    * @defaultValue `"#eee"`
    */
@@ -1964,7 +1964,7 @@ export interface LayoutYaxis {
     | true
     | false;
   /**
-   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`, or `sync` on an overlaying axis in Plotly's look.
    */
   tickmode?: 'auto' | 'linear' | 'array' | 'sync';
   /**
@@ -1992,7 +1992,7 @@ export interface LayoutYaxis {
    */
   ticktext?: DataArray;
   /**
-   * Category and multicategory axes: draw ticks and grid lines at the labels, or at the `boundaries` between categories.
+   * Category and multicategory axes: draw ticks and grid lines at the labels, or at the `boundaries` between categories (the default of multicategory axes in Plotly's look).
    *
    * @defaultValue `"labels"`
    */
@@ -2060,11 +2060,11 @@ export interface LayoutYaxis {
    */
   showticksuffix?: 'all' | 'first' | 'last' | 'none';
   /**
-   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹).
+   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹), `SI extended` (SI with prefixes for 10⁻³⁰ to 10³²).
    *
    * @defaultValue `"B"`
    */
-  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B';
+  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B' | 'SI extended';
   /**
    * Which tick labels show the exponent.
    *
@@ -2246,7 +2246,7 @@ export interface LayoutYaxis {
    */
   showgrid?: boolean;
   /**
-   * Grid line color.
+   * Grid line color. Default: `color`, mostly blended to the plot background (`#eee` on white).
    *
    * @defaultValue `"#eee"`
    */

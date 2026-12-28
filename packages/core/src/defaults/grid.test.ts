@@ -354,6 +354,21 @@ describe('axis overlaying', () => {
     expect('overlaying' in axis(fullLayout, 'yaxis')).toBe(false);
   });
 
+  it('shares the ticks of the overlaid axis in Plotly’s look, unless it has its own', () => {
+    const tickmode = (yaxis2: object, layout = {}) => {
+      const { fullLayout } = run({
+        data: on(['x', 'y'], ['x', 'y2']),
+        layout: { yaxis2: { overlaying: 'y', ...yaxis2 }, ...layout },
+      });
+      return axis(fullLayout, 'yaxis2').tickmode;
+    };
+    expect(tickmode({})).toBe('sync');
+    expect(tickmode({ tickmode: 'auto' })).toBe('auto');
+    expect(tickmode({ dtick: 1 })).toBe('linear');
+    expect(tickmode({ type: 'category' })).toBe('auto');
+    expect(tickmode({}, { margin: { gutter: 4 } })).toBe('auto');
+  });
+
   it('shares the domain of the overlaid axis', () => {
     const { fullLayout } = run({
       data: on(['x', 'y'], ['x', 'y2']),

@@ -189,6 +189,25 @@ describe('supplyDefaults: axis defaults (E3)', () => {
     expect(yaxis({ data: [{ y: [1] }] }).side).toBe('left');
   });
 
+  it('mixes the grid color from the axis color and the plot background', () => {
+    const grid = (layout: object) => xaxis({ data: [{ y: [1] }], layout }).gridcolor;
+    // 1/11 of the color, as Plotly's `Color.lightFraction`.
+    expect(grid({ xaxis: { color: 'red' } })).toBe('rgb(255, 232, 232)');
+    expect(grid({ plot_bgcolor: 'black' })).toBe('rgb(6, 6, 6)');
+    expect(grid({ plot_bgcolor: 'black', xaxis: { gridcolor: 'red' } })).toBe('rgb(255, 0, 0)');
+  });
+
+  it('puts the ticks of a multicategory axis on the boundaries in Plotly’s look', () => {
+    const x = [
+      ['a', 'a', 'b'],
+      ['x', 'y', 'x'],
+    ];
+    const data = [{ x, y: [1, 2, 3] }];
+    expect(xaxis({ data }).tickson).toBe('boundaries');
+    expect(xaxis({ data, layout: { margin: { gutter: 4 } } }).tickson).toBe('labels');
+    expect(xaxis({ data, layout: { xaxis: { tickson: 'labels' } } }).tickson).toBe('labels');
+  });
+
   it('derives line, tick, zero-line and divider colors from `color`', () => {
     const ax = xaxis({
       data: [{ y: [1] }],

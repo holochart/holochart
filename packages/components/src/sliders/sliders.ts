@@ -19,7 +19,7 @@ export function slidersMarginPushes(ctx: ComponentLayoutContext): MarginPush[] {
   const margin = ctx.fullLayout.margin;
   const plotWidth = Math.max(1, ctx.width - margin.l - margin.r);
   for (const slider of visibleSliders(ctx.fullLayout['sliders'])) {
-    const layout = layoutSlider(slider, oracleMeasure, plotWidth);
+    const layout = layoutSlider(slider, oracleMeasure, plotWidth, margin.gutter === undefined);
     const push = sliderBoxMarginPush(slider, layout, ctx, margin);
     if (push) out.push(push);
   }

@@ -2287,7 +2287,7 @@ export interface LayoutColoraxisColorbar {
     bordercolor?: string;
     borderwidth?: number;
     dtick?: unknown;
-    exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    exponentformat?: 'B' | 'E' | 'SI extended' | 'SI' | 'e' | 'none' | 'power';
     labelalias?: unknown;
     len?: number;
     lenmode?: 'fraction' | 'pixels';
@@ -2700,7 +2700,7 @@ export interface LayoutPolarAngularaxis {
     color?: string;
     direction?: 'clockwise' | 'counterclockwise';
     dtick?: unknown;
-    exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    exponentformat?: 'B' | 'E' | 'SI extended' | 'SI' | 'e' | 'none' | 'power';
     gridcolor?: string;
     griddash?: string;
     gridwidth?: number;
@@ -2784,7 +2784,7 @@ export interface LayoutPolarRadialaxis {
     categoryorder?: 'array' | 'category ascending' | 'category descending' | 'geometric mean ascending' | 'geometric mean descending' | 'max ascending' | 'max descending' | 'mean ascending' | 'mean descending' | 'median ascending' | 'median descending' | 'min ascending' | 'min descending' | 'sum ascending' | 'sum descending' | 'total ascending' | 'total descending' | 'trace';
     color?: string;
     dtick?: unknown;
-    exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    exponentformat?: 'B' | 'E' | 'SI extended' | 'SI' | 'e' | 'none' | 'power';
     gridcolor?: string;
     griddash?: string;
     gridwidth?: number;
@@ -3056,7 +3056,7 @@ export interface LayoutSceneXaxis {
     categoryorder?: 'array' | 'category ascending' | 'category descending' | 'geometric mean ascending' | 'geometric mean descending' | 'max ascending' | 'max descending' | 'mean ascending' | 'mean descending' | 'median ascending' | 'median descending' | 'min ascending' | 'min descending' | 'sum ascending' | 'sum descending' | 'total ascending' | 'total descending' | 'trace';
     color?: string;
     dtick?: unknown;
-    exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    exponentformat?: 'B' | 'E' | 'SI extended' | 'SI' | 'e' | 'none' | 'power';
     gridcolor?: string;
     gridwidth?: number;
     hoverformat?: string;
@@ -3329,7 +3329,7 @@ export interface LayoutTernary {
 export interface LayoutTernaryAaxis {
     color?: string;
     dtick?: unknown;
-    exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    exponentformat?: 'B' | 'E' | 'SI extended' | 'SI' | 'e' | 'none' | 'power';
     gridcolor?: string;
     griddash?: string;
     gridwidth?: number;
@@ -3413,7 +3413,7 @@ export interface LayoutTernaryAaxisTitleFont {
 export interface LayoutTernaryBaxis {
     color?: string;
     dtick?: unknown;
-    exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    exponentformat?: 'B' | 'E' | 'SI extended' | 'SI' | 'e' | 'none' | 'power';
     gridcolor?: string;
     griddash?: string;
     gridwidth?: number;
@@ -3497,7 +3497,7 @@ export interface LayoutTernaryBaxisTitleFont {
 export interface LayoutTernaryCaxis {
     color?: string;
     dtick?: unknown;
-    exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    exponentformat?: 'B' | 'E' | 'SI extended' | 'SI' | 'e' | 'none' | 'power';
     gridcolor?: string;
     griddash?: string;
     gridwidth?: number;

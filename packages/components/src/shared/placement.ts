@@ -25,6 +25,18 @@ export function anchorFraction(anchor: string): number {
       : 0;
 }
 
+/** Resolve `auto` anchors from the position (Plotly `Lib.isRightAnchor`, …). @internal */
+export function resolveXAnchor(xanchor: string, x: number): 'left' | 'center' | 'right' {
+  if (xanchor === 'left' || xanchor === 'center' || xanchor === 'right') return xanchor;
+  return x >= 2 / 3 ? 'right' : x > 1 / 3 ? 'center' : 'left';
+}
+
+/** @internal */
+export function resolveYAnchor(yanchor: string, y: number): 'top' | 'middle' | 'bottom' {
+  if (yanchor === 'top' || yanchor === 'middle' || yanchor === 'bottom') return yanchor;
+  return y >= 2 / 3 ? 'top' : y > 1 / 3 ? 'middle' : 'bottom';
+}
+
 /** The anchor point in container px. @internal */
 export function anchorPoint(
   a: Pick<AnchoredBox, 'x' | 'y' | 'xref' | 'yref'>,
@@ -101,12 +113,15 @@ export function anchoredOrigin(
  * `yref: 'container'` reserves the room up to its inner edge on the side it is at, as in Plotly.
  * Other container-referenced directions push nothing. (Plotly makes room above or below a vertical
  * box with only `yref: 'container'`, and none beside the plot, where the box is.)
+ *
+ * In Plotly's look (no `margin.gutter`) the room Plotly keeps to the figure edge is solved for too;
+ * else the layout adds the gutter.
  * @internal
  */
 export function anchoredMarginPush(
   a: AnchoredBox,
   size: { width: number; height: number },
-  margin: { l: number; r: number; t: number; b: number },
+  margin: { l: number; r: number; t: number; b: number; gutter?: number },
   box: { width: number; height: number },
   orientation?: string,
 ): MarginPush | undefined {
@@ -123,23 +138,24 @@ export function anchoredMarginPush(
         : { r: size.width - left };
     return { ...room, reserved: true };
   }
+  const plotly = margin.gutter === undefined;
+  const pad = plotly ? Math.min(12, margin.l, margin.r, margin.t, margin.b) : 0;
   const push: { l?: number; r?: number; t?: number; b?: number } = {};
+  const need = (side: 'l' | 'r' | 't' | 'b', px: number): void => {
+    if (px > 0 && Number.isFinite(px)) push[side] = plotly ? Math.round(px) : Math.ceil(px);
+  };
   if (a.xref === 'paper') {
     const fx = anchorFraction(a.xanchor);
-    const x = a.x;
-    const right = x > 0 ? ((x - 1) * (size.width - margin.l) + (1 - fx) * box.width) / x : Infinity;
-    if (right > 0 && Number.isFinite(right)) push.r = Math.ceil(right);
-    const left = x < 1 ? (fx * box.width - x * (size.width - margin.r)) / (1 - x) : Infinity;
-    if (left > 0 && Number.isFinite(left)) push.l = Math.ceil(left);
+    const { x } = a;
+    if (x > 0) need('r', ((x - 1) * (size.width - margin.l) + (1 - fx) * box.width + pad) / x);
+    if (x < 1) need('l', (fx * box.width + pad - x * (size.width - margin.r)) / (1 - x));
   }
   if (a.yref === 'paper') {
     const fy = anchorFraction(a.yanchor);
-    const y = a.y;
-    const bottom =
-      y < 1 ? ((1 - fy) * box.height - y * (size.height - margin.t)) / (1 - y) : Infinity;
-    if (bottom > 0 && Number.isFinite(bottom)) push.b = Math.ceil(bottom);
-    const top = y > 0 ? (fy * box.height - (1 - y) * (size.height - margin.b)) / y : Infinity;
-    if (top > 0 && Number.isFinite(top)) push.t = Math.ceil(top);
+    const { y } = a;
+    if (y < 1) need('b', ((1 - fy) * box.height + pad - y * (size.height - margin.t)) / (1 - y));
+    if (y > 0) need('t', (fy * box.height + pad - (1 - y) * (size.height - margin.b)) / y);
   }
-  return Object.keys(push).length > 0 ? push : undefined;
+  if (Object.keys(push).length === 0) return undefined;
+  return plotly ? { ...push, pad: 0 } : push;
 }

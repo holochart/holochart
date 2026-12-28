@@ -4,7 +4,7 @@
  *
  * Plotly paints filled contours back to front: the whole grid rectangle in the color of the band
  * below the first level ({@link gridBoundary}), then, for each level in ascending order, the region
- * `{z ≥ level}` in the color of the band above that level, each over the previous ones.
+ * `{z > level}` in the color of the band above that level, each over the previous ones.
  * {@link levelRegion} builds that region for one level from its marching-squares paths: closed
  * loops as they are, and open paths chained along the grid boundary into rings.
  *
@@ -46,26 +46,26 @@ export function perimeterParam(x: number, y: number, w: number, h: number): numb
   if (m === dB) return cx;
   if (m === dR) return w + cy;
   if (m === dT) return w + h + (w - cx);
-  const p = 2 * w + h + (h - cy);
-  return p >= 2 * (w + h) ? 0 : p;
+  return (2 * (w + h) - cy) % (2 * (w + h));
 }
 
 interface OpenPath {
   path: ContourPath;
   start: number;
   end: number;
+  /** Distance from the end to a start at the same place: 0, or the whole way around. */
+  around: number;
 }
 
-/** Whether the grid boundary lies in `{z ≥ level}` (used when no open path crosses it). */
+/** Whether the grid boundary lies in `{z > level}` (used when no open path crosses it). */
 function boundaryAbove(grid: ContourGrid, level: number): boolean {
   const { z, nx, ny } = grid;
   let any = false;
   const check = (idx: number): boolean => {
     const v = z[idx] as number;
-    if (!Number.isFinite(v)) return true;
-    if (v < level) return false;
-    any = true;
-    return true;
+    // Gaps (NaN) don't count, and single corners at the level leave no path: the rest decides.
+    if (v > level) any = true;
+    return !(v < level);
   };
   for (let i = 0; i < nx; i++) {
     if (!check(i) || !check((ny - 1) * nx + i)) return false;
@@ -77,7 +77,7 @@ function boundaryAbove(grid: ContourGrid, level: number): boolean {
 }
 
 /**
- * The region `{z ≥ level}` as rings for the nonzero fill rule, from the paths
+ * The region `{z > level}` as rings for the nonzero fill rule, from the paths
  * {@link marchingSquares} returned for that level (index coordinates).
  *
  * Open paths are chained counter-clockwise along the grid boundary: from the end of a path, walk
@@ -109,11 +109,7 @@ export function levelRegion(
     [2 * w + h, 0, h],
   ];
   /** Counter-clockwise boundary distance from a to b, in [0, perimeter). */
-  const ccw = (a: number, b: number): number => {
-    let d = (b - a) % perimeter;
-    if (d < 0) d += perimeter;
-    return d > perimeter - eps ? 0 : d;
-  };
+  const ccw = (a: number, b: number): number => (b - a + perimeter) % perimeter;
 
   const open: OpenPath[] = [];
   for (const path of paths) {
@@ -127,10 +123,16 @@ export function levelRegion(
       }
       continue;
     }
+    const [ex, ey] = [path.x[n - 1] as number, path.y[n - 1] as number];
+    // A path starts and another ends at one place where the level touches a grid point. A point
+    // above the level lies between them; from one that isn't, the region is the rest of the
+    // boundary.
+    const above = (grid.z[Math.round(ey) * nx + Math.round(ex)] as number) > level;
     open.push({
       path,
+      around: above ? 0 : perimeter,
       start: perimeterParam(path.x[0] as number, path.y[0] as number, w, h),
-      end: perimeterParam(path.x[n - 1] as number, path.y[n - 1] as number, w, h),
+      end: perimeterParam(ex, ey, w, h),
     });
   }
 
@@ -156,22 +158,20 @@ export function levelRegion(
         }
         // Nearest path start counter-clockwise from this end (the ring's first path included).
         let next = first;
-        let best = ccw(o.end, (open[first] as OpenPath).start);
+        let best = ccw(o.end, (open[first] as OpenPath).start) || o.around;
         for (let c = 0; c < open.length; c++) {
           if (used[c]) continue;
-          const d = ccw(o.end, (open[c] as OpenPath).start);
+          const d = ccw(o.end, (open[c] as OpenPath).start) || o.around;
           if (d < best) {
             best = d;
             next = c;
           }
         }
         // Boundary corners strictly between the end and that start.
-        const passed: [number, number, number][] = [];
-        for (const [p, cx, cy] of corners) {
-          const d = ccw(o.end, p);
-          if (d > eps && d < best - eps) passed.push([d, cx, cy]);
-        }
-        passed.sort((a, b) => a[0] - b[0]);
+        const passed = corners
+          .map(([p, cx, cy]) => [ccw(o.end, p), cx, cy] as const)
+          .filter(([d]) => d > eps && d < best - eps)
+          .sort((a, b) => a[0] - b[0]);
         for (const [, cx, cy] of passed) {
           xs.push(cx);
           ys.push(cy);

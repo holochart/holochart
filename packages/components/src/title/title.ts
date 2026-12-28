@@ -23,6 +23,7 @@ import { overlayTransform } from '../shared/host.ts';
 import {
   handleLinkPointer,
   inheritFont,
+  LINE_HEIGHT,
   measureStyled,
   oracleMeasure,
   rgba,
@@ -92,6 +93,11 @@ interface FullTitle {
 /** Gap between title and subtitle, px. */
 const SUBTITLE_GAP = 2;
 
+/** Ink above and below the baseline, and Plotly's gap from a title's ink to the subtitle, in em. */
+const ASCENT = 0.905;
+const DESCENT = 0.212;
+const SUBTITLE_PADDING = 1.6;
+
 /** Resolved title layout: labels in container px and the top-margin push. @internal */
 export interface TitleLayout {
   labels: LabelItem[];
@@ -106,7 +112,12 @@ function titleOf(fullLayout: FullLayout): FullTitle | undefined {
 /** Height of the title + subtitle block and its pieces. */
 function blocks(t: FullTitle, fullLayout: FullLayout, measure: MeasureLine) {
   const title = styledText(t.text, textFont(t.font));
-  const subFull = inheritFont(t.subtitle?.font, fullLayout.font as FullFont);
+  const base = fullLayout.font as FullFont;
+  const plotly = fullLayout.margin.gutter === undefined;
+  const subFull = inheritFont(
+    t.subtitle?.font,
+    plotly ? { ...base, size: Math.round(0.7 * t.font.size) } : base,
+  );
   const subtitle = styledText(t.subtitle?.text ?? '', textFont(subFull));
   const main = measureStyled(title, measure);
   const sub = measureStyled(subtitle, measure);
@@ -124,6 +135,17 @@ function blocks(t: FullTitle, fullLayout: FullLayout, measure: MeasureLine) {
     height: main.height + gap + sub.height,
     gap,
   };
+}
+
+/** Height of the title and subtitle as Plotly measures it: from the ink, not from line boxes. */
+function inkHeight({ main, sub, font, subFont }: ReturnType<typeof blocks>): number {
+  const ascent = Math.round(ASCENT * subFont.size);
+  const ink = ({ height, lines }: { height: number; lines: number }, { size }: { size: number }) =>
+    height > 0
+      ? Math.round(ASCENT * size) + Math.round(DESCENT * size) + (lines - 1) * LINE_HEIGHT * size
+      : 0;
+  const gap = main.height > 0 && sub.height > 0 ? SUBTITLE_PADDING * subFont.size - ascent : 0;
+  return ink(main, font) + gap + ink(sub, subFont);
 }
 
 /**
@@ -173,11 +195,41 @@ export function titleLayout(
   // The share of the block above its anchor.
   const above = yanchor === 'top' ? 0 : yanchor === 'bottom' ? 1 : 0.5;
 
+  // The side a container-referenced title reserves room on, and the margin it needs there.
+  const side = at > 0.5 ? 't' : 'b';
+  const { gutter } = fullLayout.margin;
+  const plotly = gutter === undefined;
+  const height = plotly ? inkHeight(b) : b.height;
+  const depth = paper
+    ? height
+    : side === 't'
+      ? (1 - at) * size.height + (1 - above) * height
+      : at * size.height + above * height;
+  const need = Math.ceil(depth + t.pad.t + t.pad.b);
+  // Plotly leaves a margin the title fits in alone, even when a legend then lies over the title.
+  const pushes = t.automargin && (!plotly || need > fullLayout.margin[side]);
+
   // Top of the block, container px.
   let top = (margin.t - b.height) / 2;
   if (y0 !== 'auto') {
     top = paper ? plotArea.y + (1 - at) * plotArea.height : (1 - at) * size.height;
-    top += (above ? 0 : t.pad.t) - (above === 1 ? t.pad.b : 0) - above * b.height;
+    top += (above ? 0 : t.pad.t) - (above === 1 ? t.pad.b : 0) - (plotly ? 0 : above * b.height);
+  }
+  let subTop = top + b.main.height + b.gap;
+  if (plotly) {
+    if (y0 === 'auto') top = margin.t / 2 + (t.yanchor === 'top' ? t.pad.t : 0);
+    // `top` is Plotly's `y`: baselines are placed from there, by a share of the font size.
+    const dy =
+      y0 === 'auto' && above === 0.5 ? 0 : 0.7 * (1 - above) + (pushes ? 0.6 * (0.5 - above) : 0);
+    const breaks = b.main.lines - 1;
+    const several = pushes ? (at === 0 ? 1 : -1) * (LINE_HEIGHT * breaks + 0.35) : 0;
+    const baseline = top + (breaks > 0 ? several : dy) * b.font.size;
+    // A line box starts one font size above its baseline.
+    top = baseline - b.font.size;
+    if (b.text !== '') {
+      const bottom = baseline + breaks * LINE_HEIGHT * b.font.size + DESCENT * b.font.size;
+      subTop = bottom + (SUBTITLE_PADDING + (pushes ? dy : 0) - 1) * b.subFont.size;
+    } else subTop = top;
   }
 
   // A horizontal colorbar over the plot area moves the title up (see `colorbarMarginPush`).
@@ -201,7 +253,7 @@ export function titleLayout(
     labels.push({
       text: b.subText,
       x,
-      y: top + b.main.height + b.gap,
+      y: subTop,
       anchorX: xanchor,
       anchorY: 'top',
       angle: 0,
@@ -212,21 +264,11 @@ export function titleLayout(
   }
 
   let push: MarginPush | undefined;
-  if (t.automargin) {
+  if (pushes) {
     // Plotly's `applyTitleAutoMargin`: a container-referenced title reserves its room on its side
     // (the upper or lower half it is in), on top of what other components push there, so a top
     // legend stacks under it; a paper-referenced one pushes like any other component.
-    const side = at > 0.5 ? 't' : 'b';
-    const depth = paper
-      ? b.height
-      : side === 't'
-        ? (1 - at) * size.height + (1 - above) * b.height
-        : at * size.height + above * b.height;
-    const need = Math.ceil(depth + t.pad.t + t.pad.b);
-    // Plotly leaves a margin the title fits in alone, even when a legend then lies over the title.
-    const { gutter } = fullLayout.margin;
-    if (gutter !== undefined || need > fullLayout.margin[side])
-      push = paper ? { [side]: need } : { [side]: need, reserved: true };
+    push = paper ? { [side]: need } : { [side]: need, reserved: true };
   }
   return { labels, push };
 }

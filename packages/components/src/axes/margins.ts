@@ -7,7 +7,13 @@ import type { MarginPush } from '@mk7s/holochart-runtime';
 import { rangesliderOf } from './slider-room.ts';
 import type { MeasureLine } from '../shared/text.ts';
 import { axisGeometry, axisTicks, cloneScale, type AxisLike } from './geometry.ts';
-import { AxisShifts, automarginAllows, axisMarginSide, type MarginSide } from './placement.ts';
+import {
+  AxisShifts,
+  automarginAllows,
+  axisMarginSide,
+  mirrorMarginSide,
+  type MarginSide,
+} from './placement.ts';
 
 interface FullAxisTitle {
   readonly text?: string;
@@ -31,7 +37,7 @@ export interface AxisMarginNeed {
  */
 export function axisMarginNeeds(
   axes: ReadonlyMap<string, AxisLike>,
-  fullLayout: Pick<FullLayout, 'margin'>,
+  fullLayout: Pick<FullLayout, 'margin' | '_subplots'>,
   size: { width: number; height: number },
   measure: MeasureLine,
   lengthHint?: (axis: AxisLike) => number,
@@ -48,6 +54,13 @@ export function axisMarginNeeds(
     const shift = shifts.begin(axis);
     const side = axisMarginSide(axis, axes);
     const wanted = side !== undefined && automarginAllows(f.automargin, side);
+    const mirrored = plotly
+      ? mirrorMarginSide(axis, axes, fullLayout._subplots.cartesian)
+      : undefined;
+    if (mirrored !== undefined && automarginAllows(f.automargin, mirrored)) {
+      const ticks = f.mirror !== true && f.ticks === 'outside' ? f.ticklen : 0;
+      out.push({ axis: axis.id, side: mirrored, need: Math.ceil(pad + f.linewidth + ticks) });
+    }
     if (!wanted && shifts.passive(axis)) continue;
     let subject: AxisLike = axis;
     if (!(axis.scale.length > 1) && lengthHint) {
@@ -105,11 +118,6 @@ export function axisMarginNeeds(
     const [low, high]: [MarginSide, MarginSide] = axis.letter === 'x' ? ['l', 'r'] : ['t', 'b'];
     need(low, geo.overflow[0]);
     need(high, geo.overflow[1]);
-    if (f.mirror && f.anchor !== 'free')
-      need(
-        ({ l: 'r', r: 'l', t: 'b', b: 't' } as const)[side],
-        f.linewidth + (f.mirror !== true && f.ticks === 'outside' ? f.ticklen : 0),
-      );
   }
   return out;
 }

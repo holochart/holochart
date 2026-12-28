@@ -8,7 +8,7 @@ const registry = testRegistry([titleComponent]);
 
 function layoutFor(
   title: Record<string, unknown>,
-  margin: { t: number; b: number; gutter?: number } = { t: 100, b: 80 },
+  margin: { t: number; b: number; gutter?: number } = { t: 100, b: 80, gutter: 4 },
 ) {
   const { fullLayout } = defaults({ title, margin }, [], registry);
   return titleLayout(fullLayout, SIZE, AREA, margin, measure);
@@ -31,7 +31,7 @@ describe('title component schema', () => {
   });
 });
 
-describe('titleLayout', () => {
+describe('titleLayout in the look with a gutter', () => {
   it('centers the title in the top margin by default', () => {
     const { labels, push } = layoutFor({ text: 'Hello' });
     expect(labels).toHaveLength(1);
@@ -66,18 +66,16 @@ describe('titleLayout', () => {
 
   it('pushes the top margin with automargin and sits above the plot with yref paper', () => {
     const title = { text: 'T', automargin: true, yref: 'paper', pad: { b: 6 } };
-    const { labels, push } = layoutFor(title, { t: 20, b: 20 });
+    const { labels, push } = layoutFor(title, { t: 20, b: 20, gutter: 4 });
     expect(push).toEqual({ t: Math.ceil(17 * 1.3 + 6) });
     expect(labels[0]?.y).toBeCloseTo(100 - 6 - 17 * 1.3);
     // `y: 0` puts it right below the plot; any other `y` counts as 1.
-    const below = layoutFor({ ...title, y: 0, pad: { t: 6 } }, { t: 20, b: 20 });
+    const below = layoutFor({ ...title, y: 0, pad: { t: 6 } }, { t: 20, b: 20, gutter: 4 });
     expect(below.push).toEqual({ b: Math.ceil(17 * 1.3 + 6) });
     expect(below.labels[0]?.y).toBeCloseTo(320 + 6);
     expect(layoutFor({ ...title, y: 0.4 }).labels[0]?.y).toBeCloseTo(100 - 6 - 17 * 1.3);
-    // Nothing while the margin has the room, except in a look with a gutter, where the title has
-    // its room above the legend too.
-    expect(layoutFor(title).push).toBeUndefined();
-    expect(layoutFor(title, { t: 100, b: 80, gutter: 4 }).push).toEqual({ t: 29 });
+    // The title has its room above the legend too, even in a margin with room enough.
+    expect(layoutFor(title).push).toEqual({ t: 29 });
   });
 
   it('draws nothing for an empty title', () => {
@@ -89,7 +87,7 @@ describe('titleLayout', () => {
     const off = defaults({ title: { text: 'T' } }, [], registry).fullLayout;
     expect(titleComponent.pushMargin?.({ ...base, fullLayout: off })).toBeUndefined();
     const on = defaults(
-      { title: { text: 'T', automargin: true }, margin: { t: 20 } },
+      { title: { text: 'T', automargin: true }, margin: { t: 20, gutter: 4 } },
       [],
       registry,
     ).fullLayout;
@@ -102,15 +100,53 @@ describe('titleLayout', () => {
 
   it('puts an automargin container title at the top, reserving its side', () => {
     // `y: 'auto'` becomes 1 (top of the figure, below pad.t) instead of the margin's middle.
-    const top = layoutFor({ text: 'T', automargin: true, pad: { t: 6, b: 4 } }, { t: 20, b: 20 });
+    const top = layoutFor(
+      { text: 'T', automargin: true, pad: { t: 6, b: 4 } },
+      { t: 20, b: 20, gutter: 4 },
+    );
     expect(top.labels[0]?.y).toBeCloseTo(6);
     expect(top.push).toEqual({ t: Math.ceil(17 * 1.3 + 10), reserved: true });
     // A title in the lower half reserves the bottom.
-    const bottom = layoutFor({ text: 'B', automargin: true, y: 0 }, { t: 20, b: 20 });
+    const bottom = layoutFor({ text: 'B', automargin: true, y: 0 }, { t: 20, b: 20, gutter: 4 });
     expect(bottom.push).toEqual({ b: Math.ceil(17 * 1.3), reserved: true });
     expect(bottom.labels[0]?.y).toBeCloseTo(400 - 17 * 1.3);
     // Away from the edge the room up to the title counts too.
-    const inset = layoutFor({ text: 'T', automargin: true, y: 0.9 }, { t: 20, b: 20 });
+    const inset = layoutFor({ text: 'T', automargin: true, y: 0.9 }, { t: 20, b: 20, gutter: 4 });
     expect(inset.push).toEqual({ t: Math.ceil(40 + 17 * 1.3), reserved: true });
+  });
+});
+
+// Numbers read from plotly.js 4.1.1 for a 17 px title: its line box starts 1 em above the baseline.
+describe('titleLayout in Plotly’s look', () => {
+  const MARGIN = { t: 100, b: 80 };
+  const baseline = (label?: { y: number; font: { size: number } }) =>
+    (label?.y ?? NaN) + (label?.font.size ?? NaN);
+
+  it('puts the first baseline in the middle of the top margin', () => {
+    const at = baseline(layoutFor({ text: 'Hello' }, MARGIN).labels[0]);
+    expect(at).toBeCloseTo(50);
+    // More lines go below it.
+    expect(baseline(layoutFor({ text: 'a<br>b' }, MARGIN).labels[0])).toBeCloseTo(at);
+  });
+
+  it('starts the subtitle 1.6 of its font sizes under the ink of the title', () => {
+    const [main, sub] = layoutFor(
+      { text: 'Main', subtitle: { text: 'sub', font: { size: 10 } } },
+      MARGIN,
+    ).labels;
+    // A subtitle is 70% of the title's size unless it has its own.
+    const plain = layoutFor({ text: 'Main', subtitle: { text: 'sub' } }, MARGIN).labels[1];
+    expect(plain?.font.size).toBe(12);
+    expect(baseline(sub) - baseline(main)).toBeGreaterThan(16);
+    expect(baseline(sub) - baseline(main)).toBeLessThan(17 * 1.3);
+  });
+
+  it('makes room only when the margin has too little', () => {
+    const title = { text: 'T', automargin: true, yref: 'paper', pad: { b: 6 } };
+    expect(layoutFor(title, MARGIN).push).toBeUndefined();
+    expect(layoutFor(title, { t: 20, b: 20 }).push).toEqual({ t: 25 });
+    const container = { text: 'T', automargin: true, pad: { t: 6, b: 4 } };
+    expect(layoutFor(container, MARGIN).push).toBeUndefined();
+    expect(layoutFor(container, { t: 20, b: 20 }).push).toEqual({ t: 29, reserved: true });
   });
 });

@@ -18,7 +18,7 @@ export function updatemenusMarginPushes(ctx: ComponentLayoutContext): MarginPush
   const out: MarginPush[] = [];
   const margin = ctx.fullLayout.margin;
   for (const menu of visibleUpdatemenus(ctx.fullLayout['updatemenus'])) {
-    const layout = layoutUpdatemenu(menu, oracleMeasure);
+    const layout = layoutUpdatemenu(menu, oracleMeasure, margin.gutter === undefined);
     const push = updatemenuMarginPush(menu, layout, ctx, margin);
     if (push) out.push(push);
   }

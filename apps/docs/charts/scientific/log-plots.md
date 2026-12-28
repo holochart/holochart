@@ -104,7 +104,7 @@ meaningful values instead of digits. A Hertzsprung–Russell diagram:
 - **Ticks:** by default a log axis labels decades (1, 10, 100) and, when there is room, the
   digits between them (2, 5). `dtick: 1` keeps one tick per decade, `dtick: 2` every other decade,
   and `dtick: 'D1'` / `'D2'` all digits or only 2 and 5. `tickformat` (`'.0e'`, `'~s'`) and
-  `exponentformat` (`'power'`, `'SI'`, `'e'`, `'none'`) change the labels.
+  `exponentformat` (`'power'`, `'SI'`, `'SI extended'`, `'e'`, `'none'`) change the labels.
 - **Minor labels:** [`minorloglabels`](/reference/layout#xaxis.minorloglabels) chooses how the
   digit ticks between decades are labeled: a small digit (`'small digits'`, the default), the full
   value (`'complete'`) or not at all (`'none'`).

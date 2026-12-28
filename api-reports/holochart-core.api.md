@@ -1161,7 +1161,7 @@ export function expandRange(range: readonly [number, number]): [number, number];
 export function expandStages(stages: Iterable<Stage>): Stage[];
 
 // @internal
-export type ExponentFormat = 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+export type ExponentFormat = 'B' | 'E' | 'SI extended' | 'SI' | 'e' | 'none' | 'power';
 
 // @public
 export type Extent = [number, number];
@@ -1969,7 +1969,7 @@ export const layoutSchema: ObjectNode<{
         readonly showtickprefix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
         readonly ticksuffix: AttrSpec<string, string>;
         readonly showticksuffix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
-        readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B"], false, true, false>;
+        readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B", "SI extended"], false, true, false>;
         readonly showexponent: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
         readonly minexponent: AttrSpec<number, number>;
         readonly separatethousands: AttrSpec<boolean, boolean>;
@@ -2113,7 +2113,7 @@ export const layoutSchema: ObjectNode<{
         readonly showtickprefix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
         readonly ticksuffix: AttrSpec<string, string>;
         readonly showticksuffix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
-        readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B"], false, true, false>;
+        readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B", "SI extended"], false, true, false>;
         readonly showexponent: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
         readonly minexponent: AttrSpec<number, number>;
         readonly separatethousands: AttrSpec<boolean, boolean>;
@@ -2273,7 +2273,7 @@ export interface LayoutXaxis {
     dividerwidth?: number;
     domain?: readonly number[];
     dtick?: unknown;
-    exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    exponentformat?: 'B' | 'E' | 'SI extended' | 'SI' | 'e' | 'none' | 'power';
     fixedrange?: boolean;
     gridcolor?: string;
     griddash?: string;
@@ -2512,7 +2512,7 @@ export interface LayoutYaxis {
     dividerwidth?: number;
     domain?: readonly number[];
     dtick?: unknown;
-    exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    exponentformat?: 'B' | 'E' | 'SI extended' | 'SI' | 'e' | 'none' | 'power';
     fixedrange?: boolean;
     gridcolor?: string;
     griddash?: string;
@@ -4244,7 +4244,7 @@ export const xaxisSchema: ObjectNode<{
     readonly showtickprefix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
     readonly ticksuffix: AttrSpec<string, string>;
     readonly showticksuffix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
-    readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B"], false, true, false>;
+    readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B", "SI extended"], false, true, false>;
     readonly showexponent: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
     readonly minexponent: AttrSpec<number, number>;
     readonly separatethousands: AttrSpec<boolean, boolean>;
@@ -4390,7 +4390,7 @@ export const yaxisSchema: ObjectNode<{
     readonly showtickprefix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
     readonly ticksuffix: AttrSpec<string, string>;
     readonly showticksuffix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
-    readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B"], false, true, false>;
+    readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B", "SI extended"], false, true, false>;
     readonly showexponent: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
     readonly minexponent: AttrSpec<number, number>;
     readonly separatethousands: AttrSpec<boolean, boolean>;
