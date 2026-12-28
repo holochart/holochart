@@ -508,18 +508,11 @@ Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-28): 1,058 of 1,164 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-28): 1,076 of 1,170 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
-- 3D (the next part). Plotly refines small `surface` grids before it shades and colors them, ours
-  draws two flat triangles per cell (`gl3d_surface_small_timerange`, `gl3d_colormap256`, and
-  `contour` lines on such surfaces); only one colorbar when a line and its markers both have a
-  colorscale (`gl3d_scatter3d-colorscale-marker-and-line`); nearly invisible markers and a missing
-  line under an indicator (`indicator_scatter3d`); thickness of `cross` and `x` symbols and of error
-  bars; `reversescale` of cones; error bars on log axes; dash lengths
-  (`gl3d_line_rectangle_render`); legend icons; overlapping see-through surfaces
-  (`gl3d_opacity-surface`). The upright axis labels stay a known deviation. The 3D add-on script has
-  about 150 bytes of room.
+- Legend lines ignore the trace's `opacity` (`line_scatter_change_side_shrunk`). The 3D charts are
+  done: what still differs there is listed under "Known deviations".
 - Pies: `showlegend`, `legend` and `legendrank` lists (`pie-slice-legend3`) and `automargin`
   (`pie_automargin`), which needs a way for a trace to push the margins.
 - Shapes on several axes (`xref` and `yref` lists, `multi_axis_shapes`), `shapes[].legendgrouptitle`,

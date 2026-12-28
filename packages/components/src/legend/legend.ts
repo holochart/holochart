@@ -64,7 +64,7 @@ export { legendHitAt } from './hit.ts';
 const CONSTANT_MARKER_SIZE = 12;
 /** Largest marker drawn in the legend with `itemsizing: 'trace'`, px (Plotly). */
 const MAX_MARKER_SIZE = 16;
-/** Widest line drawn in the legend, px. */
+/** Widest line drawn in the legend, px (10 in Plotly's look). */
 const MAX_LINE_WIDTH = 5;
 /** Opacity multiplier of `legendonly` items (Plotly). */
 const HIDDEN_ALPHA = 0.5;
@@ -331,7 +331,7 @@ export function buildLegendScene(
       continue;
     }
     if ((g.kind === 'line' || g.kind === 'lines+markers') && g.line) {
-      const width = Math.min(g.line.width ?? 2, MAX_LINE_WIDTH);
+      const width = Math.min(g.line.width ?? 2, plotly ? 10 : MAX_LINE_WIDTH);
       if (width > 0) {
         scene.lines.push({
           x0: gx - half,

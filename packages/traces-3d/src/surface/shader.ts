@@ -10,7 +10,9 @@
  * relative to the primitive's origin (float64 on the CPU, float32 here). The normal is the cross
  * product of central differences of the neighbours (one-sided at edges and gaps) in world units
  * (`uWorldScale`: the data → scene scale per axis), turned into view space by the view matrix.
- * A triangle with a gap (`|v| ≥ 1e37`) at any corner is dropped (all three corners go outside the
+ * A small grid is refined first, as in Plotly: `uSub` steps per cell and axis, bilinear in between, so
+ * its shading, colors and lines bend smoothly.
+ * A triangle with a gap (`|v| ≥ 1e30`) at any corner is dropped (all three corners go outside the
  * clip volume). `uOrder` walks the cells from the far side of the grid first (flip i, flip j, swap
  * the major axis), which draws translucent height fields back to front without sorting.
  *
@@ -34,6 +36,7 @@ uniform sampler2D uCoordX;
 uniform sampler2D uCoordY;
 uniform sampler2D uValue;
 uniform ivec2 uGrid;
+uniform ivec2 uSub;
 uniform ivec2 uMatrix;
 uniform ivec3 uOrder;
 uniform vec3 uWorldScale;
@@ -51,21 +54,35 @@ uniform uint uPickBase;
 flat out uint vPickId;
 #endif
 
-vec3 hcPoint(ivec2 g) {
+vec4 hcRaw(ivec2 g) {
   float x = texelFetch(uCoordX, uMatrix.x == 1 ? g : ivec2(g.x, 0), 0).r;
   float y = texelFetch(uCoordY, uMatrix.y == 1 ? g : ivec2(g.y, 0), 0).r;
-  return vec3(x, y, texelFetch(uHeight, g, 0).r);
+  float z = texelFetch(uHeight, g, 0).r;
+  return vec4(x, y, z, uColorByZ == 1 ? z : texelFetch(uValue, g, 0).r);
 }
 
-bool hcHidden(vec3 p) {
-  return any(greaterThan(abs(p), vec3(1.0e37)));
+/** The point (and, in w, the color value) at g of the refined grid: bilinear in its cell. */
+vec4 hcPoint(ivec2 g) {
+  ivec2 a = g / uSub;
+  ivec2 b = min(a + 1, uGrid - 1);
+  vec2 t = vec2(g - a * uSub) / vec2(uSub);
+  if (t == vec2(0.0)) return hcRaw(a);
+  return mix(
+    mix(hcRaw(a), hcRaw(ivec2(b.x, a.y)), t.x),
+    mix(hcRaw(ivec2(a.x, b.y)), hcRaw(b), t.x),
+    t.y
+  );
+}
+
+bool hcHidden(vec4 p) {
+  return any(greaterThan(abs(p.xyz), vec3(1.0e30)));
 }
 
 /** The neighbour at g, or the center point where there is none (one-sided differences). */
-vec3 hcNeighbour(ivec2 g, vec3 center) {
-  if (any(lessThan(g, ivec2(0))) || any(greaterThanEqual(g, uGrid))) return center;
-  vec3 p = hcPoint(g);
-  return hcHidden(p) ? center : p;
+vec3 hcNeighbour(ivec2 g, vec4 center) {
+  if (any(lessThan(g, ivec2(0))) || any(greaterThan(g, (uGrid - 1) * uSub))) return center.xyz;
+  vec4 p = hcPoint(g);
+  return hcHidden(p) ? center.xyz : p.xyz;
 }
 
 void main() {
@@ -73,44 +90,49 @@ void main() {
   int corner = gl_VertexID - tri * 3;
   int cell = tri / 2;
   int half_ = tri - cell * 2;
-  ivec2 cells = uGrid - 1;
+  ivec2 cells = (uGrid - 1) * uSub;
   ivec2 c = uOrder.z == 1 ? ivec2(cell / cells.y, cell - (cell / cells.y) * cells.y)
                           : ivec2(cell - (cell / cells.x) * cells.x, cell / cells.x);
   if (uOrder.x == 1) c.x = cells.x - 1 - c.x;
   if (uOrder.y == 1) c.y = cells.y - 1 - c.y;
-  ivec2 k1 = c + (half_ == 0 ? ivec2(1, 0) : ivec2(1, 1));
-  ivec2 k2 = c + (half_ == 0 ? ivec2(1, 1) : ivec2(0, 1));
-  vec3 p0 = hcPoint(c);
-  vec3 p1 = hcPoint(k1);
-  vec3 p2 = hcPoint(k2);
-  if (hcHidden(p0) || hcHidden(p1) || hcHidden(p2)) {
-    // A gap: the whole triangle (every corner computes the same) leaves the clip volume.
-    gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
-    return;
+  ivec2 g;
+  vec4 p;
+  for (int k = 0; k < 3; k++) {
+    // The cell's corners: (0,0) (1,0) (1,1), then (0,0) (1,1) (0,1).
+    ivec2 at = c + ivec2(k == 1 || k > 1 + half_ ? 1 : 0, k + half_ > 1 ? 1 : 0);
+    vec4 q = hcPoint(at);
+    if (hcHidden(q)) {
+      // A gap: the whole triangle (every corner computes the same) leaves the clip volume.
+      gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+      return;
+    }
+    if (k == corner) {
+      g = at;
+      p = q;
+    }
   }
-  ivec2 g = corner == 0 ? c : corner == 1 ? k1 : k2;
-  vec3 p = corner == 0 ? p0 : corner == 1 ? p1 : p2;
   vec3 dx = (hcNeighbour(g + ivec2(1, 0), p) - hcNeighbour(g - ivec2(1, 0), p)) * uWorldScale;
   vec3 dy = (hcNeighbour(g + ivec2(0, 1), p) - hcNeighbour(g - ivec2(0, 1), p)) * uWorldScale;
   vec3 n = cross(dx, dy);
   vNormal = dot(n, n) > 0.0 ? mat3(viewMatrix) * normalize(n) : vec3(0.0);
-  vec4 mv = modelViewMatrix * vec4(p, 1.0);
-  vLocal = p;
+  vec4 mv = modelViewMatrix * vec4(p.xyz, 1.0);
+  vLocal = p.xyz;
   vViewPos = mv.xyz;
-  vGrid = vec2(g);
+  vGrid = vec2(g) / vec2(uSub);
 #ifdef HC_INTENSITY
-  vValue = uColorByZ == 1 ? p.z : texelFetch(uValue, g, 0).r;
+  vValue = p.w;
 #endif
   gl_Position = projectionMatrix * mv;
 #ifdef PICKING
-  vPickId = uPickBase + uint(g.y * uGrid.x + g.x);
+  ivec2 near = ivec2(vGrid + 0.5);
+  vPickId = uPickBase + uint(near.y * uGrid.x + near.x);
 #endif
 }
 `;
 
 /** GLSL spliced into the mesh fragment shader (see the module comment). */
-export const SURFACE_FRAGMENT_HOOKS = {
-  fragmentDecl: /* glsl */ `
+export const SURFACE_FRAGMENT_HOOKS: Readonly<Record<string, string>> = {
+  'fragment-decl': /* glsl */ `
 in vec2 vGrid;
 uniform sampler2D uAlphaLut;
 uniform float uAlphaScale;
@@ -123,6 +145,13 @@ uniform vec4 uHiColor[3];
 uniform vec4 uWire;
 uniform vec4 uWireColor;
 uniform float uHideSurface;
+
+/** Change per px (gradient length): lines keep their width at any slope and angle. */
+vec3 hcPerPx(vec3 v) {
+  vec3 a = dFdx(v);
+  vec3 b = dFdy(v);
+  return sqrt(a * a + b * b);
+}
 
 /** Coverage of a line at 'level' of 'v', 'w' px wide ('fw': v's change per px). */
 float hcLine(float v, float level, float w, float fw) {
@@ -148,19 +177,13 @@ float hcIso(float v, vec4 iso, float fw) {
 `,
   lit: /* glsl */ `
   {
-    // Change per px (gradient length): lines keep their width at any slope and angle.
-    vec3 dlx = dFdx(vLocal);
-    vec3 dly = dFdy(vLocal);
-    vec3 fw = sqrt(dlx * dlx + dly * dly);
-    vec2 dgx = dFdx(vGrid);
-    vec2 dgy = dFdy(vGrid);
-    vec2 fg = sqrt(dgx * dgx + dgy * dgy);
+    vec3 fw = hcPerPx(vLocal);
     // Lines over the surface: wireframe, contours, highlights (later ones on top).
     float cover = 0.0;
     vec4 lineColor = vec4(0.0);
     if (uWire.w > 0.0) {
-      vec2 d = abs(fract(vGrid / uWire.xy - 0.5) - 0.5) * uWire.xy / max(fg, vec2(1.0e-30));
-      float cw = clamp(0.5 * uWire.z + 0.5 - min(d.x, d.y), 0.0, 1.0);
+      vec2 d = abs(fract(vGrid / uWire.xy - 0.5) - 0.5) * uWire.xy / max(hcPerPx(vec3(vGrid, 0.0)).xy, vec2(1.0e-30));
+      float cw = hcLine(min(d.x, d.y), 0.0, uWire.z, 1.0);
       if (cw > 0.0) {
         lineColor = uWireColor;
         cover = cw;
@@ -191,4 +214,4 @@ float hcIso(float v, vec4 iso, float fw) {
     }
   }
 `,
-} as const;
+};

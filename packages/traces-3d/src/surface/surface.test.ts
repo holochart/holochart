@@ -21,7 +21,13 @@ import {
 import { surface } from './index.ts';
 import { gridNormals } from './normals.ts';
 import { intersectTriangle, SurfacePicker } from './pick.ts';
-import { HIDDEN_VALUE, opacityscaleTable, packGrid, packRelative } from './primitive.ts';
+import {
+  HIDDEN_VALUE,
+  opacityscaleTable,
+  packGrid,
+  packRelative,
+  refinement,
+} from './primitive.ts';
 
 const registry = createChartRegistry().register(surface, sceneComponent);
 
@@ -432,6 +438,12 @@ describe('surface contour lines', () => {
 });
 
 describe('surface packing', () => {
+  it('refines small grids to at least 120 points per axis, and leaves large ones alone', () => {
+    expect(refinement(2, 25)).toEqual([64, 8]);
+    expect(refinement(120, 60)).toEqual([1, 2]);
+    expect(refinement(5, 841)).toEqual([1, 1]);
+  });
+
   it('stores values relative to their center, gaps hidden', () => {
     expect(Array.from(packRelative([1, NaN, 3], 2))).toEqual([-1, Math.fround(HIDDEN_VALUE), 1]);
     const g = buildSurfaceGrid({

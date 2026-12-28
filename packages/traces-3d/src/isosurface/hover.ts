@@ -20,16 +20,7 @@ import { traceColorMapping } from '../mesh3d/colors.ts';
 import { HOVER_CONTOURS } from '../shared/hover-contour.ts';
 import type { IsoCalc } from './calc.ts';
 import { gridCoordinate, gridIndex, nearestGridIndex } from './grid.ts';
-
-function perPoint(v: unknown, i: number): unknown {
-  return Array.isArray(v) || ArrayBuffer.isView(v) ? (v as ArrayLike<unknown>)[i] : v;
-}
-
-/** The hover flags of a point (`'all'` → x, y, z, text, name). */
-function hoverFlags(info: unknown): Set<string> {
-  const s = typeof info === 'string' && info !== '' ? info : 'all';
-  return new Set(s === 'all' ? ['x', 'y', 'z', 'text', 'name'] : s.split('+'));
-}
+import { at, hoverFlagsOf } from '../shared/values.ts';
 
 /** A value as hover text: `valuehoverformat`, else Plotly's hover precision. */
 export function isoValueText(v: number, format: unknown): string {
@@ -69,8 +60,8 @@ export function isoGridHoverPoint(
   const valueLabel = isoValueText(value, trace['valuehoverformat']);
   // Plotly's order: x, y, z, then `value: …` (whatever `hoverinfo` says), then the text.
   const input = trace._input ?? {};
-  const flags = hoverFlags(perPoint(trace['hoverinfo'] ?? input['hoverinfo'], q));
-  const text = perPoint(trace['hovertext'], q) || perPoint(trace['text'], q);
+  const flags = hoverFlagsOf(at(trace['hoverinfo'] ?? input['hoverinfo'], q));
+  const text = at(trace['hovertext'], q) || at(trace['text'], q);
   const extra = [`value: ${valueLabel}`];
   if (flags.has('text') && typeof text === 'string' && text !== '') extra.push(text);
   const labels = point.labels as { x: string; y: string; z: string };

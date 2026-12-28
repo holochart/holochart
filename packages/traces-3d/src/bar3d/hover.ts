@@ -19,17 +19,13 @@ import {
 } from '../scene/hover.ts';
 import type { Bar3dCalc } from './calc.ts';
 import { bar3dColorAt } from './plot.ts';
+import { at, hoverFlagsOf } from '../shared/values.ts';
 
 const ALL = ['x', 'y', 'z', 'base', 'text', 'name'];
 
 /** The `hoverinfo` flags of a bar label. */
 export function bar3dHoverFlags(info: unknown): Set<string> {
-  const s = typeof info === 'string' && info !== '' ? info : 'all';
-  return new Set(s === 'all' ? ALL : s.split('+'));
-}
-
-function perPoint(v: unknown, i: number): unknown {
-  return Array.isArray(v) || ArrayBuffer.isView(v) ? (v as ArrayLike<unknown>)[i] : v;
+  return hoverFlagsOf(info, ALL);
 }
 
 /** A z data value (a height or a base) as hover text, formatted like the z axis. */
@@ -84,10 +80,10 @@ export function bar3dHoverPoint(
     base: bar3dValueText(az, base, trace['zhoverformat']),
   };
   const input = trace._input ?? {};
-  const flags = bar3dHoverFlags(perPoint(trace['hoverinfo'] ?? input['hoverinfo'], i));
+  const flags = bar3dHoverFlags(at(trace['hoverinfo'] ?? input['hoverinfo'], i));
   const extra = flags.has('base') && base !== 0 ? `base: ${labels.base}` : '';
   // Plotly: `hovertext || text` (an empty `hovertext` falls back to `text`).
-  const text = perPoint(trace['hovertext'], i) || perPoint(trace['text'], i);
+  const text = at(trace['hovertext'], i) || at(trace['text'], i);
   return {
     ...point,
     labels,

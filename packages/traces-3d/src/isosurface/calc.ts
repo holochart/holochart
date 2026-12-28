@@ -18,6 +18,7 @@ import { emptyIsoGrid, processIsoGrid, type IsoGrid } from './grid.ts';
 import type { Vec3 } from '@mk7s/holochart-render';
 
 import { linearColumn, valueColumn, isoMeshOptions } from './prepare.ts';
+import { num } from '../shared/values.ts';
 export { linearColumn, valueColumn, isoMeshOptions } from './prepare.ts';
 type Container = Record<string, unknown>;
 
@@ -86,10 +87,6 @@ export function isoRange(trace: Readonly<Container>): [number, number] | undefin
 /** The colorscale's automatic domain of a defaulted trace: `[isomin, isomax]`. */
 export function isoColorValues(trace: FullTrace): [number, number] | undefined {
   return trace.visible === false ? undefined : isoRange(trace);
-}
-
-function num(v: unknown, dflt: number): number {
-  return typeof v === 'number' && Number.isFinite(v) ? v : dflt;
 }
 
 /** The calc of `isosurface` and `volume`; `extract: false` skips the mesh (ray marching). */
