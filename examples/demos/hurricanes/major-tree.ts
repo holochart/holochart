@@ -32,7 +32,11 @@ export function run(el: HTMLElement): ExampleHandle {
         progressText: TREE.map((node) => `${node.major} of ${node.storms}`),
         edgeLabel: TREE.map(answerText),
         statusColors: { other: '#f0963c' },
-        card: { width: narrow ? 160 : 210, font: { size: narrow ? 11 : 13 } },
+        // The cards are DOM text: a font that every system maps to the same shapes.
+        card: {
+          width: narrow ? 160 : 210,
+          font: { family: 'Arial, sans-serif', size: narrow ? 11 : 13 },
+        },
       },
     ],
     layout: {
