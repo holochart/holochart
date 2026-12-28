@@ -142,6 +142,11 @@ describe('originInView', () => {
     expect(originInView(moved, t)).toBe(moved);
   });
 
+  it('is not thrown off by one enormous value', () => {
+    const t = { scaleX: 100, offsetX: -200, scaleY: 100, offsetY: -200 };
+    expect(originInView([-5e99, 5e11, 0], t)).toEqual([2, 2, 0]);
+  });
+
   it('draws any window of a year, down to 10 ms, within a tenth of a pixel', () => {
     fc.assert(
       fc.property(

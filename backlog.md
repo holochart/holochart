@@ -508,31 +508,24 @@ Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-27): 1,046 of 1,164 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-28): 1,058 of 1,164 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
-- 3D: what is left is mostly the upright axis labels, a known deviation (52% of `scatter3d` match,
-  median 90%). Still wrong: only one colorbar when a line and its markers both have a colorscale
-  (`gl3d_scatter3d-colorscale-marker-and-line`), dash lengths (`gl3d_line_rectangle_render`) and
-  overlapping see-through surfaces (`gl3d_opacity-surface`).
+- 3D (the next part). Plotly refines small `surface` grids before it shades and colors them, ours
+  draws two flat triangles per cell (`gl3d_surface_small_timerange`, `gl3d_colormap256`, and
+  `contour` lines on such surfaces); only one colorbar when a line and its markers both have a
+  colorscale (`gl3d_scatter3d-colorscale-marker-and-line`); nearly invisible markers and a missing
+  line under an indicator (`indicator_scatter3d`); thickness of `cross` and `x` symbols and of error
+  bars; `reversescale` of cones; error bars on log axes; dash lengths
+  (`gl3d_line_rectangle_render`); legend icons; overlapping see-through surfaces
+  (`gl3d_opacity-surface`). The upright axis labels stay a known deviation. The 3D add-on script has
+  about 150 bytes of room.
 - Pies: `showlegend`, `legend` and `legendrank` lists (`pie-slice-legend3`) and `automargin`
-  (`pie_automargin`).
-- Legends and margins: `shapes[].legendgrouptitle`, `margin.pad`, `minreducedwidth` and
-  `minreducedheight` (`automargin-large-margins-both-sides`), bullets in narrow figures
-  (`automargin-narrow-indicator`), a legend in the container (`container-legend`).
-- Axes: `rangebreaks` with OHLC and candlesticks (`axes_breaks-*`), `%{…}` colors in `ticktext` and
-  30° labels (`axes_enumerated_ticks`), empty polar subplots (`polar_blank`), period labels
-  (`date_axes_period2`), a line with one enormous value (1e100) isn't drawn at all
-  (`axes_range_manual`).
-- Bars and boxes: outlines of bars without a height or width
-  (`bar_display_height_zero_only_line_width`, `bar_show_narrow`), a violin whose `x0` names a grouped
-  category as one string (`box-violin-x0-category-position`).
-- Contours that share a color axis (`shared_coloraxes_contour`), `zsmooth: 'fast'`
-  (`zsmooth_methods`).
-- Colors in the newer CSS forms (`rgb(0 0 0 / 50%)`, `hwb()`, `lab()`, `oklch()`, `color()`) are not
-  read (`color_syntax_formats`); `/core` + `/scatter` has little room for them.
-- Shapes on many axes (`multi_axis_shapes`, `shapes`), images (`layout_image`), thickness of
-  selection outlines, line width of `parcoords`.
+  (`pie_automargin`), which needs a way for a trace to push the margins.
+- Shapes on several axes (`xref` and `yref` lists, `multi_axis_shapes`), `shapes[].legendgrouptitle`,
+  `marker.pattern.path` (`pattern_bars-path`).
+- Bullets in narrow figures (`automargin-narrow-indicator`), a legend in the container
+  (`container-legend`), `%{…}` colors in `ticktext` (`axes_enumerated_ticks`).
 
 **Done when** each is fixed or listed under "Known deviations" in `plotly-compat.md`.
 

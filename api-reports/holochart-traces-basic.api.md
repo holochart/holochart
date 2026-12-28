@@ -1982,6 +1982,7 @@ export interface StackOptions {
 export interface StackOutput {
     readonly base: Float64Array;
     readonly center: Float64Array;
+    first: number;
     groupWidth: number;
     readonly outmost: Uint8Array;
     // (undocumented)

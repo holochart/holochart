@@ -378,9 +378,10 @@ export function barExtremes(
   text: unknown = trace['texttemplate'] || trace['text'],
 ): TraceExtremes {
   const sa = barAxes(calc.orientation, ctx.xaxis, ctx.yaxis)[1];
-  const { posMin, posMax } = calc.bars;
+  const { posMin, posMax, slot, first } = calc.bars;
   const pos: AxisExtremes =
     posMin <= posMax ? linearExtremes([posMin, posMax]) : { min: [], max: [] };
+  pos.positions = [slot, first];
   const padding =
     ctx.fullLayout?.margin?.gutter === undefined
       ? plotlyTextPadding(trace, calc, text)

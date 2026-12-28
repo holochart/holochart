@@ -100,8 +100,8 @@ function validExtent(v: unknown): v is [number, number] {
 }
 
 /**
- * Supply the containers of one kind of subplot (`base`: `'polar'`): one per id its visible traces
- * use, each defaulted by `supply` through a `coerce` that reads the user's container and the
+ * Supply the containers of one kind of subplot (`base`: `'polar'`): one per id its traces use (all
+ * but those hidden by the user, so a trace without data still gets its empty subplot), each defaulted by `supply` through a `coerce` that reads the user's container and the
  * template's. The ids are kept under `key`.
  */
 export function supplySubplots(
@@ -116,7 +116,8 @@ export function supplySubplots(
 ): void {
   const ids: string[] = [];
   for (const trace of ctx.fullData) {
-    if (trace.visible === false || !isMember(trace)) continue;
+    const hidden = trace.visible === false && trace._input?.['visible'] === false;
+    if (hidden || !isMember(trace)) continue;
     const id = subplotOf(trace, base);
     if (!ids.includes(id)) ids.push(id);
   }

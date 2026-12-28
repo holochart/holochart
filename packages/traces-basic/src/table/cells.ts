@@ -70,8 +70,9 @@ export interface CellText {
   /** Wrap at spaces to the column width (string values without `<br>`). */
   readonly wrap: boolean;
   /**
-   * The row may grow to fit the text (Plotly's `cellHeightMayIncrease`: line breaks, markup or a
-   * space). Other cells keep the row height and put their baseline at 0.75 em below the padding.
+   * The row grows to fit the text whatever its number of lines (line breaks or markup). Other cells
+   * grow it only when they wrap; on one line they keep the row height, as in Plotly, and put their
+   * baseline at 0.75 em below the padding.
    */
   readonly grow: boolean;
 }
@@ -120,7 +121,7 @@ export function cellText(
   }
   const space = raw.includes(' ');
   const wrap = isString && !hasBreaks && !latex && space;
-  const grow = hasBreaks || latex || markup || space;
+  const grow = hasBreaks || latex || markup;
   // LaTeX is shown as given (tags stripped, as before rich text); a prefix or suffix may bring
   // markup to a plain value.
   if (!latex && mayContainRichText(raw)) {
@@ -219,18 +220,24 @@ export interface CellLayout {
   readonly grownBaseline: number;
 }
 
-/** Font ascent and descent in px (fractions of the size from the metrics oracle). */
+/**
+ * Font ascent and descent in px (from the metrics oracle). A face with tall line metrics, like the
+ * built-in font (1.44 em), counts as Arial (1.12 em): rows are then as high as Plotly's, and don't
+ * grow when that font arrives.
+ */
 function verticalMetrics(font: TextFont): { ascent: number; descent: number } {
-  const m = measureText('', font);
-  return { ascent: m.ascent, descent: m.descent };
+  const { ascent, descent } = measureText('', font);
+  return ascent + descent > 1.3 * font.size
+    ? { ascent: 0.91 * font.size, descent: 0.21 * font.size }
+    : { ascent, descent };
 }
 
 /**
  * Lines of a cell and the height it needs in a column `width` px wide. Growing cells (see
- * {@link CellText.grow}) need their text block plus {@link CELL_PAD} above and below, with lines
- * {@link LINE_SPACING} em apart and the first line's top at the padding; other cells never grow and
- * put their baseline at `CELL_PAD + 0.75 em` (Plotly's `dy: 0.75em`), unless their row grew (see
- * `layoutRow`).
+ * {@link CellText.grow}, and those that wrap) need their text block plus {@link CELL_PAD} above
+ * and below, with lines {@link LINE_SPACING} em apart and the first line's top at the padding;
+ * other cells never grow and put their baseline at `CELL_PAD + 0.75 em` (Plotly's `dy: 0.75em`),
+ * unless their row grew (see `layoutRow`).
  */
 export function layoutCell(
   content: CellText,
@@ -265,7 +272,7 @@ export function layoutCell(
 function cellBlock(content: CellText, font: TextFont, lines: readonly string[]): CellLayout {
   const { ascent, descent } = verticalMetrics(font);
   const grownBaseline = CELL_PAD + ascent;
-  if (!content.grow) {
+  if (!content.grow && lines.length < 2) {
     return { lines, height: 0, baseline: CELL_PAD + 0.75 * font.size, grownBaseline };
   }
   const block = (lines.length - 1) * LINE_SPACING * font.size + ascent + descent;

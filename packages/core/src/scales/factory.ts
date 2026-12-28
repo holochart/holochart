@@ -143,12 +143,14 @@ export function buildScale(
         ).map(([g, i]): readonly [string, string] => [String(g), String(i)])
       : [];
   const catIndex = new Map<string, number>();
-  categories.forEach((c, i) => {
-    if (!catIndex.has(c)) catIndex.set(c, i);
-  });
-  multicategories.forEach(([g, it], i) => {
-    const key = pairKey(g, it);
+  const index = (key: string, i: number): void => {
     if (!catIndex.has(key)) catIndex.set(key, i);
+  };
+  categories.forEach(index);
+  multicategories.forEach((pair, i) => {
+    index(pairKey(...pair), i);
+    // Plotly also takes a pair as one string (`'2017,day 2'`).
+    index(String(pair), i);
   });
 
   const categoryD2l: Converter = (v) => {
@@ -159,8 +161,7 @@ export function buildScale(
     if (!isValidCategory(group) || !isValidCategory(item)) return NaN;
     return catIndex.get(pairKey(group, item)) ?? NaN;
   };
-  const multiD2l: Converter = (v) =>
-    isArrayLikeValue(v) && v.length >= 2 ? pairD2l(v[0], v[1]) : NaN;
+  const multiD2l: Converter = (v) => (isArrayLikeValue(v) ? pairD2l(v[0], v[1]) : categoryD2l(v));
   const logD2l: Converter = (v) => {
     const n = cleanNumber(v);
     return n > 0 ? Math.log10(n) : NaN;
@@ -186,12 +187,12 @@ export function buildScale(
       break;
     case 'category':
     case 'multicategory': {
-      d2l = type === 'category' ? categoryD2l : multiD2l;
+      const indexOf = (d2l = type === 'category' ? categoryD2l : multiD2l);
       // Ranges, shapes and annotations may give an index, fractional too, or a category's name. A
       // number is an index even where a category has that name (Plotly).
       r2l = (v) => {
         if (typeof v === 'number') return cleanNumber(v);
-        const idx = type === 'category' ? categoryD2l(v) : multiD2l(v);
+        const idx = indexOf(v);
         return Number.isNaN(idx) ? cleanNumber(v) : idx;
       };
       const count = type === 'category' ? categories.length : multicategories.length;
@@ -264,9 +265,7 @@ export function buildScale(
     if (type === 'log') {
       let bad = 0;
       for (let i = 0; i < n; i++) {
-        const v = values[i];
-        // Same rules as `d2l` (via cleanNumber): ±Infinity is not a plottable value.
-        const x = typeof v === 'number' ? (Number.isFinite(v) ? v : NaN) : cleanNumber(v);
+        const x = cleanNumber(values[i]);
         if (x > 0) o[i] = Math.log10(x);
         else {
           o[i] = NaN;
@@ -280,8 +279,7 @@ export function buildScale(
     }
     if (type === 'linear') {
       for (let i = 0; i < n; i++) {
-        const v = values[i];
-        const x = typeof v === 'number' ? (Number.isFinite(v) ? v : NaN) : cleanNumber(v);
+        const x = cleanNumber(values[i]);
         o[i] = breaks === undefined ? x : mask(breaks, x);
       }
       return o;

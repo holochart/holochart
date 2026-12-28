@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import type { FullLayout } from '@mk7s/holochart-core';
+import type { AxisExtremes, FullLayout } from '@mk7s/holochart-core';
 import type { Primitive } from '@mk7s/holochart-render';
 import { createChart, exportChartState } from '../chart.ts';
 import { setup } from '../__testing__/fakes.ts';
@@ -12,6 +12,7 @@ import {
   constrain,
   constraintGroupsOf,
   prepareAxisConstraints,
+  leastTickStep,
   linked,
   mainSubplotIds,
   matchGroupsOf,
@@ -23,6 +24,27 @@ const cleanups: (() => void)[] = [];
 afterEach(() => {
   for (const cleanup of cleanups.splice(0)) cleanup();
   document.body.replaceChildren();
+});
+
+describe('leastTickStep', () => {
+  const at = (...all: ([number, number] | undefined)[]) =>
+    leastTickStep(
+      'linear',
+      all.map((positions) => ({ min: [], max: [], positions }) as AxisExtremes),
+    );
+
+  it('takes the finest step whose ticks reach every position', () => {
+    expect(at([2, 0])).toEqual([2, 0]);
+    expect(at(undefined, [2, 0], [1, 1])).toEqual([1, 1]);
+    expect(at([1, 0], [2, 4])).toEqual([1, 0]);
+  });
+
+  it('gives up when positions do not line up', () => {
+    expect(at([2, 0], [2, 1])).toBeUndefined();
+    expect(at([2, 0], [3, 0])).toBeUndefined();
+    expect(at([2, 0], [NaN, NaN])).toBeUndefined();
+    expect(leastTickStep('log', [{ min: [], max: [], positions: [1, 0] }])).toBeUndefined();
+  });
 });
 
 describe('axis layout stage', () => {

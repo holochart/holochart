@@ -210,6 +210,7 @@ export function autorange(runtime: ChartState, fullData: readonly FullTrace[]): 
   const ranges =
     optionalRanges?.matchedRanges(runtime, extremesOf) ?? new Map<string, [number, number]>();
   for (const axis of runtime.axes.values()) {
+    axis.full._minDtick = leastTickStep(axis.scale.type, extremesOf(axis));
     if (ranges.has(axis.id)) continue;
     ranges.set(axis.id, resolveAxisRange(axis.full, axis.scale, extremesOf(axis)));
   }
@@ -222,6 +223,24 @@ export function autorange(runtime: ChartState, fullData: readonly FullTrace[]): 
     // A `constrain: 'domain'` constraint moved axes: re-place them and their subplots.
     placeSubplots(runtime, fullLayout, runtime.margins, runtime.size);
   }
+}
+
+/**
+ * The step that puts ticks at every position of grouped bars and boxes (Plotly's `minDtick`): the
+ * finest one the traces of an axis agree on, or none when their positions don't line up.
+ */
+export function leastTickStep(
+  type: string,
+  extremes: readonly AxisExtremes[],
+): readonly [number, number] | undefined {
+  if (type !== 'linear' && type !== 'date') return undefined;
+  const given = extremes.flatMap((e) => (e.positions ? [e.positions] : []));
+  // The finest step, if it reaches every position.
+  const least = given.reduce((a, b) => (b[0] < a[0] ? b : a), given[0]!);
+  const fits = (v: number): boolean => Math.abs(v - Math.round(v)) < 1e-6;
+  return given.every((p) => p.every((v, i) => fits((v - (i && least[1])) / least[0])))
+    ? least
+    : undefined;
 }
 
 let optionalRanges: typeof import('./axis-constraints.ts') | undefined;

@@ -97,6 +97,23 @@ describe('defaults', () => {
   });
 });
 
+describe('positions that mean nothing on their axis', () => {
+  it('takes the default for a bad number and the middle for an unknown category', () => {
+    const e = env([
+      axis('x', [-0.5, 2.5], { type: 'category', categories: ['a', 'b', 'c'] }),
+      axis('y', [0, 100]),
+    ]);
+    const rect = px(geom({ x0: 'a', x1: 'nope', y0: 'bad', y1: 100 }, e))[0]!;
+    const xs = rect.map((p) => p[0]);
+    const ys = rect.map((p) => p[1]);
+    // 'a' is 1/6 along 400 px; 'nope' the middle. The default y0 is a quarter up.
+    expect(Math.min(...xs)).toBeCloseTo(100 + 400 / 6);
+    expect(Math.max(...xs)).toBeCloseTo(300);
+    expect(Math.max(...ys)).toBeCloseTo(250 - 50);
+    expect(Math.min(...ys)).toBeCloseTo(50);
+  });
+});
+
 describe('shapeDim', () => {
   it('maps data, paper and domain references to px', () => {
     const e = env([

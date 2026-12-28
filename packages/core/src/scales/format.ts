@@ -688,6 +688,9 @@ export function tickSpec(scale: Scale, axis: FullAxis, options: TickSpecOptions 
       tick0 = r.tick0;
       dayOfWeek = r.dayOfWeek === true;
     }
+    const least = axis._minDtick;
+    if (least && !isMinor && typeof dtick === 'number' && dtick < 2 * least[0])
+      [dtick, tick0] = least;
     if (!isValidDtick(dtick)) {
       // Zero-length or non-finite range: any step will do, one tick at most is visible.
       dtick = type === 'date' ? ONEDAY : 1;

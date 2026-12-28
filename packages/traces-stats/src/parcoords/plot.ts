@@ -276,7 +276,8 @@ class ParcoordsView implements TraceView<ParcoordsCalc> {
       const data = {
         ...geometry,
         color: this.#lineColors(order.length),
-        width: 1,
+        // Plotly's lines are one pixel of a canvas at twice the resolution.
+        width: ctx.fullLayout.margin.gutter === undefined ? 0.5 : 1,
         join: 'bevel' as const,
       };
       if (!this.#lines) {

@@ -391,6 +391,7 @@ type FullAxis = InferFull<typeof xaxisSchema> & {
     _id: string;
     _name: string;
     _locale?: Locale;
+    _minDtick?: readonly [step: number, tick0: number] | undefined;
 };
 
 // Warning: (ae-forgotten-export) The symbol "gridSchema" needs to be exported by the entry point diagnostics.d.ts

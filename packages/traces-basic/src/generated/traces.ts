@@ -3818,7 +3818,7 @@ export interface TableTraceHeader {
    */
   suffix?: PerPoint<string | number>;
   /**
-   * Height of the header rows in px. Rows grow to fit text that has spaces, line breaks or markup: its height plus 8 px of padding above and below (Plotly's `cellPad`).
+   * Height of the header rows in px. Rows grow to fit text that wraps or has line breaks or markup: its height plus 8 px of padding above and below (Plotly's `cellPad`).
    *
    * @defaultValue `28`
    */
@@ -3959,7 +3959,7 @@ export interface TableTraceCells {
    */
   suffix?: PerPoint<string | number>;
   /**
-   * Height of the rows in px. Rows grow to fit text that has spaces, line breaks or markup: its height plus 8 px of padding above and below (Plotly's `cellPad`).
+   * Height of the rows in px. Rows grow to fit text that wraps or has line breaks or markup: its height plus 8 px of padding above and below (Plotly's `cellPad`).
    *
    * @defaultValue `20`
    */
