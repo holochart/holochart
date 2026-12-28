@@ -18,6 +18,7 @@ describe('curated complete demo reports and reusable starters', () => {
         '/demos/election-2026',
         '/demos/science-basics',
         '/demos/dallas-weather',
+        '/demos/hurricanes',
         '/demos/live-weather',
         '/demos/airline-globe',
         '/demos/tqqq-soxl',
@@ -42,7 +43,7 @@ describe('curated complete demo reports and reusable starters', () => {
     }
   });
   it('separates bundled reports from the on-request live app without inventing forecast imagery', () => {
-    expect(entries.filter((entry) => entry.dataMode === 'bundled')).toHaveLength(12);
+    expect(entries.filter((entry) => entry.dataMode === 'bundled')).toHaveLength(13);
     const live = entries.filter((entry) => entry.dataMode === 'live');
     expect(live.map((entry) => entry.slug)).toEqual(['live-weather']);
     expect(live[0]?.previewKind).toBe('technique');
