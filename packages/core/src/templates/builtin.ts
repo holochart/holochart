@@ -252,6 +252,7 @@ export const holochartTemplate: Template = /* @__PURE__ */ (() => {
       // Polar traces look like their cartesian twins; stacked polar bars get a thin rim.
       scatterpolar: [planar],
       scatterternary: [planar],
+      scattercarpet: [planar],
       // 3D scatter: scatter's background-colored rims, markers a step larger than 2D (Plotly's
       // 8 px reads heavy when dense, 4 px gets lost in depth), slim colorbars.
       scatter3d: [{ marker: { size: 5, line: { width: 0, color: BG }, colorbar } }],

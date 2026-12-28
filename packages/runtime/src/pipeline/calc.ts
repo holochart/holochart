@@ -167,4 +167,4 @@ export function crossTraceLayout(
  * the others on its subplot.
  * @experimental
  */
-export const STACK_GROUPS: ReadonlySet<string> = new Set(['bar-like']);
+export const STACK_GROUPS: ReadonlySet<string> = new Set(['bar-like', 'carpet']);

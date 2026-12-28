@@ -473,6 +473,28 @@ test('updates sent while nothing is displayed reach the next view', async ({ pag
   expect(errors).toEqual([]);
 });
 
+test('updates survive when the views close while the newest still draws', async ({ page }) => {
+  const errors = await serve(page);
+  await loadAnywidget(page);
+  await page.evaluate(() => (window as unknown as AnywidgetWindow).anywidget.initialize());
+  await show(page);
+  await expect.poll(() => drawn(page)).toEqual([10]);
+  await python(page, extend(undefined, 2, 20));
+  await expect.poll(() => drawn(page)).toEqual([10, 20]);
+
+  await page.evaluate(() => {
+    const { anywidget, shown } = window as unknown as AnywidgetWindow;
+    const drawing = anywidget.show();
+    shown[0]!.close();
+    anywidget.model.message({ type: 'extend', update: { x: [[3]], y: [[30]] }, traces: [0] });
+    drawing.close();
+  });
+  await python(page, extend(undefined, 4, 40));
+  await show(page);
+  await expect.poll(() => drawn(page, 1)).toEqual([10, 20, 30, 40]);
+  expect(errors).toEqual([]);
+});
+
 test('the Dash component follows props set while it loads, and its height', async ({ page }) => {
   const errors = await serve(page);
   await page.route(`${ORIGIN}/dash.js`, (route) =>

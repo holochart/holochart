@@ -1,8 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Texture } from 'three';
+import { Texture } from 'three';
 
-/** A stand-in for troika's atlas texture: only `version` matters here. */
-const atlas = (version = 0) => ({ version }) as Texture;
+/** A stand-in for troika's atlas texture, changed `version` times. Only `version` matters here. */
+function atlas(version = 0): Texture {
+  const texture = new Texture();
+  for (let i = 0; i < version; i++) texture.needsUpdate = true;
+  return texture;
+}
 
 let mod: typeof import('./text-atlas.ts');
 
@@ -27,7 +31,7 @@ describe('shared glyph atlas', () => {
     mod.noteGlyphAtlas(texture);
     expect(a).not.toHaveBeenCalled();
 
-    texture.version++;
+    texture.needsUpdate = true;
     mod.noteGlyphAtlas(texture);
     expect(a).toHaveBeenCalledTimes(1);
     expect(b).toHaveBeenCalledTimes(1);
@@ -40,7 +44,7 @@ describe('shared glyph atlas', () => {
     const redraw = vi.fn();
     mod.onGlyphAtlasChange(redraw);
     mod.noteGlyphAtlas(texture);
-    texture.version++;
+    texture.needsUpdate = true;
     mod.noteGlyphAtlas();
     mod.noteGlyphAtlas(null);
     expect(redraw).toHaveBeenCalledTimes(1);
@@ -53,7 +57,7 @@ describe('shared glyph atlas', () => {
     mod.onGlyphAtlasChange(redraw);
     mod.noteGlyphAtlas(small);
     mod.noteGlyphAtlas(large);
-    small.version++;
+    small.needsUpdate = true;
     // Told about the other atlas, it still notices the one that changed.
     mod.noteGlyphAtlas(large);
     expect(redraw).toHaveBeenCalledTimes(1);
@@ -67,9 +71,9 @@ describe('shared glyph atlas', () => {
     off = mod.onGlyphAtlasChange(gone);
     mod.onGlyphAtlasChange(kept);
     mod.noteGlyphAtlas(texture);
-    texture.version++;
+    texture.needsUpdate = true;
     mod.noteGlyphAtlas(texture);
-    texture.version++;
+    texture.needsUpdate = true;
     mod.noteGlyphAtlas(texture);
     expect(gone).toHaveBeenCalledTimes(1);
     expect(kept).toHaveBeenCalledTimes(2);

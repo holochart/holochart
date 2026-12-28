@@ -1,4 +1,10 @@
-export { carpet, carpetAttributes, carpetTraces } from '@mk7s/holochart-traces-sci';
+export {
+  carpet,
+  carpetAttributes,
+  carpetTraces,
+  scattercarpet,
+  scattercarpetAttributes,
+} from '@mk7s/holochart-traces-sci';
 export type {
   CarpetCalc,
   CarpetGrid,
@@ -14,4 +20,8 @@ export type {
   CarpetTraceBaxisTitle,
   CarpetTraceBaxisTitleFont,
   CarpetTraceFont,
+  ScattercarpetCalc,
+  ScattercarpetTrace,
+  ScattercarpetTraceLine,
+  ScattercarpetTraceMarker,
 } from '@mk7s/holochart-traces-sci';

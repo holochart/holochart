@@ -190,6 +190,15 @@ const FAMILIES: Record<string, Family> = {
         y: [0, 1, 4].map((up) => seq(4 + v, (i) => i + up)),
         aaxis: { minorgridcount: 1, title: { text: 'a' } },
       },
+      // Beyond the edge: a view for each part of the trace.
+      {
+        type: 'scattercarpet',
+        a: seq(4 + v, (i) => i + 0.5),
+        b: [1, 3, 2, 1.5],
+        fill: 'toself',
+        text: 'p',
+        mode: 'lines+markers+text',
+      },
     ],
     layout: { margin: SMALL_MARGIN },
   }),

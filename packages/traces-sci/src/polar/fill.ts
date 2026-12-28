@@ -25,12 +25,16 @@ export function linePathOptions(trace: FullTrace): LinePathOptions {
   };
 }
 
-/** The drawn path of a trace's line (or fill outline) in geometric px, NaN-separated runs. */
+/**
+ * The drawn path of a trace's line (or fill outline), NaN-separated runs: in geometric px, or in
+ * units that are `scales` px long.
+ */
 export function linePath(
   trace: FullTrace,
-  p: PolarPositions,
+  p: Pick<PolarPositions, 'x' | 'y'>,
+  scales?: Pick<LinePathOptions, 'scaleX' | 'scaleY'>,
 ): { x: Float64Array; y: Float64Array } {
-  return buildLinePath(p.x, p.y, linePathOptions(trace));
+  return buildLinePath(p.x, p.y, { ...linePathOptions(trace), ...scales });
 }
 
 /** Runs of a NaN-separated path with at least 3 vertices, as `[start, end)` index pairs. */

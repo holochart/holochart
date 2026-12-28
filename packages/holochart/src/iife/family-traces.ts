@@ -14,7 +14,7 @@ export const FAMILY_TRACES = {
     'parcats',
   ],
   sci: ['heatmap', 'image', 'contour', 'scatterpolar', 'barpolar', 'scatterternary'],
-  carpet: ['carpet'],
+  carpet: ['carpet', 'scattercarpet'],
   hier: ['sunburst', 'treemap', 'icicle', 'sankey'],
   finance: ['ohlc', 'candlestick', 'waterfall', 'funnel', 'funnelarea', 'indicator'],
   graph: ['graph', 'chord', 'decisiontree'],

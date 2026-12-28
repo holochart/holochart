@@ -144,6 +144,11 @@
       "source": "./src/generated/entries/scatter3d.ts"
     },
     {
+      "type": "scattercarpet",
+      "family": "@mk7s/holochart-traces-sci",
+      "source": "./src/generated/entries/scattercarpet.ts"
+    },
+    {
       "type": "scatterpolar",
       "family": "@mk7s/holochart-traces-sci",
       "source": "./src/generated/entries/scatterpolar.ts"

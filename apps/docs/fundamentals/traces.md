@@ -164,6 +164,7 @@ A trace names the subplot it is drawn in. Which attribute does that depends on t
 | `scatterpolar`, `barpolar`                                                                                                                                                           | `subplot`                                               | `'polar'`           |
 | `scatterternary`                                                                                                                                                                     | `subplot`                                               | `'ternary'`         |
 | `pie`, `table`, `parcoords`, `parcats`, `funnelarea`, `indicator`, `sunburst`, `treemap`, `icicle`, `sankey`                                                                         | `domain`                                                | the whole plot area |
+| `scattercarpet`                                                                                                                                                                      | `carpet`, which also gives its axes                     | the first carpet    |
 | `splom`                                                                                                                                                                              | `xaxes` and `yaxes`: one x and one y axis per dimension |                     |
 
 An axis is named by its id: `'x2'` is `layout.xaxis2`, `'y3'` is `layout.yaxis3`. Scenes and polar
@@ -268,16 +269,16 @@ createChart(el, { data: [{ type: 'bar', x: ['a', 'b'], y: [2, 3] }] });
 
 Each trace package exports its trace types one by one, and a list of all of them:
 
-| Package                          | Trace types                                                                                        | List                           |
-| -------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------ |
-| `@mk7s/holochart-traces-basic`   | `scatter`, `bar`, `pie`, `table`, `quiver`                                                         | `basicTraces`                  |
-| `@mk7s/holochart-traces-stats`   | `histogram`, `histogram2d`, `histogram2dcontour`, `box`, `violin`, `splom`, `parcoords`, `parcats` | `statsTraces`                  |
-| `@mk7s/holochart-traces-sci`     | `heatmap`, `image`, `contour`, `scatterpolar`, `barpolar`, `scatterternary`, `carpet`              | `sciTraces`, `carpetTraces`    |
-| `@mk7s/holochart-traces-finance` | `ohlc`, `candlestick`, `waterfall`, `funnel`, `funnelarea`, `indicator`                            | `financeTraces`                |
-| `@mk7s/holochart-traces-hier`    | `sunburst`, `treemap`, `icicle`, `sankey`                                                          | `hierTraces`                   |
-| `@mk7s/holochart-traces-3d`      | `scatter3d`, `surface`, `mesh3d`, `cone`, `bar3d`, `streamtube`, `isosurface`, `volume`            | `traces3d`                     |
-| `@mk7s/holochart-traces-geo`     | `scattergeo`, `choropleth`                                                                         | `tracesGeo`                    |
-| `@mk7s/holochart-traces-graph`   | `graph`, `chord`; `graph3d`                                                                        | `tracesGraph`; `tracesGraph3d` |
+| Package                          | Trace types                                                                                            | List                           |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| `@mk7s/holochart-traces-basic`   | `scatter`, `bar`, `pie`, `table`, `quiver`                                                             | `basicTraces`                  |
+| `@mk7s/holochart-traces-stats`   | `histogram`, `histogram2d`, `histogram2dcontour`, `box`, `violin`, `splom`, `parcoords`, `parcats`     | `statsTraces`                  |
+| `@mk7s/holochart-traces-sci`     | `heatmap`, `image`, `contour`, `scatterpolar`, `barpolar`, `scatterternary`, `carpet`, `scattercarpet` | `sciTraces`, `carpetTraces`    |
+| `@mk7s/holochart-traces-finance` | `ohlc`, `candlestick`, `waterfall`, `funnel`, `funnelarea`, `indicator`                                | `financeTraces`                |
+| `@mk7s/holochart-traces-hier`    | `sunburst`, `treemap`, `icicle`, `sankey`                                                              | `hierTraces`                   |
+| `@mk7s/holochart-traces-3d`      | `scatter3d`, `surface`, `mesh3d`, `cone`, `bar3d`, `streamtube`, `isosurface`, `volume`                | `traces3d`                     |
+| `@mk7s/holochart-traces-geo`     | `scattergeo`, `choropleth`                                                                             | `tracesGeo`                    |
+| `@mk7s/holochart-traces-graph`   | `graph`, `chord`; `graph3d`                                                                            | `tracesGraph`; `tracesGraph3d` |
 
 Four lists hold more than trace types. `traces3d` includes the component that draws 3D scenes
 (`sceneComponent`), `sciTraces` includes the one that draws polar subplots (`polarComponent`) and ternary ones (`ternaryComponent`),
