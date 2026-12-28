@@ -16,7 +16,9 @@ import { sceneHoverPoint, sceneHoverText, scenePicks, type ScenePicks } from '..
 import type { Scene3D } from '../scene/scene.ts';
 import { HOVER_CONTOURS, type MeshHit } from '../shared/hover-contour.ts';
 import type { Mesh3dCalc } from './calc.ts';
-import { meshNumberAt, numbersOf } from './colors.ts';
+import { meshNumberAt } from './colors.ts';
+import { numbersOf } from '../shared/values.ts';
+import { at } from '../shared/values.ts';
 
 /** Whether the trace is colored per triangle (the mesh then picks triangles). */
 export function cellColored(trace: Readonly<Record<string, unknown>>): boolean {
@@ -219,8 +221,8 @@ function mesh3dHoverPoint(
   });
   // Plotly: `hovertext || text` (an empty `hovertext` falls back to `text`).
   const input = trace._input ?? {};
-  const text = perPoint(trace['hovertext'], i) || perPoint(trace['text'], i);
-  const info = perPoint(trace['hoverinfo'] ?? input['hoverinfo'], i);
+  const text = at(trace['hovertext'], i) || at(trace['text'], i);
+  const info = at(trace['hoverinfo'] ?? input['hoverinfo'], i);
   const flags = new Set(
     typeof info === 'string' && info !== '' && info !== 'all'
       ? info.split('+')
@@ -232,8 +234,4 @@ function mesh3dHoverPoint(
     ...(typeof text === 'string' && text !== '' ? { text } : {}),
     hoverText: sceneHoverText(labels, flags, text),
   };
-}
-
-function perPoint(v: unknown, i: number): unknown {
-  return Array.isArray(v) || ArrayBuffer.isView(v) ? (v as ArrayLike<unknown>)[i] : v;
 }

@@ -17,7 +17,8 @@ function traceColorbarPath(trace: FullTrace, attributes: ColorbarEntry['spec']['
 
 function colorbarWriter(chart: Chart, data: readonly FullTrace[], entry: ColorbarEntry) {
   const axis = entry.spec.coloraxis;
-  const trace = axis ? undefined : data.find((t) => `trace${t._index}` === entry.key);
+  const name = entry.key.split('.')[0];
+  const trace = axis ? undefined : data.find((t) => `trace${t._index}` === name);
   const path = axis ? `${axis}.colorbar` : trace && traceColorbarPath(trace, entry.spec.attributes);
   if (!path) return undefined;
   return (changes: Record<string, unknown>): Promise<unknown> => {

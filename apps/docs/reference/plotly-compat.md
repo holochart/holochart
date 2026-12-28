@@ -12,7 +12,7 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 - **96.4%** draw with every trace type they use. The other 47 also draw, without the traces of a
   type Holochart doesn't have.
 - **87.5%** draw with nothing in the figure reported as unknown or invalid.
-- **91.0%** of the 1,174 that can be compared look the same as in Plotly.js: at least 90% of what
+- **92.0%** of the 1,174 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -531,13 +531,13 @@ cost 10 to 30%.
 
 The same run compared 1,174 mocks. It leaves out the 47 with unsupported trace types and 87
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 98.8%. By a strict pixel count, 881 of the 1,174 (75.0%) differ in at most 2% of all
+score is 98.8%. By a strict pixel count, 888 of the 1,174 (75.6%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1174 |         1068 |  91.0% |        98.8% |
+| All mocks            |  1308 |     1174 |         1080 |  92.0% |        98.8% |
 | `bar`                |   145 |      145 |          137 |  94.5% |        98.0% |
 | `barpolar`           |    11 |       11 |           10 |  90.9% |        98.6% |
 | `box`                |    41 |       41 |           38 |  92.7% |        99.1% |
@@ -545,21 +545,21 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `carpet`             |    49 |       10 |           10 | 100.0% |        97.9% |
 | `choropleth`         |    29 |        0 |            0 |      – |            – |
 | `choroplethmap`      |     4 |        0 |            0 |      – |            – |
-| `cone`               |    20 |       20 |           14 |  70.0% |        91.7% |
+| `cone`               |    20 |       20 |           15 |  75.0% |        92.5% |
 | `contour`            |    44 |       43 |           40 |  93.0% |        99.1% |
 | `contourcarpet`      |    35 |        0 |            0 |      – |            – |
 | `densitymap`         |     5 |        0 |            0 |      – |            – |
 | `funnel`             |    34 |       34 |           33 |  97.1% |        98.8% |
 | `funnelarea`         |    19 |       19 |           19 | 100.0% |        98.0% |
-| `heatmap`            |    70 |       69 |           63 |  91.3% |        99.0% |
+| `heatmap`            |    70 |       69 |           63 |  91.3% |        99.1% |
 | `histogram`          |    37 |       37 |           34 |  91.9% |        99.0% |
 | `histogram2d`        |    10 |       10 |            9 |  90.0% |        98.9% |
 | `histogram2dcontour` |     9 |        9 |            8 |  88.9% |        99.5% |
 | `icicle`             |    15 |       15 |           15 | 100.0% |        99.7% |
 | `image`              |    15 |       15 |           15 | 100.0% |        99.9% |
 | `indicator`          |    12 |       12 |            9 |  75.0% |        96.6% |
-| `isosurface`         |    19 |       19 |           17 |  89.5% |        97.7% |
-| `mesh3d`             |    23 |       23 |           16 |  69.6% |        94.2% |
+| `isosurface`         |    19 |       19 |           18 |  94.7% |        97.7% |
+| `mesh3d`             |    23 |       23 |           19 |  82.6% |        94.2% |
 | `ohlc`               |     8 |        8 |            7 |  87.5% |        97.2% |
 | `parcats`            |    14 |       14 |           14 | 100.0% |        95.9% |
 | `parcoords`          |    18 |       18 |           17 |  94.4% |        96.2% |
@@ -567,7 +567,7 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `quiver`             |     8 |        8 |            8 | 100.0% |        98.5% |
 | `sankey`             |    35 |       35 |           35 | 100.0% |       100.0% |
 | `scatter`            |   388 |      380 |          346 |  91.1% |        98.9% |
-| `scatter3d`          |    51 |       50 |           26 |  52.0% |        90.1% |
+| `scatter3d`          |    51 |       50 |           30 |  60.0% |        91.2% |
 | `scattercarpet`      |     8 |        4 |            4 | 100.0% |        97.7% |
 | `scattergeo`         |    46 |        1 |            1 | 100.0% |        99.7% |
 | `scattergl`          |    75 |       74 |           71 |  95.9% |        99.0% |
@@ -577,13 +577,13 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `scattersmith`       |    11 |        0 |            0 |      – |            – |
 | `scatterternary`     |    19 |       12 |           11 |  91.7% |        99.6% |
 | `splom`              |    19 |       19 |           17 |  89.5% |        98.8% |
-| `streamtube`         |    13 |       13 |            7 |  53.8% |        90.6% |
+| `streamtube`         |    13 |       13 |            8 |  61.5% |        91.5% |
 | `sunburst`           |    26 |       26 |           26 | 100.0% |        99.8% |
-| `surface`            |    40 |       39 |           23 |  59.0% |        92.6% |
+| `surface`            |    40 |       39 |           33 |  84.6% |        95.5% |
 | `table`              |     5 |        4 |            4 | 100.0% |        99.9% |
 | `treemap`            |    28 |       28 |           28 | 100.0% |        99.8% |
 | `violin`             |    25 |       25 |           24 |  96.0% |        99.6% |
-| `volume`             |     8 |        8 |            7 |  87.5% |        97.0% |
+| `volume`             |     8 |        8 |            8 | 100.0% |        97.0% |
 | `waterfall`          |    36 |       36 |           36 | 100.0% |        98.0% |
 
 ## Known deviations
@@ -751,9 +751,9 @@ The main deviations of each trace type, with a link to its full migration notes.
 - **`sankey`**: `'snap'` drags have no force simulation. Notes: [sankey](/charts/hierarchical/sankey#plotly-migration-notes).
 - **`scattergeo`**: `'ISO-3'` codes match in any case. Unmatched locations are named in one warning. A `toself` fill takes the smaller of the two regions its path bounds. No `marker.line.dash`. Notes: [scattergeo](/charts/maps/scattergeo#plotly-migration-notes).
 - **`choropleth`**: A `geojson` wound the RFC 7946 way is rewound, with a warning. With `'geojson-id'`, a location given twice is drawn twice. The hover label falls back to the pointer when the region's label point is hidden. Notes: [choropleth](/charts/maps/choropleth#plotly-migration-notes).
-- **`scatter3d`**: Projections are camera-facing sprites on the walls; Plotly flattens them onto the wall. The error bars' `width` is ignored. Dashes have the lengths of 2D lines. Crosses are thicker and diamonds smaller than Plotly's glyphs, and markers' outlines have the width given, as do error bars (always 1 px in Plotly). When both the line and the markers have a colorscale, only the markers' colorbar is shown. Notes: [scatter3d](/charts/3d/scatter3d#plotly-migration-notes).
-- **`surface`**: The grid is drawn as given; Plotly resamples small grids for smoother shading. Contour levels don't follow the camera. Hover reports `pointNumber` as `[row, column]`. Notes: [surface](/charts/3d/surface#plotly-migration-notes).
-- **`mesh3d`, `cone`**: Cone sizes and `alphahull` scale by the trace's own data span, not by the span of every trace in the scene. A mesh's `contour.width` is honored. Notes: [mesh3d](/charts/3d/mesh3d#plotly-migration-notes), [cone](/charts/3d/cone#plotly-migration-notes).
+- **`scatter3d`**: Projections are camera-facing sprites on the walls; Plotly flattens them onto the wall. The error bars' `width` is ignored. Dashes have the lengths of 2D lines. Crosses are thicker and diamonds smaller than Plotly's glyphs, and markers' outlines have the width given, as do error bars (always 1 px in Plotly). Translucent marker colors keep their opacity; Plotly draws them brighter. An error bar that reaches zero or less on a log axis doesn't stretch the axis. Notes: [scatter3d](/charts/3d/scatter3d#plotly-migration-notes).
+- **`surface`**: Where a see-through surface folds over itself, its layers blend darker than in Plotly. Contour levels don't follow the camera. Hover reports `pointNumber` as `[row, column]`. Notes: [surface](/charts/3d/surface#plotly-migration-notes).
+- **`mesh3d`, `cone`**: Light comes from `lightposition` as seen on the screen on both sides of a face, so some faces are lit that Plotly leaves dark. A cone's color is its own norm on the colorbar; Plotly's shifts with the axes' ranges. Cone sizes and `alphahull` scale by the trace's own data span, not by the span of every trace in the scene. A mesh's `contour.width` is honored. Notes: [mesh3d](/charts/3d/mesh3d#plotly-migration-notes), [cone](/charts/3d/cone#plotly-migration-notes).
 - **`streamtube`**: Tubes are integrated with Runge–Kutta (RK4) steps instead of Euler steps, so curved flow is followed accurately. Colors use each sample's own norm. Notes: [streamtube](/charts/3d/streamtube#plotly-migration-notes).
 - **`isosurface`, `volume`**: The triangles are Plotly's. Hover snaps to the nearest grid point. Notes: [isosurface](/charts/3d/isosurface#plotly-migration-notes), [volume](/charts/3d/volume#plotly-migration-notes).
 

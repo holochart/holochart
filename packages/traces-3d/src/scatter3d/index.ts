@@ -22,12 +22,9 @@ import { scatter3dAttributes } from './attributes.ts';
 import { calcScatter3d, type Scatter3dCalc } from './calc.ts';
 import { hasMarkers3d, supplyScatter3dDefaults } from './defaults.ts';
 import { scatter3dRenderer } from './plot.ts';
+import { at } from '../shared/values.ts';
 
 type Container = Record<string, unknown>;
-
-function at(v: unknown, i: number): unknown {
-  return Array.isArray(v) || ArrayBuffer.isView(v) ? (v as ArrayLike<unknown>)[i] : v;
-}
 
 /**
  * CSS color of point `i` (hover labels): the marker color (colorscale-mapped), else the line's.
@@ -158,9 +155,11 @@ export const scatter3d: SyncTraceModule<Scatter3dCalc, typeof scatter3dAttribute
   a11y: lazyA11y('scatter3d', scatter3dHoverPoint, ...sceneKit),
   hoverPoints: scatter3dHoverPoints,
   legendIcon: (trace, ctx) => scatterLegendIcon(legendTrace(trace, ctx?.fullLayout), ctx),
-  colorbar: (trace, ctx) =>
-    markerColorbar(trace, ctx.fullLayout, 'marker') ??
-    markerColorbar(trace, ctx.fullLayout, 'line'),
+  colorbar: (trace, ctx) => {
+    const line = markerColorbar(trace, ctx.fullLayout, 'line');
+    const marker = markerColorbar(trace, ctx.fullLayout, 'marker');
+    return marker && line ? { ...marker, next: line } : (marker ?? line);
+  },
 };
 
 export { scatter3dAttributes, SCATTER3D_DASHES, SCATTER3D_SYMBOLS } from './attributes.ts';

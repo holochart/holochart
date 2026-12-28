@@ -5,7 +5,7 @@
  * with Plotly's model or the trace's `material` (and the scene's light rig), hoverable through the
  * scene's GPU picking.
  */
-import { isArrayLike, toRGBA, type FullLayout, type FullTrace } from '@mk7s/holochart-core';
+import { isArrayLike, type FullLayout, type FullTrace } from '@mk7s/holochart-core';
 import type { RGBA } from '@mk7s/holochart-render';
 import type { TracePlotContext, TraceUpdatePlan, TraceView } from '@mk7s/holochart-runtime';
 import { mapColor, resolveColorMapping } from '@mk7s/holochart-traces-basic';
@@ -16,6 +16,7 @@ import { registerScenePickable, unregisterScenePickable } from '../scene/pick.ts
 import { acquireScene, type Scene3D } from '../scene/scene.ts';
 import type { Bar3dCalc } from './calc.ts';
 import { Bar3DPrimitive, type Bar3DData } from './primitive.ts';
+import { rgba } from '../shared/values.ts';
 
 type Ctx = TracePlotContext<Bar3dCalc>;
 type Container = Record<string, unknown>;
@@ -30,7 +31,7 @@ export function bar3dColorAt(
 ): RGBA {
   const c = marker['color'];
   const v = isArrayLike(c) ? (c as ArrayLike<unknown>)[i] : c;
-  if (typeof v === 'string') return toRGBA(v) ?? GRAY;
+  if (typeof v === 'string') return rgba(v, GRAY);
   return mapping && typeof v === 'number' ? mapColor(v, mapping) : GRAY;
 }
 
@@ -81,7 +82,7 @@ export function bar3dData(
   }
   const marker = (trace['marker'] ?? {}) as Container;
   const line = (marker['line'] ?? {}) as Container;
-  const edge = (typeof line['color'] === 'string' ? toRGBA(line['color']) : null) ?? [0, 0, 0, 1];
+  const edge = rgba(line['color']);
   const width = Number(line['width']);
   const opacity = Number(trace['opacity']);
   const markerOpacity = Number(marker['opacity']);

@@ -630,6 +630,7 @@ export interface ColorbarSpec {
         readonly colors: readonly string[];
         readonly width: number;
     };
+    readonly next?: ColorbarSpec;
 }
 
 // @experimental

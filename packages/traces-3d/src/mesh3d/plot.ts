@@ -14,12 +14,11 @@
  * - **Hover contour** (`contour.show`): hover (`hover.ts`) tells the view which vertex or triangle
  *   it shows, and `HoverContour` draws the level set through it.
  */
-import { isArrayLike, toRGBA } from '@mk7s/holochart-core';
+import { isArrayLike } from '@mk7s/holochart-core';
 import {
   createLazyMeshPrimitive,
   type LazyMeshPrimitive,
   type MeshInput,
-  type RGBA,
   type Vec3,
 } from '@mk7s/holochart-render';
 import type {
@@ -34,9 +33,11 @@ import { sceneOf } from '../scene/layout-defaults.ts';
 import { registerScenePickable, unregisterScenePickable } from '../scene/pick.ts';
 import { acquireScene, type Scene3D } from '../scene/scene.ts';
 import type { Mesh3dCalc } from './calc.ts';
-import { cssColors, numbersOf, traceColorMapping } from './colors.ts';
+import { cssColors, traceColorMapping } from './colors.ts';
+import { numbersOf } from '../shared/values.ts';
 import { HoverContour } from '../shared/hover-contour.ts';
 import { contourField } from './hover.ts';
+import { rgba } from '../shared/values.ts';
 
 type Ctx = TracePlotContext<Mesh3dCalc>;
 
@@ -109,10 +110,7 @@ export function meshColors(
   if (isArrayLike(trace['facecolor'])) {
     return { ...none, color: [1, 1, 1, 1], faceColor: cssColors(trace['facecolor'], triangles) };
   }
-  const rgba: RGBA = (typeof trace['color'] === 'string' ? toRGBA(trace['color']) : null) ?? [
-    0, 0, 0, 1,
-  ];
-  return { ...none, color: rgba };
+  return { ...none, color: rgba(trace['color']) };
 }
 
 /** See the module comment. */

@@ -31,6 +31,7 @@ import type { HoverContext, HoverPoint, HoverQuery } from '@mk7s/holochart-runti
 import type { SceneAxis } from './layout.ts';
 import { scenePicking } from './pick.ts';
 import { sceneFor, type Scene3D } from './scene.ts';
+import { hoverFlagsOf } from '../shared/values.ts';
 
 type Container = Record<string, unknown>;
 
@@ -114,12 +115,6 @@ export function sceneAxisHoverText(axis: SceneAxis, l: number, format?: unknown)
   }
 }
 
-/** The `hoverinfo` flags of a point (`'all'` → x, y, z, text, name). */
-function hoverFlags(info: unknown): Set<string> {
-  const s = typeof info === 'string' && info !== '' ? info : 'all';
-  return new Set(s === 'all' ? ['x', 'y', 'z', 'text', 'name'] : s.split('+'));
-}
-
 /**
  * The label text of a 3D point without `hovertemplate` (Plotly's `loneHover` for gl3d): `x: …`,
  * `y: …`, `z: …` lines for the flags `hoverinfo` sets (`(x, y)` when `z` is off), then the
@@ -180,7 +175,7 @@ export function sceneHoverPoint(
     given(perPoint(trace['hovertext'] ?? input['hovertext'], i, spec.cell)) ??
     given(perPoint(trace['text'], i, spec.cell));
   const info = perPoint(trace['hoverinfo'] ?? input['hoverinfo'], i, spec.cell);
-  const hoverText = sceneHoverText(labels, hoverFlags(info), text, spec.extraText);
+  const hoverText = sceneHoverText(labels, hoverFlagsOf(info), text, spec.extraText);
   scenePicking(scene).hovered.set(`${trace._index}:${i}`, world);
   const cx = query.cx ?? 0;
   const cy = query.cy ?? 0;

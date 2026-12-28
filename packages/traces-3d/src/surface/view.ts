@@ -13,7 +13,7 @@
  *   primitive instead (positions on the CPU, lit by the scene's lights, shadows), without the
  *   in-shader lines (contours, highlights, wireframe); projections still draw.
  */
-import { isPlainObject, toRGBA, type RGBAColor } from '@mk7s/holochart-core';
+import { isPlainObject } from '@mk7s/holochart-core';
 import {
   createLazyMeshPrimitive,
   type LazyMeshPrimitive,
@@ -47,25 +47,17 @@ import { gridPoint, sceneClip, sceneHovers, surfaceHitAt } from './hover.ts';
 import { gridNormals } from './normals.ts';
 import { opacityscaleTable, SurfacePrimitive, type SurfaceData } from './primitive.ts';
 import { farWalls, ProjectionLines, type ProjectionSpec } from './projections.ts';
+import { num, rgba } from '../shared/values.ts';
 
 type Container = Record<string, unknown>;
 
 const LETTERS = ['x', 'y', 'z'] as const;
-const BLACK: RGBAColor = [0, 0, 0, 1];
 
 /** Most levels projected per axis (each is a CPU pass over the grid). */
 const MAX_PROJECTED_LEVELS = 256;
 
 function obj(v: unknown): Container {
   return isPlainObject(v) ? v : {};
-}
-
-function color(v: unknown): RGBAColor {
-  return (typeof v === 'string' ? toRGBA(v) : null) ?? BLACK;
-}
-
-function num(v: unknown, dflt: number): number {
-  return typeof v === 'number' && Number.isFinite(v) ? v : dflt;
 }
 
 /** The linear tick values of scene axis `a` (the default contour levels, Plotly's). */
@@ -289,7 +281,7 @@ export class SurfaceView implements TraceView<SurfaceCalc> {
       return levels
         ? {
             levels,
-            color: color(c['color']),
+            color: rgba(c['color']),
             width: num(c['width'], 2),
             usecolormap: c['usecolormap'] === true,
           }
@@ -298,7 +290,7 @@ export class SurfaceView implements TraceView<SurfaceCalc> {
     const highlight = LETTERS.map((l) => {
       const c = obj(contours[l]);
       return c['highlight'] === true
-        ? { color: color(c['highlightcolor']), width: num(c['highlightwidth'], 2) }
+        ? { color: rgba(c['highlightcolor']), width: num(c['highlightwidth'], 2) }
         : null;
     });
     const w = obj(trace['wireframe']);
@@ -319,7 +311,7 @@ export class SurfaceView implements TraceView<SurfaceCalc> {
       highlight: highlight as unknown as SurfaceData['highlight'],
       wireframe:
         w['show'] === true
-          ? { color: color(w['color']), width: num(w['width'], 1), step: num(w['step'], 1) }
+          ? { color: rgba(w['color']), width: num(w['width'], 1), step: num(w['step'], 1) }
           : null,
       clip: sceneClip(scene.layout),
     });
@@ -397,7 +389,7 @@ export class SurfaceView implements TraceView<SurfaceCalc> {
             key: `${a}${w}`,
             wall: w,
             lines,
-            color: colors ?? color(c['color']),
+            color: colors ?? rgba(c['color']),
             width: num(c['width'], 2),
             opacity: num(trace['opacity'], 1),
           });

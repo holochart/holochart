@@ -61,6 +61,8 @@ export interface ColorbarSpec {
     readonly colors: readonly string[];
     readonly width: number;
   };
+  /** The next colorbar of the same trace (scatter3d: the line's, after the markers'). */
+  readonly next?: ColorbarSpec;
 }
 
 /**

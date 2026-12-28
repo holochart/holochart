@@ -43,6 +43,7 @@ import { sub, unitsPerPx } from './camera.ts';
 import { anchorsFor, cullOverlaps, labelBox, outwardNormal, type LabelBox } from './labels.ts';
 import type { Scene3D } from './scene.ts';
 import { boxFrame, closestCorner, type CornerPoint } from './walls.ts';
+import { num } from '../shared/values.ts';
 
 type Container = Record<string, unknown>;
 
@@ -104,10 +105,6 @@ class Buffers {
     geometry.setDrawRange(0, this.pos.length / 3);
     geometry.computeBoundingSphere();
   }
-}
-
-function num(v: unknown, dflt: number): number {
-  return typeof v === 'number' && Number.isFinite(v) ? v : dflt;
 }
 
 /** A layout font container → a text font. */

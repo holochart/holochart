@@ -4,7 +4,7 @@
  * with render's lazily loaded `Line3D` in `contour.color`, `contour.width` px wide, inside the
  * scene's axis ranges. Hover finds the view's contour by calc ({@link HOVER_CONTOURS}).
  */
-import { toRGBA, type FullTrace } from '@mk7s/holochart-core';
+import type { FullTrace } from '@mk7s/holochart-core';
 import { loadLinesMarkers3D, type Line3D, type RGBA } from '@mk7s/holochart-render';
 import type { TracePlotContext } from '@mk7s/holochart-runtime';
 import { sceneClip } from '../scene/clip.ts';
@@ -12,6 +12,7 @@ import type { SceneCalc } from '../scene/layout.ts';
 import type { Scene3D } from '../scene/scene.ts';
 import { clipContour } from './clip-contour.ts';
 import { isoSegments, type TriangleMesh } from './level-set.ts';
+import { rgba } from './values.ts';
 
 /** What the hover found: a vertex, or a triangle (cell colors). */
 export interface MeshHit {
@@ -41,7 +42,7 @@ export function contourLevel({ mesh, field }: ContourField, hit: MeshHit): numbe
 function contourStyle(trace: FullTrace): { color: RGBA; width: number } | null {
   const c = trace['contour'] as Record<string, unknown> | undefined;
   if (!c || c['show'] !== true) return null;
-  const color = (typeof c['color'] === 'string' ? toRGBA(c['color']) : null) ?? [0, 0, 0, 1];
+  const color = rgba(c['color']);
   const width = Number(c['width']);
   return { color: [color[0], color[1], color[2], 1], width: width > 0 ? width : 2 };
 }

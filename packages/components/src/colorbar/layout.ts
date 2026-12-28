@@ -155,7 +155,7 @@ export type ModuleOf = (trace: FullTrace) => Pick<TraceModule, 'colorbar'> | und
 
 /**
  * The colorbars to draw: each visible trace's module `colorbar` hook, one bar per color axis (the
- * first trace referencing it wins) and one per trace with its own `showscale`, in trace order.
+ * first trace referencing it wins) and one per own `showscale` of a trace, in trace order.
  * A throwing hook is skipped so one broken trace never hides the others.
  * @internal
  */
@@ -171,17 +171,19 @@ export function colorbarEntries(
     if (trace.visible !== true) continue;
     const module = moduleOf(trace);
     if (typeof module?.colorbar !== 'function') continue;
-    let spec: ColorbarSpec | null;
+    let spec: ColorbarSpec | null | undefined;
     try {
       spec = module.colorbar(trace, { fullLayout }, calcdata?.(trace._index));
     } catch {
       continue;
     }
-    if (!spec || !(spec.cmax >= spec.cmin) || spec.colorscale.length === 0) continue;
-    const key = spec.coloraxis ?? `trace${trace._index}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push({ key, spec });
+    for (let i = 0; spec; spec = spec.next, i++) {
+      if (!(spec.cmax >= spec.cmin) || spec.colorscale.length === 0) continue;
+      const key = spec.coloraxis ?? `trace${trace._index}${i ? `.${i}` : ''}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ key, spec });
+    }
   }
   return out;
 }

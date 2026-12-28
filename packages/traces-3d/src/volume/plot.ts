@@ -19,13 +19,10 @@ import type { IsoCalc } from '../isosurface/calc.ts';
 import { IsoMeshView } from '../isosurface/plot.ts';
 import { RAYMARCH_HOVER } from './raymarch-hover.ts';
 import { VolumeRayMarchPrimitive, type RayMarchData } from './raymarch.ts';
+import { num } from '../shared/values.ts';
 
 type Ctx = TracePlotContext<IsoCalc>;
 type Container = Record<string, unknown>;
-
-function num(v: unknown, dflt: number): number {
-  return typeof v === 'number' && Number.isFinite(v) ? v : dflt;
-}
 
 /** The ray-march primitive's data for a trace and its calc. */
 export function rayMarchData(

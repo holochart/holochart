@@ -86,6 +86,18 @@ it.each(['marker', 'line', 'node'])(
   },
 );
 
+it('edits the second colorbar of a trace', () => {
+  const attributes = { title: { text: 'Value' } };
+  const line = { colorbar: attributes };
+  const trace = { _index: 4, marker: { colorbar: {} }, line } as unknown as FullTrace;
+  const { ctx, restyle } = context([trace]);
+  const second = { ...entry(attributes), key: 'trace4.1' };
+  const [title] = colorbarEditFields(ctx, [{ entry: second, scene }], true, false);
+  if (!title || !('commit' in title)) throw new Error('Missing colorbar edit fields');
+  title.commit('New');
+  expect(restyle).toHaveBeenCalledWith({ 'line.colorbar.title.text': 'New' }, [4], { gui: true });
+});
+
 it('leaves custom colorbar attributes without an input path alone', () => {
   const { ctx } = context([{ _index: 4, colorbar: {} } as unknown as FullTrace]);
   expect(colorbarEditFields(ctx, [{ entry: entry({}), scene }], true, true)).toEqual([]);
