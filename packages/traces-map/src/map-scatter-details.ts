@@ -1,10 +1,18 @@
 // The optional scatter-map feature path: simple circles and lines need neither this code nor Maki.
-import { getIn, isArrayLike, toNumber } from '@mk7s/holochart-core';
-import { symbols, type MarkerData, type MarkerSet, type Viewport } from '@mk7s/holochart-render';
+import { getIn, isArrayLike, toNumber, toRGBA } from '@mk7s/holochart-core';
+import {
+  MarkerSet,
+  symbols,
+  textContrastColor,
+  type MarkerData,
+  type Viewport,
+} from '@mk7s/holochart-render';
 import type { TracePlotContext } from '@mk7s/holochart-runtime';
+import { latitude, mapOf, readMapLayout } from './layout.ts';
 import { onMapFrame } from './map-frame.ts';
 import type { MapLabels } from './map-labels.ts';
 import type { MapScatterCalc } from './scattermap.ts';
+import type { MapProjector } from './view.ts';
 
 export interface MapScatterDetailsInput {
   ctx: TracePlotContext<MapScatterCalc>;
@@ -14,7 +22,12 @@ export interface MapScatterDetailsInput {
   symbol: unknown;
   size: MarkerData['size'] | undefined;
   opacity: number;
+  /** `cluster` is on, and the trace has markers. */
+  clustered: boolean;
 }
+
+type LabelCode = typeof import('./map-labels.ts');
+type ClusterCode = typeof import('./clusters.ts');
 
 function registerIcon(value: unknown, makiPath: (name: string) => string | undefined): string {
   if (typeof value !== 'string') return 'circle';
@@ -39,6 +52,9 @@ function registerIcon(value: unknown, makiPath: (name: string) => string | undef
 export class MapScatterDetails {
   #input?: MapScatterDetailsInput;
   #text?: MapLabels;
+  #labelCode?: LabelCode;
+  #clusterCode?: ClusterCode;
+  #clusters?: { level: number; markers: MarkerSet; counts?: MapLabels };
   #symbol?: Pick<MapScatterDetailsInput, 'marker' | 'symbol'>;
   #bearing = 0;
   #stop?: () => void;
@@ -48,10 +64,16 @@ export class MapScatterDetails {
     this.#input = input;
     if (input.viewport !== previous?.viewport) {
       this.#stop?.();
-      this.#stop = onMapFrame(input.viewport, () => this.#rotate(false));
+      this.#stop = onMapFrame(input.viewport, () => {
+        this.#rotate(false);
+        this.#regroup();
+      });
     }
     this.#rotate(true);
-    await Promise.all([this.#applyLabels(input, previous?.labels), this.#applySymbols(input)]);
+    if (previous && (previous.labels !== input.labels || previous.viewport !== input.viewport))
+      this.#dropLabels(previous.ctx);
+    if (!input.clustered) this.#dropClusters(input.ctx);
+    await Promise.all([this.#applyLabels(input), this.#applySymbols(input)]);
   }
 
   /** Icons with an angle are fixed to the map, so they turn against its bearing. */
@@ -71,24 +93,100 @@ export class MapScatterDetails {
     });
   }
 
-  async #applyLabels(input: MapScatterDetailsInput, previous: Viewport | undefined) {
-    const { ctx, labels } = input;
-    if (this.#text && previous !== labels) {
-      ctx.remove(this.#text);
-      this.#text = undefined;
+  #dropClusters(ctx: MapScatterDetailsInput['ctx']) {
+    if (this.#clusters?.counts) ctx.remove(this.#clusters.counts);
+    if (this.#clusters) ctx.remove(this.#clusters.markers);
+    this.#clusters = undefined;
+  }
+
+  #dropLabels(ctx: MapScatterDetailsInput['ctx']) {
+    this.#dropClusters(ctx);
+    if (this.#text) ctx.remove(this.#text);
+    this.#text = undefined;
+  }
+
+  async #applyLabels(input: MapScatterDetailsInput) {
+    if (!input.labels) return;
+    if (!this.#labelCode || (input.clustered && !this.#clusterCode)) {
+      const [labelCode, clusterCode] = await Promise.all([
+        import('./map-labels.ts').catch(() => {
+          console.warn('[holochart] Could not load map labels.');
+        }),
+        input.clustered
+          ? import('./clusters.ts').catch(() => {
+              console.warn('[holochart] Could not load map clusters.');
+            })
+          : undefined,
+      ]);
+      this.#labelCode = labelCode ?? undefined;
+      this.#clusterCode ??= clusterCode ?? undefined;
+      if (this.#input !== input) return;
     }
-    if (!labels) return;
+    if (input.clustered && this.#clusterCode) this.#regroup(true);
+    else this.#label(input);
+    await Promise.all([this.#text?.ready, this.#clusters?.counts?.ready]);
+  }
+
+  #label(input: MapScatterDetailsInput) {
+    const { ctx, viewport, labels } = input;
+    if (!this.#labelCode || !labels) return;
+    const placed = this.#labelCode.pointLabels(input);
     if (!this.#text) {
-      const code = await import('./map-labels.ts').catch(() => {
-        console.warn('[holochart] Could not load map labels.');
-      });
-      if (!code || this.#input !== input) return;
-      this.#text = new code.MapLabels(input, labels);
+      if (!placed.labels.length) return;
+      this.#text = new this.#labelCode.MapLabels(ctx.primitives, viewport, labels);
       ctx.add(this.#text, labels);
     }
     this.#text.object.renderOrder = ctx.index;
-    this.#text.apply(input);
-    await this.#text.ready;
+    this.#text.apply(placed);
+  }
+
+  /** Draw the clusters of the camera's zoom level. A frame on the same level changes nothing. */
+  #regroup(changed = false) {
+    const input = this.#input!;
+    const code = this.#clusterCode;
+    if (!input.clustered || !code) return;
+    const { ctx, viewport, labels, marker, opacity } = input;
+    const { calc, trace } = ctx;
+    const zoom =
+      (viewport.projector as MapProjector | undefined)?.zoom?.() ??
+      readMapLayout(ctx.fullLayout[mapOf(trace)]).zoom;
+    const level = code.clusterLevel(zoom);
+    if (!changed && level === this.#clusters?.level) return;
+
+    // The layout's font color suits the paper, not the circles.
+    const automatic = getIn(trace, 'textfont.color') === getIn(ctx.fullLayout, 'font.color');
+    const drawing = code.drawClusters(calc, level, {
+      cluster: trace['cluster'] as Record<string, unknown>,
+      opacity,
+      color: (value) => toRGBA(String(value)) ?? [0, 0, 0, 1],
+      latitude,
+      ...(automatic && { contrast: textContrastColor }),
+    });
+    calc.shown = drawing?.shown;
+    marker?.update({ x: calc.shown ?? calc.x, y: calc.y });
+    const markers = drawing?.markers ?? { x: [], y: [] };
+    if (this.#clusters) this.#clusters.markers.update(markers);
+    else {
+      const set = new MarkerSet(ctx.primitives, markers);
+      ctx.add(set, viewport);
+      this.#clusters = { level, markers: set };
+    }
+    const clusters = this.#clusters;
+    clusters.level = level;
+    // Above the lines and below the markers of the trace.
+    clusters.markers.object.renderOrder = ctx.index * 3 + 1.5;
+    if (labels && this.#labelCode) {
+      if (!clusters.counts) {
+        clusters.counts = new this.#labelCode.MapLabels(ctx.primitives, viewport, labels);
+        ctx.add(clusters.counts, labels);
+      }
+      clusters.counts.object.renderOrder = ctx.index;
+      clusters.counts.apply({
+        style: this.#labelCode.labelStyle(input),
+        labels: drawing?.counts ?? [],
+      });
+    }
+    this.#label(input);
   }
 
   async #applySymbols(input: MapScatterDetailsInput) {
@@ -114,6 +212,7 @@ export class MapScatterDetails {
     this.#stop?.();
     this.#input = undefined;
     this.#text = undefined;
+    this.#clusters = undefined;
     this.#symbol = undefined;
   }
 }

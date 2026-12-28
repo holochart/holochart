@@ -21,6 +21,8 @@ type MapCamera = Pick<MapLayout, 'center' | 'zoom' | 'bearing' | 'pitch'>;
 
 export interface MapProjector extends ViewportProjector {
   projectGeographic(lon: number, lat: number): [number, number] | undefined;
+  /** The zoom of the camera, also while it moves. */
+  zoom(): number | undefined;
 }
 
 export function projectMapPoint(viewport: Viewport, lon: number, lat: number) {

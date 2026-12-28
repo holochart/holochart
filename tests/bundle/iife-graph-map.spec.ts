@@ -199,6 +199,35 @@ test('map marker symbols fetch the icon file', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('map marker clusters fetch their own file', async ({ page }) => {
+  const { errors, requests } = await servePage(page);
+  await page.goto(`${ORIGIN}/`);
+  await page.evaluate(async () => {
+    const root = document.querySelector<HTMLElement>('#root')!;
+    const chart = Holochart.createChart(root, {
+      data: [
+        {
+          type: 'scattermap',
+          lon: [0, 0, 0],
+          lat: [0, 0, 0],
+          marker: { size: 6, color: 'red' },
+          cluster: { size: 30, color: 'rebeccapurple' },
+          textfont: { color: 'rebeccapurple' },
+        },
+      ],
+      layout: { margin: { t: 20, r: 20, b: 20, l: 20 }, map: { zoom: 2 } },
+    });
+    await chart.ready;
+  });
+  expect(files(requests, /map-(icons|layers|clusters)/)).toEqual(['holochart-map-clusters.js']);
+  const root = page.locator('#root');
+  const { width, height } = (await root.boundingBox())!;
+  const image = PNG.sync.read(await root.screenshot());
+  const center = 4 * (Math.round(height / 2) * image.width + Math.round(width / 2) + 20);
+  expect([...image.data.subarray(center, center + 3)]).toEqual([102, 51, 153]);
+  expect(errors).toEqual([]);
+});
+
 test('map layout layers fetch their own file and read named colors', async ({ page }) => {
   const { errors, requests } = await servePage(page);
   await page.goto(`${ORIGIN}/`);

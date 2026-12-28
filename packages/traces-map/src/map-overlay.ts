@@ -64,6 +64,7 @@ export class MapOverlay {
     const projector: MapProjector = {
       camera: this.#camera,
       projectGeographic: (lon, lat) => this.project(lon, lat),
+      zoom: () => this.#map?.getZoom(),
       layout: () => undefined,
       project: (x, y) => {
         const lon = x * 360 - 180;

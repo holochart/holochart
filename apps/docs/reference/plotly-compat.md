@@ -2,7 +2,7 @@
 title: Plotly compatibility
 description: Which plotly.js trace types, attributes, layout keys and config options Holochart supports, generated from the two schemas, and the known differences in behavior.
 status: complete
-reviewed: 2026-12-24
+reviewed: 2026-12-27
 ---
 
 # Plotly compatibility
@@ -11,7 +11,7 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 
 - **95.6%** draw with every trace type they use. The other 58 also draw, without the traces of a
   type Holochart doesn't have.
-- **86.7%** draw with nothing in the figure reported as unknown or invalid.
+- **86.8%** draw with nothing in the figure reported as unknown or invalid.
 - **86.4%** of the 1,164 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
@@ -50,7 +50,7 @@ Compared with **plotly.js 4.1.1**.
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
 | Trace types                             | 4          | 39      | 4       | 47    |
-| Attributes of the 43 shared trace types | 6505 (98%) | 52      | 59      | 6616  |
+| Attributes of the 43 shared trace types | 6511 (98%) | 52      | 53      | 6616  |
 | Top-level layout keys                   | 65         | 11      | 12      | 88    |
 | Layout attributes                       | 1557 (92%) | 17      | 126     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
@@ -98,7 +98,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `scattercarpet`      | Missing   |            |         |         | No carpet axes.                                                              |
 | `scattergeo`         | Partial   | 175 (99%)  | 1       | 1       | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'`    |
 | `scattergl`          | Partial   | 202 (98%)  | 2       | 2       | [Attributes](/reference/scatter). Alias of `scatter`                         |
-| `scattermap`         | Partial   | 152 (96%)  | 1       | 6       | [Attributes](/reference/scattermap). Needs `import '@mk7s/holochart/map'`    |
+| `scattermap`         | Partial   | 158 (99%)  | 1       | 0       | [Attributes](/reference/scattermap). Needs `import '@mk7s/holochart/map'`    |
 | `scatterpolar`       | Partial   | 182 (99%)  | 1       | 1       | [Attributes](/reference/scatterpolar)                                        |
 | `scatterpolargl`     | Partial   | 167 (98%)  | 3       | 0       | [Attributes](/reference/scatterpolar). Alias of `scatterpolar`               |
 | `scattersmith`       | Missing   |            |         |         | No Smith charts (`layout.smith`).                                            |
@@ -217,13 +217,6 @@ Missing: `marker.line.dash`
 Partial:
 
 - `textfont.weight`: value type `integer` (Plotly: `enumerated`)
-
-</details>
-
-<details>
-<summary><code>scattermap</code>: 6 missing</summary>
-
-Missing: `cluster.*` (6)
 
 </details>
 
@@ -531,14 +524,14 @@ includes mocks that need remote resources and mocks with unsupported trace types
 first frame can omit those traces or use defaults for unsupported values. The test covers the
 initial frame. Animation and interaction are tracked in separate suites.
 
-The December 25, 2026 run in headless Chromium on Linux produced these results.
+The December 27, 2026 run in headless Chromium on Linux produced these results.
 
 <!-- plotly-corpus-results:start -->
 
 - Reached the first frame without a render or uncaught browser error: **1308/1308 (100.0%)**.
 - Reached the first frame with every trace type registered: **1250/1308 (95.6%)**.
-- Reached the first frame without validation diagnostics: **1134/1308 (86.7%)**.
-- Reached the first frame with diagnostics and all trace types registered: 116.
+- Reached the first frame without validation diagnostics: **1135/1308 (86.8%)**.
+- Reached the first frame with diagnostics and all trace types registered: 115.
 - Reached the first frame with an unsupported trace type: 58.
 - Render or uncaught browser error: 0.
 

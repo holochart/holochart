@@ -24,7 +24,7 @@ import { shadedMapLayoutSchema, scatterMapColorbar, supplyShadedMapLayout } from
 import { mapSelection, scatterSelectionStyle } from './selection.ts';
 import { visibleMapAnchor } from './view.ts';
 
-const textfont = fontSchema('Font of on-map labels. Defaults to layout.font.');
+const textfont = fontSchema('Font of on-map labels and cluster counts. Defaults to layout.font.');
 
 const schema = attr.object({
   ...commonTraceAttributes,
@@ -172,6 +172,57 @@ const schema = attr.object({
     description:
       'Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written.',
   }),
+  cluster: attr.object(
+    {
+      enabled: attr.boolean({
+        editType: 'plot',
+        description:
+          'Draw markers that are close to each other as one circle with their count. On by default when the trace sets another `cluster` attribute. Not used with `marker.aggregate`.',
+      }),
+      maxzoom: attr.number({
+        min: 0,
+        max: 24,
+        dflt: 24,
+        editType: 'plot',
+        description: 'Highest zoom level with clusters. Closer in, every point stands on its own.',
+      }),
+      step: attr.number({
+        min: -1,
+        arrayOk: true,
+        dflt: -1,
+        editType: 'plot',
+        description:
+          'Point counts at which arrays of `color`, `size` and `opacity` advance to their next entry. A number advances at each of its multiples; `-1` uses the first entry for every cluster.',
+      }),
+      size: attr.number({
+        min: 0,
+        arrayOk: true,
+        dflt: 20,
+        editType: 'plot',
+        description: 'Radius of the circles in pixels, or one radius per step.',
+      }),
+      color: attr.color({
+        arrayOk: true,
+        editType: 'plot',
+        description:
+          'Color of the circles, or one color per step. Defaults to the marker color, or to the trace color if `marker.color` is an array.',
+      }),
+      opacity: attr.number({
+        min: 0,
+        max: 1,
+        arrayOk: true,
+        dflt: 1,
+        editType: 'plot',
+        description: 'Opacity of the circles, or one opacity per step.',
+      }),
+    },
+    {
+      editType: 'plot',
+      description:
+        'Group markers that are within 50 pixels of each other. The groups change at whole zoom levels. The counts use `textfont`.',
+      examples: [{ size: [15, 20, 30], color: ['#9ecae1', '#4292c6', '#08519c'], step: [10, 100] }],
+    },
+  ),
   textfont,
   textposition: attr.enumerated({
     values: [
@@ -200,6 +251,8 @@ export interface MapScatterCalc {
   lat: Float64Array;
   x: Float64Array;
   y: Float64Array;
+  /** `x` with `NaN` for the points that a cluster stands for at the current zoom. */
+  shown?: Float64Array;
   starts: number[];
   fill?: FillGeometryInput;
   view?: { viewport: Viewport; rect: ViewportRect; height: number };
@@ -260,7 +313,7 @@ function calcScattermap(trace: FullTrace): MapScatterCalc {
 
 export function sampleAnchor(calc: MapScatterCalc, index: number) {
   const view = calc.view;
-  if (!view || !Number.isFinite(calc.x[index]! + calc.y[index]!)) return;
+  if (!view || !Number.isFinite((calc.shown ?? calc.x)[index]! + calc.y[index]!)) return;
   return visibleMapAnchor(view.viewport, view.height, calc.lon[index]!, calc.lat[index]!);
 }
 
@@ -342,14 +395,33 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
       coerce(key);
 
     const mode = String(traceOut['mode']);
+    const aggregate = mode.includes('markers') && coerce('marker.aggregate');
+    if (mode.includes('markers') && !aggregate) {
+      const given = traceIn['cluster'];
+      const keys = ['maxzoom', 'step', 'size', 'color', 'opacity'];
+      const enabled = isPlainObject(given) && keys.some((key) => given[key] !== undefined);
+      if (coerce('cluster.enabled', enabled)) {
+        for (const key of keys)
+          coerce(
+            'cluster.' + key,
+            key !== 'color'
+              ? undefined
+              : typeof markerColor === 'string'
+                ? markerColor
+                : defaultColor,
+          );
+      }
+    }
+    const clustered = getIn(traceOut, 'cluster.enabled') === true;
     if (mode.includes('text')) {
       coerce('textposition');
       if (coerce('texttemplate')) coerce('texttemplatefallback');
+    }
+    if (mode.includes('text') || clustered) {
       for (const key of Object.keys(textfont.children))
         coerce('textfont.' + key, getIn(fullLayout, 'font.' + key));
     }
     if (!mode.includes('markers')) return;
-    const aggregate = coerce('marker.aggregate');
     if (aggregate) {
       coerce('marker.colorscale');
       coerce('marker.reversescale');
