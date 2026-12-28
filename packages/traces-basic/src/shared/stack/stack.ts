@@ -114,6 +114,8 @@ export interface StackOutput {
   padded: boolean;
   /** Smallest distance between distinct positions (Plotly's `bardelta`). */
   slot: number;
+  /** First position when bars share positions; NaN when every position has one bar. */
+  first: number;
   /** Width shared by a group of bars at one position (`slot * (1 - bargap)`). */
   groupWidth: number;
 }
@@ -207,6 +209,7 @@ function allocate(n: number): StackOutput {
     tozero: false,
     padded: false,
     slot: 1,
+    first: NaN,
     groupWidth: 1,
   };
 }
@@ -311,6 +314,7 @@ function layoutTogether(inputs: readonly StackInput[], options: StackOptions): S
   inputs.forEach((input, t) => {
     const out = outputs[t]!;
     out.slot = slot;
+    out.first = overlap ? distinct.values[0]! : NaN;
     out.groupWidth = groupWidth;
     const s = slots[t];
     let barWidth = groupWidth;

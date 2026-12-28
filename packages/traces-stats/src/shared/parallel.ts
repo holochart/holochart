@@ -130,10 +130,12 @@ export function supplyLineDefaults(
   ctx: TraceDefaultsContext,
   autoColorDflt = false,
 ): number {
-  const color = ctx.coerce('line.color', ctx.defaultColor);
+  // Plotly gives every parallel trace the first colorway color, whatever its index.
+  const dflt = ctx.fullLayout.colorway[0] ?? ctx.defaultColor;
+  const color = ctx.coerce('line.color', dflt);
   if (!isArrayLike(color)) return Infinity;
   if (color.length === 0 || !isNumericColorArray(color)) {
-    (traceOut['line'] as Record<string, unknown>)['color'] = ctx.defaultColor;
+    (traceOut['line'] as Record<string, unknown>)['color'] = dflt;
     return Infinity;
   }
   // Numeric strings (a CSV column) are numbers too, as in Plotly.

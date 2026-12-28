@@ -197,11 +197,7 @@ function finishContourResult(
 ): ContourTraceCalc {
   const { field, extent: zExtent } = result;
   if (!Number.isFinite(zExtent[0])) return emptyContourCalc();
-  recordZExtent(
-    trace,
-    trace['coloraxis'] ? zExtent : colorExtent(trace, zExtent, field.levels),
-    fullLayout,
-  );
+  recordZExtent(trace, colorExtent(trace, zExtent, field.levels), fullLayout);
   // Gaps drawn as holes stay gaps for hover and the heatmap coloring.
   const hover = field.mask ? grid.z : field.zFilled;
   const stats = field.mask ? result.rawStats : result.filledStats;

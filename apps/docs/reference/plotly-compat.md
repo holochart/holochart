@@ -2,7 +2,7 @@
 title: Plotly compatibility
 description: Which plotly.js trace types, attributes, layout keys and config options Holochart supports, generated from the two schemas, and the known differences in behavior.
 status: complete
-reviewed: 2026-12-27
+reviewed: 2026-12-28
 ---
 
 # Plotly compatibility
@@ -12,7 +12,7 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 - **95.6%** draw with every trace type they use. The other 58 also draw, without the traces of a
   type Holochart doesn't have.
 - **86.9%** draw with nothing in the figure reported as unknown or invalid.
-- **89.9%** of the 1,164 that can be compared look the same as in Plotly.js: at least 90% of what
+- **90.9%** of the 1,164 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -461,7 +461,7 @@ includes mocks that need remote resources and mocks with unsupported trace types
 first frame can omit those traces or use defaults for unsupported values. The test covers the
 initial frame. Animation and interaction are tracked in separate suites.
 
-The December 27, 2026 run in headless Chromium on Linux produced these results.
+The December 28, 2026 run in headless Chromium on Linux produced these results.
 
 <!-- plotly-corpus-results:start -->
 
@@ -517,16 +517,16 @@ cost 10 to 30%.
 
 The same run compared 1,164 mocks. It leaves out the 58 with unsupported trace types and 86
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 98.7%. By a strict pixel count, 863 of the 1,164 (74.1%) differ in at most 2% of all
+score is 98.8%. By a strict pixel count, 871 of the 1,164 (74.8%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1164 |         1046 |  89.9% |        98.7% |
-| `bar`                |   145 |      145 |          136 |  93.8% |        98.0% |
+| All mocks            |  1308 |     1164 |         1058 |  90.9% |        98.8% |
+| `bar`                |   145 |      145 |          137 |  94.5% |        98.0% |
 | `barpolar`           |    11 |       11 |           10 |  90.9% |        98.6% |
-| `box`                |    41 |       41 |           37 |  90.2% |        99.0% |
+| `box`                |    41 |       41 |           38 |  92.7% |        99.1% |
 | `candlestick`        |    12 |       12 |           10 |  83.3% |        97.5% |
 | `carpet`             |    49 |        0 |            0 |      – |            – |
 | `choropleth`         |    29 |        0 |            0 |      – |            – |
@@ -547,18 +547,18 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `isosurface`         |    19 |       19 |           17 |  89.5% |        97.7% |
 | `mesh3d`             |    23 |       23 |           16 |  69.6% |        94.2% |
 | `ohlc`               |     8 |        8 |            7 |  87.5% |        97.2% |
-| `parcats`            |    14 |       14 |           13 |  92.9% |        95.9% |
-| `parcoords`          |    18 |       18 |           15 |  83.3% |        94.2% |
+| `parcats`            |    14 |       14 |           14 | 100.0% |        95.9% |
+| `parcoords`          |    18 |       18 |           17 |  94.4% |        96.2% |
 | `pie`                |    51 |       49 |           45 |  91.8% |        99.1% |
 | `quiver`             |     8 |        8 |            8 | 100.0% |        98.5% |
 | `sankey`             |    35 |       35 |           35 | 100.0% |       100.0% |
-| `scatter`            |   388 |      379 |          341 |  90.0% |        98.9% |
+| `scatter`            |   388 |      379 |          345 |  91.0% |        98.9% |
 | `scatter3d`          |    51 |       50 |           26 |  52.0% |        90.1% |
 | `scattercarpet`      |     8 |        0 |            0 |      – |            – |
 | `scattergeo`         |    46 |        1 |            1 | 100.0% |        99.7% |
 | `scattergl`          |    75 |       74 |           71 |  95.9% |        99.0% |
 | `scattermap`         |    27 |        1 |            1 | 100.0% |        98.8% |
-| `scatterpolar`       |    27 |       22 |           20 |  90.9% |        98.5% |
+| `scatterpolar`       |    27 |       22 |           21 |  95.5% |        98.5% |
 | `scatterpolargl`     |     5 |        5 |            5 | 100.0% |        97.7% |
 | `scattersmith`       |    11 |        0 |            0 |      – |            – |
 | `scatterternary`     |    19 |       12 |           11 |  91.7% |        99.6% |
@@ -566,9 +566,9 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `streamtube`         |    13 |       13 |            7 |  53.8% |        90.6% |
 | `sunburst`           |    26 |       26 |           26 | 100.0% |        99.8% |
 | `surface`            |    40 |       39 |           23 |  59.0% |        92.6% |
-| `table`              |     5 |        4 |            1 |  25.0% |        87.4% |
+| `table`              |     5 |        4 |            4 | 100.0% |        99.9% |
 | `treemap`            |    28 |       28 |           28 | 100.0% |        99.8% |
-| `violin`             |    25 |       25 |           23 |  92.0% |        99.6% |
+| `violin`             |    25 |       25 |           24 |  96.0% |        99.6% |
 | `volume`             |     8 |        8 |            7 |  87.5% |        97.0% |
 | `waterfall`          |    36 |       35 |           35 | 100.0% |        98.1% |
 
@@ -650,6 +650,14 @@ here.
   has text of other widths. Letters outside the built-in font, such as Japanese and emoji, come
   from [Noto fonts](/fundamentals/locales) instead of the system's.
 
+- Colors are read as hex codes, names, `rgb()` and `hsl()`, with commas or spaces
+  (`rgb(0 0 0 / 50%)`). The other CSS forms (`hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()` and
+  `color()`) count as invalid, and the default is used.
+- Text has one shadow: only the first of a list in `font.shadow` is drawn, and only the common color
+  names are known there. A color in a hex code or `rgb()` works.
+- `scattergl` traces lie in their subplot like any other. In Plotly they are above every subplot's
+  background, so they show through a subplot with an opaque `plot_bgcolor` that covers theirs.
+
 ### Layout and interaction
 
 - Shapes and images `above` the traces are drawn below axis lines, tick labels, the legend and
@@ -716,9 +724,9 @@ The main deviations of each trace type, with a link to its full migration notes.
 - **`histogram2d`**: A click point's `pointNumber` is a flat cell index, not `[row, col]`. Notes: [histogram2d](/charts/statistical/histogram2d#plotly-migration-notes).
 - **`box`, `violin`**: No `xperiod` / `yperiod`. Violin scale groups are shared within a subplot, not across the figure, and the outline is not spline-smoothed. Notes: [box](/charts/statistical/box#plotly-migration-notes), [violin](/charts/statistical/violin#plotly-migration-notes).
 - **`splom`**: Default hover labels read `label: value` for both dimensions; Plotly shows `(x, y)`. Notes: [splom](/charts/statistical/splom#plotly-migration-notes).
-- **`parcoords`**: Unselected lines are drawn in the same pass as selected ones. Lines are 1 px wide; Plotly's are one device pixel, so they look fainter on high-density screens and in exports. Notes: [parcoords](/charts/statistical/parallel-coordinates#plotly-migration-notes).
+- **`parcoords`**: Unselected lines are drawn in the same pass as selected ones. Lines are 1 px wide in Holochart's own look and half a pixel in Plotly's, on every screen; Plotly's are one pixel of a canvas of twice the size. Lines that lie over each other add up to a darker one. Notes: [parcoords](/charts/statistical/parallel-coordinates#plotly-migration-notes).
 - **`parcats`**: A trace-level `hovertemplate` also applies to paths. Clicking a category band emits no `click`. Notes: [parcats](/charts/statistical/parallel-categories#plotly-migration-notes).
-- **`heatmap`, `image`**: `zsmooth: 'fast'` is bilinear filtering on the GPU. Heatmap grids over 4096 × 4096 cells are not drawn. Notes: [heatmap](/charts/scientific/heatmap#plotly-migration-notes), [image](/charts/scientific/image#plotly-migration-notes).
+- **`heatmap`, `image`**: `zsmooth: 'fast'` smooths the values on the GPU and then colors them; Plotly blends the colors of the cells. Heatmap grids over 4096 × 4096 cells are not drawn. Notes: [heatmap](/charts/scientific/heatmap#plotly-migration-notes), [image](/charts/scientific/image#plotly-migration-notes).
 - **`contour`, `histogram2dcontour`**: Contour smoothing runs in grid space, so smoothed lines differ slightly. Contours that share a color axis use its range, and its colorbar is continuous. Notes: [contour](/charts/scientific/contour#plotly-migration-notes), [histogram2dcontour](/charts/statistical/histogram2d-contour#plotly-migration-notes).
 - **`scatterpolar`, `barpolar`**: `scatterpolargl` is `scatterpolar`. `thetaunit: 'gradians'` converts gradians; plotly.js reads them as radians. Notes: [scatterpolar](/charts/scientific/polar#plotly-migration-notes), [barpolar](/charts/scientific/barpolar#plotly-migration-notes).
 - **`candlestick`, `ohlc`**: In `boxmode: 'group'`, candles group with candlesticks only, not with boxes. The legend shows a falling and a rising candle side by side; Plotly splits one candle along its diagonal. `%{change}` and `%{changepercent}` are added to `hovertemplate`. Notes: [candlestick](/charts/financial/candlestick#plotly-migration-notes), [ohlc](/charts/financial/ohlc#plotly-migration-notes).

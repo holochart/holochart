@@ -76,6 +76,15 @@ describe("contour calc: color range of coloring 'heatmap' with manual levels", (
     expect(s.calc.zExtent).toEqual(DATA);
   });
 
+  it('spans the bands on a shared color axis too', () => {
+    const s = setup({
+      z: cone(),
+      coloraxis: 'coloraxis',
+      contours: { coloring: 'heatmap', start: 7.5, end: 9.5, size: 0.5 },
+    });
+    expect(colorDomain(s)).toEqual([7.25, 9.75]);
+  });
+
   it('counts only the levels at or below contours.end', () => {
     const s = setup({ z: cone(), contours: { coloring: 'heatmap', start: 7, end: 9.4, size: 1 } });
     expect(s.calc.levels.levels).toEqual([7, 8, 9]);

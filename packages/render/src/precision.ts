@@ -97,8 +97,10 @@ export function originInView(origin: Vec3, transform: DataTransform): Vec3 {
   const { scale, offset } = effectiveTransform(transform, origin);
   // NaN is not far; an infinite offset has no better origin.
   const far = offset.map((o) => Math.abs(o) > MAX_ORIGIN_DISTANCE && Math.abs(o) < Infinity);
+  // The corner comes from the transform alone: next to an origin of 1e100, it would round away.
+  const corner = [transform.offsetX, transform.offsetY, transform.offsetZ ?? 0];
   return far.includes(true)
-    ? (origin.map((o, i) => (far[i] && scale[i] ? o - offset[i]! / scale[i]! : o)) as Vec3)
+    ? (origin.map((o, i) => (far[i] && scale[i] ? -corner[i]! / scale[i]! : o)) as Vec3)
     : origin;
 }
 

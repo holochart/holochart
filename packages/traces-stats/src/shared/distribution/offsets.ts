@@ -63,6 +63,8 @@ export function layoutOffsets(
   const dv = distinctValues(all);
   const minDiff = options.category ? 1 : dv.minDiff;
   const dPos0 = minDiff / 2;
+  const first = dv.values[0];
+  const positions = first === undefined ? first : ([minDiff, first] as const);
   const group = options.mode === 'group' && options.total > 1;
   const groupFraction = 1 - options.gap;
   const groupGapFraction = 1 - options.groupgap;
@@ -89,7 +91,13 @@ export function layoutOffsets(
         wHover = dPos;
       }
     }
-    return { dPos, bPos, bdPos, wHover, extremes: positionExtremes(input, dPos, bPos, bdPos) };
+    return {
+      dPos,
+      bPos,
+      bdPos,
+      wHover,
+      extremes: { ...positionExtremes(input, dPos, bPos, bdPos), positions },
+    };
   });
 }
 

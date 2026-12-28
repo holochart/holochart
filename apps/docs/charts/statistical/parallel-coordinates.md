@@ -320,8 +320,8 @@ its default. `layout.grid` for placing the trace by row and column is in the
     value by 0.9 and 1.1, which flips the axis for negative values.
   - The `restyle` a brush emits also applies the new `constraintrange` to the figure (Plotly
     updates its data in place and only emits the event), so `chart.data` and `uirevision` see it.
-  - Lines are 1 px wide on every screen. Plotly's are one device pixel, so half as wide and fainter
-    on a high-density screen and in exported images.
+  - Lines are 1 px wide on every screen, and half a pixel with a Plotly template such as
+    `plotly-classic`. Plotly's are one pixel of a canvas of twice the size.
   - An axis drop emits `restyle` only when the order changed.
 - Not supported yet:
   - The snap and axis-drop transitions: brushes snap and dropped axes land at once.

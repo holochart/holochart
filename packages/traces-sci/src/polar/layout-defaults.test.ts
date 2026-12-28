@@ -37,6 +37,14 @@ describe('polar layout defaults (plotly.js polar/layout_defaults.js)', () => {
     expect(polar['barmode']).toBeUndefined();
   });
 
+  it('supplies the subplot of a trace without data, not of a hidden one', () => {
+    const empty = { type: 'scatterpolar', r: [], theta: [], subplot: 'polar2' };
+    expect(layout({ data: [trace, empty] })[POLAR_SUBPLOTS]).toEqual(['polar', 'polar2']);
+    expect(layout({ data: [trace, { ...empty, visible: false }] })[POLAR_SUBPLOTS]).toEqual([
+      'polar',
+    ]);
+  });
+
   it('detects axis types from the first trace, linear by default', () => {
     expect(polarOf({ data: [trace] }).angularaxis['type']).toBe('linear');
     const cats = polarOf({

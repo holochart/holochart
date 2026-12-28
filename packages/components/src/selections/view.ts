@@ -148,8 +148,11 @@ export class SelectionsView implements ComponentView {
     }
     const fallback = this.#contrast(ctx.fullLayout.plot_bgcolor);
     const used = new Set<string>();
-    placed.forEach((p, k) => {
-      const key = `${k}`;
+    // Plotly shows the band where an outline can be grabbed: 4 px wider than the line and faint.
+    const bands = ctx.fullLayout.margin.gutter === undefined ? [true, false] : [false];
+    const drawn = placed.flatMap((p, k) => bands.map((band) => ({ p, k, band })));
+    drawn.forEach(({ p, k, band }) => {
+      const key = band ? `${k} band` : `${k}`;
       used.add(key);
       const active = p.outline.index === this.#active && p.outline.index >= 0;
       const line = p.sel.line ?? {};
@@ -161,9 +164,9 @@ export class SelectionsView implements ComponentView {
         x,
         y,
         color,
-        width,
-        dash: line.dash ?? 'dot',
-        opacity: active ? (activeStyle(ctx)?.opacity ?? 0.5) : (p.sel.opacity ?? 0.7),
+        width: band ? width + 4 : width,
+        dash: band ? 'solid' : (line.dash ?? 'dot'),
+        opacity: band ? 0.1 : active ? (activeStyle(ctx)?.opacity ?? 0.5) : (p.sel.opacity ?? 0.7),
         cap: 'butt' as const,
         join: 'miter' as const,
       };

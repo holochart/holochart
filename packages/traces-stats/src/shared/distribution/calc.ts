@@ -191,7 +191,8 @@ function positionsOf(
   if (isArrayLike(values) && trace[TRACE_KEYS.implicit] === true) {
     let p = d2l(values[0]);
     // A name that does not fit the axis after all: the trace's index (Plotly's `num`).
-    if (!Number.isFinite(p)) p = num(trace[TRACE_KEYS.num], 0);
+    // An `x0` that is no category of the axis draws nothing, as in Plotly.
+    if (!Number.isFinite(p) && trace[`${letter}0`] === undefined) p = num(trace[TRACE_KEYS.num], 0);
     return out.fill(p);
   }
   if (isArrayLike(values)) {

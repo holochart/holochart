@@ -31,7 +31,7 @@ const VALID =
   'hsl(-30,50%,40%)|hsl(750.5,150%,40%)|hsl(120,-10%,40%)|hsl(200,50%,0%)|hsl(200,50%,100%)|' +
   'hsl(200,50%,130%)|hsla(200,50%,30%,.25)|hsla(200,50%,30%,0)| red ';
 const INVALID =
-  '|#|#ab|#abcde|#abcdefa|#ggg|rgb(1,2)|rgb(1,2,3,4)|rgba(1,2,3)|rgb(1.5,2,3)|rgb(1%,2,3)|rgb(1 2 3)|' +
+  '|#|#ab|#abcde|#abcdefa|#ggg|rgb(1,2)|rgb(1,2,3,4)|rgba(1,2,3)|rgb(1.5,2,3)|rgb(1%,2,3)|rgb(1 2)|' +
   'rgb(1,2,3|rgb (1,2,3)|rgba(1,2,3,50%)|hsl(1,2,3)|hsl(10%,2%,3%)|hsl(1,2%,3%,1)|reddish|constructor|' +
   'rgb(1,,3)|rgb(1 %,2%,3%)|rgb(1.,2,3)|hsl(1e2,2%,3%)|lab(1,2,3)|var(--x)';
 
@@ -39,6 +39,24 @@ describe('parseColor', () => {
   it.each([...NAMES.split(' '), ...VALID.split('|'), ...INVALID.split('|')])(
     'reads %j as d3-color does',
     check,
+  );
+
+  it.each([
+    ['rgb(255 165 0)', 'rgb(255,165,0)'],
+    ['rgba(128 0 128 / 0.6)', 'rgba(128,0,128,0.6)'],
+    ['rgb(100% 50% 0%/50%)', 'rgba(100%,50%,0%,0.5)'],
+    ['hsl(120deg 60% 40%)', 'hsl(120,60%,40%)'],
+    ['hsl( 180DEG 60% 40% )', 'hsl(180,60%,40%)'],
+    ['hsl(0 60% 40% / .25)', 'hsla(0,60%,40%,.25)'],
+  ])('reads %j, written with spaces', (value, commas) => {
+    expect(toRGBA(value)).toEqual(toRGBA(commas));
+  });
+
+  it.each(['rgb(1 2 3 4)', 'rgb(1 2 3 /)', 'rgb(1deg 2 3)', 'hsl(10% 2% 3%)', 'hsl(1 2deg 3)'])(
+    'does not read %j',
+    (value) => {
+      expect(toRGBA(value)).toBeNull();
+    },
   );
 
   it('rounds whole percentages and hues as d3-color does', () => {

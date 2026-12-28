@@ -25,7 +25,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { traceRenderOrder } from '../shared/render-order.ts';
 import { bar, type BarCalc } from './index.ts';
 import { errorBarCode } from '../shared/error-bars/loader.ts';
-import { barGeometry } from './plot.ts';
+import { barGeometry, type BarGeometry } from './plot.ts';
 import { barStyle, contrastColor, cornerRadiusPx, cssColor } from './style.ts';
 
 const registry = createChartRegistry().register(bar);
@@ -243,9 +243,24 @@ describe('bar calc and cross-trace calc', () => {
     const y = lin();
     const { traces, calcs, fullLayout } = calcAll([{ x: ['a', 'b'], y: [2, 4] }], {}, x, y);
     const e = bar.extremes!(calcs[0]!, traces[0]!, { fullLayout, index: 0, xaxis: x, yaxis: y });
-    expect(e.x).toEqual({ min: [{ l: -0.5, padPx: 0 }], max: [{ l: 1.5, padPx: 0 }] });
+    expect(e.x).toEqual({
+      min: [{ l: -0.5, padPx: 0 }],
+      max: [{ l: 1.5, padPx: 0 }],
+      positions: [1, NaN],
+    });
     expect(e.y?.min).toEqual([{ l: 0, padPx: 0, extrapad: false }]);
     expect(e.y?.max).toEqual([{ l: 4, padPx: 0, extrapad: true }]);
+  });
+
+  it('reports the distance and the first position of grouped bars, for the ticks', () => {
+    const [x, y] = [lin(), lin()];
+    const data = [
+      { x: [3, 5], y: [2, 4] },
+      { x: [3, 5], y: [1, 1] },
+    ];
+    const { traces, calcs, fullLayout } = calcAll(data, {}, x, y);
+    const e = bar.extremes!(calcs[0]!, traces[0]!, { fullLayout, index: 0, xaxis: x, yaxis: y });
+    expect(e.x?.positions).toEqual([2, 3]);
   });
 
   it('pads the size axis for outside labels', () => {
@@ -534,6 +549,28 @@ describe('bar view', () => {
     expect(setTransform).toHaveBeenCalledWith(ctx.transform);
     view.update(ctx, { ...PLAN, selection: true });
     expect(Object.keys(update.mock.calls[2]![0])).toContain('fill');
+  });
+
+  it('draws the outline of a bar without a height, and nothing without an outline', () => {
+    const heights = (width: unknown): number[] => {
+      const data = [{ x: ['a', 'b'], y: [0, 3], marker: { line: { width } } }];
+      const { ctx, added } = plotContext(data);
+      const view = bar.plot!.create(ctx);
+      const rects = added[0] as RectPrimitive;
+      const drawn = (): number[] => {
+        const { y0, y1 } = (rects as unknown as { data: BarGeometry }).data;
+        return [y1[0]! - y0[0]!, y1[1]! - y0[1]!];
+      };
+      const before = drawn();
+      view.update(ctx, { ...PLAN, style: true });
+      expect(drawn()).toEqual(before);
+      return before;
+    };
+    expect(heights(0)).toEqual([0, 3]);
+    const [flat, tall] = heights(['1e1', '0']) as [number, number];
+    expect(flat).toBeGreaterThan(0);
+    expect(flat).toBeLessThan(0.01);
+    expect(tall).toBe(3);
   });
 
   it('rounds only the outermost bars of a stack', () => {

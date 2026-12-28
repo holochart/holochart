@@ -46,7 +46,7 @@ function block(which: 'header' | 'cells', height: number) {
       height: attr.number({
         dflt: height,
         editType: 'plot',
-        description: `Height of the ${rows} in px. Rows grow to fit text that has spaces, line breaks or markup: its height plus 8 px of padding above and below (Plotly's \`cellPad\`).`,
+        description: `Height of the ${rows} in px. Rows grow to fit text that wraps or has line breaks or markup: its height plus 8 px of padding above and below (Plotly's \`cellPad\`).`,
       }),
       align: attr.enumerated({
         values: ['left', 'center', 'right'],

@@ -312,6 +312,9 @@ describe('tickSpec', () => {
   });
 
   it('computes tick rounding and exponents', () => {
+    const grouped = { ...axis(), _minDtick: [3, 1] } as const;
+    expect(tickSpec(scale('linear', [0, 10], 400), grouped)).toMatchObject({ dtick: 3, tick0: 1 });
+    expect(tickSpec(scale('linear', [0, 1000], 400), grouped).dtick).toBeGreaterThan(6);
     const s = tickSpec(scale('linear', [0, 5e6]), axis());
     expect(s).toMatchObject({ mode: 'auto', dtick: 1e6, tickround: -4, tickexponent: 6 });
     expect(tickSpec(scale('linear', [0, 5e6]), axis({ exponentformat: 'e' })).tickexponent).toBe(
