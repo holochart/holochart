@@ -179,8 +179,8 @@ function cornerRadii(
 }
 
 /**
- * Snap edges to device pixels unless some bar is narrower than {@link SNAP_MIN_WIDTH_PX}, or, in
- * Plotly's look, some outline is thinner than a pixel: snapped, it would be a whole one.
+ * Snap edges to device pixels unless some bar is narrower than {@link SNAP_MIN_WIDTH_PX}. Plotly's
+ * look snaps those too, but not with outlines thinner than a pixel, which would cover the bars.
  */
 function shouldSnap(
   calc: BarCalc,
@@ -189,8 +189,9 @@ function shouldSnap(
 ): boolean {
   if (ctx.fullLayout.margin?.gutter === undefined) {
     const widths = typeof borderWidth === 'number' ? [borderWidth] : borderWidth;
-    for (let i = 0; i < widths.length; i++) if (widths[i]! > 0 && widths[i]! < 1) return false;
-    return true;
+    let thin = false;
+    for (let i = 0; i < widths.length; i++) thin ||= widths[i]! > 0 && widths[i]! < 1;
+    if (!thin) return true;
   }
   const scale = positionScale(calc, ctx);
   let min = Infinity;
