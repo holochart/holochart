@@ -31,7 +31,9 @@ What to know about the numbers:
   storms far from land are found more often today than in the 1970s, which adds to the counts.
 
 Hurricane Milton's landfall, 8:30 in the evening of October 9, 2024, Florida time, near Siesta Key,
-is the time the National Hurricane Center gave. It was not in the table.
+is the time of the National Hurricane Center's
+[landfall bulletin](https://www.nhc.noaa.gov/archive/2024/al14/al142024.update.10100030.shtml)
+(00:30 UTC on October 10). It is not in the table.
 
 ## coast.json
 
