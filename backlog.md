@@ -463,13 +463,8 @@ Barely started. The experimental surface has grown: 136 tags in runtime, 519 in 
 
 **P2 · S · agent**
 
-Public `dataToWorld` and `worldToData` (`chart.addObject` already places objects in data
-coordinates, so ask first who needs the numbers), and `repairFigure` from the main package, next to
-the `@mk7s/holochart/validate` entry.
-
-`validate()` from the main package reports interaction attributes in a template, such as
-`layout.template.layout.hoverlabel`, as unknown until the page has made its first chart: only then
-does `ensureFx` register them. The corpus status of `domain_ref_axis_types` depends on it.
+Public `dataToWorld` and `worldToData`: `chart.addObject` already places objects in data
+coordinates, so ask first who needs the numbers.
 
 ---
 

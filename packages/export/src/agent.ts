@@ -37,9 +37,6 @@ export function loadRegistry(): Promise<{ h: Holochart; registry: Registry }> {
       import('@mk7s/holochart/decisiontree'),
       import('@mk7s/holochart/distributions'),
     ]);
-    // Interaction layout attributes (`hovermode`, `clickmode`, …): a chart registers them when it
-    // is created; validation in Node needs them too.
-    if (!h.registry.getComponent('fx')) h.registry.register(h.fxComponent);
     return { h, registry: h.registry.core };
   })());
 }

@@ -113,6 +113,7 @@ describe('@mk7s/holochart/plotly', () => {
       /not loaded \(violin, .*Plotly\.preload\(\)/,
     );
     await Plotly.preload();
+    expect(Plotly.validate([TRACE], { hoverlabel: { align: 'left' } })).toBeUndefined();
     expect(Plotly.validate([TRACE], {})).toBeUndefined();
     const issues = Plotly.validate([{ ...TRACE, type: 'scater' }]);
     expect(issues?.[0]).toMatchObject({ code: 'unknown-trace-type', suggestion: 'scatter' });

@@ -12,15 +12,22 @@
  * const issues = validate([{ type: 'scatter', y: [1, 3, 2] }], {}, registry.core);
  * ```
  *
- * The full bundle (`@mk7s/holochart`) exports the same functions.
+ * `repairFigure` applies the fixes those issues carry. The full bundle (`@mk7s/holochart`) exports
+ * `validate` and `plotSchema` too, but not `repairFigure`, which would add its code to every page.
  */
 import { builtinComponents } from '@mk7s/holochart-components';
 import { registerBuiltinColors } from '@mk7s/holochart-core';
-import { register } from '@mk7s/holochart-runtime';
+import { fxComponent, register } from '@mk7s/holochart-runtime';
 import { builtinThemes } from '@mk7s/holochart-themes';
 
-register(...builtinComponents, ...builtinThemes);
+register(...builtinComponents, fxComponent, ...builtinThemes);
 registerBuiltinColors();
 
 export { plotSchema, validate } from './exports-validate.ts';
 export type { Issue, IssueCode, ValidateOptions } from '@mk7s/holochart-core';
+export { repairFigure } from '@mk7s/holochart-core/diagnostics';
+export type {
+  RepairableFigure,
+  RepairOptions,
+  RepairResult,
+} from '@mk7s/holochart-core/diagnostics';

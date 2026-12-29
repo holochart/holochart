@@ -37,6 +37,7 @@ import {
   deleteTraces as deleteTracesIn,
   downloadImage as downloadImageOf,
   extendTraces as extendTracesIn,
+  fxComponent,
   getChart,
   hover,
   moveTraces as moveTracesIn,
@@ -234,6 +235,8 @@ export function validate(data: unknown, layout?: unknown): Issue[] | undefined {
       `Plotly.validate needs code that is not loaded (${missing.join(', ')}). Call \`await Plotly.preload()\` first.`,
     );
   }
+  // The hover and drag attributes, which a chart registers when it is created.
+  if (!registry.getComponent('fx')) registry.register(fxComponent);
   const issues = validateFigure(data, layout ?? {}, registry.core);
   return issues.length > 0 ? issues : undefined;
 }

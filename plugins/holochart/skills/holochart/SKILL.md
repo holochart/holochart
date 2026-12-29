@@ -60,7 +60,7 @@ Do not hand back a figure you have not checked. The loop takes seconds.
    `path`, a `code`, a `message`, a `url` and often a `fix` (a JSON Patch on
    `{ data, layout, config }`). `--fix` applies the safe fixes and prints the repaired figure.
    In code: `validate(data, layout, registry.core, { config, suspicious: true })` and
-   `repairFigure(figure, registry.core)`.
+   `repairFigure(figure, registry.core)` from `@mk7s/holochart/validate`.
 4. Look at it: `holochart render figure.json -o chart.png`, then read the PNG.
 5. Check it says what you meant: `holochart describe figure.json` prints the chart's accessible
    description, the generated summary ("Revenue rises from 12 (Jan) to 41 (Apr)") and its data
