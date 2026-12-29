@@ -65,7 +65,22 @@ fails, and how often a `scatter.calc.1m` made slower on purpose does:
 | 2, up to 8 (today) |                 1.4% |        53% |        92% |       100% |               2.6 |
 
 The price is that a slowdown close to the 10% budget is caught about half the time. These numbers
-come from one machine; GitHub's runners may be noisier.
+come from one machine.
+
+GitHub's runners turned out steady enough. In the last run of 62 pull requests (#148 to #213,
+2026-12-24 to 2026-12-28) no case failed, and 60 of them needed only the first two rounds:
+
+| Case                    | Base, ms     | Median change | Largest rise |
+| ----------------------- | ------------ | ------------: | -----------: |
+| `scatter.calc.100k`     | 1.1 to 2.85  |          8.0% |        22.0% |
+| `histogram2d.calc.100k` | 2.4 to 5.5   |          2.2% |        11.9% |
+| `scatter.calc.1m`       | 13.0 to 27.5 |          3.2% |         8.1% |
+| `scatter.pan.1m`        | 0.2 to 0.5   |         12.5% |        83.3% |
+| `cartesian.layout.1m`   | 0.95 to 2.5  |          8.0% |        32.1% |
+
+Every rise above 10% was smaller than 1 ms, so it was flagged and didn't fail. That floor also means
+that a case of 2 ms fails only when it gets 50% slower: only `scatter.calc.1m` is long enough for the
+10% to decide alone.
 
 ## Page load: in turns, and again before failing
 

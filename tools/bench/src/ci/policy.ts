@@ -7,10 +7,8 @@ export const ADOPTED_BUDGETS = {
   'cartesian.layout.1m': 0.1,
 } as const;
 export type CaseId = keyof typeof ADOPTED_BUDGETS;
-export const BUDGETS: Record<CaseId, number> = {
-  ...ADOPTED_BUDGETS,
-  'histogram2d.calc.100k': 0.2,
-};
+/** The budgets in force: those adopted, with every change of the ledger below. */
+export const BUDGETS: Record<CaseId, number> = { ...ADOPTED_BUDGETS };
 export interface BudgetChange {
   id: CaseId;
   from: number;
@@ -27,6 +25,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     date: '2026-12-16',
     cause:
       'Noise, not a feature cost (LAND-2): garbage collection adds 9 to 12 ms samples to this 5 ms case. Run alternately on one machine with 8 warm-ups and 21 samples, the base median moved 11% between runs (5.4 and 6.0 ms) with no code change; 7 samples failed PR #63 twice at +43% while three runs passed.',
+  },
+  {
+    id: 'histogram2d.calc.100k',
+    from: 0.2,
+    to: 0.1,
+    date: '2026-12-29',
+    cause:
+      'Base and head measured in turns took the noise away (PERF-4): over the last CI run of 62 pull requests, #148 to #213, the median change was 2.2%, and the one rise above 10% was 0.35 ms, below the 1 ms floor.',
   },
 ];
 

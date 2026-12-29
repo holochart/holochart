@@ -416,16 +416,6 @@ worth keeping ([first-frame-text-2026-12-24.md](docs/perf/first-frame-text-2026-
 repeat them. What is left is decision 8: draw the first labels with the browser's font, at most 100 to
 180 ms earlier on a software GPU. Measure on a real GPU first (PROOF-2).
 
-### PERF-4 — Performance gate calibration
-
-**P1 · S · agent** · Was: PL-M1, PL-M3
-
-The calc and layout check and the page load check now measure in turns and repeat a case before
-failing it ([ci-benchmarks.md](docs/perf/ci-benchmarks.md)). What is left:
-
-- Watch it on hosted runners. If it stays steady, narrow the 20% budget of `histogram2d.calc.100k`
-  back to 10% (ledger in `tools/bench/src/ci/policy.ts`).
-
 ### PERF-5 — Later, after measuring
 
 **P2 · agent**
@@ -643,7 +633,7 @@ Anything not listed was found done in the code or is under "Not planned". See al
 | V3-AR4                            | LAND-1                                     |
 | V4-L, V4-R, V4-F3                 | SHARE, REL-7, PROOF-5                      |
 | V4-S1, S2, T1, T2                 | PROOF-5, PY-2                              |
-| PL-M                              | PROOF-3, PERF-4                            |
+| PL-M                              | PROOF-3                                    |
 | PL-B, PL-R, PL-P2                 | SPLIT                                      |
 | PL-C1, C2, P1, B5                 | PERF-3, PERF-5                             |
 | BW-08, BW-43 to BW-46             | LAND-1, LAND-2, REL-3                      |
