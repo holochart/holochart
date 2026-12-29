@@ -17,7 +17,8 @@ pytest
 ```
 
 An editable install also installs `holochart-py.pth`, so the tests import this checkout.
-`smoke_installed.py` checks a built wheel.
+`smoke_installed.py` checks a built wheel. `ci/apps/check.mjs` uses the chart in real Streamlit, Dash,
+marimo and Panel apps ([ci/README.md](ci/README.md)).
 
 ## Rules
 

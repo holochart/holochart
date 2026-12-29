@@ -23,8 +23,8 @@ The event values are the notebook widget's, described in the
 [API reference](/python/api#events): `click_data`, `hover_data`, `selected_data`,
 `selected_points` (every selected index by trace), `relayout_data` and `axis_ranges`.
 
-Each was checked by clicking a point and box-selecting two in a browser, with Streamlit 1.68,
-Dash 4.5, marimo and Panel 1.11 (Bokeh 3.10); other versions may need changes.
+Every change to Holochart is checked by clicking a point and box-selecting two in a browser, with
+Streamlit 1.69, Dash 4.5, marimo 0.26 and Panel 1.12 (Bokeh 3.10); other versions may need changes.
 
 ## Streamlit
 
@@ -58,7 +58,9 @@ Use `holochart.set_theme("auto")` to opt in for new charts across these hosts. F
 a template already follow the host by default. Use `theme="default"` to keep that per-figure
 behavior. Set `theme="light"`, `theme="dark"`, or a built-in template name to fix a chart's look.
 
-Holochart reads CSS from notebook and app hosts where it is available. For GPU text, a
+Holochart reads CSS from notebook and app hosts where it is available. In Dash that includes the
+colors of a Bootstrap theme (`--bs-body-bg`, `--bs-body-color`, `--bs-border-color`), and a change of
+`data-bs-theme`; in Panel, the colors of its light and dark themes. For GPU text, a
 non-bundled font family still needs a [registered font file](/fundamentals/styling-themes#web-fonts)
 to render with that exact face.
 

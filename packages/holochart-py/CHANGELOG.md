@@ -5,6 +5,7 @@ The Python bridge is not an npm package, so changesets do not cover it. Its vers
 
 ## Unreleased
 
+- A chart in a dark Panel app no longer stays white when Panel's stylesheet loads after it.
 - `extend_traces`, `restyle` and similar updates no longer get lost when a widget's views close
   while one of them is still drawing. The next view started from the figure without them.
 - Notebooks, app components and `to_html` pages get the code for statistical, scientific,

@@ -18,14 +18,14 @@ rather than minimum versions or a promise about every notebook editor.
 
 <div class="hc-table-scroll hc-environment-table" role="region" aria-label="Notebook host verification status" tabindex="0">
 
-| Host              | Version              | Verified scope                                                                                                                              |
-| ----------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| JupyterLab        | 4.6.4                | 14 learning notebooks and 24 exact gallery variants render; slider updates the existing chart; rerunning the creation cell leaves one view. |
-| Jupyter Notebook  | 7.6.3                | The same 38 artifacts and update checks pass; the host emits the startup issue described below.                                             |
-| VS Code notebooks | 1.149.0              | On 2026-12-07 the desktop webview drew a chart, a bar click reached Python, a restyle changed the chart, and rerunning left one view.       |
-| Google Colab      | Unverified           | The signed-out service requires sign-in to run the smoke notebook. No managed runtime was tested.                                           |
-| Binder            | Blocked / unverified | A public, reproducible bridge artifact and notebook revision are needed before a launch can be tested.                                      |
-| JupyterLite       | 0.8.8                | On 2026-12-07 a custom Pyodide site passed the same render, click, restyle and rerun check.                                                 |
+| Host              | Version    | Verified scope                                                                                                                              |
+| ----------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| JupyterLab        | 4.6.4      | 14 learning notebooks and 24 exact gallery variants render; slider updates the existing chart; rerunning the creation cell leaves one view. |
+| Jupyter Notebook  | 7.6.3      | The same 38 artifacts and update checks pass; the host emits the startup issue described below.                                             |
+| VS Code notebooks | 1.149.0    | On 2026-12-07 the desktop webview drew a chart, a bar click reached Python, a restyle changed the chart, and rerunning left one view.       |
+| Google Colab      | Unverified | The signed-out service requires sign-in to run the smoke notebook. No managed runtime was tested.                                           |
+| Binder            | Unverified | CI builds the repository's Binder image and draws a learning notebook in its JupyterLab. No session on mybinder.org was tested.             |
+| JupyterLite       | 0.8.8      | On 2026-12-07 a custom Pyodide site passed the same render, click, restyle and rerun check.                                                 |
 
 </div>
 
@@ -95,7 +95,7 @@ its documented widget support is not a Holochart rendering result.
 | Local JupyterLab / Notebook | Actual managers verified with all 38 artifacts.                                    | WebGL2 verified in the browser version above.                                      | Development wheel installed; downloads and tested pins available.                                                | All learning data is included in the cells.                                    | No startup-time benchmark recorded.                                   |
 | VS Code desktop             | Holochart smoke check passed with the Python and Jupyter extensions.               | WebGL2 in the editor webview verified on Linux.                                    | Install the bridge in the selected local kernel; open a downloaded notebook.                                     | Included data works without a remote dataset account.                          | Not measured.                                                         |
 | Colab                       | Custom widget manager setup needed; exact anywidget/bridge combination unverified. | Browser output must provide WebGL2; remote runtime GPU is a separate resource.     | Not on PyPI; a source install needs the Node/pnpm build, and a manually supplied built wheel would need testing. | Included data needs no Drive mount; runtime files are temporary.               | Not measured; no remote session started.                              |
-| Binder                      | Pinned Jupyter/anywidget setup is a candidate, not a verified Binder image.        | Client browser must provide WebGL2; server Python execution does not establish it. | Public immutable notebook revision plus bridge wheel or complete build inputs required.                          | Included data avoids credentials; save work before the temporary session ends. | Not measured; image build, pull and server start are separate stages. |
+| Binder                      | Pinned Jupyter/anywidget image, tested in CI but not on mybinder.org.              | Client browser must provide WebGL2; server Python execution does not establish it. | Public immutable notebook revision plus bridge wheel or complete build inputs required.                          | Included data avoids credentials; save work before the temporary session ends. | Not measured; image build, pull and server start are separate stages. |
 
 </div>
 
@@ -168,16 +168,19 @@ JupyterLite deployment does not necessarily have those extensions or the bridge 
 Generate static PNGs in a native kernel before using them in the browser; JupyterLite cannot
 start the headless exporter. [Reproduce the host checks](https://github.com/holochart/holochart/tree/main/examples/notebooks/host-check).
 
-## Binder: artifact and image verification pending
+## Binder: hosted check pending
 
-Binder builds an environment from a public repository containing notebooks and environment
-configuration. A launcher needs an actual public revision containing both the intended notebook
-and reproducible package inputs. [Binder setup requirements](https://mybinder.readthedocs.io/en/latest/introduction.html).
+The repository has an image for Binder in
+[`.binder/Dockerfile`](https://github.com/holochart/holochart/blob/main/.binder/Dockerfile). It builds
+`holochart-py` from the same revision, installs the pinned notebook libraries and opens the learning
+notebooks in JupyterLab. CI builds it and draws a notebook in it. To run it yourself, from a checkout:
 
-The candidate image would pin Python and the notebook libraries, install a versioned bridge wheel
-with its bundled renderer, and select JupyterLab. Building the bridge from source instead would
-also require the documented Node/pnpm workspace build inputs. Neither image has been built or
-tested remotely. The checked local Python pins do not by themselves supply a bridge artifact.
+```sh
+docker build -f .binder/Dockerfile -t holochart-binder .
+docker run --rm -p 8888:8888 holochart-binder
+```
+
+Then open the `http://127.0.0.1:8888/lab?token=…` address it prints.
 
 Binder startup includes image build, image pull and session creation; cache state affects which
 stages run. Sessions are temporary. No Holochart cold or warm launch duration has been measured.

@@ -1,0 +1,18 @@
+/* The variables a Bootstrap theme sets, with colors that are nobody's default. */
+:root,
+[data-bs-theme='light'] {
+  --bs-body-bg: #fdf6e3;
+  --bs-body-color: #30404a;
+  --bs-border-color: #d9d2bf;
+}
+
+[data-bs-theme='dark'] {
+  --bs-body-bg: #102030;
+  --bs-body-color: #e0e8f0;
+  --bs-border-color: #405060;
+}
+
+body {
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+}

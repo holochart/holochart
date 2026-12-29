@@ -108,7 +108,7 @@ updates:
       prefix: chore(deps)
     # ci/refresh-locks.py writes the locks under ci/ and pins these on purpose: each bridge lane
     # tests its own Plotly and anywidget major (5/6/7, 0.9/0.10/0.11), the notebook lock follows
-    # examples/notebooks/requirements-verified.txt, and the JupyterLite lock its own pins.
+    # examples/notebooks/requirements-verified.txt, and the JupyterLite and app framework locks their own pins.
     # Dependabot would move them all to the latest, so change them there and rerun the script.
     ignore:
       - dependency-name: plotly
@@ -125,6 +125,10 @@ updates:
       - dependency-name: jupyterlite-core
       - dependency-name: jupyterlite-pyodide-kernel
       - dependency-name: jupyterlab-widgets
+      - dependency-name: streamlit
+      - dependency-name: dash
+      - dependency-name: marimo
+      - dependency-name: panel
     groups:
       python:
         patterns: ['*']

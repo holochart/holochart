@@ -408,6 +408,41 @@ test('host theme changes keep an open widget, its zoom, and binary trace data', 
   expect(errors).toEqual([]);
 });
 
+test('a stylesheet that arrives after the chart changes its colors', async ({ page }) => {
+  const { errors } = await serve(page);
+  const papers = await page.evaluate(async (url) => {
+    const { default: view, holochart, createModel } = await import(url);
+    // Panel draws in a shadow root and links its theme's stylesheet there.
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = host.attachShadow({ mode: 'open' });
+    const outer = document.createElement('div');
+    outer.className = 'bk-panel-models-layout-Column';
+    const el = document.createElement('main');
+    outer.append(el);
+    root.append(outer);
+    const model = createModel({ figure: { data: [{ y: [4, 2, 7] }] }, panel_mode: 'dark' });
+    const dispose = view.render({ model, el });
+    const paper = () => holochart.getChart(el.firstElementChild)?.fullLayout?.paper_bgcolor;
+    const until = async (check: () => boolean) => {
+      for (let i = 0; i < 240 && !check(); i++) await new Promise(requestAnimationFrame);
+    };
+    await until(() => Boolean(paper()));
+    const first = paper();
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = `data:text/css,${encodeURIComponent(':host { --background-color: #212529; }')}`;
+    root.prepend(link);
+    await until(() => paper() !== first);
+    const second = paper();
+    dispose();
+    return { first, second };
+  }, `${ORIGIN}/widget.js`);
+  expect(papers.second).not.toBe(papers.first);
+  expect(papers.second).toMatch(/212529|33,\s*37,\s*41/);
+  expect(errors).toEqual([]);
+});
+
 test('marimo widgets use the host theme tokens when computed colors use color(srgb)', async ({
   page,
 }) => {

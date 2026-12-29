@@ -166,6 +166,17 @@ jobs:
           fi
           HOLOCHART_NOTEBOOK_ORIGIN=http://127.0.0.1:8907 node apps/docs/scripts/notebook-host-check.mjs lab "${notebook_slugs[@]}"
           HOLOCHART_NOTEBOOK_ORIGIN=http://127.0.0.1:8908 node apps/docs/scripts/notebook-host-check.mjs notebooks "${notebook_slugs[@]}"
+      - name: Verify the Streamlit, Dash, marimo and Panel components
+        if: matrix.python == '3.12'
+        shell: bash
+        run: |
+          set -euo pipefail
+          apps_root=$(mktemp -d "${RUNNER_TEMP}/holochart-apps.XXXXXX")
+          python -m venv "$apps_root/venv"
+          "$apps_root/venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r packages/holochart-py/ci/apps.txt
+          "$apps_root/venv/bin/python" packages/holochart-py/ci/install-wheel.py packages/holochart-py/dist/*.whl
+          HOLOCHART_APPS_PYTHON="$apps_root/venv/bin/python" HOLOCHART_APPS_OUTPUT="$HOLOCHART_NOTEBOOK_OUTPUT/apps" \
+            node packages/holochart-py/ci/apps/check.mjs
       - name: Verify the widget in JupyterLite with Pyodide
         if: matrix.python == '3.14'
         shell: bash
@@ -191,3 +202,36 @@ jobs:
           name: python-notebook-hosts-${{ matrix.python }}
           path: ${{ env.HOLOCHART_NOTEBOOK_OUTPUT }}
           if-no-files-found: warn
+
+  # The image mybinder.org builds from .binder/Dockerfile, with a notebook run in its JupyterLab.
+  binder:
+    name: binder image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # From the clean checkout, as Binder does: before anything is installed or built in it.
+      - name: Build the image
+        run: docker build -f .binder/Dockerfile -t holochart-binder .
+      - uses: ./.github/actions/setup
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Run a learning notebook in the image
+        shell: bash
+        env:
+          HOLOCHART_NOTEBOOK_ORIGIN: http://127.0.0.1:8909
+          HOLOCHART_NOTEBOOK_TOKEN: holochart-ci-local
+          HOLOCHART_NOTEBOOK_KERNEL: python3
+        run: |
+          set -euo pipefail
+          run_root=$(mktemp -d "${RUNNER_TEMP}/holochart-binder.XXXXXX")
+          python3 examples/notebooks/prepare-host-check.py --root "$run_root" --kernel python3
+          chmod -R a+rwX "$run_root"
+          docker run --rm holochart-binder test -f first-chart.ipynb
+          docker run --detach --name binder -p 127.0.0.1:8909:8888 -v "$run_root/notebooks:/home/jovyan/check" holochart-binder \
+            jupyter lab --ip=0.0.0.0 --no-browser --ServerApp.root_dir=/home/jovyan/check --IdentityProvider.token="$HOLOCHART_NOTEBOOK_TOKEN"
+          trap 'docker logs binder; docker rm --force binder' EXIT
+          curl --fail --silent --show-error --retry 30 --retry-delay 1 --retry-all-errors -H "Authorization: token $HOLOCHART_NOTEBOOK_TOKEN" "$HOLOCHART_NOTEBOOK_ORIGIN/api/status" -o /dev/null
+          HOLOCHART_NOTEBOOK_INPUTS="$run_root/inputs.json" HOLOCHART_NOTEBOOK_OUTPUT="$run_root/reports" \
+            node apps/docs/scripts/notebook-host-check.mjs lab first-chart
