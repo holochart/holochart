@@ -74,11 +74,9 @@ describe('same-machine performance comparison', () => {
     expect(pool([report(), again]).cases.map((c) => c.samples.length)).toEqual([10, 5, 5, 5, 5]);
   });
   it('fails at the budget of each case and flags sub-millisecond changes', () => {
-    // 10% by default; histogram2d allows 20% (see BUDGET_CHANGES).
-    const at10 = compare(report(22), report(20));
-    for (const c of at10) expect(c.status).toBe(BUDGETS[c.id] <= 0.1 ? 'fail' : 'pass');
-    expect(at10.some((c) => c.status === 'pass')).toBe(true);
-    expect(compare(report(24), report(20)).every((c) => c.status === 'fail')).toBe(true);
+    // 10% for every case (see BUDGET_CHANGES).
+    expect(compare(report(22), report(20)).every((c) => c.status === 'fail')).toBe(true);
+    expect(compare(report(21.8), report(20)).every((c) => c.status === 'pass')).toBe(true);
     expect(compare(report(1.25), report(1)).every((c) => c.status === 'warn')).toBe(true);
     expect(compare(report(19), report(20)).every((c) => c.status === 'pass')).toBe(true);
   });
