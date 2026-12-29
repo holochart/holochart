@@ -10,7 +10,8 @@ import type {
 import { describe, expect, it, vi } from 'vitest';
 import { calcCarpet, type CarpetCalc } from '../carpet/calc.ts';
 import { carpet } from '../carpet/index.ts';
-import { calcScattercarpet, placeOnCarpets, type ScattercarpetCalc } from './calc.ts';
+import { placeOnCarpets } from '../carpet/place.ts';
+import { calcScattercarpet, type ScattercarpetCalc } from './calc.ts';
 import { clipToCarpet } from './clip.ts';
 import { describeScattercarpet, scattercarpetHoverPoints } from './hover.ts';
 import { scattercarpet } from './index.ts';

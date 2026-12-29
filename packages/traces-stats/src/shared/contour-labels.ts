@@ -80,6 +80,8 @@ export interface ContourLabel extends LabelBox {
 export interface LabelOptions {
   /** The data extent, px (Plotly `bounds`), intersected with the plot. Default: the plot. */
   bounds?: PlotRect | undefined;
+  /** A closed curve that labels stay off, px: the edge of a carpet. */
+  edge?: Pick<LabelPath, 'x' | 'y'> | undefined;
 }
 
 /** Result of {@link placeContourLabels}. */
@@ -259,6 +261,7 @@ interface Bounds {
   ymax: number;
   center: number;
   middle: number;
+  edge: LabelOptions['edge'];
 }
 
 /** A path unrolled by arc length. */
@@ -372,6 +375,13 @@ function locationCost(
   const y1 = y + dy;
   const x2 = x + dx;
   const y2 = y - dy;
+  if (b.edge) {
+    const { x: ex, y: ey } = b.edge;
+    for (let i = 0, j = ex.length - 1; i < ex.length; j = i++) {
+      const d = segmentDistance(x1, y1, x2, y2, ex[j]!, ey[j]!, ex[i]!, ey[i]!);
+      if (d < halfHeight) return Infinity;
+    }
+  }
   for (const l of placed) {
     const dxd = (Math.cos(l.theta) * l.width) / 2;
     const dyd = (Math.sin(l.theta) * l.width) / 2;
@@ -472,6 +482,7 @@ export function placeContourLabels(
     ymax,
     center: (xmin + xmax) / 2,
     middle: (ymin + ymax) / 2,
+    edge: options.edge,
   };
   const plotDiagonal = Math.hypot(px1 - px0, py1 - py0);
   const normLength = (C.LABELDISTANCE * plotDiagonal) / Math.max(1, sizes.length / C.LABELINCREASE);

@@ -35,6 +35,14 @@ import {
   recordHeatmapZStats,
 } from '../shared/grid/calc.ts';
 
+// Contouring of a grid, for `contourcarpet`.
+export {
+  contourField,
+  contourGridPoints,
+  emptyContourField,
+  fillGaps,
+} from '@mk7s/holochart-traces-stats';
+
 /**
  * contour calcdata: the grid of a heatmap plus its contours. `z` holds the hover values:
  * `zFilled`, except NaN at gaps drawn as holes (`connectgaps: false`).

@@ -2985,6 +2985,41 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "carpet/contours",
+      "title": "Carpet: contours of a third value",
+      "description": "How far a wing glides, as colored bands on its grid of angles and flap settings.",
+      "tags": ["carpet", "contourcarpet", "contour", "colorbar", "engineering", "aerodynamics"],
+      "category": "carpet",
+      "traceTypes": ["carpet", "contourcarpet"],
+      "size": { "width": 640, "height": 460 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/carpet/contours.webp",
+      "thumbnailSize": { "width": 640, "height": 460 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["carpet"],
+      "contentKind": "chart",
+      "features": ["aerodynamics", "colorbar", "contour", "engineering"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/carpet"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/carpet/contours.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/carpet/contours.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "carpet/filled-region",
       "title": "Carpet: a filled region with measurements",
       "description": "The economical range of a van and the trips it made, on a grid of speed and load.",
@@ -3048,6 +3083,41 @@
             "state": "rendered",
             "method": "gallery-thumbnail",
             "artifact": "gallery/thumbs/carpet/flow-grid.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "carpet/limits",
+      "title": "Carpet: limits on two variables",
+      "description": "The speeds and loads that a braking distance and an engine rule out, shaded.",
+      "tags": ["carpet", "contourcarpet", "constraint", "cheater", "engineering"],
+      "category": "carpet",
+      "traceTypes": ["carpet", "contourcarpet"],
+      "size": { "width": 640, "height": 460 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/carpet/limits.webp",
+      "thumbnailSize": { "width": 640, "height": 460 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["carpet"],
+      "contentKind": "chart",
+      "features": ["cheater", "constraint", "engineering"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/carpet"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/carpet/limits.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/carpet/limits.webp"
           }
         }
       ],

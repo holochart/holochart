@@ -1,12 +1,12 @@
 /**
  * `scattercarpet` defaults and calc (CHART-11), following plotly.js `scattercarpet/defaults.js` and
- * `calc.js`. A trace finds its carpet once every trace has its defaults, and its points once the
- * carpet has its grid (`crossTraceCalc`).
+ * `calc.js`. Its points get their place once the carpet has its grid (`../carpet/place.ts`).
  */
 import { isArrayLike, type FullTrace, type TraceDefaultsContext } from '@mk7s/holochart-core';
 import type { CalcContext, CrossTraceEntry } from '@mk7s/holochart-runtime';
 import type { ScatterCalc } from '@mk7s/holochart-traces-basic';
-import { parameterScale, type CarpetCalc } from '../carpet/calc.ts';
+import { parameterScale } from '../carpet/calc.ts';
+import type { OnCarpet, PlaceOnCarpet } from '../carpet/place.ts';
 import { planarMarkers } from '../scatterpolar/calc.ts';
 import { supplyPlanarScatterDefaults } from '../scatterpolar/defaults.ts';
 import { scattercarpetAttributes } from './attributes.ts';
@@ -21,29 +21,9 @@ import { scattercarpetAttributes } from './attributes.ts';
  * const place = ({ x, y }: ScattercarpetCalc, i: number) => [x[i], y[i]];
  * ```
  */
-export interface ScattercarpetCalc extends ScatterCalc {
-  /** The carpet its points were placed on. */
-  carpet?: { readonly trace: FullTrace; readonly calc: CarpetCalc } | undefined;
+export interface ScattercarpetCalc extends ScatterCalc, OnCarpet {
   /** With the points outside the carpet, for lines and fills. Unset if there are none. */
   every?: ScatterCalc | undefined;
-}
-
-/** The carpet of each trace on one. */
-const CARPETS = new WeakMap<FullTrace, FullTrace>();
-
-export const carpetOf = (trace: FullTrace): FullTrace | undefined => CARPETS.get(trace);
-
-/** Give the traces on a carpet that carpet, and its axes. */
-export function linkCarpets(fullData: readonly FullTrace[]): void {
-  const carpets = fullData.filter((t) => t.type === 'carpet');
-  for (const trace of fullData) {
-    if (trace.type !== 'scattercarpet') continue;
-    const carpet = carpets.find((c) => c['carpet'] === trace['carpet']) ?? carpets[0];
-    if (!carpet) continue;
-    CARPETS.set(trace, carpet);
-    trace['xaxis'] = carpet['xaxis'];
-    trace['yaxis'] = carpet['yaxis'];
-  }
 }
 
 export function supplyScattercarpetDefaults(
@@ -75,11 +55,12 @@ export function calcScattercarpet(trace: FullTrace, ctx: CalcContext): Scatterca
     errorX: undefined,
     errorY: undefined,
     ...planarMarkers(trace, ctx, nowhere, nowhere),
+    place,
   };
 }
 
 /** Put the points of a trace on its carpet. */
-function place(calc: ScattercarpetCalc, trace: FullTrace): void {
+function placePoints(calc: ScattercarpetCalc, trace: FullTrace): void {
   const grid = calc.carpet?.calc.grid;
   const all = {
     x: new Float64Array(calc.length).fill(NaN),
@@ -102,32 +83,18 @@ function place(calc: ScattercarpetCalc, trace: FullTrace): void {
   calc.every = outside > 0 ? { ...calc, ...all } : undefined;
 }
 
-/**
- * Place the points of the traces on the carpets of a subplot, and link `fill: 'tonext'` to the trace
- * before. Returns the traces that must be drawn again.
- */
-export function placeOnCarpets(entries: readonly CrossTraceEntry[]): number[] {
-  const changed: number[] = [];
-  let before: CrossTraceEntry<ScattercarpetCalc> | undefined;
-  for (const entry of entries as readonly CrossTraceEntry<ScattercarpetCalc>[]) {
-    const { trace, calc, index } = entry;
-    if (trace.type !== 'scattercarpet') continue;
-    const found = entries.find((e) => e.trace === carpetOf(trace)) as
-      CrossTraceEntry<CarpetCalc> | undefined;
-    const moved = !calc.all || calc.carpet?.calc !== found?.calc;
-    calc.carpet = found && { trace: found.trace, calc: found.calc };
-    if (moved) place(calc, trace);
-    const filled = calc.every ?? calc;
-    const linked = filled.link?.previous;
-    const next =
-      trace['fill'] === 'tonext' && before
-        ? { ...before, calc: before.calc.every ?? before.calc }
-        : undefined;
-    filled.link = { first: !before, ...(next && { previous: next }) };
-    if (moved || linked?.calc.x !== next?.calc.x || linked?.trace !== next?.trace) {
-      changed.push(index);
-    }
-    before = entry;
-  }
-  return changed;
-}
+/** Place a trace, and link `fill: 'tonext'` to the trace before. Says if it must be drawn again. */
+const place: PlaceOnCarpet<ScattercarpetCalc> = ({ trace, calc, index }, entries, moved) => {
+  if (moved) placePoints(calc, trace);
+  const before = entries
+    .filter((e) => e.trace.type === 'scattercarpet' && e.index < index)
+    .at(-1) as CrossTraceEntry<ScattercarpetCalc> | undefined;
+  const filled = calc.every ?? calc;
+  const linked = filled.link?.previous;
+  const next =
+    trace['fill'] === 'tonext' && before
+      ? { ...before, calc: before.calc.every ?? before.calc }
+      : undefined;
+  filled.link = { first: !before, ...(next && { previous: next }) };
+  return moved || linked?.calc.x !== next?.calc.x || linked?.trace !== next?.trace;
+};

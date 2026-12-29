@@ -23,6 +23,7 @@ ADDON_TRACES: dict[str, tuple[str, ...]] = {
         "scatterternary",
     ),
     "carpet": ("carpet", "scattercarpet"),
+    "contourcarpet": ("contourcarpet",),
     "hier": ("sunburst", "treemap", "icicle", "sankey"),
     "finance": ("ohlc", "candlestick", "waterfall", "funnel", "funnelarea", "indicator"),
     "3d": (
@@ -54,7 +55,11 @@ ADDON_LAYOUT: dict[str, tuple[str, ...]] = {
 # Attributes that draw a 2D trace with 3D code.
 DEPTH_ATTRIBUTES = ("depth", "tilt")
 # The add-ons whose code another one uses, installed before it.
-ADDON_NEEDS: dict[str, tuple[str, ...]] = {"sci": ("stats",), "graph3d": ("3d",)}
+ADDON_NEEDS: dict[str, tuple[str, ...]] = {
+    "sci": ("stats",),
+    "contourcarpet": ("stats",),
+    "graph3d": ("3d",),
+}
 # The detailed basemap of `geo.resolution: 50`, which is larger than the add-on itself.
 GEO_DETAIL = "geo50"
 ADDONS = (*ADDON_TRACES, GEO_DETAIL)

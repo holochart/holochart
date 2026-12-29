@@ -87,6 +87,7 @@ export const holochartTemplate: Template = /* @__PURE__ */ (() => {
     tickcolor: AXIS,
     tickfont: { size: 8, color: TICK },
   };
+  const ramp = [{ colorscale: sequential, colorbar }];
   const planar = { line: { width: 1.25 }, marker: { size: 4, line: { width: 0, color: BG } } };
   const polarAxis = {
     color: TEXT,
@@ -318,13 +319,14 @@ export const holochartTemplate: Template = /* @__PURE__ */ (() => {
       splom: [{ marker: { size: 3, line: { width: 0, color: BG }, colorbar } }],
       // Heatmap-like traces don't pick automatic colorscales (Plotly): give them the sequential
       // ramp, as plotly.py's templates do. Contours use it automatically (`autocolorscale`).
-      heatmap: [{ colorscale: sequential, colorbar }],
-      histogram2d: [{ colorscale: sequential, colorbar }],
+      heatmap: ramp,
+      histogram2d: ramp,
       histogram2dcontour: [{ colorbar }],
       // Contour plots, like heatmaps, don't pick automatic colorscales (Plotly's `contour`).
-      contour: [{ colorscale: sequential, colorbar }],
+      contour: ramp,
+      contourcarpet: ramp,
       // Surfaces, like heatmaps, don't pick automatic colorscales (Plotly's `surface`).
-      surface: [{ colorscale: sequential, colorbar }],
+      surface: ramp,
       // Meshes and cones pick automatic colorscales (`autocolorscale`: the layout's ramps), so
       // only the slim colorbar; the mesh hover contour in the text gray (Plotly's #444 vanishes).
       mesh3d: [{ colorbar, contour: { color: TEXT } }],
@@ -342,7 +344,7 @@ export const holochartTemplate: Template = /* @__PURE__ */ (() => {
       // layout font rounds up to 8 px for the labels too).
       parcoords: [
         {
-          line: { colorscale: sequential, colorbar },
+          line: ramp[0],
           labelfont: { size: 9, color: TEXT },
           tickfont: { size: 8, color: TICK },
           rangefont: { size: 8, color: TICK },

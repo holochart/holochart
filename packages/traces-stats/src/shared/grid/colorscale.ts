@@ -197,11 +197,13 @@ export function recordedZExtent(trace: FullTrace): readonly [number, number] | u
 
 /**
  * Trace types whose `z` colorscale goes through this module (their color axes' domains are read
- * from the recorded extents): the 2D histograms here, and `heatmap` / `contour` of traces-sci.
+ * from the recorded extents): the 2D histograms here, and `heatmap`, `contour` and
+ * `contourcarpet` of traces-sci.
  */
 const Z_TRACE_TYPES: ReadonlySet<string> = /* @__PURE__ */ new Set([
   'histogram2d',
   'histogram2dcontour',
+  'contourcarpet',
   'heatmap',
   'contour',
 ]);

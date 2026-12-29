@@ -5,15 +5,9 @@
 import type { FullLayout, LayoutDefaultsContext } from '@mk7s/holochart-core';
 import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { planarScatterParts } from '../scatterpolar/defaults.ts';
+import { carpetHints, linkCarpets, placeOnCarpets } from '../carpet/place.ts';
 import { scattercarpetAttributes } from './attributes.ts';
-import {
-  calcScattercarpet,
-  carpetOf,
-  linkCarpets,
-  placeOnCarpets,
-  supplyScattercarpetDefaults,
-  type ScattercarpetCalc,
-} from './calc.ts';
+import { calcScattercarpet, supplyScattercarpetDefaults, type ScattercarpetCalc } from './calc.ts';
 import {
   describeScattercarpet,
   scattercarpetEventData,
@@ -60,11 +54,7 @@ export const scattercarpet: SyncTraceModule<
     planarScatterParts.supplyLayoutDefaults(layoutIn, layoutOut, ctx);
     linkCarpets(ctx.fullData);
   },
-  // Its positions are its carpet's: so is what they say about the axes.
-  axisHints: (trace) => {
-    const carpet = carpetOf(trace);
-    return carpet?._module?.axisHints?.(carpet);
-  },
+  axisHints: carpetHints,
   calc: calcScattercarpet,
   crossTraceCalc: placeOnCarpets,
   // The carpet alone sets the ranges (Plotly).

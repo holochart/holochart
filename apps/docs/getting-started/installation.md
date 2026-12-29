@@ -261,24 +261,24 @@ registerBuiltinColors(); // cmocean, CARTO and ColorBrewer colorscales, qualitat
 
 The packages are:
 
-| Package                          | Contents                                                                                                                                                      |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@mk7s/holochart`                | Full bundle: re-exports and registers everything, 2D and 3D, with Express as `express`                                                                        |
-| `@mk7s/holochart-runtime`        | `createChart`, `newPlot`, the update API, events, and registration                                                                                            |
-| `@mk7s/holochart-core`           | Figure model, attribute schema, validation, defaults, update planning                                                                                         |
-| `@mk7s/holochart-render`         | three.js engine: renderer, viewports, GPU primitives, picking                                                                                                 |
-| `@mk7s/holochart-components`     | Axes, legend, colorbar, annotations, shapes, hover labels, modebar, sliders and menus (`builtinComponents`)                                                   |
-| `@mk7s/holochart-traces-basic`   | Basic traces: scatter, bar, pie, table, quiver (`basicTraces`)                                                                                                |
-| `@mk7s/holochart-traces-stats`   | Statistical traces: histogram, histogram2d, histogram2dcontour, box, violin, splom, parcoords, parcats (`statsTraces`)                                        |
-| `@mk7s/holochart-traces-sci`     | Scientific traces: heatmap, contour, image, polar scatterpolar, barpolar, scatterternary (`sciTraces`), carpet and scattercarpet (`carpetTraces`)             |
-| `@mk7s/holochart-traces-finance` | Financial traces: ohlc, candlestick, waterfall, funnel, funnelarea, indicator (`financeTraces`)                                                               |
-| `@mk7s/holochart-traces-hier`    | Hierarchical and flow traces: sunburst, treemap, icicle, sankey (`hierTraces`)                                                                                |
-| `@mk7s/holochart-traces-3d`      | The 3D scene and 3D traces: scatter3d, surface, mesh3d, cone, streamtube, isosurface, volume, bar3d (`traces3d`)                                              |
-| `@mk7s/holochart-traces-geo`     | [Maps](/fundamentals/maps): the geo subplot, scattergeo, choropleth (`tracesGeo`). Not in the full bundle (see below)                                         |
-| `@mk7s/holochart-traces-graph`   | [Network graphs](/fundamentals/graphs): graph, chord (`tracesGraph`), graph3d (`tracesGraph3d`), layouts and data helpers. Not in the full bundle (see below) |
-| `@mk7s/holochart-express`        | [Express](/express/): Plotly Express-style charts from tabular data                                                                                           |
-| `@mk7s/holochart-themes`         | Built-in templates, palettes, and colorscales                                                                                                                 |
-| `@mk7s/holochart-locales`        | [Locales](/fundamentals/locales): UI strings, month names, number and date formats, one module per locale                                                     |
+| Package                          | Contents                                                                                                                                                         |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@mk7s/holochart`                | Full bundle: re-exports and registers everything, 2D and 3D, with Express as `express`                                                                           |
+| `@mk7s/holochart-runtime`        | `createChart`, `newPlot`, the update API, events, and registration                                                                                               |
+| `@mk7s/holochart-core`           | Figure model, attribute schema, validation, defaults, update planning                                                                                            |
+| `@mk7s/holochart-render`         | three.js engine: renderer, viewports, GPU primitives, picking                                                                                                    |
+| `@mk7s/holochart-components`     | Axes, legend, colorbar, annotations, shapes, hover labels, modebar, sliders and menus (`builtinComponents`)                                                      |
+| `@mk7s/holochart-traces-basic`   | Basic traces: scatter, bar, pie, table, quiver (`basicTraces`)                                                                                                   |
+| `@mk7s/holochart-traces-stats`   | Statistical traces: histogram, histogram2d, histogram2dcontour, box, violin, splom, parcoords, parcats (`statsTraces`)                                           |
+| `@mk7s/holochart-traces-sci`     | Scientific traces: heatmap, contour, image, polar scatterpolar, barpolar, scatterternary (`sciTraces`), carpet, scattercarpet and contourcarpet (`carpetTraces`) |
+| `@mk7s/holochart-traces-finance` | Financial traces: ohlc, candlestick, waterfall, funnel, funnelarea, indicator (`financeTraces`)                                                                  |
+| `@mk7s/holochart-traces-hier`    | Hierarchical and flow traces: sunburst, treemap, icicle, sankey (`hierTraces`)                                                                                   |
+| `@mk7s/holochart-traces-3d`      | The 3D scene and 3D traces: scatter3d, surface, mesh3d, cone, streamtube, isosurface, volume, bar3d (`traces3d`)                                                 |
+| `@mk7s/holochart-traces-geo`     | [Maps](/fundamentals/maps): the geo subplot, scattergeo, choropleth (`tracesGeo`). Not in the full bundle (see below)                                            |
+| `@mk7s/holochart-traces-graph`   | [Network graphs](/fundamentals/graphs): graph, chord (`tracesGraph`), graph3d (`tracesGraph3d`), layouts and data helpers. Not in the full bundle (see below)    |
+| `@mk7s/holochart-express`        | [Express](/express/): Plotly Express-style charts from tabular data                                                                                              |
+| `@mk7s/holochart-themes`         | Built-in templates, palettes, and colorscales                                                                                                                    |
+| `@mk7s/holochart-locales`        | [Locales](/fundamentals/locales): UI strings, month names, number and date formats, one module per locale                                                        |
 
 Each trace package exports its trace types one by one and as a list to register at once
 (`register(...basicTraces, ...traces3d)`). The 3D traces also need the scene, which `traces3d`

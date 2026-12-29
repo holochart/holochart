@@ -482,6 +482,7 @@ exports[`built-in themes (E8.1) > holochart: layout values snapshot 1`] = `
     "choropleth",
     "cone",
     "contour",
+    "contourcarpet",
     "funnel",
     "heatmap",
     "histogram",

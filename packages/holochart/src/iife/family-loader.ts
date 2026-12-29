@@ -12,6 +12,7 @@ const loaders = {
   stats: companion<Pack>('stats', 'HolochartStats'),
   sci: companion<Pack>('sci', 'HolochartSci'),
   carpet: companion<Pack>('carpet', 'HolochartCarpet'),
+  contourcarpet: companion<Pack>('contourcarpet', 'HolochartContourcarpet'),
   hier: companion<Pack>('hier', 'HolochartHier'),
   finance: companion<Pack>('finance', 'HolochartFinance'),
   express: companion<Pack>('express', 'HolochartExpress'),
@@ -37,8 +38,8 @@ const familyOf = (type: string): Family | undefined =>
   families.get(type) ?? families.get(type.replace(/^(scatter(?:polar)?)gl$/, '$1'));
 
 async function loadFamily(family: Family, doc: Document): Promise<Pack> {
-  // The scientific pack uses the histogram grid and contour engines from the stats pack.
-  if (family === 'sci') await loaders.stats.load(doc);
+  // These packs use the histogram grid and contour engines from the stats pack.
+  if (family === 'sci' || family === 'contourcarpet') await loaders.stats.load(doc);
   return loaders[family].load(doc);
 }
 

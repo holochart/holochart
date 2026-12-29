@@ -227,6 +227,13 @@ import { configureText } from '@mk7s/holochart-render';
 import { contour } from '@mk7s/holochart-traces-sci';
 import { contourAttributes } from '@mk7s/holochart-traces-sci';
 import { ContourBounds } from '@mk7s/holochart-traces-stats';
+import { contourcarpet } from '@mk7s/holochart-traces-sci';
+import { contourcarpetAttributes } from '@mk7s/holochart-traces-sci';
+import { ContourcarpetCalc } from '@mk7s/holochart-traces-sci';
+import { ContourcarpetTrace } from '@mk7s/holochart-traces-sci';
+import { ContourcarpetTraceContours } from '@mk7s/holochart-traces-sci';
+import { ContourcarpetTraceContoursLabelfont } from '@mk7s/holochart-traces-sci';
+import { ContourcarpetTraceLine } from '@mk7s/holochart-traces-sci';
 import { ContourConstraint } from '@mk7s/holochart-traces-stats';
 import { ContourField } from '@mk7s/holochart-traces-stats';
 import { ContourLevels } from '@mk7s/holochart-traces-stats';
@@ -1495,6 +1502,20 @@ export { contour }
 export { contourAttributes }
 
 export { ContourBounds }
+
+export { contourcarpet }
+
+export { contourcarpetAttributes }
+
+export { ContourcarpetCalc }
+
+export { ContourcarpetTrace }
+
+export { ContourcarpetTraceContours }
+
+export { ContourcarpetTraceContoursLabelfont }
+
+export { ContourcarpetTraceLine }
 
 export { ContourConstraint }
 
@@ -4743,6 +4764,8 @@ export interface TraceTypes {
     cone: ConeTrace;
     // (undocumented)
     contour: ContourTrace;
+    // (undocumented)
+    contourcarpet: ContourcarpetTrace;
     // (undocumented)
     decisiontree: DecisiontreeTrace;
     // (undocumented)

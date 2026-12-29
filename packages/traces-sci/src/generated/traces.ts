@@ -1663,6 +1663,343 @@ export interface ContourTraceLine {
 }
 
 /**
+ * Contours on a carpet: level lines of a grid of values over the two parameters of its axes, drawn as filled bands or lines, with level labels, or as constraint contours shading where the values break an inequality.
+ *
+ * @example
+ * ```ts
+ * const value: ContourcarpetTrace = {"type":"contourcarpet","a":[4,5,6],"b":[1,2],"z":[[1,2,4],[2,4,7]]};
+ * ```
+ */
+export type ContourcarpetTrace = CommonTraceAttributes &
+  CartesianTraceAttributes & {
+    /**
+     * Trace type.
+     */
+    type: 'contourcarpet';
+    /**
+     * The `carpet` id of the carpet this trace is drawn on. Without a match, it is the figure's first carpet. The trace takes the x and y axis of its carpet.
+     */
+    carpet?: string;
+    /**
+     * Values to contour: a 2D array (`z[row][column]`, a row per `b` with a value per `a`), or a 1D array with one value per point. Gaps are filled from the values around them.
+     */
+    z?: DataColumn;
+    /**
+     * `a` of each column of `z`: numbers, or dates or category names if the carpet holds those. Without it, the `a` values of the carpet. With 1D `z`, the `a` of each point.
+     */
+    a?: DataColumn;
+    /**
+     * `a` of the first column with `atype: 'scaled'`; the next ones step by `da`.
+     *
+     * @defaultValue `0`
+     */
+    a0?: unknown;
+    /**
+     * Step between columns with `atype: 'scaled'` (milliseconds for dates).
+     *
+     * @defaultValue `1`
+     */
+    da?: number;
+    /**
+     * `'array'`: place the columns at `a`; `'scaled'`: at `a0` + i × `da`.
+     *
+     * @defaultValue `"array"`
+     */
+    atype?: 'array' | 'scaled';
+    /**
+     * `b` of each row of `z`: numbers, or dates or category names if the carpet holds those. Without it, the `b` values of the carpet. With 1D `z`, the `b` of each point.
+     */
+    b?: DataColumn;
+    /**
+     * `b` of the first row with `btype: 'scaled'`; the next ones step by `db`.
+     *
+     * @defaultValue `0`
+     */
+    b0?: unknown;
+    /**
+     * Step between rows with `btype: 'scaled'` (milliseconds for dates).
+     *
+     * @defaultValue `1`
+     */
+    db?: number;
+    /**
+     * `'array'`: place the rows at `b`; `'scaled'`: at `b0` + i × `db`.
+     *
+     * @defaultValue `"array"`
+     */
+    btype?: 'array' | 'scaled';
+    /**
+     * Swap rows and columns of a 2D `z` (`z[column][row]`).
+     *
+     * @defaultValue `false`
+     */
+    transpose?: boolean;
+    /**
+     * Pick the contour levels automatically (at most `ncontours`, at nice round values). Defaults to false when `contours.start` and `contours.end` are given.
+     *
+     * @defaultValue `true`
+     */
+    autocontour?: boolean;
+    /**
+     * Maximum number of contour levels with `autocontour` (or without `contours.size`); the actual number is chosen to give nice round levels.
+     *
+     * Minimum: 1
+     *
+     * @defaultValue `15`
+     */
+    ncontours?: number;
+    /**
+     * Fill of the shaded region of constraint contours. Default: `line.color` (else the trace's colorway color) at half opacity.
+     */
+    fillcolor?: string;
+    /**
+     * Drawing order among the traces of the subplot: higher is on top. At equal `zorder`, contours on a carpet are below the lines of the carpet.
+     *
+     * @defaultValue `0`
+     */
+    zorder?: number;
+    /**
+     * Compute the color domain from the aggregated values. Defaults to false when both `zmin` and `zmax` are given.
+     *
+     * @defaultValue `true`
+     */
+    zauto?: boolean;
+    /**
+     * Value mapped to the first colorscale color (with `zmax`; turns `zauto` off).
+     */
+    zmin?: number;
+    /**
+     * Value mapped to the last colorscale color (with `zmin`; turns `zauto` off).
+     */
+    zmax?: number;
+    /**
+     * With `zauto`, widen the automatic domain so it is symmetric around this value (diverging data).
+     */
+    zmid?: number;
+    /**
+     * Colorscale of the aggregated values: a name (`'Viridis'`, `'RdBu'`, …), a list of colors, or `[position, color]` stops from 0 to 1. Default: Plotly's `RdBu`; the default `holochart` template uses its sequential neon plasma.
+     */
+    colorscale?: ColorScale | readonly string[] | readonly (readonly (number | string)[])[];
+    /**
+     * Pick the colorscale from the sign of the color domain (`layout.colorscale.sequential`, `sequentialminus` or `diverging`) instead of `colorscale`.
+     *
+     * @defaultValue `false`
+     */
+    autocolorscale?: boolean;
+    /**
+     * Reverse the colorscale (the lowest value gets the last color).
+     *
+     * @defaultValue `false`
+     */
+    reversescale?: boolean;
+    /**
+     * Show a colorbar for the colorscale (drawn by the colorbar component).
+     *
+     * @defaultValue `true`
+     */
+    showscale?: boolean;
+    /**
+     * The colorbar of this colorscale.
+     */
+    colorbar?: Colorbar;
+    /**
+     * Share a colorscale and domain with other traces through `layout.coloraxis` (`'coloraxis'`, `'coloraxis2'`, …). Overrides this trace's colorscale attributes.
+     *
+     * @defaultValue `"coloraxis"`
+     */
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    /**
+     * Contour levels, coloring, labels and constraints.
+     */
+    contours?: ContourcarpetTraceContours;
+    /**
+     * Contour lines.
+     */
+    line?: ContourcarpetTraceLine;
+  };
+
+/**
+ * Contour levels, coloring, labels and constraints.
+ *
+ * @example
+ * ```ts
+ * const value: ContourcarpetTraceContours = {"start":0,"end":5,"size":0.5,"showlabels":true};
+ * ```
+ *
+ * @example
+ * ```ts
+ * const value: ContourcarpetTraceContours = {"type":"constraint","operation":">","value":1.2};
+ * ```
+ */
+export interface ContourcarpetTraceContours {
+  /**
+   * `'levels'`: lines (and fills) at every level. `'constraint'`: the boundary of the region where `z` satisfies `operation` and `value`, with the area outside that region shaded in `fillcolor` for inequalities, as in Plotly.
+   *
+   * @defaultValue `"levels"`
+   */
+  type?: 'levels' | 'constraint';
+  /**
+   * First contour level (with `end`, turns `autocontour` off).
+   */
+  start?: number;
+  /**
+   * Last contour level (with `start`, turns `autocontour` off).
+   */
+  end?: number;
+  /**
+   * Step between contour levels. Default: a nice round step from `ncontours`.
+   *
+   * Minimum: 0
+   */
+  size?: number;
+  /**
+   * How levels are colored: flat bands between levels (`'fill'`), colored lines only (`'lines'`), or plain `line.color` lines (`'none'`). Not used by constraint contours.
+   *
+   * @defaultValue `"fill"`
+   */
+  coloring?: 'fill' | 'lines' | 'none';
+  /**
+   * Draw the contour lines (only for `coloring: 'fill'` and shaded constraints; always drawn otherwise).
+   *
+   * @defaultValue `true`
+   */
+  showlines?: boolean;
+  /**
+   * Label contour lines with their level, along the lines (the lines break under the labels).
+   *
+   * @defaultValue `false`
+   */
+  showlabels?: boolean;
+  /**
+   * Font of the level labels. Defaults to `layout.font`, colored like the lines.
+   */
+  labelfont?: ContourcarpetTraceContoursLabelfont;
+  /**
+   * d3 number format of the level labels, e.g. `.2f`. Default: automatic.
+   *
+   * @defaultValue `""`
+   */
+  labelformat?: string;
+  /**
+   * Constraint contours: `'='` draws the line where `z` equals `value`; `'<'` / `'<='` and `'>'` / `'>='` keep where `z` is below or above `value` clear and shade the rest; `'[]'`, `'()'`, `'[)'`, `'(]'` keep the interval `value` clear, `'][', ')(', '](', ')['` what is outside it. Open and closed ends draw the same.
+   *
+   * @defaultValue `"="`
+   */
+  operation?: '=' | '<' | '>=' | '>' | '<=' | '[]' | '()' | '[)' | '(]' | '][' | ')(' | '](' | ')[';
+  /**
+   * Constraint contours: the boundary value, a number for comparisons, or `[lower, upper]` for intervals (a single number `v` means `[v, v + 1]`).
+   *
+   * @defaultValue `0`
+   */
+  value?: unknown;
+}
+
+/**
+ * Font of the level labels. Defaults to `layout.font`, colored like the lines.
+ *
+ * @example
+ * ```ts
+ * const value: ContourcarpetTraceContoursLabelfont = {"size":11,"color":"#222"};
+ * ```
+ */
+export interface ContourcarpetTraceContoursLabelfont {
+  /**
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
+   */
+  family?: string;
+  /**
+   * Font size in CSS pixels.
+   *
+   * Minimum: 1
+   */
+  size?: number;
+  /**
+   * Text color.
+   */
+  color?: string;
+  /**
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
+   *
+   * Range: 1 – 1000
+   */
+  weight?: number | 'normal' | 'bold';
+  /**
+   * Font style.
+   */
+  style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
+}
+
+/**
+ * Contour lines.
+ *
+ * @example
+ * ```ts
+ * const value: ContourcarpetTraceLine = {"color":"#444","width":1,"smoothing":1};
+ * ```
+ */
+export interface ContourcarpetTraceLine {
+  /**
+   * Contour line color. Default: black; lines take their level's color with `coloring: 'lines'`. Constraint contours default to `fillcolor` made opaque.
+   */
+  color?: string;
+  /**
+   * Contour line width in px (default 0.5, or 2 for constraint contours).
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `0.5`
+   */
+  width?: number;
+  /**
+   * Dash style: `'solid'`, `'dot'`, `'dash'`, `'longdash'`, `'dashdot'`, `'longdashdot'`, or a dash list such as `'5px,10px,2px'`.
+   *
+   * @defaultValue `"solid"`
+   */
+  dash?: string;
+  /**
+   * Smoothing of the contour lines and fills (Plotly’s spline smoothing): 0 draws straight segments between grid crossings.
+   *
+   * Range: 0 – 1.3
+   *
+   * @defaultValue `1`
+   */
+  smoothing?: number;
+}
+
+/**
  * Heatmap: a grid of values drawn as colored cells (one GPU texture with a colorscale lookup), with optional cell labels.
  */
 export type BaseHeatmapTrace = Omit<CommonTraceAttributes, 'hovertext'> &
@@ -4180,6 +4517,7 @@ export type TracesSci =
   | BarpolarTrace
   | CarpetTrace
   | ContourTrace
+  | ContourcarpetTrace
   | BaseHeatmapTrace
   | ImageTrace
   | ScattercarpetTrace

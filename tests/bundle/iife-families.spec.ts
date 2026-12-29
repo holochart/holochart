@@ -5,7 +5,7 @@ import { BUNDLE, DIST_PATH, ORIGIN, requireBuilt, servePage } from './iife-page.
 declare const Holochart: HolochartGlobal;
 const ALL = 'holochart-all.iife.min.js';
 const FAMILY_SCRIPT =
-  /^holochart(?:-(?:stats|sci|carpet|hier|finance|express|graph|graph3d|map))?\.iife\.min\.js$/;
+  /^holochart(?:-(?:stats|sci|carpet|contourcarpet|hier|finance|express|graph|graph3d|map))?\.iife\.min\.js$/;
 const iifes = (requests: string[]) =>
   requests
     .map((url) => new URL(url).pathname)
@@ -72,17 +72,19 @@ test('createChart and addTraces automatically register missing families in a cus
       data: [{ type: 'treemap', labels: ['A', 'B'], parents: ['', 'A'], values: [3, 2] }],
     });
     await chart.addTraces({ type: 'carpet', y: [[1, 2], [3, 5]] }); // prettier-ignore
-    return ['box', 'indicator', 'treemap', 'carpet']
+    await chart.addTraces({ type: 'contourcarpet', z: [[1, 2], [3, 5]] }); // prettier-ignore
+    return ['box', 'indicator', 'treemap', 'carpet', 'contourcarpet']
       .map((name) => registry.getTrace(name)?.type)
       .concat(chart.fullData[0]?.type);
   });
-  expect(traces).toEqual(['box', 'indicator', 'treemap', 'carpet', 'treemap']);
+  expect(traces).toEqual(['box', 'indicator', 'treemap', 'carpet', 'contourcarpet', 'treemap']);
   expect(iifes(requests)).toEqual([
     BUNDLE,
     'holochart-stats.iife.min.js',
     'holochart-finance.iife.min.js',
     'holochart-hier.iife.min.js',
     'holochart-carpet.iife.min.js',
+    'holochart-contourcarpet.iife.min.js',
   ]);
   expect(errors).toEqual([]);
 });

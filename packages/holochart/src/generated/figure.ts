@@ -81,6 +81,7 @@ import type {
   BaseHeatmapTrace,
   CarpetTrace,
   ContourTrace,
+  ContourcarpetTrace,
   ImageTrace,
   ScattercarpetTrace,
   ScatterpolarTrace,
@@ -273,6 +274,7 @@ export interface TraceTypes {
   barpolar: BarpolarTrace;
   carpet: CarpetTrace;
   contour: ContourTrace;
+  contourcarpet: ContourcarpetTrace;
   heatmap: HeatmapTrace;
   image: ImageTrace;
   scattercarpet: ScattercarpetTrace;

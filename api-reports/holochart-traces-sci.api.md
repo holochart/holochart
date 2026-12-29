@@ -863,6 +863,275 @@ readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, 
 readonly zhoverformat: AttrSpec<string, string>;
 }>;
 
+// @experimental
+export const contourcarpet: SyncTraceModule<ContourcarpetCalc, typeof contourcarpetAttributes.children>;
+
+// @experimental
+export const contourcarpetAttributes: ObjectNode<    {
+readonly contours: {
+children: {
+coloring: EnumeratedAttrSpec<readonly ["fill", "lines", "none"], false, true, false>;
+labelfont: {
+examples: {
+size: number;
+color: string;
+}[];
+kind: "object";
+children: {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+};
+subplot?: string;
+editType?: EditType;
+description?: string;
+since?: string;
+deprecated?: string;
+plotlyPath?: string;
+animatable?: boolean;
+role?: AttrRole;
+};
+type: EnumeratedAttrSpec<readonly ["levels", "constraint"], false, true, false>;
+start: AttrSpec<number, number | undefined>;
+end: AttrSpec<number, number | undefined>;
+size: AttrSpec<number, number | undefined>;
+showlines: AttrSpec<boolean, boolean>;
+showlabels: AttrSpec<boolean, boolean>;
+labelformat: AttrSpec<string, string>;
+operation: EnumeratedAttrSpec<readonly ["=", "<", ">=", ">", "<=", "[]", "()", "[)", "(]", "][", ")(", "](", ")["], false, true, false>;
+value: AttrSpec<unknown, unknown>;
+};
+examples: ({
+start: number;
+end: number;
+size: number;
+showlabels: boolean;
+type?: undefined;
+operation?: undefined;
+value?: undefined;
+} | {
+type: string;
+operation: string;
+value: number;
+start?: undefined;
+end?: undefined;
+size?: undefined;
+showlabels?: undefined;
+})[];
+kind: "object";
+subplot?: string;
+editType?: EditType;
+description?: string;
+since?: string;
+deprecated?: string;
+plotlyPath?: string;
+animatable?: boolean;
+role?: AttrRole;
+};
+readonly line: {
+examples: {
+color: string;
+width: number;
+smoothing: number;
+}[];
+kind: "object";
+children: {
+readonly color: AttrSpec<string, string | undefined>;
+readonly width: AttrSpec<number, number>;
+readonly dash: AttrSpec<string, string>;
+readonly smoothing: AttrSpec<number, number>;
+};
+subplot?: string;
+editType?: EditType;
+description?: string;
+since?: string;
+deprecated?: string;
+plotlyPath?: string;
+animatable?: boolean;
+role?: AttrRole;
+};
+readonly zauto: AttrSpec<boolean, boolean>;
+readonly zmin: AttrSpec<number, number | undefined>;
+readonly zmax: AttrSpec<number, number | undefined>;
+readonly zmid: AttrSpec<number, number | undefined>;
+readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
+readonly autocolorscale: AttrSpec<boolean, boolean>;
+readonly reversescale: AttrSpec<boolean, boolean>;
+readonly showscale: AttrSpec<boolean, boolean>;
+readonly colorbar: ObjectNode<    {
+readonly tickcolor: AttrSpec<string, string>;
+readonly ticklabelposition: EnumeratedAttrSpec<readonly ["outside", "inside", "outside top", "inside top", "outside bottom", "inside bottom", "outside left", "inside left", "outside right", "inside right"], false, true, false>;
+readonly ticklabeloverflow: EnumeratedAttrSpec<readonly ["allow", "hide past div", "hide past domain"], false, false, false>;
+readonly tickfont: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+}>;
+readonly title: ObjectNode<    {
+readonly text: AttrSpec<string, string>;
+readonly font: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+}>;
+readonly side: EnumeratedAttrSpec<readonly ["right", "top", "bottom"], false, false, false>;
+}>;
+readonly tickmode: EnumeratedAttrSpec<readonly ["auto", "linear", "array", "sync"], false, false, false>;
+readonly nticks: AttrSpec<number, number>;
+readonly tick0: AttrSpec<unknown, unknown>;
+readonly dtick: AttrSpec<unknown, unknown>;
+readonly tickvals: AttrSpec<DataArray, DataArray | undefined>;
+readonly ticktext: AttrSpec<DataArray, DataArray | undefined>;
+readonly showticklabels: AttrSpec<boolean, boolean>;
+readonly tickangle: AttrSpec<"auto" | number, "auto" | number>;
+readonly tickformat: AttrSpec<string, string>;
+readonly tickformatstops: ItemsNode<    {
+readonly enabled: AttrSpec<boolean, boolean>;
+readonly visible: AttrSpec<boolean, boolean>;
+readonly dtickrange: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
+readonly value: AttrSpec<string, string>;
+} & TemplatedItemChildren>;
+readonly tickprefix: AttrSpec<string, string>;
+readonly showtickprefix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
+readonly ticksuffix: AttrSpec<string, string>;
+readonly showticksuffix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
+readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B", "SI extended"], false, true, false>;
+readonly showexponent: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
+readonly minexponent: AttrSpec<number, number>;
+readonly separatethousands: AttrSpec<boolean, boolean>;
+readonly ticklabelstep: AttrSpec<number, number>;
+readonly labelalias: AttrSpec<unknown, unknown>;
+readonly ticks: EnumeratedAttrSpec<readonly ["outside", "inside", ""], false, true, false>;
+readonly ticklen: AttrSpec<number, number>;
+readonly tickwidth: AttrSpec<number, number>;
+readonly orientation: EnumeratedAttrSpec<readonly ["h", "v"], false, true, false>;
+readonly thicknessmode: EnumeratedAttrSpec<readonly ["fraction", "pixels"], false, true, false>;
+readonly thickness: AttrSpec<number, number>;
+readonly lenmode: EnumeratedAttrSpec<readonly ["fraction", "pixels"], false, true, false>;
+readonly len: AttrSpec<number, number>;
+readonly x: AttrSpec<number, number | undefined>;
+readonly xref: EnumeratedAttrSpec<readonly ["container", "paper"], false, true, false>;
+readonly xanchor: EnumeratedAttrSpec<readonly ["left", "center", "right"], false, false, false>;
+readonly xpad: AttrSpec<number, number>;
+readonly y: AttrSpec<number, number | undefined>;
+readonly yref: EnumeratedAttrSpec<readonly ["container", "paper"], false, true, false>;
+readonly yanchor: EnumeratedAttrSpec<readonly ["top", "middle", "bottom"], false, false, false>;
+readonly ypad: AttrSpec<number, number>;
+readonly outlinecolor: AttrSpec<string, string>;
+readonly outlinewidth: AttrSpec<number, number>;
+readonly bordercolor: AttrSpec<string, string>;
+readonly borderwidth: AttrSpec<number, number>;
+readonly bgcolor: AttrSpec<string, string>;
+}>;
+readonly coloraxis: AttrSpec<"coloraxis" | `coloraxis${number}`, "coloraxis" | `coloraxis${number}`>;
+readonly zorder: AttrSpec<number, number>;
+readonly autocontour: AttrSpec<boolean, boolean>;
+readonly ncontours: AttrSpec<number, number>;
+readonly fillcolor: AttrSpec<string, string | undefined>;
+readonly carpet: AttrSpec<string, string | undefined>;
+readonly z: AttrSpec<DataArray, DataArray | undefined>;
+readonly a: AttrSpec<DataArray, DataArray | undefined>;
+readonly a0: AttrSpec<unknown, unknown>;
+readonly da: AttrSpec<number, number>;
+readonly atype: EnumeratedAttrSpec<readonly ["array", "scaled"], false, true, false>;
+readonly b: AttrSpec<DataArray, DataArray | undefined>;
+readonly b0: AttrSpec<unknown, unknown>;
+readonly db: AttrSpec<number, number>;
+readonly btype: EnumeratedAttrSpec<readonly ["array", "scaled"], false, true, false>;
+readonly transpose: AttrSpec<boolean, boolean>;
+}>;
+
+// Warning: (ae-forgotten-export) The symbol "OnCarpet" needs to be exported by the entry point index.d.ts
+//
+// @experimental
+export interface ContourcarpetCalc extends ContourCalc, OnCarpet {}
+
+// @public
+export type ContourcarpetTrace = CommonTraceAttributes & CartesianTraceAttributes & {
+    type: 'contourcarpet';
+    carpet?: string;
+    z?: DataColumn;
+    a?: DataColumn;
+    a0?: unknown;
+    da?: number;
+    atype?: 'array' | 'scaled';
+    b?: DataColumn;
+    b0?: unknown;
+    db?: number;
+    btype?: 'array' | 'scaled';
+    transpose?: boolean;
+    autocontour?: boolean;
+    ncontours?: number;
+    fillcolor?: string;
+    zorder?: number;
+    zauto?: boolean;
+    zmin?: number;
+    zmax?: number;
+    zmid?: number;
+    colorscale?: ColorScale | readonly (readonly (number | string)[])[] | readonly string[];
+    autocolorscale?: boolean;
+    reversescale?: boolean;
+    showscale?: boolean;
+    colorbar?: Colorbar;
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    contours?: ContourcarpetTraceContours;
+    line?: ContourcarpetTraceLine;
+};
+
+// @public
+export interface ContourcarpetTraceContours {
+    coloring?: 'fill' | 'lines' | 'none';
+    end?: number;
+    labelfont?: ContourcarpetTraceContoursLabelfont;
+    labelformat?: string;
+    operation?: '()' | '(]' | ')(' | ')[' | '<' | '<=' | '=' | '>' | '>=' | '[)' | '[]' | '](' | '][';
+    showlabels?: boolean;
+    showlines?: boolean;
+    size?: number;
+    start?: number;
+    type?: 'constraint' | 'levels';
+    value?: unknown;
+}
+
+// @public
+export interface ContourcarpetTraceContoursLabelfont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @public
+export interface ContourcarpetTraceLine {
+    color?: string;
+    dash?: string;
+    smoothing?: number;
+    width?: number;
+}
+
 // @public
 export type ContourTrace = Omit<CommonTraceAttributes, 'hovertext'> & CartesianTraceAttributes & {
     type: 'contour';
@@ -1175,6 +1444,14 @@ export type ImageTrace = Omit<CommonTraceAttributes, 'hoverinfo' | 'hovertemplat
     text?: DataColumn;
     zorder?: number;
 };
+
+// @public
+interface OnCarpet {
+    carpet?: undefined | {
+        readonly trace: FullTrace;
+        readonly calc: CarpetCalc;
+    };
+}
 
 // @public
 interface PlanarCalc<K extends {
@@ -1571,11 +1848,7 @@ readonly b: AttrSpec<DataArray, DataArray | undefined>;
 }>;
 
 // @experimental
-export interface ScattercarpetCalc extends ScatterCalc {
-    carpet?: undefined | {
-        readonly trace: FullTrace;
-        readonly calc: CarpetCalc;
-    };
+export interface ScattercarpetCalc extends ScatterCalc, OnCarpet {
     every?: ScatterCalc | undefined;
 }
 
@@ -2155,7 +2428,7 @@ class TernarySubplot implements PlanarSubplot<TernaryCoordinates> {
 }
 
 // @public
-export type TracesSci = BarpolarTrace | BaseHeatmapTrace | CarpetTrace | ContourTrace | ImageTrace | ScattercarpetTrace | ScatterpolarTrace | ScatterternaryTrace;
+export type TracesSci = BarpolarTrace | BaseHeatmapTrace | CarpetTrace | ContourTrace | ContourcarpetTrace | ImageTrace | ScattercarpetTrace | ScatterpolarTrace | ScatterternaryTrace;
 
 // (No @packageDocumentation comment for this package)
 

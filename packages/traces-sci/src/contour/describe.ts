@@ -9,8 +9,7 @@ import {
   type DescribeContext,
   type TraceDescription,
 } from '@mk7s/holochart-runtime';
-import { axisHoverText } from '@mk7s/holochart-traces-stats';
-import type { ContourTraceCalc } from './calc.ts';
+import { axisHoverText, type ContourCalc } from '@mk7s/holochart-traces-stats';
 
 const OPERATION_TEXT: Readonly<Record<string, string>> = {
   '=': 'equal to',
@@ -20,13 +19,17 @@ const OPERATION_TEXT: Readonly<Record<string, string>> = {
   '>=': 'at least',
 };
 
-/** `describe()` of contour traces. */
-export function describeContour(ctx: DescribeContext<ContourTraceCalc>): TraceDescription {
+/** `describe()` of contour traces, and of those on a carpet, whose axes have `names`. */
+export function describeContour(
+  ctx: DescribeContext<ContourCalc>,
+  title = 'Contour plot',
+  names: readonly [string, string] = ['x', 'y'],
+): TraceDescription {
   const { trace, calc } = ctx;
-  const kind = 'contour plot';
   const name = traceNameText(trace['name'], ctx.index);
+  const kind = title.toLowerCase();
   if (calc.nx === 0 || calc.ny === 0) {
-    return { kind, summary: `Contour plot "${name}": no data.` };
+    return { kind, summary: `${title} "${name}": no data.` };
   }
   const xt = (i: number): string =>
     axisHoverText(ctx.xaxis, calc.x.centers[i]!, trace['xhoverformat']);
@@ -40,7 +43,7 @@ export function describeContour(ctx: DescribeContext<ContourTraceCalc>): TraceDe
     if (hi < 0 || v > calc.z[hi]!) hi = k;
     if (lo < 0 || v < calc.z[lo]!) lo = k;
   }
-  let summary = `Contour plot "${name}": ${calc.nx} × ${calc.ny} grid`;
+  let summary = `${title} "${name}": ${calc.nx} × ${calc.ny} grid`;
   const levels = calc.levels.levels;
   const c = calc.constraint;
   if (c) {
@@ -53,7 +56,8 @@ export function describeContour(ctx: DescribeContext<ContourTraceCalc>): TraceDe
   } else if (levels.length > 0) {
     summary += `, ${levels.length} level${levels.length === 1 ? '' : 's'} from ${formatPlainNumber(levels[0]!)} to ${formatPlainNumber(levels[levels.length - 1]!)}.`;
   } else summary += '.';
-  const at = (k: number): string => `x ${xt(k % calc.nx)}, y ${yt(Math.floor(k / calc.nx))}`;
+  const at = (k: number): string =>
+    `${names[0]} ${xt(k % calc.nx)}, ${names[1]} ${yt(Math.floor(k / calc.nx))}`;
   if (hi >= 0) summary += ` Highest value ${formatPlainNumber(calc.z[hi]!)} at ${at(hi)}.`;
   if (lo >= 0) summary += ` Lowest value ${formatPlainNumber(calc.z[lo]!)} at ${at(lo)}.`;
   const { nx, z } = calc;
@@ -83,7 +87,7 @@ export function describeContour(ctx: DescribeContext<ContourTraceCalc>): TraceDe
   return {
     kind,
     summary,
-    table: { caption: name, columns: ['x', 'y', 'z'], rows, total, row },
+    table: { caption: name, columns: [...names, 'z'], rows, total, row },
     insight: {
       kind: 'grid',
       nx: calc.nx,

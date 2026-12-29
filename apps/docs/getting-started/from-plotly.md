@@ -193,8 +193,8 @@ Tile maps (`scattermap`, `choroplethmap`, `densitymap` and `layout.map`) are a s
 
 Not available in Holochart:
 
-- **Chart types**: <!-- claim:missing-charts -->Smith and carpet contour charts<!-- /claim -->
-  (<!-- claim:missing-types -->`scattersmith` and `contourcarpet`<!-- /claim -->).
+- **Chart types**: <!-- claim:missing-charts -->Smith charts<!-- /claim -->
+  (<!-- claim:missing-types -->`scattersmith`<!-- /claim -->).
 - **LaTeX** (`$…$`) in text, and non-Gregorian **calendars** (`xcalendar`, `layout.calendar`).
 - **Element ids** as the first argument, and data on the element (`gd.data`).
 
