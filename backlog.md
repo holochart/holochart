@@ -507,10 +507,12 @@ say so in the docs.
 
 ## Epic PY: Python after PyPI
 
-### PY-2 — Hosts in CI
+### PY-2 — Launch on Binder
 
-**P2 · M · agent** · Was: V3-P2, V2-H4, V4-T2. Automated checks for Streamlit, Dash, marimo and Panel, theme
-tests with Bootstrap and Bokeh variables, and a Binder image.
+**P2 · S · owner** · Was: V2-H4. CI tests the image in `.binder/`. Open
+`https://mybinder.org/v2/gh/holochart/holochart/main?urlpath=lab/tree/first-chart.ipynb`, check that the
+chart draws, then add a launch button to the notebook pages and mark Binder verified in
+`apps/docs/python/environments.md`.
 
 ---
 

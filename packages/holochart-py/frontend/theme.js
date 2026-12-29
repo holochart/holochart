@@ -130,9 +130,17 @@ function watchHostTheme(el, callback) {
     });
   }
   media.addEventListener('change', callback);
+  // A theme's stylesheet can arrive after the chart (Panel links them in each shadow root). Load
+  // events don't bubble, so listen on the way down.
+  const roots = new Set(themeAncestors(el).map((node) => node.getRootNode()));
+  const onLoad = (event) => {
+    if (event.target.matches?.('link, style')) callback();
+  };
+  for (const root of roots) root.addEventListener('load', onLoad, true);
   return () => {
     observer.disconnect();
     media.removeEventListener('change', callback);
+    for (const root of roots) root.removeEventListener('load', onLoad, true);
   };
 }
 

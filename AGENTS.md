@@ -68,6 +68,7 @@ What triggers what, if you'd rather pick by hand (full list:
 | The schema, colorscales or marker symbols                     | `pnpm --filter @mk7s/holochart-docs gen:compat`, `gen:galleries`   |
 | Docs pages                                                    | `pnpm --filter @mk7s/holochart-docs lint:pages`                    |
 | `deploy/render/Dockerfile`                                    | `docker build`, then `deploy/render/smoke-container.mjs`           |
+| `.binder/Dockerfile`                                          | `docker build -f .binder/Dockerfile .`                             |
 | `packages/holochart-py`                                       | `pytest` in that package (see its `AGENTS.md`)                     |
 | Everything, before a PR                                       | `pnpm format:check` too: CI runs it                                |
 

@@ -26,6 +26,15 @@ LITE = [
     "anywidget==0.11.0",
     "jupyterlab-widgets==3.0.17",
 ]
+APPS = [
+    *DEPS,
+    "anywidget==0.11.0",
+    "plotly==7.1.0",
+    "streamlit==1.69.0",
+    "dash==4.5.2",
+    "marimo==0.26.1",
+    "panel==1.12.0",
+]
 TARGETS = [
     (
         f"bridge-{version}",
@@ -37,6 +46,7 @@ TARGETS = [
 ] + [
     ("notebook", "3.12", NOTEBOOK),
     ("jupyterlite", "3.14", LITE),
+    ("apps", "3.12", APPS),
     ("release-build", "3.14", [*BUILD, "build>=1", "twine"]),
     ("release-smoke", "3.14", [*DEPS, *EXTRAS["plotly"], "numpy>=1.24"]),
 ]
