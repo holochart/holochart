@@ -1,6 +1,8 @@
 import { gunzipSync } from 'fflate';
 import { decompress } from 'fzstd';
-import { parquetMetadata, parquetRead, parquetSchema } from 'hyparquet';
+// The package's bare name means a version that imports `fs` wherever a bundler doesn't set the
+// `browser` condition, such as a worker in a server build. This path has no such version.
+import { parquetMetadata, parquetRead, parquetSchema } from 'hyparquet/src/index.js';
 import { lz4Block } from './lz4.ts';
 
 /** 64-bit integers become numbers, as everywhere else in a figure. */
