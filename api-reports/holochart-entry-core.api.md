@@ -146,6 +146,7 @@ import { ConfigEdits } from '@mk7s/holochart-core';
 import { configSchema } from '@mk7s/holochart-core';
 import { ConfigToImageButtonOptions } from '@mk7s/holochart-core';
 import { configureText } from '@mk7s/holochart-render';
+import { ContourcarpetTrace } from '@mk7s/holochart-traces-sci';
 import { ContourTrace } from '@mk7s/holochart-traces-sci';
 import { CoordinateFrame } from '@mk7s/holochart-runtime';
 import { coordinateSelectionContains } from '@mk7s/holochart-runtime';
@@ -3299,6 +3300,8 @@ export interface TraceTypes {
     cone: ConeTrace;
     // (undocumented)
     contour: ContourTrace;
+    // (undocumented)
+    contourcarpet: ContourcarpetTrace;
     // (undocumented)
     decisiontree: DecisiontreeTrace;
     // (undocumented)

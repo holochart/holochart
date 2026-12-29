@@ -14,6 +14,7 @@ export default defineConfig(
       barpolar: 'src/barpolar/index.ts',
       carpet: 'src/carpet/index.ts',
       contour: 'src/contour/index.ts',
+      contourcarpet: 'src/contourcarpet/index.ts',
       heatmap: 'src/heatmap/index.ts',
       image: 'src/image/index.ts',
       scattercarpet: 'src/scattercarpet/index.ts',

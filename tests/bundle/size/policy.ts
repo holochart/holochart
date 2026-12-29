@@ -2244,6 +2244,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'CHART-11 adds scattercarpet to the script. It draws with scatter from the main script; the 3.9 kB are its own attributes, clipping to the carpet, line paths, hover and arrows. Only pages with a carpet chart load it. Measured 7.25 to 11.17 kB.',
   },
+  {
+    id: 'iife-contourcarpet',
+    from: 'new',
+    to: '5.1 kB',
+    date: '2026-12-28',
+    cause:
+      'CHART-11 adds contours on a carpet as a script of their own (4.87 kB measured minified plus level-9 gzip). They need the contours of the statistical script, which pages with only a carpet should not load, and the scientific script has no room under its unchanged 37 kB budget.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

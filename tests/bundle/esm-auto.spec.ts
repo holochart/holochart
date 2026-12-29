@@ -56,6 +56,7 @@ const SHARED: Readonly<Record<string, readonly string[]>> = {
   barpolar: ['bar', 'scatter'],
   box: ['scatter'],
   contour: ['histogram2dcontour'],
+  contourcarpet: ['histogram2dcontour'],
   funnel: ['bar'],
   funnelarea: ['bar', 'pie'],
   histogram: ['bar'],

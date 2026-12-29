@@ -49,6 +49,16 @@ function coordinateType(letter: 'x' | 'y') {
   });
 }
 
+/** Levels, coloring, lines, `zorder` and the `z` colorscale, which `contourcarpet` has too. */
+export const contourStyleAttributes = <const Z>(zorder: Z) => ({
+  ...contourCommonAttributes(),
+  zorder,
+  ...zColorscaleAttributes('calc'),
+});
+
+/** The layout attributes of contours: their color axes. */
+export { coloraxisLayoutSchema as contourLayoutSchema } from '@mk7s/holochart-traces-basic';
+
 /**
  * The contour schema. Common trace attributes (`name`, `opacity`, `xaxis`, …) come from core.
  * @experimental
@@ -122,14 +132,14 @@ export const contourAttributes = /* @__PURE__ */ (() =>
         editType: 'none',
         description: 'd3 number format of z values in hover labels (and `%{z}` in templates).',
       }),
-      ...contourCommonAttributes(),
-      zorder: attr.integer({
-        dflt: 0,
-        editType: 'plot',
-        description:
-          'Stacking order among the traces of a subplot: higher is drawn on top. At equal `zorder`, contours draw above heatmaps and below bars and scatter traces (Plotly’s layer order).',
-      }),
-      ...zColorscaleAttributes('calc'),
+      ...contourStyleAttributes(
+        attr.integer({
+          dflt: 0,
+          editType: 'plot',
+          description:
+            'Stacking order among the traces of a subplot: higher is drawn on top. At equal `zorder`, contours draw above heatmaps and below bars and scatter traces (Plotly’s layer order).',
+        }),
+      ),
     },
     {
       description:

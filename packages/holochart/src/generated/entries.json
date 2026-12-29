@@ -49,6 +49,11 @@
       "source": "./src/generated/entries/contour.ts"
     },
     {
+      "type": "contourcarpet",
+      "family": "@mk7s/holochart-traces-sci",
+      "source": "./src/generated/entries/contourcarpet.ts"
+    },
+    {
       "type": "funnel",
       "family": "@mk7s/holochart-traces-finance",
       "source": "./src/generated/entries/funnel.ts"

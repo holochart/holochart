@@ -382,6 +382,7 @@ export const CLASSIC_FAMILIES = [
   'stats',
   'sci',
   'carpet',
+  'contourcarpet',
   'hier',
   'finance',
   'express',
@@ -394,7 +395,8 @@ const STATS = '@mk7s/holochart-traces-stats';
 const TRACES_3D = '@mk7s/holochart-traces-3d';
 
 export function classicFamilyGlobals(family: ClassicFamily): Readonly<Record<string, string>> {
-  if (family === 'sci') return { ...ADDON_GLOBALS, [STATS]: 'HolochartStats.library' };
+  if (family === 'sci' || family === 'contourcarpet')
+    return { ...ADDON_GLOBALS, [STATS]: 'HolochartStats.library' };
   // The 3D add-on's scene (`iife/host.ts`). The graph script imports it only through `graph3d`,
   // which it does not contain.
   if (family === 'graph' || family === 'graph3d')
@@ -416,10 +418,22 @@ const FAMILY_COPIES: Partial<Record<ClassicFamily, readonly string[]>> = {
 };
 const GRAPH_COPIED_MODULE = /^packages\/(?:runtime\/src\/worker|render\/src\/picking)[/.]/;
 
-/** Carpets are a part of the scientific package with a script of their own, which bundles this. */
-const CARPET_ENTRY = path.join(WORKSPACE_ROOT, 'packages/traces-sci/src/carpets.ts');
-const CARPET_MODULE =
-  /^packages\/traces-sci\/src\/(?:carpets|(?:scatter)?carpet\/.+|shared\/axis-attributes|scatterpolar\/(?:attributes|calc|defaults)|polar\/(?:defaults|fill|geometry|point-fields))\.ts$/;
+/**
+ * Carpets, and the contours on them, are parts of the scientific package with scripts of their own.
+ * Each bundles its `entry` in place of the package, and may hold its `modules`.
+ */
+const SCI_PARTS: Partial<Record<ClassicFamily, { entry: string; modules: RegExp }>> = {
+  contourcarpet: {
+    entry: path.join(WORKSPACE_ROOT, 'packages/traces-sci/src/contourcarpet/index.ts'),
+    modules:
+      /^packages\/traces-sci\/src\/(?:contourcarpet\/.+|contour\/(?:attributes|describe)|carpet\/(?:calc|grid|place)|polar\/geometry|shared\/grid\/defaults)\.ts$/,
+  },
+  carpet: {
+    entry: path.join(WORKSPACE_ROOT, 'packages/traces-sci/src/carpets.script.ts'),
+    modules:
+      /^packages\/traces-sci\/src\/(?:carpets\.script|(?:scatter)?carpet\/.+|shared\/axis-attributes|scatterpolar\/(?:attributes|calc|defaults)|polar\/(?:defaults|fill|geometry|point-fields))\.ts$/,
+  },
+};
 
 /** Check classic family entry points against the same boundary as the 3D and geo add-ons. */
 export function iifeFamilyAddonPlugin(family: ClassicFamily, options: AddonOptions) {
@@ -427,22 +441,24 @@ export function iifeFamilyAddonPlugin(family: ClassicFamily, options: AddonOptio
     express: 'express',
     graph3d: 'traces-graph',
     carpet: 'traces-sci',
+    contourcarpet: 'traces-sci',
   };
   const folder = packages[family] ?? `traces-${family}`;
+  const part = SCI_PARTS[family];
   const owns = (id: string): boolean => {
     const relativeId = relative(id).replaceAll('\\', '/');
-    if (family === 'carpet' && CARPET_MODULE.test(relativeId)) return true;
-    if (family !== 'carpet' && relativeId.startsWith(`packages/${folder}/src/`)) return true;
-    const part = relativeId.replace(/^packages\/holochart\/src\//, '');
+    if (part ? part.modules.test(relativeId) : relativeId.startsWith(`packages/${folder}/src/`))
+      return true;
+    const own = relativeId.replace(/^packages\/holochart\/src\//, '');
     return (
-      part === `exports-${family}.ts` ||
-      part === 'iife/family-pack.ts' ||
+      own === `exports-${family}.ts` ||
+      own === 'iife/family-pack.ts' ||
       (family === 'graph' && GRAPH_COPIED_MODULE.test(relativeId)) ||
       (family === 'finance' && LINE_APPEND_MODULE.test(id)) ||
-      (family === 'stats' && part === 'iife/stats-shared.ts') ||
-      (family === 'sci' && part === 'view3d/scientific.ts') ||
-      (family === 'finance' && /^view3d\/(?:finance|funnel|waterfall)\.ts$/.test(part)) ||
-      (family === 'hier' && (part === 'view3d/hierarchy.ts' || part === 'view3d/domain.ts'))
+      (family === 'stats' && own === 'iife/stats-shared.ts') ||
+      (family === 'sci' && own === 'view3d/scientific.ts') ||
+      (family === 'finance' && /^view3d\/(?:finance|funnel|waterfall)\.ts$/.test(own)) ||
+      (family === 'hier' && (own === 'view3d/hierarchy.ts' || own === 'view3d/domain.ts'))
     );
   };
   const base = addonPlugin(
@@ -455,14 +471,14 @@ export function iifeFamilyAddonPlugin(family: ClassicFamily, options: AddonOptio
     },
     options,
   );
-  if (family !== 'carpet') return base;
+  if (!part) return base;
   return {
     ...base,
     resolveId: {
       order: 'pre' as const,
       handler: (source: string, importer: string | undefined) =>
         source === '@mk7s/holochart-traces-sci'
-          ? CARPET_ENTRY
+          ? part.entry
           : base.resolveId.handler(source, importer),
     },
   };

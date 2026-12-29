@@ -17,7 +17,8 @@ it('lists every trace each on-demand family registers', () => {
   expect(FAMILY_TRACES).toEqual({
     stats: types(statsTraces),
     sci: types(sciTraces),
-    carpet: types(carpetTraces),
+    carpet: types(carpetTraces).filter((type) => type !== 'contourcarpet'),
+    contourcarpet: ['contourcarpet'],
     hier: types(hierTraces),
     finance: types(financeTraces),
     graph: types([...tracesGraph, ...tracesDecisionTree]),

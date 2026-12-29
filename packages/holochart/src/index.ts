@@ -35,6 +35,7 @@ export * from './exports-basic.ts';
 export * from './exports-stats.ts';
 export * from './exports-sci.ts';
 export * from './exports-carpet.ts';
+export * from './exports-contourcarpet.ts';
 export * from './exports-finance.ts';
 export * from './exports-hier.ts';
 export * from './exports-express.ts';

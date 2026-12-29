@@ -93,6 +93,8 @@ export interface ContourCalc extends ContourField {
    * coordinates for the nonzero rule. Fills are clipped to it; lines are already clipped.
    */
   readonly mask?: ContourRegion | undefined;
+  /** The edge of the area behind the bands (`contourcarpet`). Default: `bounds`. */
+  readonly outline?: Pick<ContourRegion, 'x' | 'y'> | undefined;
 }
 
 /** Hooks of {@link createContourRenderer}. @internal */
@@ -150,8 +152,7 @@ export function showsLabels(trace: FullTrace): boolean {
 /** Append the mask's rings to every polygon of a fill (see {@link ContourCalc.mask}). */
 function withMask(data: FillData, mask: ContourRegion | undefined): FillData {
   if (!mask || mask.rings.length === 0) return data;
-  const polygons = data.polygons ?? new Uint32Array(0);
-  const rings = data.rings ?? new Uint32Array(0);
+  const { polygons = [], rings = [] } = data;
   const nPoly = polygons.length;
   const nv = data.x.length;
   const mv = mask.x.length;
@@ -162,10 +163,10 @@ function withMask(data: FillData, mask: ContourRegion | undefined): FillData {
   let v = 0;
   for (let p = 0; p < nPoly; p++) {
     const r0 = polygons[p]!;
-    const r1 = p + 1 < nPoly ? polygons[p + 1]! : rings.length;
+    const r1 = polygons[p + 1] ?? rings.length;
     outPolys[p] = outRings.length;
-    const v0 = r0 < rings.length ? rings[r0]! : nv;
-    const v1 = r1 < rings.length ? rings[r1]! : nv;
+    const v0 = rings[r0] ?? nv;
+    const v1 = rings[r1] ?? nv;
     for (let r = r0; r < r1; r++) outRings.push(rings[r]! - v0 + v);
     for (let k = v0; k < v1; k++) {
       x[v] = data.x[k]!;
@@ -179,8 +180,8 @@ function withMask(data: FillData, mask: ContourRegion | undefined): FillData {
   }
   return {
     ...data,
-    x: x.subarray(0, v),
-    y: y.subarray(0, v),
+    x,
+    y,
     rings: Uint32Array.from(outRings),
     polygons: outPolys,
     fillRule: 'intersect',
@@ -208,10 +209,11 @@ export function constraintFillData(calc: ContourCalc, trace: FullTrace): FillDat
 
 /** The fill primitive's data: background + one polygon per level, in paint order. */
 export function fillData(calc: ContourCalc, mapping: ZColorMapping, opacity: number): FillData {
-  const regions = calc.regions ?? [];
   const b = calc.bounds;
-  let vertices = 4;
-  let ringCount = 1;
+  const back = calc.outline ?? { x: [b.x0, b.x1, b.x1, b.x0], y: [b.y0, b.y0, b.y1, b.y1] };
+  const regions = [{ ...back, rings: [0] }, ...(calc.regions ?? [])];
+  let vertices = 0;
+  let ringCount = 0;
   for (const r of regions) {
     vertices += r.x.length;
     ringCount += r.rings.length;
@@ -219,13 +221,11 @@ export function fillData(calc: ContourCalc, mapping: ZColorMapping, opacity: num
   const x = new Float64Array(vertices);
   const y = new Float64Array(vertices);
   const rings = new Uint32Array(ringCount);
-  const polygons = new Uint32Array(regions.length + 1);
-  x.set([b.x0, b.x1, b.x1, b.x0]);
-  y.set([b.y0, b.y0, b.y1, b.y1]);
-  let v = 4;
-  let ring = 1;
+  const polygons = new Uint32Array(regions.length);
+  let v = 0;
+  let ring = 0;
   regions.forEach((r, k) => {
-    polygons[k + 1] = ring;
+    polygons[k] = ring;
     for (let q = 0; q < r.rings.length; q++) rings[ring++] = v + r.rings[q]!;
     x.set(r.x, v);
     y.set(r.y, v);
@@ -313,35 +313,38 @@ export function labelLayout(
   const t = transform;
   const toPxX = (v: number): number => v * t.scaleX + t.offsetX;
   const toPxY = (v: number): number => v * t.scaleY + t.offsetY;
-  const px: LabelPath[] = all.map((p) => ({
-    x: Float64Array.from(p.x as ArrayLike<number>, toPxX),
-    y: Float64Array.from(p.y as ArrayLike<number>, toPxY),
-    closed: p.closed,
-    level: p.level,
-  }));
+  const fromPxX = (v: number): number => (v - t.offsetX) / t.scaleX;
+  const fromPxY = (v: number): number => (v - t.offsetY) / t.scaleY;
+  const toPx = <T extends Pick<LinePiece, 'x' | 'y'>>(p: T) => ({
+    ...p,
+    x: Float64Array.from(p.x, toPxX),
+    y: Float64Array.from(p.y, toPxY),
+  });
+  const px: LabelPath[] = all.map(toPx);
   const texts = levelTexts(calc.levels, trace, locale);
   const sizes = calc.levels.levels.map((_, k): LabelSize => {
     const m = measureText(texts[k]!, font, LINE_HEIGHT);
     return { width: m.width, height: m.height, fontSize: font.size };
   });
   const b = calc.bounds;
-  const bounds = [b.x0, b.x1, b.y0, b.y1].every(Number.isFinite)
-    ? { x0: toPxX(b.x0), x1: toPxX(b.x1), y0: toPxY(b.y0), y1: toPxY(b.y1) }
-    : undefined;
+  const { outline } = calc;
   const placed = placeContourLabels(
     px,
     sizes,
     { x0: 0, y0: 0, x1: rect.width, y1: rect.height },
-    { bounds },
+    {
+      bounds: outline
+        ? undefined
+        : { x0: toPxX(b.x0), x1: toPxX(b.x1), y0: toPxY(b.y0), y1: toPxY(b.y1) },
+      edge: outline && toPx(outline),
+    },
   );
-  const fixed = (() => {
-    const f = contours['labelfont'] as { color?: unknown } | undefined;
-    return typeof f?.color === 'string' ? toRGBA(f.color) : undefined;
-  })();
+  const labelColor = (contours['labelfont'] as { color?: unknown } | undefined)?.color;
+  const fixed = typeof labelColor === 'string' ? toRGBA(labelColor) : undefined;
   const labels: TextLabel[] = placed.labels.map((l) => ({
     text: texts[l.level]!,
-    x: (l.x - t.offsetX) / t.scaleX,
-    y: (l.y - t.offsetY) / t.scaleY,
+    x: fromPxX(l.x),
+    y: fromPxY(l.y),
     angle: l.angle,
     anchorX: 'center',
     anchorY: 'middle',
@@ -360,8 +363,8 @@ export function labelLayout(
     for (const c of cut) {
       lines.push({
         level: p.level,
-        x: Float64Array.from(c.x, (v) => (v - t.offsetX) / t.scaleX),
-        y: Float64Array.from(c.y, (v) => (v - t.offsetY) / t.scaleY),
+        x: Float64Array.from(c.x, fromPxX),
+        y: Float64Array.from(c.y, fromPxY),
         closed: false,
       });
     }

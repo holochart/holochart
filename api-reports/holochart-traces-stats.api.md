@@ -573,6 +573,7 @@ export interface ContourCalc extends ContourField {
     readonly nx: number;
     // (undocumented)
     readonly ny: number;
+    readonly outline?: Pick<ContourRegion, 'x' | 'y'> | undefined;
     // (undocumented)
     readonly x: ContourAxisGrid;
     // (undocumented)

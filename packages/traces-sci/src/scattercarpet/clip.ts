@@ -3,23 +3,12 @@
  * Pure.
  */
 import type { CarpetCalc } from '../carpet/calc.ts';
+import { carpetOutline } from '../carpet/place.ts';
 import { clipPolyline } from '../polar/geometry.ts';
 
 interface Path {
   readonly x: Float64Array;
   readonly y: Float64Array;
-}
-
-/** The edge of a carpet, once around. */
-function outline({ a, b }: CarpetCalc): [x: number[], y: number[]] {
-  // Each edge is a line of the grid, with a gap at its end.
-  const side = (values: Float64Array): number[] => Array.from(values.subarray(0, -1));
-  return (['x', 'y'] as const).map((k) => [
-    ...side(b.start[k]),
-    ...side(a.end[k]),
-    ...side(b.end[k]).reverse(),
-    ...side(a.start[k]).reverse(),
-  ]) as [number[], number[]];
 }
 
 /**
@@ -32,7 +21,7 @@ export function clipToCarpet(
   { scaleX, scaleY }: { readonly scaleX: number; readonly scaleY: number },
   reach: number,
 ): Path | undefined {
-  const [px, py] = outline(carpet);
+  const { x: px, y: py } = carpetOutline(carpet);
   const n = px.length;
   let cut = false;
   const inside = (x: number, y: number): boolean => {

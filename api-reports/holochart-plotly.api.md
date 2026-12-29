@@ -35,6 +35,7 @@ import { ColorbarTitle } from '@mk7s/holochart-traces-basic';
 import { ColorScale } from '@mk7s/holochart-core';
 import { ConeTrace } from '@mk7s/holochart-traces-3d';
 import { Config } from '@mk7s/holochart-core';
+import { ContourcarpetTrace } from '@mk7s/holochart-traces-sci';
 import { ContourTrace } from '@mk7s/holochart-traces-sci';
 import { DataArray } from '@mk7s/holochart-core';
 import { DecisiontreeTrace } from '@mk7s/holochart-traces-graph';
@@ -2056,6 +2057,8 @@ interface TraceTypes {
     cone: ConeTrace;
     // (undocumented)
     contour: ContourTrace;
+    // (undocumented)
+    contourcarpet: ContourcarpetTrace;
     // (undocumented)
     decisiontree: DecisiontreeTrace;
     // (undocumented)

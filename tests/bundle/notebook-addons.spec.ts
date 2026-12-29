@@ -39,6 +39,12 @@ const FIGURES = {
   },
   heatmap: { data: [{ type: 'heatmap', z: [[1, 2], [3, 4]] }], layout: { polar: {} } }, // prettier-ignore
   carpet: { data: [{ type: 'carpet', y: [[1, 2], [3, 4]] }] }, // prettier-ignore
+  contourcarpet: {
+    data: [
+      { type: 'carpet', y: [[1, 2], [3, 4]] }, // prettier-ignore
+      { type: 'contourcarpet', z: [[1, 2], [3, 4]] }, // prettier-ignore
+    ],
+  },
   box: { data: [{ type: 'box', y: [1, 2, 4] }], layout: { boxmode: 'group' } },
   candlestick: {
     data: [{ type: 'candlestick', open: [1, 2], high: [3, 4], low: [0, 1], close: [2, 1] }],
@@ -53,6 +59,7 @@ const EXPECTED = {
   geo: ['geo', 'geo50'],
   graph3d: ['3d', 'graph3d'],
   heatmap: ['sci', 'stats'],
+  contourcarpet: ['carpet', 'contourcarpet', 'stats'],
   box: ['stats'],
   candlestick: ['finance'],
   surface: ['3d'],
@@ -159,7 +166,7 @@ for (const [name, figure] of Object.entries(FIGURES)) {
       (EXPECTED as Record<string, string[] | undefined>)[name] ?? [name],
     );
     await display(page, figure, addons);
-    await expect.poll(() => shownTypes(page)).toEqual([figure.data[0]!.type]);
+    await expect.poll(() => shownTypes(page)).toEqual(figure.data.map(({ type }) => type));
     if (name === 'map') {
       await expect(page.locator('.maplibregl-canvas')).toBeVisible();
       // From MapLibre's stylesheet.
@@ -349,14 +356,18 @@ for (const [name, figure] of Object.entries(FIGURES)) {
       [figure, { div_id: 'chart', include_js: 'cdn' }],
     );
     const { requests, problems } = await open(page, offline!);
-    await expect.poll(() => pageTypes(page, 'chart'), DRAWN).toEqual([figure.data[0]!.type]);
+    await expect
+      .poll(() => pageTypes(page, 'chart'), DRAWN)
+      .toEqual(figure.data.map(({ type }) => type));
     await expect(page.getByRole('alert')).toHaveCount(0);
     expect(requests).toEqual([]);
     expect(problems).toEqual([]);
 
     const second = await page.context().newPage();
     const online = await open(second, cdn!);
-    await expect.poll(() => pageTypes(second, 'chart'), DRAWN).toEqual([figure.data[0]!.type]);
+    await expect
+      .poll(() => pageTypes(second, 'chart'), DRAWN)
+      .toEqual(figure.data.map(({ type }) => type));
     await expect(second.getByRole('alert')).toHaveCount(0);
     expect(online.requests.length).toBeGreaterThan(0);
     expect(online.problems).toEqual([]);

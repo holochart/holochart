@@ -508,7 +508,7 @@ Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-28): 1,080 of 1,174 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-28): 1,116 of 1,210 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
 - Legend lines ignore the trace's `opacity` (`line_scatter_change_side_shrunk`). The 3D charts are
@@ -526,7 +526,7 @@ and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
 **P2 · agent**
 
-`contourcarpet` on the `carpet` trace (carpet charts, started 2026-12-28), Smith (10), world calendars (4), math text, bar and pie attribute tail (5), the
+Smith (10), world calendars (4), math text, bar and pie attribute tail (5), the
 rest of V2-E13, streamline, dendrogram, size legend for bubbles, copying selected rows, hiding overlapping labels, graph facets and frames, tiled export beyond the GPU limit,
 labels that wrap, current hover label in exports, Express tile-map builders, globe depth tests and
 lighting, animated `graph3d` layout, mesh loaders, pattern fills for shapes.

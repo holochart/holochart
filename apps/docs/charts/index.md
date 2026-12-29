@@ -79,8 +79,7 @@ without a link are planned and not built yet.
 | [Quiver](/charts/scientific/quiver)            | `quiver`                                    | M7        |
 | Streamline                                     | `streamline`                                | M7        |
 | Dendrogram                                     | `scatter` (via a helper)                    | M7        |
-| [Carpet](/charts/scientific/carpet)            | `carpet`, `scattercarpet`                   | M8        |
-| Carpet contour                                 | `contourcarpet`                             | M8        |
+| [Carpet](/charts/scientific/carpet)            | `carpet`, `scattercarpet`, `contourcarpet`  | M8        |
 
 ## Financial
 

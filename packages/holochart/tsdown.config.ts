@@ -735,8 +735,8 @@ export default defineConfig([
     const globals = classicFamilyGlobals(family);
     const versionCheck = `if(Holochart.__iife.version!==${JSON.stringify(pkg.version)})throw new Error(${JSON.stringify(`[holochart] ${name}.iife.min.js needs the core script of the same version.`)});`;
     const dependencyCheck =
-      family === 'sci'
-        ? 'if(typeof HolochartStats!=="object"||!HolochartStats.library)throw new Error("[holochart] Load holochart-stats.iife.min.js before the scientific add-on, or use Holochart.preload.");'
+      family === 'sci' || family === 'contourcarpet'
+        ? `if(typeof HolochartStats!="object"||!HolochartStats.library)throw new Error("[holochart] Load holochart-stats.iife.min.js before ${name}.iife.min.js, or use Holochart.preload.");`
         : family === 'graph3d'
           ? 'if(!Holochart.__iife.trace3d)throw new Error("[holochart] graph3d needs holochart-3d.iife.min.js loaded before it is drawn.");'
           : '';
@@ -772,7 +772,7 @@ export default defineConfig([
           entry: source(`./${entry}`),
           globalModules: GLOBAL_MODULES,
           globals,
-          ...(family === 'sci' && {
+          ...((family === 'sci' || family === 'contourcarpet') && {
             extraModules: {
               '@mk7s/holochart-traces-stats': [source('./src/iife/stats-shared.ts')],
             },

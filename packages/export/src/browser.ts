@@ -34,8 +34,8 @@ const LEGEND = 'holochart-legend.iife.min.js';
 const FEATURES = ['objects', 'controls', 'density', 'animation'].map(
   (name) => `holochart-${name}.iife.min.js`,
 );
-/** Chart families the main script loads on demand (SPLIT-2); statistics before scientific. */
-const FAMILIES = ['stats', 'sci', 'carpet', 'hier', 'finance'].map(
+/** Chart families the main script loads on demand (SPLIT-2); statistics before those that use it. */
+const FAMILIES = ['stats', 'sci', 'carpet', 'contourcarpet', 'hier', 'finance'].map(
   (name) => `holochart-${name}.iife.min.js`,
 );
 

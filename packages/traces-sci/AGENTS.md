@@ -3,7 +3,8 @@
 Scientific trace types: heatmap, contour, image, the polar subplot with scatterpolar and
 barpolar, and the ternary subplot with scatterternary (which shares `src/polar/planar.ts` and the
 scatterpolar view), and carpet plots: the grid (`src/carpet/`), and points on it (`src/scattercarpet/`, which takes
-scatter's parts through `src/scatterpolar/defaults.ts`). They are in `carpetTraces`, not `sciTraces`,
+scatter's parts through `src/scatterpolar/defaults.ts`). Contours on a carpet (`src/contourcarpet/`)
+take the contours of traces-stats and are placed by `src/carpet/place.ts`. They are in `carpetTraces`, not `sciTraces`,
 because the script-tag build gives them a file of their own (`iifeFamilyAddonPlugin` in
 `scripts/build/iife-split.ts` lists the modules it may hold).
 
@@ -35,5 +36,5 @@ The general rules are in the [root AGENTS.md](../../AGENTS.md); the trace module
 Everything `src/index.ts` exports is public and stable unless its TSDoc says `@experimental`
 or `@internal` ([root AGENTS.md § Public API](../../AGENTS.md#public-api)). A new stable or
 experimental export is also listed by name in `packages/holochart/src/exports-sci.ts`
-(`exports-carpet.ts` for carpets). After any
+(`exports-carpet.ts` and `exports-contourcarpet.ts` for carpets). After any
 export change run `pnpm api:report` and read the diff of `api-reports/holochart-traces-sci.api.md`.

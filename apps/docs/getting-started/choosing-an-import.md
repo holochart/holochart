@@ -102,14 +102,14 @@ import brings every component and theme.
 
 ### The types
 
-| Family                | Imports, after `@mk7s/holochart/`                                                                      |
-| --------------------- | ------------------------------------------------------------------------------------------------------ |
-| Basic                 | `bar`, `pie`, `quiver`, `scatter`, `table`                                                             |
-| Statistical           | `box`, `histogram`, `histogram2d`, `histogram2dcontour`, `parcats`, `parcoords`, `splom`, `violin`     |
-| Scientific and polar  | `barpolar`, `carpet`, `contour`, `heatmap`, `image`, `scattercarpet`, `scatterpolar`, `scatterternary` |
-| Financial             | `candlestick`, `funnel`, `funnelarea`, `indicator`, `ohlc`, `waterfall`                                |
-| Hierarchical and flow | `icicle`, `sankey`, `sunburst`, `treemap`                                                              |
-| 3D                    | `bar3d`, `cone`, `isosurface`, `mesh3d`, `scatter3d`, `streamtube`, `surface`, `volume`                |
+| Family                | Imports, after `@mk7s/holochart/`                                                                                       |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Basic                 | `bar`, `pie`, `quiver`, `scatter`, `table`                                                                              |
+| Statistical           | `box`, `histogram`, `histogram2d`, `histogram2dcontour`, `parcats`, `parcoords`, `splom`, `violin`                      |
+| Scientific and polar  | `barpolar`, `carpet`, `contour`, `contourcarpet`, `heatmap`, `image`, `scattercarpet`, `scatterpolar`, `scatterternary` |
+| Financial             | `candlestick`, `funnel`, `funnelarea`, `indicator`, `ohlc`, `waterfall`                                                 |
+| Hierarchical and flow | `icicle`, `sankey`, `sunburst`, `treemap`                                                                               |
+| 3D                    | `bar3d`, `cone`, `isosurface`, `mesh3d`, `scatter3d`, `streamtube`, `surface`, `volume`                                 |
 
 A type brings what it needs with it: the 3D types register the 3D scene, and the polar types the
 polar axes.

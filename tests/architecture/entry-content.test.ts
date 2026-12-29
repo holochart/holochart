@@ -66,6 +66,7 @@ const CROSS_TYPE: Readonly<Record<string, readonly string[]>> = {
   scatterpolar: ['traces-basic/scatter'],
   // Ternary subplots share the polar ones' scatter view.
   // `polar` holds the clipping of lines.
+  contourcarpet: ['traces-sci/carpet', 'traces-sci/contour'],
   scattercarpet: ['traces-basic/scatter', 'traces-sci/carpet', 'traces-sci/scatterpolar'],
   scatterternary: ['traces-basic/scatter', 'traces-sci/scatterpolar'],
   splom: ['traces-basic/scatter'],

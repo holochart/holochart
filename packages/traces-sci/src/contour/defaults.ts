@@ -8,6 +8,15 @@ import type { FullTrace, TraceDefaultsContext } from '@mk7s/holochart-core';
 import { supplyCellTextDefaults, supplyContourDefaults } from '@mk7s/holochart-traces-stats';
 import { isColumnZ, supplyGridDefaults } from '../shared/grid/defaults.ts';
 
+// What `contourcarpet` takes over as it is: traces-stats' shared contour defaults and presentation.
+export {
+  contourColorbar,
+  contourLegendIcon,
+  createContourRenderer,
+  supplyContourDefaults,
+  supplyZColoraxisDefaults,
+} from '@mk7s/holochart-traces-stats';
+
 /** Supply `contour` defaults. */
 export function supplyContourTraceDefaults(
   traceIn: Readonly<Record<string, unknown>>,

@@ -40,6 +40,17 @@ function circle(cx: number, cy: number, r: number, level = 0, n = 96): LabelPath
   return { x, y, closed: true, level };
 }
 
+it('keeps labels off a given edge', () => {
+  // The line runs up to the edge at a small angle, and is flattest there.
+  const path = { x: [0, 100, 300], y: [0, 100, 110], closed: false, level: 0 };
+  const edge = { x: [0, 400, 400, 0], y: [115, 115, -50, -50] };
+  const y = (options: object): number =>
+    placeContourLabels([path], [size], plot, options).labels[0]!.y;
+  expect(y({})).toBeGreaterThan(101);
+  expect(y({ edge })).toBeLessThan(115 - 12 / 2);
+  expect(placeContourLabels([path], [size], plot, { edge: path }).labels).toEqual([]);
+});
+
 /** Distance from a point to a polyline (closing segment included). */
 function distToPath(px: number, py: number, p: { x: ArrayLike<number>; y: ArrayLike<number> }) {
   let best = Infinity;

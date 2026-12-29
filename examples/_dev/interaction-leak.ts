@@ -199,6 +199,14 @@ const FAMILIES: Record<string, Family> = {
         text: 'p',
         mode: 'lines+markers+text',
       },
+      // Another grid than the carpet's.
+      {
+        type: 'contourcarpet',
+        a: seq(4 + v, (i) => i * 1.5),
+        b: [1, 4],
+        z: [0, 2].map((up) => seq(4 + v, (i) => i + up)),
+        contours: { showlabels: true },
+      },
     ],
     layout: { margin: SMALL_MARGIN },
   }),

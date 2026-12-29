@@ -62,9 +62,9 @@ def _script(path: Path) -> str:
     return "\n".join(line for line in lines if not line.startswith("//# sourceMappingURL="))
 
 
-# Code around an add-on's script. The scientific script reads the statistics one's variable, and
+# Code around an add-on's script. Two scripts read the statistics one's variable, and
 # the Sankey diagram has a script of its own.
-ADDON_BEFORE = {"sci": "const { HolochartStats } = shared;\n"}
+ADDON_BEFORE = dict.fromkeys(("sci", "contourcarpet"), "const { HolochartStats } = shared;\n")
 ADDON_AFTER = {"stats": "shared.HolochartStats = HolochartStats;\n"}
 
 
