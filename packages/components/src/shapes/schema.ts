@@ -12,6 +12,17 @@ const SHAPE_EDIT = ['plot'] as const;
 const REF =
   "`'paper'` (0–1 across the plot area), an axis id (`'x'`, `'x2'`: data units of that axis — on log axes data values, not exponents; on category axes names or fractional indices) or `'<axis> domain'` (0–1 across that axis' domain).";
 
+const REFS = (letter: 'x' | 'y') =>
+  `A list draws the shape across subplots: one reference for \`${letter}0\` and one for \`${letter}1\`, or one per point of a \`path\`.`;
+
+const SHIFT = (at: string) =>
+  attr.number({
+    min: -1,
+    max: 1,
+    dflt: 0,
+    description: `Moves \`${at}\` by a part of a category's width, on a category axis.`,
+  });
+
 const SIZEMODE = (letter: 'x' | 'y') =>
   attr.enumerated({
     values: ['scaled', 'pixel'],
@@ -53,8 +64,16 @@ export const shapeItemAttributes = {
     description:
       '`above` traces; `below` traces and grid lines; `between` grid lines and traces. Shapes with a `paper` reference draw under every subplot when not `above`.',
   }),
-  xref: attr.string({ dflt: 'x', description: `Reference of the x coordinates: ${REF}` }),
-  yref: attr.string({ dflt: 'y', description: `Reference of the y coordinates: ${REF}` }),
+  xref: attr.string({
+    dflt: 'x',
+    arrayOk: true,
+    description: `Reference of the x coordinates: ${REF} ${REFS('x')}`,
+  }),
+  yref: attr.string({
+    dflt: 'y',
+    arrayOk: true,
+    description: `Reference of the y coordinates: ${REF} ${REFS('y')}`,
+  }),
   xsizemode: SIZEMODE('x'),
   ysizemode: SIZEMODE('y'),
   xanchor: attr.any({ description: 'x anchor (in `xref` units) of a `pixel`-sized shape.' }),
@@ -63,6 +82,10 @@ export const shapeItemAttributes = {
   x1: attr.any({ description: 'End x. Default: 75% across the reference (px 10 when `pixel`).' }),
   y0: attr.any({ description: 'Start y. Default: 25% up the reference (px 0 when `pixel`).' }),
   y1: attr.any({ description: 'End y. Default: 75% up the reference (px 10 when `pixel`).' }),
+  x0shift: SHIFT('x0'),
+  x1shift: SHIFT('x1'),
+  y0shift: SHIFT('y0'),
+  y1shift: SHIFT('y1'),
   path: attr.string({
     description:
       'SVG path (`type: path`) with coordinates in `xref`/`yref` units: M, L, H, V, C, S, Q, T, A, Z and their relative forms. Dates use `_` between date and time (`2024-01-05_12:00`); relative commands and arcs need numbers.',
@@ -101,6 +124,8 @@ export const shapeItemAttributes = {
   legend: commonTraceAttributes.legend,
   legendgroup: commonTraceAttributes.legendgroup,
   legendrank: commonTraceAttributes.legendrank,
+  legendgrouptitle: commonTraceAttributes.legendgrouptitle,
+  legendwidth: commonTraceAttributes.legendwidth,
   label: attr.object(
     {
       text: attr.string({ dflt: '', description: 'Label text (`<br>` breaks lines).' }),
@@ -157,8 +182,8 @@ export interface FullShape {
   visible: boolean | 'legendonly';
   type: 'circle' | 'rect' | 'path' | 'line';
   layer: 'below' | 'above' | 'between';
-  xref: string;
-  yref: string;
+  xref: string | readonly string[];
+  yref: string | readonly string[];
   xsizemode: 'scaled' | 'pixel';
   ysizemode: 'scaled' | 'pixel';
   xanchor?: unknown;
@@ -167,6 +192,10 @@ export interface FullShape {
   x1?: unknown;
   y0?: unknown;
   y1?: unknown;
+  x0shift?: number;
+  x1shift?: number;
+  y0shift?: number;
+  y1shift?: number;
   path?: string;
   opacity: number;
   line: { color: string; width: number; dash: string };
@@ -179,6 +208,8 @@ export interface FullShape {
   legend: string;
   legendgroup: string;
   legendrank: number;
+  legendgrouptitle?: { text: string; font?: Partial<FullFont> };
+  legendwidth?: number;
   label: {
     text: string;
     texttemplate: string;

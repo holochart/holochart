@@ -1245,12 +1245,27 @@ export interface BarTraceUnselectedTextfont {
 /**
  * Pie or donut: slices of a circle proportional to their values.
  */
-export type BasePieTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
+export type BasePieTrace = Omit<
+  CommonTraceAttributes,
+  'showlegend' | 'legend' | 'hoverinfo' | 'legendrank'
+> &
   DomainTraceAttributes & {
     /**
      * Trace type.
      */
     type: 'pie';
+    /**
+     * Whether the slices have legend items, or one value per slice.
+     *
+     * @defaultValue `true`
+     */
+    showlegend?: PerPoint<boolean>;
+    /**
+     * The legend the slices are shown in (`'legend'`, `'legend2'`, …), or one per slice.
+     *
+     * @defaultValue `"legend"`
+     */
+    legend?: PerPoint<'legend' | `legend${number}`>;
     /**
      * Which fields hover labels show, in a fixed order; `'skip'` also turns hover events off for this trace. Default `'all'`.
      */
@@ -1265,6 +1280,12 @@ export type BasePieTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
       | 'none'
       | 'skip'
     >;
+    /**
+     * Position in the legend, or one value per slice: lower ranks come first, equal ranks keep their order.
+     *
+     * @defaultValue `1000`
+     */
+    legendrank?: PerPointNumber;
     /**
      * Slice labels. Slices with the same label are merged: their `values` are summed (or occurrences counted without `values`), and other per-slice attributes use the first non-empty entry.
      */
@@ -1345,6 +1366,12 @@ export type BasePieTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      * Font of labels outside slices. Defaults to `textfont`.
      */
     outsidetextfont?: PieTraceOutsidetextfont;
+    /**
+     * Let labels outside the pie grow the margins, so that none is cut off.
+     *
+     * @defaultValue `false`
+     */
+    automargin?: boolean;
     /**
      * The pie title.
      */

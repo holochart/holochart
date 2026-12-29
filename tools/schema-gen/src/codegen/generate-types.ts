@@ -458,7 +458,11 @@ export function createTypeFile(options: GenerateTypesOptions = {}): TypeFile {
         return ['ColorScale', 'readonly string[]', 'readonly (readonly (number | string)[])[]'];
       case 'subplotid': {
         if (typeof spec.dflt !== 'string') return ['string', ...extras];
-        return [quote(spec.dflt), `\`${templateText(spec.dflt)}\${number}\``, ...extras];
+        return perPointOf([
+          quote(spec.dflt),
+          `\`${templateText(spec.dflt)}\${number}\``,
+          ...extras,
+        ]);
       }
       case 'data_array':
         if (perPoint) {

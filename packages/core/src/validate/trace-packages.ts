@@ -26,10 +26,9 @@ const ADD_ON_IMPORTS: Readonly<Record<string, string>> = {
 
 /** The key of {@link TRACE_PACKAGES} whose package has `type`. */
 function packageKey(type: string): string | undefined {
-  for (const [name, types] of Object.entries(TRACE_PACKAGES)) {
-    if (types.split(' ').includes(type)) return name;
-  }
-  return undefined;
+  return Object.keys(TRACE_PACKAGES).find((name) =>
+    TRACE_PACKAGES[name]!.split(' ').includes(type),
+  );
 }
 
 /**
@@ -47,12 +46,11 @@ export function tracePackage(type: string): string | undefined {
  * other type.
  */
 export function traceAddOnImport(type: string): string | undefined {
-  const name = packageKey(type);
-  return name === undefined ? undefined : ADD_ON_IMPORTS[name];
+  return ADD_ON_IMPORTS[packageKey(type) ?? ''];
 }
 
-/** Subplot containers of `layout` (`geo`, `geo2`, …) to the key of the package that defines them. */
-const LAYOUT_PACKAGES: readonly (readonly [RegExp, string])[] = [[/^geo([2-9]|[1-9]\d+)?$/, 'geo']];
+/** The subplot containers of `layout` that the geo package defines: `geo`, `geo2`, … */
+const GEO_KEY = /^geo([2-9]|[1-9]\d+)?$/;
 
 /**
  * For a `layout` key that a built-in package defines (`geo` and `geo2` are the geo package's): that
@@ -63,10 +61,7 @@ const LAYOUT_PACKAGES: readonly (readonly [RegExp, string])[] = [[/^geo([2-9]|[1
 export function layoutKeyPackage(
   key: string,
 ): { pkg: string; addOn: string | undefined } | undefined {
-  for (const [pattern, name] of LAYOUT_PACKAGES) {
-    if (pattern.test(key)) {
-      return { pkg: `@mk7s/holochart-traces-${name}`, addOn: ADD_ON_IMPORTS[name] };
-    }
-  }
-  return undefined;
+  return GEO_KEY.test(key)
+    ? { pkg: '@mk7s/holochart-traces-geo', addOn: ADD_ON_IMPORTS['geo'] }
+    : undefined;
 }

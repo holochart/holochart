@@ -39,6 +39,7 @@ import { Registrable } from '@mk7s/holochart-runtime';
 import { RGBA } from '@mk7s/holochart-render';
 import { RotatedBox } from '@mk7s/holochart-render';
 import { Scale } from '@mk7s/holochart-core';
+import { StyleFunction } from '@mk7s/holochart-core';
 import { SubplotInfo } from '@mk7s/holochart-runtime';
 import { TemplatedItemChildren } from '@mk7s/holochart-core';
 import { TextAnchorX } from '@mk7s/holochart-render';
@@ -642,8 +643,8 @@ export interface FlatRing {
 
 // @internal
 export interface FlattenOptions {
-    mapX(v: ShapePathValue): number;
-    mapY(v: ShapePathValue): number;
+    mapX(v: ShapePathValue, at: number): number;
+    mapY(v: ShapePathValue, at: number): number;
     scaleX: number;
     scaleY: number;
     tolerance?: number;
@@ -998,7 +999,14 @@ export interface FullShape {
     // (undocumented)
     legendgroup: string;
     // (undocumented)
+    legendgrouptitle?: {
+        text: string;
+        font?: Partial<FullFont>;
+    };
+    // (undocumented)
     legendrank: number;
+    // (undocumented)
+    legendwidth?: number;
     // (undocumented)
     line: {
         color: string;
@@ -1022,21 +1030,29 @@ export interface FullShape {
     // (undocumented)
     x0?: unknown;
     // (undocumented)
+    x0shift?: number;
+    // (undocumented)
     x1?: unknown;
+    // (undocumented)
+    x1shift?: number;
     // (undocumented)
     xanchor?: unknown;
     // (undocumented)
-    xref: string;
+    xref: readonly string[] | string;
     // (undocumented)
     xsizemode: 'pixel' | 'scaled';
     // (undocumented)
     y0?: unknown;
     // (undocumented)
+    y0shift?: number;
+    // (undocumented)
     y1?: unknown;
+    // (undocumented)
+    y1shift?: number;
     // (undocumented)
     yanchor?: unknown;
     // (undocumented)
-    yref: string;
+    yref: readonly string[] | string;
     // (undocumented)
     ysizemode: 'pixel' | 'scaled';
 }
@@ -1214,6 +1230,14 @@ interface GridGeometry {
 //
 // @internal
 export function gridGeometry(axis: AxisLike, ticks: readonly Tick[], c0: number, c1: number, edges?: readonly number[]): GridGeometry;
+
+// @public
+interface GroupTitleIn {
+    // (undocumented)
+    font?: Partial<FullFont>;
+    // (undocumented)
+    text: string;
+}
 
 // @internal
 export function hitShape(g: ShapeGeometry, px: number, py: number): DragMode | undefined;
@@ -1497,8 +1521,11 @@ export interface LegendEntry {
     legendwidth?: number;
     markup?: string;
     name: string;
+    opacity?: number;
     // (undocumented)
     rank: number;
+    // Warning: (ae-forgotten-export) The symbol "GroupTitleIn" needs to be exported by the entry point index.d.ts
+    title?: GroupTitleIn;
     // (undocumented)
     visible: 'legendonly' | boolean;
 }
@@ -2251,20 +2278,21 @@ export type ShapeAxis = Pick<AxisInfo, 'end' | 'full' | 'id' | 'letter' | 'scale
 
 // @internal
 export interface ShapeDim {
-    at(f: number): number;
+    at(f: number, i?: number): number;
     readonly axis: ShapeAxis | undefined;
-    readonly clip: ShapeAxis | undefined;
-    fromPx(px: number): unknown;
+    readonly clip: Pick<ShapeAxis, 'end' | 'id' | 'start'> | undefined;
+    fromPx(px: number, i?: number): unknown;
     readonly owner: ShapeAxis | undefined;
     readonly paper: boolean;
     readonly pixel: boolean;
     readonly scale: number;
-    toClass(value: unknown): number;
+    shift(n: number, i?: number): number;
+    toClass(value: unknown, i?: number): number;
     toPx(u: number): number;
 }
 
 // @internal
-export function shapeDim(ref: string, letter: 'x' | 'y', pixel: boolean, anchor: unknown, env: ShapeEnv): ShapeDim | undefined;
+export function shapeDim(ref: readonly string[] | string, letter: 'x' | 'y', pixel: boolean, anchor: unknown, env: ShapeEnv): ShapeDim | undefined;
 
 // @internal
 export interface ShapeEnv {
@@ -2313,8 +2341,8 @@ export const shapeItemAttributes: {
     readonly visible: EnumeratedAttrSpec<readonly [true, false, "legendonly"], false, true, false>;
     readonly type: EnumeratedAttrSpec<readonly ["circle", "rect", "path", "line"], false, false, false>;
     readonly layer: EnumeratedAttrSpec<readonly ["below", "above", "between"], false, true, false>;
-    readonly xref: AttrSpec<string, string>;
-    readonly yref: AttrSpec<string, string>;
+    readonly xref: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+    readonly yref: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
     readonly xsizemode: EnumeratedAttrSpec<readonly ["scaled", "pixel"], false, true, false>;
     readonly ysizemode: EnumeratedAttrSpec<readonly ["scaled", "pixel"], false, true, false>;
     readonly xanchor: AttrSpec<unknown, unknown>;
@@ -2323,6 +2351,10 @@ export const shapeItemAttributes: {
     readonly x1: AttrSpec<unknown, unknown>;
     readonly y0: AttrSpec<unknown, unknown>;
     readonly y1: AttrSpec<unknown, unknown>;
+    readonly x0shift: AttrSpec<number, number>;
+    readonly x1shift: AttrSpec<number, number>;
+    readonly y0shift: AttrSpec<number, number>;
+    readonly y1shift: AttrSpec<number, number>;
     readonly path: AttrSpec<string, string | undefined>;
     readonly opacity: AttrSpec<number, number>;
     readonly line: ObjectNode<    {
@@ -2337,6 +2369,21 @@ export const shapeItemAttributes: {
     readonly legend: AttrSpec<"legend" | `legend${number}`, "legend" | `legend${number}`>;
     readonly legendgroup: AttrSpec<string, string>;
     readonly legendrank: AttrSpec<number, number>;
+    readonly legendgrouptitle: ObjectNode<    {
+    readonly text: AttrSpec<string, string>;
+    readonly font: ObjectNode<    {
+    readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+    readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+    readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+    readonly shadow: AttrSpec<string, string | undefined>;
+    readonly family: AttrSpec<string, string | undefined>;
+    readonly size: AttrSpec<number, number | undefined>;
+    readonly color: AttrSpec<string, string | undefined>;
+    readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+    readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+    }>;
+    }>;
+    readonly legendwidth: AttrSpec<number, number | undefined>;
     readonly label: ObjectNode<    {
     readonly text: AttrSpec<string, string>;
     readonly texttemplate: AttrSpec<string, string>;
@@ -2370,6 +2417,7 @@ export type ShapeOptions = Readonly<Record<string, unknown>>;
 
 // @internal
 export interface ShapePathSegment {
+    at?: readonly [number, number];
     // (undocumented)
     type: 'C' | 'L' | 'M' | 'Q' | 'Z';
     // (undocumented)
@@ -2386,8 +2434,8 @@ export const shapesAttributes: ItemsNode<    {
 readonly visible: EnumeratedAttrSpec<readonly [true, false, "legendonly"], false, true, false>;
 readonly type: EnumeratedAttrSpec<readonly ["circle", "rect", "path", "line"], false, false, false>;
 readonly layer: EnumeratedAttrSpec<readonly ["below", "above", "between"], false, true, false>;
-readonly xref: AttrSpec<string, string>;
-readonly yref: AttrSpec<string, string>;
+readonly xref: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly yref: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
 readonly xsizemode: EnumeratedAttrSpec<readonly ["scaled", "pixel"], false, true, false>;
 readonly ysizemode: EnumeratedAttrSpec<readonly ["scaled", "pixel"], false, true, false>;
 readonly xanchor: AttrSpec<unknown, unknown>;
@@ -2396,6 +2444,10 @@ readonly x0: AttrSpec<unknown, unknown>;
 readonly x1: AttrSpec<unknown, unknown>;
 readonly y0: AttrSpec<unknown, unknown>;
 readonly y1: AttrSpec<unknown, unknown>;
+readonly x0shift: AttrSpec<number, number>;
+readonly x1shift: AttrSpec<number, number>;
+readonly y0shift: AttrSpec<number, number>;
+readonly y1shift: AttrSpec<number, number>;
 readonly path: AttrSpec<string, string | undefined>;
 readonly opacity: AttrSpec<number, number>;
 readonly line: ObjectNode<    {
@@ -2410,6 +2462,21 @@ readonly showlegend: AttrSpec<boolean, boolean>;
 readonly legend: AttrSpec<"legend" | `legend${number}`, "legend" | `legend${number}`>;
 readonly legendgroup: AttrSpec<string, string>;
 readonly legendrank: AttrSpec<number, number>;
+readonly legendgrouptitle: ObjectNode<    {
+readonly text: AttrSpec<string, string>;
+readonly font: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+}>;
+}>;
+readonly legendwidth: AttrSpec<number, number | undefined>;
 readonly label: ObjectNode<    {
 readonly text: AttrSpec<string, string>;
 readonly texttemplate: AttrSpec<string, string>;

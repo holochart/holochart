@@ -975,11 +975,7 @@ const xaxisBase = axisSchema('x');
 export const xaxisSchema = attr.subplotObject(
   'x',
   { ...xaxisBase.children, rangeslider: rangesliderSchema, rangeselector: rangeselectorSchema },
-  {
-    ...(xaxisBase.editType === undefined ? {} : { editType: xaxisBase.editType }),
-    ...(xaxisBase.description === undefined ? {} : { description: xaxisBase.description }),
-    role: 'layout',
-  },
+  xaxisBase,
 );
 /** Cartesian y-axis schema (plan E3). @experimental */
 export const yaxisSchema = axisSchema('y');

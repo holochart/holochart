@@ -4,13 +4,13 @@
  * lines to moved labels (`plotTextLines`) and the title (`positionTitleInside` / `…Outside`).
  *
  * Holochart addition: after scooting, outside labels are kept inside the figure and apart from
- * each other ({@link fitOutsideLabels}); Plotly lets them overflow (or pushes margins with
- * `automargin`, deferred).
+ * each other ({@link fitOutsideLabels}); Plotly lets them overflow. With `automargin` the margins
+ * grow to hold them first (`margins.ts`).
  *
  * With `layout.uniformtext` (E4.6), slice fonts are raised to `minsize` and every label is drawn at
  * the size negotiated across the chart's pies ({@link PieTextLayout}).
  *
- * Pure, in container px like `text.ts`. Only the pie view uses it, so it loads with that view.
+ * Pure, in container px like `text.ts`.
  */
 import {
   isArrayLike,
@@ -313,6 +313,8 @@ export interface PieTextLayout {
   readonly items: readonly UniformTextItem[];
   /** The uniform size the slice labels were drawn with (`undefined` when off). */
   readonly uniformSize: number | undefined;
+  /** Where each visible slice and its label are. */
+  readonly points: readonly LabelPoint[];
 }
 
 /** Options of {@link layoutPieText}. */
@@ -321,6 +323,8 @@ export interface PieTextOptions {
   readonly uniformText?: UniformText;
   /** The size negotiated across pies; default: this trace's own ({@link PieTextLayout.items}). */
   readonly uniformSize?: number;
+  /** Leave outside labels where they fall, even beyond the figure (to measure `automargin`). */
+  readonly unfitted?: boolean;
 }
 
 function orientationOf(trace: FullTrace): InsideOrientation {
@@ -364,7 +368,7 @@ export function layoutPieText(
   const lines: PieLeaderLine[] = [];
   const items: UniformTextItem[] = [];
   const u = options.uniformText ?? uniformTextOf(fullLayout);
-  if (!layout) return { labels, lines, items, uniformSize: undefined };
+  if (!layout) return { labels, lines, items, uniformSize: undefined, points: [] };
   const { r } = layout;
   const orientation = orientationOf(trace);
   const quadrants: LabelPoint[][][] = [
@@ -447,7 +451,7 @@ export function layoutPieText(
 
   if (pending.some((p) => p.t.outside)) {
     scootLabels(quadrants, trace['pull']);
-    fitOutsideLabels(points, layout);
+    if (!options.unfitted) fitOutsideLabels(points, layout);
   }
 
   const uniformSize = u.mode ? (options.uniformSize ?? uniformTextSize(items, u)) : undefined;
@@ -478,7 +482,7 @@ export function layoutPieText(
 
   const title = titleLabel(trace, calc, layout);
   if (title) labels.push(title);
-  return { labels, lines, items, uniformSize };
+  return { labels, lines, items, uniformSize, points };
 }
 
 /**

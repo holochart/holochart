@@ -147,7 +147,7 @@ def build_assets(package: Path) -> None:
             offline_extras += "\n" + _script(entry) + (
                 f"\nHolochart.__iife.{hook}({global_name});\n"
             )
-    for feature in ("objects", "controls", "density", "animation"):
+    for feature in ("objects", "controls", "density", "animation", "editing"):
         entry = dist / f"holochart-{feature}.iife.min.js"
         if entry.is_file():
             offline_extras += "\n" + _script(entry) + (

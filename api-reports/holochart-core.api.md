@@ -231,7 +231,7 @@ export interface AttrBuilders {
         dflt?: undefined;
     }>(opts?: O) => Attr_2<ArrayOk<string, O>, O>;
     // Warning: (ae-forgotten-export) The symbol "SubplotValue" needs to be exported by the entry point index.d.ts
-    readonly subplotId: <const O extends SubplotIdOptions>(opts: O) => Attr_2<Extras<O> | SubplotValue<O>, O>;
+    readonly subplotId: <const O extends SubplotIdOptions>(opts: O) => Attr_2<ArrayOk<Extras<O> | SubplotValue<O>, O>, O>;
     readonly subplotObject: <const C extends Children>(subplot: string, children: C, meta?: NodeMeta) => ObjectNode<C>;
 }
 
@@ -3590,6 +3590,7 @@ export function subplotIdForKey(key: string, familyKey: string, base: string): s
 
 // @experimental
 export interface SubplotIdOptions extends NodeMeta {
+    readonly arrayOk?: boolean;
     readonly dflt: string;
     readonly extras?: readonly PrimitiveValue[];
 }

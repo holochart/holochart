@@ -41,19 +41,29 @@ function colorOf(slice: PieSlice, k: number, fullLayout: FullLayout | undefined)
 
 /**
  * One legend item per slice label, in slice order (sorted by value when `sort`). Hidden slices
- * (`layout.hiddenlabels`) are listed with `hidden: true`.
+ * (`layout.hiddenlabels`) are listed with `hidden: true`. `showlegend`, `legend` and `legendrank`
+ * may be lists with one entry per data point.
  */
 export function pieLegendItems(
   calc: PieCalc,
   trace: FullTrace,
   ctx: LegendIconContext,
 ): readonly LegendItem[] {
-  return calc.slices.map((slice, k) => ({
-    key: slice.label,
-    name: slice.label,
-    glyph: glyph(trace, slice.pts, colorOf(slice, k, ctx.fullLayout), ctx.fullLayout),
-    hidden: slice.hidden,
-  }));
+  const { showlegend, legend, legendrank } = trace;
+  return calc.slices.flatMap((slice, k): LegendItem[] => {
+    const { i } = slice;
+    if (isArrayLike(showlegend) && showlegend[i] === false) return [];
+    return [
+      {
+        key: slice.label,
+        name: slice.label,
+        glyph: glyph(trace, slice.pts, colorOf(slice, k, ctx.fullLayout), ctx.fullLayout),
+        hidden: slice.hidden,
+        ...(isArrayLike(legend) && { legend: String(legend[i] ?? 'legend') }),
+        ...(isArrayLike(legendrank) && { rank: Number(legendrank[i] ?? 1000) }),
+      },
+    ];
+  });
 }
 
 /**

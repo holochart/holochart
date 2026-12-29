@@ -4,8 +4,7 @@
  * category); `name`, `opacity`, `hovertext`, `customdata`, … are common trace attributes.
  *
  * `marker.pattern` is the shared pattern fill (E8.10). Slice labels support `layout.uniformtext`.
- * Deferred: `marker.pattern.path`, `automargin` (outside labels pushing the margins),
- * per-slice `showlegend` / `legend` / `legendrank` arrays.
+ * Deferred: `marker.pattern.path`.
  */
 import { attr, traceFontSchema } from '@mk7s/holochart-core';
 import { patternAttributes } from '../shared/pattern.ts';
@@ -131,6 +130,31 @@ export const pieAttributes = /* @__PURE__ */ (() =>
         'Font of labels inside slices. Defaults to `textfont`, with a color contrasting the slice.',
       ),
       outsidetextfont: textFont('Font of labels outside slices. Defaults to `textfont`.'),
+      automargin: attr.boolean({
+        dflt: false,
+        editType: 'layout',
+        description: 'Let labels outside the pie grow the margins, so that none is cut off.',
+      }),
+      showlegend: attr.boolean({
+        dflt: true,
+        arrayOk: true,
+        editType: ['legend', 'layout'],
+        description: 'Whether the slices have legend items, or one value per slice.',
+      }),
+      legend: attr.subplotId({
+        dflt: 'legend',
+        arrayOk: true,
+        editType: ['legend', 'layout'],
+        description:
+          "The legend the slices are shown in (`'legend'`, `'legend2'`, …), or one per slice.",
+      }),
+      legendrank: attr.number({
+        dflt: 1000,
+        arrayOk: true,
+        editType: 'legend',
+        description:
+          'Position in the legend, or one value per slice: lower ranks come first, equal ranks keep their order.',
+      }),
       title: attr.object(
         {
           text: attr.string({

@@ -92,6 +92,7 @@ import { TableTrace } from '@mk7s/holochart-traces-basic';
 import { ToImageOptions } from '@mk7s/holochart-runtime';
 import { TraceDomain } from '@mk7s/holochart-core';
 import { TraceIndices } from '@mk7s/holochart-runtime';
+import { TraceLegendgrouptitle } from '@mk7s/holochart-core';
 import { ViolinTrace } from '@mk7s/holochart-traces-stats';
 import { VolumeTrace } from '@mk7s/holochart-traces-3d';
 
@@ -1368,7 +1369,9 @@ interface LayoutShape {
     layer?: 'above' | 'below' | 'between';
     legend?: 'legend' | `legend${number}`;
     legendgroup?: string;
+    legendgrouptitle?: TraceLegendgrouptitle;
     legendrank?: number;
+    legendwidth?: number;
     // Warning: (ae-forgotten-export) The symbol "LayoutShapeLine" needs to be exported by the entry point plotly.d.ts
     line?: LayoutShapeLine;
     name?: string;
@@ -1379,14 +1382,18 @@ interface LayoutShape {
     type?: 'circle' | 'line' | 'path' | 'rect';
     visible?: 'legendonly' | false | true;
     x0?: unknown;
+    x0shift?: number;
     x1?: unknown;
+    x1shift?: number;
     xanchor?: unknown;
-    xref?: string;
+    xref?: readonly string[] | string;
     xsizemode?: 'pixel' | 'scaled';
     y0?: unknown;
+    y0shift?: number;
     y1?: unknown;
+    y1shift?: number;
     yanchor?: unknown;
-    yref?: string;
+    yref?: readonly string[] | string;
     ysizemode?: 'pixel' | 'scaled';
 }
 

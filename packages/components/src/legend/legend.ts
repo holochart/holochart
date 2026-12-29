@@ -52,6 +52,7 @@ import { loadLegendView } from './loader.ts';
 import {
   legendAttributes,
   legendIdOf,
+  usesLegend,
   legendIds,
   supplyLegendDefaults,
   type FullLegend,
@@ -150,8 +151,8 @@ export function legendItemsFor(
   };
 }
 
-function faded(c: RGBA, hidden: boolean): RGBA {
-  return hidden ? [c[0], c[1], c[2], c[3] * HIDDEN_ALPHA] : c;
+function faded(c: RGBA, alpha: number): RGBA {
+  return [c[0], c[1], c[2], c[3] * alpha];
 }
 
 /** Everything the legend draws, in container px (pure given `measure`). @internal */
@@ -233,10 +234,10 @@ function legendBoxes(
   options: LegendLayoutOptions,
 ): LegendBoxes {
   const entries = legendEntries(
-    fullData.filter((t) => legendIdOf(t) === legend._id),
+    fullData.filter((t) => usesLegend(t, legend._id)),
     legend.traceorder,
     (t) => legendGlyphOf(t, fullLayout),
-    itemsOf,
+    (t) => itemsOf?.(t)?.filter((item) => (item.legend ?? legendIdOf(t)) === legend._id),
     legend.grouptitlefont,
     shapeLegendEntries(fullLayout, legend._id),
   );
@@ -297,6 +298,9 @@ export function buildLegendScene(
   for (const item of boxes.items) {
     const e: LegendEntry = item.entry;
     const hidden = e.visible === 'legendonly';
+    const fade = hidden ? HIDDEN_ALPHA : 1;
+    // Plotly fades the swatch as much as the trace (the glyph of markers has it already).
+    const alpha = fade * (plotly ? (e.opacity ?? 1) : 1);
     const gx = left + item.glyphX;
     const gy = top + item.glyphY;
     const half = legend.itemwidth / 2;
@@ -312,8 +316,8 @@ export function buildLegendScene(
         anchorY: 'middle',
         angle: 0,
         font: item.text.font,
-        color: faded(rgba(title.font.color), hidden),
-        ...(item.text.runs ? { runs: fadeRuns(item.text.runs, hidden ? HIDDEN_ALPHA : 1) } : {}),
+        color: faded(rgba(title.font.color), fade),
+        ...(item.text.runs ? { runs: fadeRuns(item.text.runs, fade) } : {}),
       });
       // Clickable with `groupclick: 'togglegroup'` only (plotly.js makes no toggle otherwise).
       if (title.clickable && legend.groupclick === 'togglegroup') {
@@ -338,7 +342,7 @@ export function buildLegendScene(
           x1: gx + half,
           y0: gy,
           y1: gy,
-          color: faded(rgba(g.line.color, [0, 0, 0, 1]), hidden),
+          color: faded(rgba(g.line.color, [0, 0, 0, 1]), alpha),
           width,
           dash: g.line.dash ?? 'solid',
         });
@@ -357,18 +361,18 @@ export function buildLegendScene(
         x1: gx + w,
         y0: gy - h,
         y1: gy + h,
-        color: faded(color, hidden),
+        color: faded(color, alpha),
         ...(attributes && {
           pattern: {
             attributes,
             color,
-            opacity: hidden ? HIDDEN_ALPHA : 1,
+            opacity: alpha,
             background: fullLayout.paper_bgcolor,
           },
         }),
       });
       scene.rectBorders.push({
-        color: faded(rgba(g.fill.lineColor), hidden),
+        color: faded(rgba(g.fill.lineColor), alpha),
         width: lineWidth,
       });
     }
@@ -380,10 +384,10 @@ export function buildLegendScene(
           x1: gx + x1,
           y0: gy + y0,
           y1: gy + y1,
-          color: faded(rgba(p.color), hidden),
+          color: faded(rgba(p.color), alpha),
         });
         scene.rectBorders.push({
-          color: faded(rgba(p.lineColor), hidden),
+          color: faded(rgba(p.lineColor), alpha),
           width: Math.min(p.lineWidth ?? 0, 2),
         });
       } else {
@@ -393,7 +397,7 @@ export function buildLegendScene(
           x1: gx + x1,
           y0: gy + y0,
           y1: gy + y1,
-          color: faded(rgba(p.color, [0, 0, 0, 1]), hidden),
+          color: faded(rgba(p.color, [0, 0, 0, 1]), alpha),
           width: Math.min(p.width, MAX_LINE_WIDTH),
           dash: p.dash ?? 'solid',
         });
@@ -414,7 +418,7 @@ export function buildLegendScene(
         gradient: m.gradient
           ? { type: m.gradient.type, color: rgba(m.gradient.color, [0, 0, 0, 1]) }
           : null,
-        opacity: (m.opacity ?? 1) * (hidden ? HIDDEN_ALPHA : 1),
+        opacity: (m.opacity ?? 1) * fade,
       });
     }
     if (item.text.text !== '') {
@@ -426,8 +430,8 @@ export function buildLegendScene(
         anchorY: 'middle',
         angle: 0,
         font: item.text.font,
-        color: faded(textColor, hidden),
-        ...(item.text.runs ? { runs: fadeRuns(item.text.runs, hidden ? HIDDEN_ALPHA : 1) } : {}),
+        color: faded(textColor, fade),
+        ...(item.text.runs ? { runs: fadeRuns(item.text.runs, fade) } : {}),
       });
       if (e.index >= 0 && e.key === undefined) options.onText?.(scene.labels.at(-1)!, e);
     }

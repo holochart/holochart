@@ -224,6 +224,7 @@ const COMPANIONS = [
   },
   { name: 'density', folder: 'traces-basic', entry: '../traces-basic/src/scatter/density.ts' },
   { name: 'animation', folder: 'runtime', entry: '../runtime/src/anim/animation.ts' },
+  { name: 'editing', folder: 'components', entry: '../components/src/shared/edit-controls.ts' },
 ] as const;
 
 /**

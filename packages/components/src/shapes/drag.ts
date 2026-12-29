@@ -99,8 +99,8 @@ export function hitShape(g: ShapeGeometry, px: number, py: number): DragMode | u
 }
 
 /** Shift a value of `dim` by `d` px, in its reference units. */
-function shiftValue(dim: ShapeDim, u: number, d: number): unknown {
-  return dim.fromPx(dim.toPx(u) + d);
+function shiftValue(dim: ShapeDim, u: number, d: number, i = 0): unknown {
+  return dim.fromPx(dim.toPx(u) + d, i);
 }
 
 /**
@@ -112,8 +112,9 @@ export function movePath(d: string, x: ShapeDim, y: ShapeDim, dx: number, dy: nu
   for (const seg of cachedPath(d).segments) {
     const parts: string[] = [seg.type];
     seg.x.forEach((vx: PathValue, i) => {
-      const nx = shiftValue(x, x.toClass(vx), dx);
-      const ny = shiftValue(y, y.toClass(seg.y[i] as PathValue), dy);
+      const [atX, atY] = seg.at ?? [0, 0];
+      const nx = shiftValue(x, x.toClass(vx, atX), dx, atX);
+      const ny = shiftValue(y, y.toClass(seg.y[i] as PathValue, atY), dy, atY);
       parts.push(`${pathText(nx)},${pathText(ny)}`);
     });
     out.push(parts.join(''));
@@ -132,10 +133,14 @@ export function dragOverride(drag: Drag, env: ShapeEnv): Override {
   const [x0, y0, x1, y1] = g.ends;
   const out: Override = {};
   const moveX = (which: 'x0' | 'x1', d: number): void => {
-    out[which] = shiftValue(g.x, which === 'x0' ? x0 : x1, d);
+    const i = which === 'x0' ? 0 : 1;
+    const u = (i ? x1 : x0) - g.x.shift(s[`${which}shift`] ?? 0, i);
+    out[which] = shiftValue(g.x, u, d, i);
   };
   const moveY = (which: 'y0' | 'y1', d: number): void => {
-    out[which] = shiftValue(g.y, which === 'y0' ? y0 : y1, d);
+    const i = which === 'y0' ? 0 : 1;
+    const u = (i ? y1 : y0) - g.y.shift(s[`${which}shift`] ?? 0, i);
+    out[which] = shiftValue(g.y, u, d, i);
   };
   if (mode === 'move') {
     // Pixel-sized dimensions move their anchor; the px offsets stay.

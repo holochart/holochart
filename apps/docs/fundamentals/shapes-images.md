@@ -50,6 +50,13 @@ Each dimension has its own reference, so a shape can mix them:
 Missing positions default to 25% and 75% of the reference. A shape whose reference names an axis
 that does not exist is not drawn.
 
+A list gives each end its own axis, so a shape can reach from one subplot to another:
+`xref: ['x', 'x2']` puts `x0` on `x` and `x1` on `x2`. For a path, the list has one entry per
+coordinate of that letter, in the order they are written.
+
+On a category axis, `x0shift`, `x1shift`, `y0shift` and `y1shift` move an end by a part of a
+category: `{ x0: 'b', x0shift: -0.5, x1: 'b', x1shift: 0.5 }` covers the whole of `b`.
+
 ### Thresholds and bands: `addHline`, `addVline`, `addHrect`, `addVrect`
 
 Like plotly.py's `add_hline` and friends, these helpers append a line or band that spans the whole

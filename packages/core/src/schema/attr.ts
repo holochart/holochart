@@ -120,6 +120,8 @@ export interface ColorscaleOptions extends NodeMeta {
 export interface SubplotIdOptions extends NodeMeta {
   /** Base id such as `'x'`, `'y'`, `'scene'`. Ids match `/^base([2-9]|[1-9]\d+)?$/`. */
   readonly dflt: string;
+  /** Whether a list of ids is accepted too, such as one per point. */
+  readonly arrayOk?: boolean;
   /** Extra values accepted verbatim, e.g. `['free']` or `['paper']`. */
   readonly extras?: readonly PrimitiveValue[];
 }
@@ -281,7 +283,7 @@ function angle<const O extends NumberOptions = NumberOptions & { dflt?: undefine
 /** A subplot reference such as `'x'`, `'x2'`, `'scene3'`. `'x1'` is normalized to `'x'`. */
 function subplotId<const O extends SubplotIdOptions>(
   opts: O,
-): Attr<SubplotValue<O> | Extras<O>, O> {
+): Attr<ArrayOk<SubplotValue<O> | Extras<O>, O>, O> {
   return leaf('subplotid', opts);
 }
 
@@ -409,7 +411,7 @@ export interface AttrBuilders {
   /** A subplot reference such as `'x'`, `'x2'`, `'scene3'`. `'x1'` is normalized to `'x'`. */
   readonly subplotId: <const O extends SubplotIdOptions>(
     opts: O,
-  ) => Attr<SubplotValue<O> | Extras<O>, O>;
+  ) => Attr<ArrayOk<SubplotValue<O> | Extras<O>, O>, O>;
   /** A column of data (plain or typed array). Kept by reference, never copied. */
   readonly dataArray: <const O extends DataArrayOptions = DataArrayOptions>(
     opts?: O,

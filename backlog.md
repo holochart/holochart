@@ -503,25 +503,6 @@ Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no
 
 - Owner: a CARTO key and an ArcGIS token, then one live check. Only recorded responses were tested.
 
-### CHART-12 — Charts that draw but don't match Plotly
-
-**P1 · L, split it · agent**
-
-From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-28): 1,116 of 1,210 match. None of these raise a diagnostic, so users see a wrong chart
-and no warning. Compare one with `--mock <id> --compare`. Worst first:
-
-- Legend lines ignore the trace's `opacity` (`line_scatter_change_side_shrunk`). The 3D charts are
-  done: what still differs there is listed under "Known deviations".
-- Pies: `showlegend`, `legend` and `legendrank` lists (`pie-slice-legend3`) and `automargin`
-  (`pie_automargin`), which needs a way for a trace to push the margins.
-- Shapes on several axes (`xref` and `yref` lists, `multi_axis_shapes`), `shapes[].legendgrouptitle`,
-  `marker.pattern.path` (`pattern_bars-path`).
-- Bullets in narrow figures (`automargin-narrow-indicator`), a legend in the container
-  (`container-legend`), `%{…}` colors in `ticktext` (`axes_enumerated_ticks`).
-
-**Done when** each is fixed or listed under "Known deviations" in `plotly-compat.md`.
-
 ### CHART-11 — Later
 
 **P2 · agent**

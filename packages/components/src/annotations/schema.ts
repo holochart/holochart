@@ -26,11 +26,7 @@ export const annotationsAttributes = attr.items(annotationItemAttributes, {
   description: 'Text annotations with optional arrows.',
 });
 
-/** The defaulted annotations of a layout. @internal */
-export function annotationsOf(fullLayout: Record<string, unknown>): FullAnnotation[] {
-  const list = fullLayout['annotations'];
-  return Array.isArray(list) ? (list as FullAnnotation[]) : [];
-}
+export { annotationsOf } from './refs.ts';
 
 /** A defaulted annotation. @internal */
 export interface FullAnnotation {

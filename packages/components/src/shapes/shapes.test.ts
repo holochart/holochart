@@ -541,3 +541,65 @@ describe('shapeExtremes (Plotly shapes/calc_autorange.js)', () => {
     expect(y.max).toEqual([{ l: 40, padPx: 21 }]);
   });
 });
+
+describe('shapes on several axes', () => {
+  const x = axis('x', [0, 10], { domain: [0, 0.5] });
+  const x2 = axis('x2', [0, 100], { domain: [0.5, 1] });
+  const e = env([x, x2, axis('y', [0, 100])]);
+
+  it('places each end on its own axis, clipped to both', () => {
+    const g = geom({ type: 'line', xref: ['x', 'x2'], x0: 5, x1: 50, y0: 0, y1: 100 }, e);
+    expect(px(g)).toEqual([
+      [
+        [200, 250],
+        [400, 50],
+      ],
+    ]);
+    expect(g.x.clip).toEqual({ id: 'x,x2', start: 100, end: 500 });
+    expect(g.x.owner).toBeUndefined();
+  });
+
+  it('gives each point of a path its reference, in order', () => {
+    const g = geom({ path: 'M5,0L50,0L5,100', xref: ['x', 'x2', 'paper'] }, e);
+    expect(
+      px(g)[0]!
+        .slice(0, 2)
+        .map((p) => p[0]),
+    ).toEqual([200, 400]);
+    expect(px(g)[0]![2]![0]).toBe(100 + 5 * 400);
+  });
+
+  it('widens each axis by its own ends', () => {
+    const axes = new Map([x, x2, axis('y', [0, 100])].map((a) => [a.id, a]));
+    const s = full({ type: 'line', xref: ['x', 'x2'], x0: 5, x1: 50, y0: 0, y1: 1 });
+    const out = shapeExtremes([s], axes, 1)!;
+    expect([out['x']!.min[0]!.l, out['x']!.max[0]!.l]).toEqual([5, 5]);
+    expect([out['x2']!.min[0]!.l, out['x2']!.max[0]!.l]).toEqual([50, 50]);
+  });
+
+  it('moves and resizes each end in the units of its axis', () => {
+    const g = geom({ type: 'line', xref: ['x', 'x2'], x0: 5, x1: 50, y0: 0, y1: 100 }, e);
+    const drag = { index: 0, mode: 'move' as const, base: g, x0: 0, y0: 0, dx: 20, dy: 0 };
+    expect(dragOverride(drag, e)).toMatchObject({ x0: 6, x1: 60 });
+  });
+});
+
+describe('x0shift and the like', () => {
+  const cats = axis('x', [-0.5, 2.5], { type: 'category', categories: ['a', 'b', 'c'] });
+  const y = axis('y', [0, 100]);
+  const band = { x0: 'b', x1: 'b', y0: 0, y1: 1, x0shift: -0.5, x1shift: 0.5 };
+
+  it('shifts an end by a part of a category, and only on category axes', () => {
+    const xs = px(geom(band, env([cats, y])))[0]!.map((p) => p[0]);
+    expect(Math.min(...xs)).toBeCloseTo(100 + 400 / 3);
+    expect(Math.max(...xs)).toBeCloseTo(100 + 800 / 3);
+    const linear = px(geom({ ...band, x0: 2, x1: 4 }))[0]!.map((p) => p[0]);
+    expect([Math.min(...linear), Math.max(...linear)]).toEqual([180, 260]);
+  });
+
+  it('counts in the automatic range', () => {
+    const axes = new Map([cats, y].map((a) => [a.id, a]));
+    const out = shapeExtremes([full(band)], axes, 1)!['x']!;
+    expect([out.min[0]!.l, out.max[0]!.l]).toEqual([0.5, 1.5]);
+  });
+});

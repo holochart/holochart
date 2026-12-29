@@ -1,4 +1,5 @@
 /** Parsing of `xref` / `yref` strings, shared by annotations and shapes. */
+import type { FullAnnotation } from './schema.ts';
 
 /** A parsed reference: paper, pixel, or an axis in data or domain units. @internal */
 export type ParsedRef =
@@ -12,4 +13,10 @@ export function parseRef(ref: string): ParsedRef | undefined {
   if (!m) return undefined;
   const n = m[2] === '1' ? '' : (m[2] as string);
   return { kind: m[3] ? 'domain' : 'data', axis: `${m[1] as string}${n}` };
+}
+
+/** The defaulted annotations of a layout. @internal */
+export function annotationsOf(fullLayout: Record<string, unknown>): FullAnnotation[] {
+  const list = fullLayout['annotations'];
+  return Array.isArray(list) ? (list as FullAnnotation[]) : [];
 }
