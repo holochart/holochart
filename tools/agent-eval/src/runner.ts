@@ -4,10 +4,13 @@
  * The Holochart conditions vary what the model is given besides the request:
  * - `none`: nothing; what the model knows of Holochart already.
  * - `llms`: the docs index for agents, `llms.txt` (V3-AG1), in the system prompt.
+ * - `examples`: the gallery examples that best match the request, with their figures, before the
+ *   task (V3-AG7): what a search of `examples.json` gives.
  * - `mcp`: the Holochart MCP server's tools (V3-AG4), in the same process.
  *
  * The opt-in `plotly` and `d3` conditions ask for answers using those libraries.
  */
+import { searchExamples, type ExampleEntry } from '../../../packages/mcp/src/examples.ts';
 import type { HolochartServerOptions } from '../../../packages/mcp/src/server.ts';
 import {
   checkAnswer,
@@ -20,8 +23,11 @@ import { connectMcp, type McpLink } from './mcp-link.ts';
 import type { Model, ModelTurn, ToolSpec } from './model.ts';
 import { TASKS, type EvalTask, type Family } from './tasks.ts';
 
-export type Condition = 'none' | 'llms' | 'mcp' | 'plotly' | 'd3';
-export const CONDITIONS: readonly Condition[] = ['none', 'llms', 'mcp'];
+export type Condition = 'none' | 'llms' | 'examples' | 'mcp' | 'plotly' | 'd3';
+export const CONDITIONS: readonly Condition[] = ['none', 'llms', 'examples', 'mcp'];
+
+/** Gallery examples shown per task in the `examples` condition. */
+export const EXAMPLES_PER_TASK = 3;
 
 type Grader = (task: EvalTask, answer: unknown) => Promise<CheckResult[]>;
 
@@ -37,6 +43,8 @@ export interface RunOptions {
   readonly conditions?: readonly Condition[];
   /** `llms.txt`, for the `llms` condition. */
   readonly llmsText?: string;
+  /** The gallery index, for the `examples` condition. */
+  readonly examples?: readonly ExampleEntry[];
   /** For the MCP server of the `mcp` condition (its renderer, chiefly). */
   readonly mcp?: HolochartServerOptions;
   /** Model calls allowed per task. Default 8. */
@@ -98,6 +106,8 @@ export function systemPrompt(condition: Condition, llmsText = ''): string {
       return BASE_SYSTEM;
     case 'llms':
       return `${BASE_SYSTEM}\n\nHolochart's documentation index for agents (llms.txt) follows.\n\n<llms.txt>\n${llmsText}\n</llms.txt>`;
+    case 'examples':
+      return `${BASE_SYSTEM}\n\nGallery examples that may help follow the request. Take from them how a figure is written, not their data.`;
     case 'mcp':
       return `${BASE_SYSTEM}\n\nYou have the Holochart MCP server's tools. Use them as you see fit before you answer.`;
     case 'plotly':
@@ -127,6 +137,23 @@ export function taskPrompt(task: EvalTask): string {
   ].join('\n');
 }
 
+/** The examples with a figure that best match a task's request, for its user message. */
+export function examplesPrompt(task: EvalTask, examples: readonly ExampleEntry[]): string {
+  const withFigure = examples.filter((e) => e.figure !== undefined);
+  return searchExamples(withFigure, task.request, EXAMPLES_PER_TASK)
+    .map((e) =>
+      [
+        `<example id="${e.id}">`,
+        `${e.title}. ${e.description}`,
+        '```json',
+        JSON.stringify(e.figure),
+        '```',
+        '</example>',
+      ].join('\n'),
+    )
+    .join('\n\n');
+}
+
 async function runTask(
   task: EvalTask,
   condition: Condition,
@@ -153,7 +180,10 @@ async function runTask(
     ...(task.knownGap ? { knownGap: task.knownGap } : {}),
   };
   try {
-    last = await conversation.send({ text: taskPrompt(task) });
+    const shown = condition === 'examples' ? examplesPrompt(task, options.examples ?? []) : '';
+    last = await conversation.send({
+      text: [taskPrompt(task), shown].filter(Boolean).join('\n\n'),
+    });
     for (;;) {
       turns++;
       if (last.servedBy) servedBy.add(last.servedBy);
@@ -223,10 +253,14 @@ export async function runEval(options: RunOptions): Promise<EvalRun> {
   if (conditions.includes('llms') && !options.llmsText) {
     throw new Error('The llms condition needs llmsText');
   }
+  if (conditions.includes('examples') && !options.examples?.length) {
+    throw new Error('The examples condition needs examples');
+  }
   const gradeHolochart: Grader = (task, answer) => checkAnswer(task, answer, options.describe);
   const graders = {
     none: gradeHolochart,
     llms: gradeHolochart,
+    examples: gradeHolochart,
     mcp: gradeHolochart,
     plotly: options.plotlyGrade,
     d3: options.d3Grade,

@@ -17,6 +17,7 @@ const SITE: Record<string, Reply> = {
   'charts/basic/scatter': { type: 'text/html', body: '<h1 id="scatter">Scatter</h1>' },
   'llms.txt': { type: 'text/plain', body: '# Holochart\n' },
   'schema/v1/figure.schema.json': { type: 'application/json', body: '{"$schema":"x"}' },
+  'examples.json': { type: 'application/json', body: '[{"figure":{"data":[]}}]' },
   'gallery/manifest.json': {
     type: 'application/json',
     body: '{"examples":[{"thumbnail":"gallery/thumbs/a.webp"}]}',
@@ -53,7 +54,7 @@ async function problems(
       );
     },
   });
-  expect(results).toHaveLength(8);
+  expect(results).toHaveLength(9);
   return Object.fromEntries(results.flatMap((r) => (r.problem ? [[r.name, r.problem]] : [])));
 }
 
@@ -74,6 +75,7 @@ describe('live site check', () => {
       // A host that answers every path with the home page.
       'llms.txt': { type: 'text/html', body: '<title>Holochart</title>' },
       'schema/v1/figure.schema.json': { type: 'text/html' },
+      'examples.json': { type: 'application/json', body: '[{}]' },
       'gallery/thumbs/a.webp': undefined,
       [`viewer-assets/v/${VIEWER}/frame.js`]: undefined,
       'no-such-page': { type: 'text/html' },
@@ -81,6 +83,7 @@ describe('live site check', () => {
     expect(Object.keys(found).sort()).toEqual([
       'built commit',
       'chart page',
+      'example index',
       'figure schema',
       'gallery thumbnail',
       'home page',

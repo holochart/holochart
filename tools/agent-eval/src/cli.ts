@@ -17,7 +17,7 @@
  * Options:
  *   --model <id>          Claude model ID (default claude-opus-5-5)
  *   --effort <level>      low | medium | high | xhigh | max (default: the model's own)
- *   --conditions <list>   none,llms,mcp (default all three); add plotly or d3 for comparable tasks
+ *   --conditions <list>   none,llms,examples,mcp (default all four); add plotly or d3 for comparable tasks
  *   --tasks <list>        task IDs to run (default all)
  *   --family <list>       chart families to run, e.g. line,map
  *   --max-turns <n>       model calls per task (default 8)
@@ -34,6 +34,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { createRenderer } from '../../../packages/export/src/index.ts';
+import { buildExampleIndex } from '../../gallery-gen/src/example-index.ts';
 import { claudeModel, DEFAULT_CLAUDE_MODEL, type Effort } from './claude.ts';
 import { createD3Grader, D3_TASK_IDS } from './d3-compare.ts';
 import { d3Reference } from './d3-reference.ts';
@@ -150,7 +151,7 @@ const progress = (run: TaskRun): void => {
   const failed = run.checks.find((c) => !c.pass);
   const why = run.error ?? (failed ? `${failed.name}: ${failed.detail}` : '');
   console.log(
-    `${run.pass ? 'pass' : 'FAIL'}  ${run.condition.padEnd(4)}  ${run.task.padEnd(28)}  ${run.turns} turn(s)  ${why}`,
+    `${run.pass ? 'pass' : 'FAIL'}  ${run.condition.padEnd(8)}  ${run.task.padEnd(28)}  ${run.turns} turn(s)  ${why}`,
   );
 };
 
@@ -171,6 +172,7 @@ try {
     tasks,
     conditions,
     ...(conditions.includes('llms') ? { llmsText: await llmsText() } : {}),
+    ...(conditions.includes('examples') ? { examples: await buildExampleIndex() } : {}),
     mcp: { renderer },
     maxTurns,
     concurrency,

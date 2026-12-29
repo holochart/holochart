@@ -7,13 +7,14 @@ as `.json`.
 A full run asks the model for 211 charts across 15 families. Each task gives a plain-language
 request and a small table. The families include Cartesian and polar charts, distributions,
 hierarchies, grids, 3D, finance, maps, multivariate charts, Sankey flows, networks, and tables. A run
-uses three conditions.
+uses four conditions.
 
-| Condition | What the model gets besides the request                      |
-| --------- | ------------------------------------------------------------ |
-| `none`    | Nothing: what it already knows of Holochart.                 |
-| `llms`    | `llms.txt`, the docs index for agents, in the system prompt. |
-| `mcp`     | The Holochart MCP server's tools.                            |
+| Condition  | What the model gets besides the request                            |
+| ---------- | ------------------------------------------------------------------ |
+| `none`     | Nothing: what it already knows of Holochart.                       |
+| `llms`     | `llms.txt`, the docs index for agents, in the system prompt.       |
+| `examples` | The three gallery examples that best match it, with their figures. |
+| `mcp`      | The Holochart MCP server's tools.                                  |
 
 An answer passes when its figure (or Express spec) validates with no errors, has the right trace
 types, maps the right columns, draws in headless Chromium, and, where the task says so, its

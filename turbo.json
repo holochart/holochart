@@ -14,6 +14,19 @@
       "cache": false,
       "persistent": true
     },
+    "@mk7s/holochart-mcp#build": {
+      "dependsOn": ["^build"],
+      "env": ["HOLOCHART_KEEP_DESCRIPTIONS"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/examples/**",
+        "$TURBO_ROOT$/tools/gallery-gen/src/**",
+        "$TURBO_ROOT$/apps/docs/public/gallery/manifest.json",
+        "$TURBO_ROOT$/apps/docs/.vitepress/*.ts",
+        "$TURBO_ROOT$/apps/docs/**/*.md"
+      ],
+      "outputs": ["dist/**", "generated/**"]
+    },
     "@mk7s/holochart-docs#build": {
       "dependsOn": ["^build"],
       "env": ["HOLOCHART_DOCS_MAX_HEAP_MB", "HOLOCHART_KEEP_DESCRIPTIONS", "NODE_OPTIONS"],

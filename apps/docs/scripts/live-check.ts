@@ -4,8 +4,8 @@
  *
  * It reads the commit the build recorded in `version.json` and one page or file of each kind that
  * other things depend on: the home page and its script, a chart page, `llms.txt`, a figure schema,
- * a gallery thumbnail, the shared-chart viewer and a missing page. It uses no dependencies, so the
- * workflows run it without installing the workspace.
+ * the example index, a gallery thumbnail, the shared-chart viewer and a missing page. It uses no
+ * dependencies, so the workflows run it without installing the workspace.
  *
  * Options:
  *   --base <url>      site to check (default https://mk7s.dev/holochart/)
@@ -98,6 +98,15 @@ export async function checkLive(options: LiveOptions): Promise<CheckResult[]> {
     'figure schema': async () => {
       const schema = (await (await get('schema/v1/figure.schema.json', 'json')).json()) as object;
       expect('$schema' in schema, 'schema/v1/figure.schema.json is not a JSON Schema');
+    },
+    'example index': async () => {
+      const examples = (await (await get('examples.json', 'json')).json()) as {
+        figure?: unknown;
+      }[];
+      expect(
+        Array.isArray(examples) && examples.some((example) => example.figure),
+        'examples.json lists no example with a figure',
+      );
     },
     'gallery thumbnail': async () => {
       const manifest = (await (await get('gallery/manifest.json', 'json')).json()) as {

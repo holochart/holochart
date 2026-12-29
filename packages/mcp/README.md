@@ -59,4 +59,5 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 await createHolochartServer().connect(new StdioServerTransport());
 ```
 
-The gallery index and `llms.txt` ship in `generated/`, written by `scripts/gen-data.ts` at build.
+The gallery index (every example's description, thumbnail link and, for most, its figure) and
+`llms.txt` ship in `generated/`, written by `scripts/gen-data.ts` at build.

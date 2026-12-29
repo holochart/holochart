@@ -20,6 +20,20 @@ what the model writes as untrusted input.
 - Every page as Markdown: add `.md` to its URL, for example
   [`/holochart/fundamentals/figures.md`](https://mk7s.dev/holochart/fundamentals/figures.md).
 
+## The gallery, as JSON
+
+[`/holochart/examples.json`](https://mk7s.dev/holochart/examples.json) lists every
+[gallery](/gallery/) example with its `title`, `description`, `tags`, `traceTypes`, a link to its
+page and `source`, and a `thumbnail` picture. Most entries also hold the `figure` itself, ready to
+copy or to put in a prompt; figures over 8 kB and pages with several charts leave it out. The file
+is large (about 2 MB), so filter it before giving it to a model:
+
+```bash
+curl -s https://mk7s.dev/holochart/examples.json | jq '[.[] | select(.traceTypes == ["sankey"])] | .[:3]'
+```
+
+The MCP server's `search_examples` tool searches the same list.
+
 ## JSON Schemas
 
 A JSON Schema (draft 2020-12) for each trace type, for `layout`, for `config` and for the whole
