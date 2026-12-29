@@ -459,13 +459,6 @@ Barely started. The experimental surface has grown: 136 tags in runtime, 519 in 
 - Three example plugins (trace, component, scale) built outside the workspace from packed packages.
 - Write `extending/component-plugin.md`, still a stub; then publish `create-holochart-trace`.
 
-### API-2 — Small gaps
-
-**P2 · S · agent**
-
-Public `dataToWorld` and `worldToData`: `chart.addObject` already places objects in data
-coordinates, so ask first who needs the numbers.
-
 ---
 
 ## Epic FRAME: framework wrappers
