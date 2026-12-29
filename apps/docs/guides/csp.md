@@ -252,6 +252,8 @@ response header. Webpack and Parcel document support for the worker URL pattern.
   `config.untrusted` and list the origins in `config.allowedOrigins` as well: Holochart then
   drops the other URLs before the browser sees them, and the policy is a second line. See
   [Figures from a model](#figures-from-a-model).
+- **Datasets from a URL.** A dataset that [names a file](/fundamentals/data-formats#datasets-from-a-url)
+  is downloaded with `fetch`, so its origin has to be in `connect-src`.
 - **3D textures.** URLs in `scene.lighting.environment`, `material.matcap` and
   `line.material.matcap` also need their origin in `img-src`. The `studio` and `city`
   lighting presets run locally.
@@ -279,7 +281,7 @@ createChart(el, {
 });
 ```
 
-Holochart then loads figure images, 3D textures, custom `geojson` and `config.topojsonURL`
+Holochart then loads figure images, 3D textures, datasets, custom `geojson` and `config.topojsonURL`
 only from `data:` URLs and the origins listed (`'self'` for the page's own). It removes
 `<a href>` links from text, drops custom modebar buttons, and rejects a figure past its size limits
 with a `ValidationError`

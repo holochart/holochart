@@ -61,3 +61,13 @@ export function suggest(word: string, candidates: Iterable<string>): string | un
   }
   return best;
 }
+
+/** The end of a message that suggests `name`, or nothing without a suggestion. @internal */
+export function didYouMean(name: string | undefined): string {
+  return name === undefined ? '' : `; did you mean '${name}'?`;
+}
+
+/** The path of `key` in the container at `base`: `data[0]`, `marker.size`. @internal */
+export function childPath(base: string, key: string | number): string {
+  return typeof key === 'number' ? `${base}[${key}]` : base === '' ? key : `${base}.${key}`;
+}

@@ -237,7 +237,7 @@ export const configSchema = attr.object(
       freeLength: true,
       dflt: [],
       description:
-        "With `untrusted`: origins Holochart can load figure images, 3D textures and custom map data from (`'https://cdn.example.com'`, or `'self'` for the page's own). `data:` URLs need no entry.",
+        "With `untrusted`: origins Holochart can load figure images, datasets, 3D textures and custom map data from (`'https://cdn.example.com'`, or `'self'` for the page's own). `data:` URLs need no entry.",
     }),
   },
   { editType: 'plot', description: 'Chart configuration (non-visual behavior).' },

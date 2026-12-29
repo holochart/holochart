@@ -1,12 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import type * as Holochart from '../../packages/holochart/src/index.ts';
 import { BUNDLE, ORIGIN, requireBuilt, servePage } from './iife-page.ts';
 
 /**
  * The classic script's feature companions (SPLIT-2): menus, sliders and range controls, marker
- * density, animation and editing each come from a file of their own, fetched when a figure first uses one.
+ * density, animation, editing and the loading of datasets each come from a file of their own,
+ * fetched when a figure first uses one.
  */
-const FEATURES = ['controls', 'density', 'animation', 'editing'] as const;
+const FEATURES = ['controls', 'density', 'animation', 'editing', 'datasets'] as const;
 const file = (name: string) => `holochart-${name}.iife.min.js`;
 
 const pattern = new RegExp(`/holochart-(${FEATURES.join('|')})\\.iife\\.min\\.js$`);
@@ -171,6 +173,44 @@ test('an editable chart fetches the editing companion, and only such a chart', a
     )
     .toBe('After');
   expect(fetched(requests)).toEqual(['editing']);
+  expect(errors).toEqual([]);
+});
+
+test('a dataset with a URL fetches the datasets companion, which reads every format', async ({
+  page,
+}) => {
+  requireBuilt(BUNDLE, file('datasets'));
+  const { errors, requests } = await servePage(page);
+  const table = (name: string) =>
+    readFileSync(new URL(`../../packages/core/src/data/__fixtures__/${name}`, import.meta.url));
+  const files: Record<string, string | Buffer> = {
+    'a.csv': 'id,value\n0,3\n1,4\n',
+    'a.json': JSON.stringify([{ id: 0, value: 5 }]),
+    'a.arrow': table('table-zstd.arrow'),
+    'a.parquet': table('table-gzip.parquet'),
+  };
+  await page.route(`${ORIGIN}/data/*`, (route) =>
+    route.fulfill({ body: files[new URL(route.request().url()).pathname.slice(6)]! }),
+  );
+  await page.goto(ORIGIN);
+  await draw(page, { data: [line], layout: size });
+  expect(fetched(requests)).toEqual([]);
+
+  const lengths: Record<string, number> = {};
+  for (const name of Object.keys(files)) {
+    await draw(page, {
+      datasets: { table: { url: `/data/${name}` } },
+      data: [{ type: 'scatter', dataset: 'table', x: '@id', y: '@value' }],
+      layout: size,
+    });
+    lengths[name] = await page.evaluate(() => {
+      const { Holochart: hc } = window as unknown as HostWindow;
+      const chart = hc.getChart(document.getElementById('root')!)!;
+      return (chart.fullData[0]!['y'] as ArrayLike<number>).length;
+    });
+  }
+  expect(lengths).toEqual({ 'a.csv': 2, 'a.json': 1, 'a.arrow': 200, 'a.parquet': 200 });
+  expect(fetched(requests)).toEqual(['datasets']);
   expect(errors).toEqual([]);
 });
 

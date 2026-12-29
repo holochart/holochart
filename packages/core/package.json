@@ -39,6 +39,19 @@
       "import": "./dist/diagnostics.js",
       "default": "./dist/diagnostics.js"
     },
+    "./csv": {
+      "source": "./src/data/csv.ts",
+      "types": "./dist/csv.d.ts",
+      "import": "./dist/csv.js",
+      "default": "./dist/csv.js"
+    },
+    "./load": {
+      "source": "./src/data/load.ts",
+      "types": "./dist/load.d.ts",
+      "development": "./dist/load.development.js",
+      "import": "./dist/load.js",
+      "default": "./dist/load.js"
+    },
     "./share": {
       "source": "./src/serialize/share.ts",
       "types": "./dist/share.d.ts",
@@ -72,10 +85,14 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@uwdata/flechette": "^2.9.0",
     "d3-format": "catalog:",
     "d3-time": "catalog:",
     "d3-time-format": "catalog:",
-    "d3-array": "catalog:"
+    "d3-array": "catalog:",
+    "fflate": "0.8.4",
+    "fzstd": "^0.1.1",
+    "hyparquet": "^1.35.3"
   },
   "devDependencies": {
     "apache-arrow": "21.2.0",
@@ -103,6 +120,17 @@
         "development": "./dist/diagnostics.development.js",
         "import": "./dist/diagnostics.js",
         "default": "./dist/diagnostics.js"
+      },
+      "./csv": {
+        "types": "./dist/csv.d.ts",
+        "import": "./dist/csv.js",
+        "default": "./dist/csv.js"
+      },
+      "./load": {
+        "types": "./dist/load.d.ts",
+        "development": "./dist/load.development.js",
+        "import": "./dist/load.js",
+        "default": "./dist/load.js"
       },
       "./share": {
         "types": "./dist/share.d.ts",

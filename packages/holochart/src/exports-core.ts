@@ -117,6 +117,8 @@ export type {
   Config,
   ArrowDataset,
   ArrowDatasetVector,
+  DatasetFormat,
+  DatasetSource,
   ConfigA11y,
   ConfigEdits,
   ConfigToImageButtonOptions,

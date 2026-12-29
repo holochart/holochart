@@ -109,7 +109,7 @@ describe('diagnostic driver preserves outcomes', () => {
     expect(
       diagnose(plan, undefined, (timings) => {
         clock = 3;
-        timings.mark('calc');
+        timings.mark();
       }),
     ).toBeUndefined();
     const pending = deferred();

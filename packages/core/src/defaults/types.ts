@@ -2,6 +2,7 @@
 import type { configSchema } from '../config/schema.ts';
 import type { Config } from '../generated/config.ts';
 import type { ArrowDataset } from '../data/arrow.ts';
+import type { DatasetSource } from '../data/source.ts';
 import type { BaseLayout, BaseLayoutTitle } from '../generated/layout.ts';
 import type { ReducedMotion } from './a11y.ts';
 import type { gridSchema } from '../layout/grid.ts';
@@ -77,9 +78,12 @@ export interface FigureInput<D extends object = TraceInput, L extends object = L
    * Named column tables that traces reference with `dataset: 'name'` and `'@column'` strings
    * (plan E1.6), e.g. `{ sales: { date: [...], revenue: Float64Array } }`. A decoded Apache
    * Arrow table is also accepted. Single-chunk, non-null columns with a matching numeric typed
-   * array share Arrow's buffers.
+   * array share Arrow's buffers. `{ url: '/sales.csv' }` ({@link DatasetSource}) loads the
+   * columns from a CSV, TSV, JSON, Arrow or Parquet file when the chart draws.
    */
-  datasets?: Readonly<Record<string, Readonly<Record<string, unknown>> | ArrowDataset>>;
+  datasets?: Readonly<
+    Record<string, Readonly<Record<string, unknown>> | ArrowDataset | DatasetSource>
+  >;
 }
 
 /**

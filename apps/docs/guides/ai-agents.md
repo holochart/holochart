@@ -177,6 +177,6 @@ on `config.untrusted` after any config that came with the figure:
 createChart(el, { ...figure, config: { ...figure.config, untrusted: true } });
 ```
 
-Holochart then rejects figures past its size limits, removes links from text, and loads images
-and basemaps only from `data:` URLs and `config.allowedOrigins`. The CLI and the MCP server do
+Holochart then rejects figures past its size limits, removes links from text, and loads images,
+basemaps and [datasets](/fundamentals/data-formats#datasets-from-a-url) only from `data:` URLs and `config.allowedOrigins`. The CLI and the MCP server do
 this for every figure. See [Figures from a model](./csp#figures-from-a-model).

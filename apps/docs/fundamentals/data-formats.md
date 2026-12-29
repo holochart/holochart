@@ -236,7 +236,8 @@ createChart(el, {
 });
 ```
 
-`datasets` maps a name to an object of columns or a decoded Apache Arrow table. Plain and typed
+`datasets` maps a name to an object of columns, a decoded Apache Arrow table, or
+[the URL of a file](#datasets-from-a-url). Plain and typed
 arrays are used by reference, and any number of traces and attributes may use the same one.
 
 A string that starts with `@` is a column reference in two places:
@@ -272,12 +273,56 @@ More to know:
 
 Datasets are a Holochart addition: Plotly has no `datasets` key.
 
+### Load a dataset from a URL {#datasets-from-a-url}
+
+<Since version="0.1.0-alpha.3" />
+
+A dataset can name a file instead of holding columns. The chart downloads it before it draws:
+
+```ts
+const chart = createChart(el, {
+  datasets: { sales: { url: '/data/sales.csv' } },
+  data: [{ type: 'bar', dataset: 'sales', x: '@month', y: '@revenue' }],
+});
+await chart.ready; // rejects if the file can't be loaded
+```
+
+| Format    | Extensions                              | How it is read                                                                                            |
+| --------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `csv`     | `.csv`                                  | The first row names the columns. A column of numbers becomes numbers, and an empty field a missing value. |
+| `tsv`     | `.tsv`                                  | The same, separated by tabs.                                                                              |
+| `json`    | `.json`                                 | An array of row objects, or an object of column arrays.                                                   |
+| `arrow`   | `.arrow`, `.arrows`, `.feather`, `.ipc` | The Arrow IPC file or stream format, also compressed with LZ4 or Zstandard. Times become `Date` values.   |
+| `parquet` | `.parquet`                              | Plain, or compressed with Snappy, gzip, Zstandard or LZ4 (`LZ4_RAW`). Brotli files are rejected.          |
+
+The format comes from the URL's extension, then from the response's `Content-Type`. When neither
+says it, set it: `{ url: '/export?id=7', format: 'csv' }`.
+
+- **Only what is used loads.** A file loads when a trace names its dataset, and once per chart. The
+  Arrow and Parquet readers are files of their own, about 33 kB gzipped together, downloaded with
+  the first file of that format.
+- **To load it again,** change `layout.datarevision`. The browser then checks with the server
+  whether its cached copy is still current.
+- **The figure keeps the URL.** `chart.datasets` and `chartToJSON(chart)` have the URL, not the
+  rows, and `chart.fullData` has the columns. A shared figure needs a URL that whoever opens it can
+  reach: a full `https://` address, on a server that allows
+  [requests from other sites](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS).
+- **Errors.** `chart.ready`, or the update that named the file, rejects with
+  `Dataset 'sales' did not load from /data/sales.csv: the server answered 404`. The next update
+  tries again.
+- **Figures you did not write.** With [`config.untrusted`](/guides/csp#figures-from-a-model), a file
+  loads only from the origins in `config.allowedOrigins`, without redirects, up to 256 MB. What it
+  holds is checked as if it were in the figure.
+- The `holochart` command and the MCP server draw without network access, so they don't load
+  datasets from a URL. An Express spec (`{ express: 'bar', … }`) needs the columns themselves too.
+
 ### Apache Arrow and Parquet
 
 <Since version="0.1.0-alpha.1" />
 
 Pass an Apache Arrow JS `Table` as a named dataset, including the table returned by a
-DuckDB-Wasm query. Holochart doesn't depend on either library. For example, with a connected
+DuckDB-Wasm query, to filter or join the data first. To plot a file as it is, give its
+[URL](#datasets-from-a-url). For example, with a connected
 DuckDB-Wasm database `db` and connection `conn`, read a Parquet file and chart two columns.
 
 ```ts

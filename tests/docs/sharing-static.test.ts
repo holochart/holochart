@@ -57,6 +57,7 @@ describe('static sharing smoke check', () => {
       { path: versioned + 'holochart-controls.iife.min.js', method: 'HEAD', body: undefined },
       { path: versioned + 'holochart-density.iife.min.js', method: 'HEAD', body: undefined },
       { path: versioned + 'holochart-animation.iife.min.js', method: 'HEAD', body: undefined },
+      { path: versioned + 'holochart-datasets.iife.min.js', method: 'HEAD', body: undefined },
       { path: versioned + 'holochart-editing.iife.min.js', method: 'HEAD', body: undefined },
       { path: versioned + 'holochart-svg-export.js', method: 'HEAD', body: undefined },
       { path: versioned + 'holochart-pptx-export.js', method: 'HEAD', body: undefined },

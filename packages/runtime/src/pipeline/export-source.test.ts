@@ -32,9 +32,9 @@ describe('offscreen export sources', () => {
       input,
     ]);
     expect(input.selectedpoints).toEqual([0]);
-    expect(source.figure).not.toHaveProperty('config');
-    expect(source.figure).not.toHaveProperty('frames');
-    expect(source.figure).not.toHaveProperty('datasets');
+    expect(source.figure.config).toBeUndefined();
+    expect(source.figure.frames).toBeUndefined();
+    expect(source.figure.datasets).toBeUndefined();
     expect([source.width, source.height]).toEqual([640, 400]);
   });
 

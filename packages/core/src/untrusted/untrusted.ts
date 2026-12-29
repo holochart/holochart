@@ -6,7 +6,7 @@
  *   values are checked first, so a hallucinated 10⁹-element array or a 100 MB string fails fast
  *   with a `ValidationError` (code `limit-exceeded`) instead of freezing the tab.
  * - **Guarded figure URLs.** Layout and marker images (including a template's `imagedefaults` and
- *   style rules' `marker.image`), custom map data and 3D textures load only from permitted URLs
+ *   style rules' `marker.image`), custom map data, datasets and 3D textures load only from permitted URLs
  *   (see `config.allowedOrigins`).
  * - **No links.** `<a href>` tags are dropped from every string (their text stays), and a
  *   decision tree's card links. Links assembled after this guard (a `hovertemplate` and the data
@@ -481,6 +481,21 @@ function guardTraces(traces: unknown, path: string, urls: UrlGuard): unknown {
   return out ?? traces;
 }
 
+/** Datasets that a chart loads from a URL. A blocked one keeps an empty URL, which nothing loads. */
+function guardDatasets(datasets: unknown, urls: UrlGuard): unknown {
+  if (!isPlainObject(datasets)) return datasets;
+  let out = datasets;
+  for (const [name, source] of Object.entries(datasets)) {
+    const url = isPlainObject(source) ? source['url'] : undefined;
+    if (typeof url !== 'string' || url === '' || isAllowedUrl(url, urls.allowed, urls.base))
+      continue;
+    urls.issues.push(blocked(`datasets.${name}.url`, `the dataset ${NOT_ALLOWED}`, url));
+    if (out === datasets) out = { ...datasets };
+    out[name] = { url: '' };
+  }
+  return out;
+}
+
 /**
  * Check an untrusted figure's limits and remove what it may not do (see the module comment).
  * Throws a `ValidationError` (code `limit-exceeded`) when a limit is exceeded; otherwise returns
@@ -502,6 +517,7 @@ export function guardUntrusted<F>(figure: F, options: UntrustedOptions = {}): Gu
     if (key in out) out[key] = stripLinks(out[key], key, issues);
   }
   const urls: UrlGuard = { allowed, base: options.base, issues };
+  if ('datasets' in out) out['datasets'] = guardDatasets(out['datasets'], urls);
   out['data'] = guardTraces(out['data'], 'data', urls);
   out['layout'] = guardLayout(out['layout'], 'layout', urls);
   if (Array.isArray(out['frames'])) {

@@ -9,6 +9,7 @@ const loaders = {
   controls: companion<object>('controls', 'HolochartControls'),
   density: companion<object>('density', 'HolochartDensity'),
   animation: companion<object>('animation', 'HolochartAnimation'),
+  datasets: companion<object>('datasets', 'HolochartDatasets'),
   editing: companion<object>('editing', 'HolochartEditing'),
 };
 

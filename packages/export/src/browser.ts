@@ -31,7 +31,7 @@ const SELECTION = 'holochart-selection.iife.min.js';
 const COLORBAR = 'holochart-colorbar.iife.min.js';
 const LEGEND = 'holochart-legend.iife.min.js';
 /** Companions the main script looks for on the page before it fetches them. */
-const FEATURES = ['objects', 'controls', 'density', 'animation', 'editing'].map(
+const FEATURES = ['objects', 'controls', 'density', 'animation', 'datasets', 'editing'].map(
   (name) => `holochart-${name}.iife.min.js`,
 );
 /** Chart families the main script loads on demand (SPLIT-2); statistics before those that use it. */

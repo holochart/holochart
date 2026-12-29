@@ -74,6 +74,7 @@ export type * from './generated/layout.ts';
 export type * from './generated/config.ts';
 export type * from './generated/trace-attributes.ts';
 export type { ArrowDataset, ArrowDatasetVector } from './data/arrow.ts';
+export type { DatasetFormat, DatasetSource } from './data/source.ts';
 
 // Attribute paths
 export { getIn, parsePath, setIn, stringifyPath } from './path/path.ts';

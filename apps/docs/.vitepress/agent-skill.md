@@ -53,6 +53,10 @@ A line over time, with the data once in a dataset:
 }
 ```
 
+In a web page, don't write out data that is already in a file: name its URL (CSV, TSV, JSON, Arrow
+or Parquet), as in `"datasets": { "sales": { "url": "/data/sales.csv" } }`. The CLI and the MCP
+server draw without network access and don't load it.
+
 Bars by category, sorted, with values on the bars:
 
 ```json

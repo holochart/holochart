@@ -28,7 +28,7 @@ import type { AttrSpec, ObjectNode } from '../schema/types.ts';
 import { isTypedArraySpec, typedArrayFromSpec } from '../serialize/typed-array.ts';
 import { isPlainObject } from '../util/objects.ts';
 import type { Issue } from '../validate/issues.ts';
-import { suggest } from '../validate/suggest.ts';
+import { childPath, didYouMean, suggest } from '../validate/suggest.ts';
 import { arrowColumn, isArrowDataset, type ArrowDataset } from './arrow.ts';
 
 /** Result of {@link resolveDataRefs}. @internal */
@@ -63,8 +63,24 @@ function takesArray(spec: AttrSpec): boolean {
   return spec.valType === 'data_array' || spec.arrayOk === true;
 }
 
-function childPath(base: string, key: string | number): string {
-  return typeof key === 'number' ? `${base}[${key}]` : base === '' ? key : `${base}.${key}`;
+/** Report a reference or dataset that is wrong. */
+function fail(
+  issues: Issue[],
+  path: string,
+  message: string,
+  value: unknown,
+  expected?: string,
+  suggestion?: string,
+): void {
+  issues.push({
+    path,
+    message: message + didYouMean(suggestion),
+    value,
+    ...(expected !== undefined ? { expected } : {}),
+    code: 'invalid-value',
+    severity: 'error',
+    ...(suggestion !== undefined ? { suggestion } : {}),
+  });
 }
 
 function quoteList(names: readonly string[], max = 8): string {
@@ -98,48 +114,29 @@ function resolveRef(v: `@${string}`, path: string, ctx: Ctx): unknown {
   const { arrow, columns, datasetName } = ctx;
   if ((columns === undefined && arrow === undefined) || datasetName === undefined) {
     if (ctx.missing === 'none') {
-      ctx.issues.push({
-        path,
-        message: `column reference '${v}' needs a \`dataset\` on the trace`,
-        value: v,
-        expected: 'a data array, or a column reference together with `dataset`',
-        code: 'invalid-value',
-        severity: 'error',
-      });
+      fail(ctx.issues, path, `column reference '${v}' needs a \`dataset\` on the trace`, v);
     }
     return undefined;
   }
-  const hasColumn = arrow
-    ? arrow.schema.fields.some((f) => f.name === name)
-    : Object.hasOwn(columns!, name);
-  if (!hasColumn) {
-    const names = arrow ? arrow.schema.fields.map((f) => f.name) : Object.keys(columns!);
-    const suggestion = suggest(name, names);
-    ctx.issues.push({
+  const names = arrow ? arrow.schema.fields.map((f) => f.name) : Object.keys(columns!);
+  if (!names.includes(name)) {
+    const near = suggest(name, names);
+    fail(
+      ctx.issues,
       path,
-      message: `dataset '${datasetName}' has no column '${name}'${suggestion !== undefined ? `; did you mean '@${suggestion}'?` : ''}`,
-      value: v,
-      expected:
-        names.length > 0
-          ? `one of ${quoteList(names.map((n) => `@${n}`))}`
-          : 'a column (the dataset is empty)',
-      code: 'invalid-value',
-      severity: 'error',
-      ...(suggestion !== undefined ? { suggestion: `@${suggestion}` } : {}),
-    });
+      `dataset '${datasetName}' has no column '${name}'`,
+      v,
+      names.length > 0
+        ? `one of ${quoteList(names.map((n) => `@${n}`))}`
+        : 'a column (the dataset is empty)',
+      near && `@${near}`,
+    );
     return undefined;
   }
   const given = arrow ? arrowColumn(arrow, name, ctx.revision) : columns?.[name];
   const column = isTypedArraySpec(given) ? (typedArrayFromSpec(given) ?? given) : given;
   if (!isArrayLike(column)) {
-    ctx.issues.push({
-      path,
-      message: `column '${name}' of dataset '${datasetName}' is not an array`,
-      value: v,
-      expected: 'an Array, typed array or readable Arrow column',
-      code: 'invalid-value',
-      severity: 'error',
-    });
+    fail(ctx.issues, path, `column '${name}' of dataset '${datasetName}' is not an array`, v);
     return undefined;
   }
   return column;
@@ -262,31 +259,28 @@ export function resolveDataRefs(
       if (isArrowDataset(table)) {
         arrow = table;
       } else if (isPlainObject(table)) {
-        columns = table;
+        // Not loaded: its columns are unknown, so references are dropped without a report.
+        columns = typeof table['url'] === 'string' ? undefined : table;
       } else if (table !== undefined) {
         issues.push({
           path: `datasets.${name}`,
           message: `dataset '${name}' must be an object of columns or an Arrow table`,
           value: table,
-          expected: 'an object such as { date: [...], revenue: Float64Array }',
           code: 'invalid-container',
           severity: 'error',
         });
       } else {
         const names = isPlainObject(all) ? Object.keys(all) : [];
-        const suggestion = suggest(name, names);
-        issues.push({
-          path: childPath(path, 'dataset'),
-          message: `unknown dataset '${name}'${suggestion !== undefined ? `; did you mean '${suggestion}'?` : ''}`,
-          value: name,
-          expected:
-            names.length > 0
-              ? `one of ${quoteList(names)}`
-              : 'a key of `figure.datasets` (none are defined)',
-          code: 'invalid-value',
-          severity: 'error',
-          ...(suggestion !== undefined ? { suggestion } : {}),
-        });
+        fail(
+          issues,
+          childPath(path, 'dataset'),
+          `unknown dataset '${name}'`,
+          name,
+          names.length > 0
+            ? `one of ${quoteList(names)}`
+            : 'a key of `figure.datasets` (none are defined)',
+          suggest(name, names),
+        );
       }
     }
   }

@@ -16,7 +16,7 @@ import type { AttrSpec, ObjectNode, SchemaNode } from '../schema/types.ts';
 import { isPlainObject } from '../util/objects.ts';
 import { issueUrl, type Issue, type IssueFix, type PatchOp } from './issues.ts';
 import { childPointer, toPointer } from './patch.ts';
-import { suggest } from './suggest.ts';
+import { childPath, didYouMean, suggest } from './suggest.ts';
 import { findSuspicious } from './suspicious.ts';
 import { layoutKeyPackage, traceAddOnImport, tracePackage } from './trace-packages.ts';
 
@@ -46,8 +46,22 @@ function preview(v: unknown): string {
   return String(v);
 }
 
-function childPath(base: string, key: string | number): string {
-  return typeof key === 'number' ? `${base}[${key}]` : base === '' ? key : `${base}.${key}`;
+/** A value that is not the object or array which belongs there. */
+function badContainer(
+  path: string,
+  expected: string,
+  value: unknown,
+  fix: IssueFix,
+  got = `, got ${preview(value)}`,
+): Issue {
+  return {
+    path,
+    message: `expected ${expected}${got}`,
+    value,
+    code: 'invalid-container',
+    severity: 'error',
+    fix,
+  };
 }
 
 /**
@@ -137,7 +151,7 @@ function unknownKeyFix(
   suggestion: string | undefined,
 ): IssueFix {
   const from = childPointer(parentPath, key);
-  if (suggestion === undefined || Object.prototype.hasOwnProperty.call(parent, suggestion)) {
+  if (suggestion === undefined || Object.hasOwn(parent, suggestion)) {
     return removeFix(from, `'${key}' (the chart ignores it)`);
   }
   return fixOf(
@@ -201,13 +215,13 @@ function checkNode(node: SchemaNode, value: unknown, path: string, issues: Issue
   if (node.kind === 'items') {
     if (!Array.isArray(value)) {
       issues.push({
-        path,
-        message: `expected an array of ${node.itemName} objects, got ${preview(value)}`,
-        value,
+        ...badContainer(
+          path,
+          `an array of ${node.itemName} objects`,
+          value,
+          removeFix(toPointer(path), `${path} (the chart ignores it)`),
+        ),
         expected: `an array of ${node.itemName} objects`,
-        code: 'invalid-container',
-        severity: 'error',
-        fix: removeFix(toPointer(path), `${path} (the chart ignores it)`),
       });
       return;
     }
@@ -216,13 +230,8 @@ function checkNode(node: SchemaNode, value: unknown, path: string, issues: Issue
   }
   if (!isPlainObject(value)) {
     issues.push({
-      path,
-      message: `expected an object, got ${preview(value)}`,
-      value,
+      ...badContainer(path, 'an object', value, containerFix(node, value, path)),
       expected: 'an object',
-      code: 'invalid-container',
-      severity: 'error',
-      fix: containerFix(node, value, path),
     });
     return;
   }
@@ -244,7 +253,7 @@ function checkObject(
       const suggestion = suggest(key, Object.keys(node.children));
       issues.push({
         path: p,
-        message: `unknown attribute '${key}'${suggestion !== undefined ? `; did you mean '${suggestion}'?` : ''}`,
+        message: `unknown attribute '${key}'${didYouMean(suggestion)}`,
         value: v,
         code: 'unknown-attribute',
         severity: 'warning',
@@ -284,7 +293,7 @@ function checkTemplate(template: unknown, registry: Registry, issues: Issue[]): 
               .join('+');
       issues.push({
         path,
-        message: `unknown template '${name}'${suggestion !== undefined ? `; did you mean '${suggestion}'?` : ''}`,
+        message: `unknown template '${name}'${didYouMean(suggestion)}`,
         value: template,
         expected: `a registered template name (${registry.templateNames().join(', ') || 'none registered'})`,
         code: 'unknown-template',
@@ -304,14 +313,14 @@ function checkTemplate(template: unknown, registry: Registry, issues: Issue[]): 
     return;
   }
   if (!isPlainObject(template)) {
-    issues.push({
-      path,
-      message: `expected a template name or { layout, data } object, got ${preview(template)}`,
-      value: template,
-      code: 'invalid-container',
-      severity: 'error',
-      fix: removeFix('/layout/template', 'layout.template (the chart ignores it)'),
-    });
+    issues.push(
+      badContainer(
+        path,
+        'a template name or { layout, data } object',
+        template,
+        removeFix('/layout/template', 'layout.template (the chart ignores it)'),
+      ),
+    );
     return;
   }
   // Template contents are validated against the same schemas, so typos in themes surface too.
@@ -350,8 +359,7 @@ function checkTemplate(template: unknown, registry: Registry, issues: Issue[]): 
         if (traceAddOnImport(type) === undefined) {
           const issue = unknownType(type, p, registry);
           issues.push(
-            issue.suggestion === undefined ||
-              Object.prototype.hasOwnProperty.call(data, issue.suggestion)
+            issue.suggestion === undefined || Object.hasOwn(data, issue.suggestion)
               ? issue
               : {
                   ...issue,
@@ -372,14 +380,15 @@ function checkTemplate(template: unknown, registry: Registry, issues: Issue[]): 
         continue;
       }
       if (!Array.isArray(list)) {
-        issues.push({
-          path: p,
-          message: `expected an array of ${type} trace defaults`,
-          value: list,
-          code: 'invalid-container',
-          severity: 'error',
-          fix: removeFix(childPointer(`${path}.data`, type), `${p} (the chart ignores it)`),
-        });
+        issues.push(
+          badContainer(
+            p,
+            `an array of ${type} trace defaults`,
+            list,
+            removeFix(childPointer(`${path}.data`, type), `${p} (the chart ignores it)`),
+            '',
+          ),
+        );
         continue;
       }
       list.forEach((t, i) => checkNode(schema, t, childPath(p, i), issues));
@@ -428,9 +437,7 @@ function unknownType(type: string, path: string, registry: Registry): Issue {
   const hint = pkg
     ? `: \`${type}\` is in ${pkg}; import it from there and call \`register(${type})\`` +
       (addOn ? `, or with the full bundle add \`import '${addOn}'\`` : '')
-    : suggestion !== undefined
-      ? `; did you mean '${suggestion}'?`
-      : '';
+    : didYouMean(suggestion);
   return {
     path,
     message: `unknown trace type '${type}'${hint} (the trace is hidden)`,
@@ -490,26 +497,26 @@ export function validateSchema(
   const issues: Issue[] = [];
 
   if (data !== undefined && data !== null && !Array.isArray(data)) {
-    issues.push({
-      path: 'data',
-      message: `expected an array of traces, got ${preview(data)}`,
-      value: data,
-      code: 'invalid-container',
-      severity: 'error',
-      fix: removeFix('/data', 'data (the chart draws no traces)'),
-    });
+    issues.push(
+      badContainer(
+        'data',
+        'an array of traces',
+        data,
+        removeFix('/data', 'data (the chart draws no traces)'),
+      ),
+    );
   } else if (Array.isArray(data)) {
     data.forEach((trace: unknown, i) => {
       const path = `data[${i}]`;
       if (!isPlainObject(trace)) {
-        issues.push({
-          path,
-          message: `expected a trace object, got ${preview(trace)}`,
-          value: trace,
-          code: 'invalid-container',
-          severity: 'error',
-          fix: removeFix(`/data/${i}`, `${path} (the chart skips it)`),
-        });
+        issues.push(
+          badContainer(
+            path,
+            'a trace object',
+            trace,
+            removeFix(`/data/${i}`, `${path} (the chart skips it)`),
+          ),
+        );
         return;
       }
       const rawType = trace['type'];
@@ -549,14 +556,14 @@ export function validateSchema(
 
   if (layout !== undefined && layout !== null) {
     if (!isPlainObject(layout)) {
-      issues.push({
-        path: 'layout',
-        message: `expected an object, got ${preview(layout)}`,
-        value: layout,
-        code: 'invalid-container',
-        severity: 'error',
-        fix: removeFix('/layout', 'layout (the defaults are used)'),
-      });
+      issues.push(
+        badContainer(
+          'layout',
+          'an object',
+          layout,
+          removeFix('/layout', 'layout (the defaults are used)'),
+        ),
+      );
     } else {
       const { template, ...rest } = layout;
       const schema = registry.getLayoutSchema();

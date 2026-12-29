@@ -315,6 +315,16 @@ interface CoreTraceModule<C extends Children = Children> {
 type DataArray = TypedArray | readonly unknown[];
 
 // @experimental
+type DatasetFormat = 'arrow' | 'csv' | 'json' | 'parquet' | 'tsv';
+
+// @experimental
+interface DatasetSource {
+    // Warning: (ae-forgotten-export) The symbol "DatasetFormat" needs to be exported by the entry point diagnostics.d.ts
+    readonly format?: DatasetFormat;
+    readonly url: string;
+}
+
+// @experimental
 const EDIT_FLAGS: readonly ["calc", "calcIfAutorange", "crossTraceCalc", "layout", "ticks", "plot", "style", "colorbars", "legend", "modebar", "camera", "none"];
 
 // Warning: (ae-forgotten-export) The symbol "EDIT_FLAGS" needs to be exported by the entry point diagnostics.d.ts
@@ -348,7 +358,8 @@ interface FigureInput<D extends object = TraceInput, L extends object = LayoutIn
     // (undocumented)
     data?: readonly D[];
     // Warning: (ae-forgotten-export) The symbol "ArrowDataset" needs to be exported by the entry point diagnostics.d.ts
-    datasets?: Readonly<Record<string, ArrowDataset | Readonly<Record<string, unknown>>>>;
+    // Warning: (ae-forgotten-export) The symbol "DatasetSource" needs to be exported by the entry point diagnostics.d.ts
+    datasets?: Readonly<Record<string, ArrowDataset | DatasetSource | Readonly<Record<string, unknown>>>>;
     // Warning: (ae-forgotten-export) The symbol "FrameInput" needs to be exported by the entry point diagnostics.d.ts
     //
     // (undocumented)
@@ -1960,29 +1971,29 @@ const xaxisSchema: ObjectNode<{
 
 // Warnings were encountered during analysis:
 //
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "ConfigEdits" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "ConfigA11y" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "ConfigToImageButtonOptions" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "AnyFunction" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutMargin" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutFont" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "BaseLayoutTitle" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutUniformtext" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutTransition" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutGrid" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutXaxis" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutYaxis" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutSelection" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "EnumeratedAttrSpec" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "FlaglistAttrSpec" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "TemplatedItemChildren" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "DataArray" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "Locale" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "Template" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "FullAxis" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "FullGrid" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "Subplots" needs to be exported by the entry point diagnostics.d.ts
-// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "ReducedMotion" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutMargin" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutFont" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "BaseLayoutTitle" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutUniformtext" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutTransition" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutGrid" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutXaxis" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutYaxis" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutSelection" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "ConfigEdits" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "ConfigA11y" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "ConfigToImageButtonOptions" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "AnyFunction" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "FlaglistAttrSpec" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "TemplatedItemChildren" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "DataArray" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "EnumeratedAttrSpec" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "Locale" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "Template" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "FullAxis" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "FullGrid" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "Subplots" needs to be exported by the entry point diagnostics.d.ts
+// dist/types-[chunk].d.ts - (ae-forgotten-export) The symbol "ReducedMotion" needs to be exported by the entry point diagnostics.d.ts
 
 // (No @packageDocumentation comment for this package)
 

@@ -467,7 +467,7 @@ export function figureJsonSchemas(
         datasets: {
           type: 'object',
           description:
-            "Named tables of columns, referenced from traces with `dataset` and `'@column'`.",
+            "Named tables, referenced from traces with `dataset` and `'@column'`: columns, or `{ url, format }` of a csv, tsv, json, arrow or parquet file.",
           additionalProperties: { type: 'object' },
         },
       },

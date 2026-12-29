@@ -130,40 +130,6 @@ function formatPoint(point: StreamPoint): string {
     .join(', ');
 }
 
-/** Columns of the buffer: numbers go to a growable float array, anything else to a plain one. */
-class Column {
-  #numbers: Float64Array | null = new Float64Array(64);
-  #values: unknown[] | null = null;
-  length = 0;
-
-  push(value: unknown): void {
-    if (this.#numbers && typeof value === 'number') {
-      if (this.length === this.#numbers.length) {
-        const grown = new Float64Array(this.#numbers.length * 2);
-        grown.set(this.#numbers);
-        this.#numbers = grown;
-      }
-      this.#numbers[this.length++] = value;
-      return;
-    }
-    if (this.#numbers) {
-      this.#values = Array.from(this.#numbers.subarray(0, this.length));
-      this.#numbers = null;
-    }
-    this.#values!.push(value);
-    this.length++;
-  }
-
-  /** The values so far (a copy), and an empty column for what comes next. */
-  take(): ArrayLike<unknown> {
-    const out = this.#numbers ? this.#numbers.slice(0, this.length) : this.#values!;
-    this.#numbers = new Float64Array(64);
-    this.#values = null;
-    this.length = 0;
-    return out;
-  }
-}
-
 /**
  * A writer that streams points into trace `index` of `chart` (see the module comment).
  *
@@ -179,7 +145,7 @@ export function streamTrace(
   options: TraceStreamOptions = {},
 ): TraceStream {
   const schedule = options.schedule ?? defaultSchedule;
-  const columns = new Map<string, Column>();
+  const columns = new Map<string, unknown[]>();
   let pending = 0;
   let written = 0;
   let closed = false;
@@ -191,7 +157,7 @@ export function streamTrace(
 
   function add(point: StreamPoint): void {
     const keys = Object.keys(point);
-    if (columns.size === 0) for (const key of keys) columns.set(key, new Column());
+    if (columns.size === 0) for (const key of keys) columns.set(key, []);
     if (keys.length !== columns.size || keys.some((k) => !columns.has(k))) {
       throw new Error(
         `[holochart] streamTrace: every point needs the same keys (${[...columns.keys()].join(', ')}); got ${keys.join(', ')}.`,
@@ -228,7 +194,12 @@ export function streamTrace(
     if (inFlight) return inFlight.then(() => send());
     if (pending === 0 || chart.destroyed) return Promise.resolve(chart);
     const update: Record<string, ArrayLike<unknown>[]> = {};
-    for (const [key, column] of columns) update[key] = [column.take()];
+    for (const [key, values] of columns) {
+      // A column of numbers goes out as a typed array, which grows in place.
+      const numbers = values.every((v): v is number => typeof v === 'number');
+      update[key] = [numbers ? Float64Array.from(values) : values];
+      columns.set(key, []);
+    }
     const count = pending;
     const newest = last;
     pending = 0;
