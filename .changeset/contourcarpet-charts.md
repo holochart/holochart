@@ -2,6 +2,7 @@
 '@mk7s/holochart-traces-sci': minor
 '@mk7s/holochart-traces-stats': patch
 '@mk7s/holochart-core': patch
+'@mk7s/holochart-export': patch
 '@mk7s/holochart': minor
 ---
 
