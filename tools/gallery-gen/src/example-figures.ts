@@ -13,7 +13,6 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
-import type { ExampleModule } from '../../../examples/_lib/types.ts';
 import { EXAMPLES_DIR, MANIFEST_FILE, type GalleryManifest } from './manifest.ts';
 
 /** More examples than this without a figure means the capture is broken, not the examples. */
@@ -90,9 +89,9 @@ const failed: string[] = [];
 for (const id of ids) {
   captured = [];
   try {
-    const example = (await import(
-      pathToFileURL(path.join(EXAMPLES_DIR, `${id}.ts`)).href
-    )) as ExampleModule;
+    const example = (await import(pathToFileURL(path.join(EXAMPLES_DIR, `${id}.ts`)).href)) as {
+      run(el: HTMLElement): unknown;
+    };
     const el = window.document.createElement('div');
     window.document.body.append(el);
     example.run(el);
