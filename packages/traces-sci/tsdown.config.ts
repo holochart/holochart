@@ -22,5 +22,16 @@ export default defineConfig(
       scatterternary: 'src/scatterternary/index.ts',
     },
     development: true,
-  }),
+  }).map((config) => ({
+    ...config,
+    outputOptions: {
+      ...(config.outputOptions as Record<string, unknown> | undefined),
+      // Names for the drawing code that loads on first use, for the size report.
+      chunkFileNames: (chunk: { facadeModuleId: string | null }) => {
+        const family = /[\\/](\w+)[\\/]plot\.ts$/.exec(chunk.facadeModuleId ?? '')?.[1];
+        const suffix = config.dts === false ? '.development.js' : '.js';
+        return `${family ? `${family}-view` : '[name]'}-[hash]${suffix}`;
+      },
+    },
+  })),
 );

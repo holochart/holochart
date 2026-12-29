@@ -8,6 +8,9 @@ take the contours of traces-stats and are placed by `src/carpet/place.ts`. They 
 because the script-tag build gives them a file of their own (`iifeFamilyAddonPlugin` in
 `scripts/build/iife-split.ts` lists the modules it may hold).
 
+The drawing of carpets and of the ternary axes is in a `plot.ts` that loads on first use
+(`renderer.ts`, `src/shared/lazy-component.ts`). What layout needs must stay outside `plot.ts`.
+
 The general rules are in the [root AGENTS.md](../../AGENTS.md); the trace module contract is in
 [ARCHITECTURE.md § Trace module contract](../../ARCHITECTURE.md#trace-module-contract).
 

@@ -10,9 +10,10 @@ import type { DomainTraceEntry, HoverContext, HoverQuery } from '@mk7s/holochart
 import { describe, expect, it } from 'vitest';
 import { polarPositions } from '../polar/positions.ts';
 import { scatterternary } from '../scatterternary/index.ts';
-import { buildTernaryScene, legendAbove, titleRoom } from './axes.ts';
+import { buildTernaryScene } from './axes.ts';
 import { ternaryCoordinateFrame, type TernaryCalc } from './cross-trace.ts';
 import { TernarySubplot } from './subplot.ts';
+import { legendAbove, titleRoom } from './titles.ts';
 import { panned, zoomTriangle } from './zoom.ts';
 
 type Container = Record<string, unknown>;

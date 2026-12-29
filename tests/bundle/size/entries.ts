@@ -136,6 +136,7 @@ export const LAZY_PARTS = [
   'parallel-view',
   'hierarchy-view',
   'indicator-view',
+  'sci-view',
   'table-trace-view',
   'price-stream',
   'scatter3d-view',
@@ -480,6 +481,13 @@ export function lazyPartOf(moduleId: string): string | undefined {
     )
   )
     return 'indicator-view';
+  // Drawing of carpets and of the ternary axes.
+  if (
+    /[\\/]traces-sci[\\/](?:dist[\\/](?:carpet|ternary)-view-[\w-]+\.js|src[\\/](?:carpet|ternary)[\\/]plot\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'sci-view';
   if (FILL_MODULE.test(moduleId)) return 'fill';
   if (
     /[\\/]traces-finance[\\/](?:dist[\\/]price-stream-[\w-]+\.js|src[\\/]shared[\\/](?:calc-stream|directions)\.ts)$/.test(
@@ -885,6 +893,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     limit: '10.2 kB',
     lazyOf: 'full',
     lazyPart: 'hierarchy-view',
+  },
+  {
+    id: 'sci-view-lazy',
+    name: 'carpet and ternary axes drawing (lazy chunks of full)',
+    limit: '3.9 kB',
+    lazyOf: 'full',
+    lazyPart: 'sci-view',
   },
   {
     id: 'indicator-view-lazy',

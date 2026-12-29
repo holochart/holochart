@@ -2260,6 +2260,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'CHART-11 adds contours on a carpet as a script of their own (4.87 kB measured minified plus level-9 gzip). They need the contours of the statistical script, which pages with only a carpet should not load, and the scientific script has no room under its unchanged 37 kB budget.',
   },
+  {
+    id: 'sci-view-lazy',
+    from: 'new',
+    to: '3.9 kB',
+    date: '2026-12-29',
+    cause:
+      'CHART-11: the drawing of carpets and of ternary axes (3.63 kB measured) loads with the first chart that has one, which makes room for Smith charts under the unchanged budget of the full bundle.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

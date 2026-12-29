@@ -15,15 +15,6 @@ const TRACE_PACKAGES: Readonly<Record<string, string>> = {
   graph: 'graph graph3d chord',
 };
 
-/**
- * The packages above that `@mk7s/holochart` does not register (ADR-026, ADR-029), and the import
- * that registers each on top of it.
- */
-const ADD_ON_IMPORTS: Readonly<Record<string, string>> = {
-  geo: '@mk7s/holochart/geo',
-  graph: '@mk7s/holochart/graph',
-};
-
 /** The key of {@link TRACE_PACKAGES} whose package has `type`. */
 function packageKey(type: string): string | undefined {
   return Object.keys(TRACE_PACKAGES).find((name) =>
@@ -37,7 +28,7 @@ function packageKey(type: string): string | undefined {
  */
 export function tracePackage(type: string): string | undefined {
   const name = packageKey(type);
-  return name === undefined ? undefined : `@mk7s/holochart-traces-${name}`;
+  return name && `@mk7s/holochart-traces-${name}`;
 }
 
 /**
@@ -46,7 +37,9 @@ export function tracePackage(type: string): string | undefined {
  * other type.
  */
 export function traceAddOnImport(type: string): string | undefined {
-  return ADD_ON_IMPORTS[packageKey(type) ?? ''];
+  const name = packageKey(type);
+  // The packages that `@mk7s/holochart` does not register (ADR-026, ADR-029).
+  if (name === 'geo' || name === 'graph') return `@mk7s/holochart/${name}`;
 }
 
 /** The subplot containers of `layout` that the geo package defines: `geo`, `geo2`, … */
@@ -62,6 +55,6 @@ export function layoutKeyPackage(
   key: string,
 ): { pkg: string; addOn: string | undefined } | undefined {
   return GEO_KEY.test(key)
-    ? { pkg: '@mk7s/holochart-traces-geo', addOn: ADD_ON_IMPORTS['geo'] }
+    ? { pkg: '@mk7s/holochart-traces-geo', addOn: '@mk7s/holochart/geo' }
     : undefined;
 }
