@@ -221,6 +221,7 @@ export function buildSidebar(srcDir: string): DefaultTheme.Sidebar {
         'tqqq-soxl',
         'science-basics',
         'dallas-weather',
+        'hurricanes',
         'tirzepatide',
         'thc-gummies',
         'usc-texas',

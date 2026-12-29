@@ -234,6 +234,21 @@ export const demoChoices: readonly DemoChoice[] = [
     reuse: { id: 'sankey/basic', label: 'Reuse a flow diagram' },
   },
   {
+    slug: 'hurricanes',
+    domain: 'Weather',
+    previewId: 'demos/hurricanes/steering',
+    previewKind: 'report',
+    dataMode: 'bundled',
+    dataLabel: 'Public records, 1975 to 2024',
+    provenance:
+      "The National Hurricane Center's best tracks, through the dplyr package; no storms after 2024.",
+    sourcePath: 'examples/demos/hurricanes/data/SOURCES.md',
+    notesAnchor: 'data-and-limits',
+    techniques: ['Arrows on a map', 'Swarms, ridges and horizons', 'Carpet plot'],
+    families: ['scientific', 'statistical', 'hierarchical'],
+    reuse: { id: 'quiver/wind', label: 'Reuse a quiver chart' },
+  },
+  {
     slug: 'tirzepatide',
     domain: 'Research',
     previewId: 'demos/tirzepatide/outcomes-forest',
