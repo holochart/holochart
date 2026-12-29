@@ -11,6 +11,7 @@
  */
 import { arrowColumns, isArrowDataset } from '../data/arrow.ts';
 import { resolveDataRefs } from '../data/datasets.ts';
+import { childPath } from '../validate/suggest.ts';
 import type { AnyFigure, FigureInput } from '../defaults/types.ts';
 import type { Registry } from '../registry/types.ts';
 import type { SchemaNode, TypedArray } from '../schema/types.ts';
@@ -116,10 +117,6 @@ function warn(ctx: Ctx, path: string, code: SerializeWarningCode, message: strin
 
 function defaultWarning(w: SerializeWarning): void {
   console.warn(`holochart: toJSON: ${w.path}: ${w.message}`);
-}
-
-function childPath(base: string, key: string | number): string {
-  return typeof key === 'number' ? `${base}[${key}]` : base === '' ? key : `${base}.${key}`;
 }
 
 /** Assign without triggering the `__proto__` setter (keys come from untrusted input). */

@@ -407,11 +407,12 @@ export function classicFamilyGlobals(family: ClassicFamily): Readonly<Record<str
 }
 
 /**
- * Subpaths a family script bundles instead of sharing: the worker transport, the point-index
- * steps and the appending of price bars, which hold no state. `graph3d` only resolves them; its
+ * Subpaths a family script bundles instead of sharing: the CSV parser, the worker transport, the
+ * point-index steps and the appending of price bars, which hold no state. `graph3d` only resolves them; its
  * bundle has none.
  */
 const FAMILY_COPIES: Partial<Record<ClassicFamily, readonly string[]>> = {
+  express: ['@mk7s/holochart-core/csv'],
   graph: ['@mk7s/holochart-runtime/worker', '@mk7s/holochart-render/picking'],
   graph3d: ['@mk7s/holochart-runtime/worker', '@mk7s/holochart-render/picking'],
   finance: ['@mk7s/holochart-render/line-append'],
@@ -454,6 +455,7 @@ export function iifeFamilyAddonPlugin(family: ClassicFamily, options: AddonOptio
       own === `exports-${family}.ts` ||
       own === 'iife/family-pack.ts' ||
       (family === 'graph' && GRAPH_COPIED_MODULE.test(relativeId)) ||
+      (family === 'express' && relativeId === 'packages/core/src/data/csv.ts') ||
       (family === 'finance' && LINE_APPEND_MODULE.test(id)) ||
       (family === 'stats' && own === 'iife/stats-shared.ts') ||
       (family === 'sci' && own === 'view3d/scientific.ts') ||
@@ -529,13 +531,20 @@ export function iife3DAddonPlugin(options: AddonOptions) {
  * A companion with code of one package (`folder`) that a figure needs only for one feature: it takes
  * every other package from the main script, checked like the add-ons.
  */
-export function iifeCompanionPlugin(name: string, folder: string, options: AddonOptions) {
+export function iifeCompanionPlugin(
+  name: string,
+  folder: string,
+  options: AddonOptions,
+  dependencies?: RegExp,
+) {
   return addonPlugin(
     {
       label: `${name} companion`,
       name: `iife-${name}`,
       bundles: `@mk7s/holochart-${folder}`,
-      owns: (id) => relative(id).replaceAll('\\', '/').startsWith(`packages/${folder}/src/`),
+      owns: (id) =>
+        relative(id).replaceAll('\\', '/').startsWith(`packages/${folder}/src/`) ||
+        dependencies?.test(id) === true,
     },
     options,
   );

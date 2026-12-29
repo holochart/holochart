@@ -26,24 +26,32 @@ const codeSplitting = {
  * stripped; `dist/index.development.js` keeps them (`development` export condition, ADR-020).
  * See scripts/build/tsdown-preset.ts.
  */
-export default defineConfig(
-  libraryConfig({ development: true }).map((config) => ({
+export default defineConfig([
+  ...libraryConfig({ development: true }).map((config) => ({
     ...config,
     outputOptions: { ...(config['outputOptions'] as Record<string, unknown>), codeSplitting },
     entry:
       config.dts === false
         ? {
             index: 'src/index.ts',
+            load: 'src/data/load.ts',
             diagnostics: 'src/validate/diagnostics.ts',
             share: 'src/serialize/share.ts',
             untrusted: 'src/untrusted/untrusted.ts',
           }
         : {
             index: 'src/index.ts',
+            load: 'src/data/load.ts',
             diagnostics: 'src/validate/diagnostics.ts',
             share: 'src/serialize/share.ts',
             untrusted: 'src/untrusted/untrusted.ts',
             worker: 'src/worker.ts',
           },
   })),
-);
+  {
+    ...libraryConfig()[0],
+    // Bundled into `load` too: shared, it would be one more file for every page that uses Express.
+    entry: { csv: 'src/data/csv.ts' },
+    clean: false,
+  },
+]);

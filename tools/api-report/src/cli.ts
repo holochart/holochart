@@ -170,6 +170,7 @@ const SUBPATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   },
   '@mk7s/holochart-core': {
     worker: 'dist/worker.d.ts',
+    csv: 'dist/csv.d.ts',
     share: 'dist/share.d.ts',
     untrusted: 'dist/untrusted.d.ts',
     diagnostics: 'dist/diagnostics.d.ts',

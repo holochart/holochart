@@ -192,6 +192,7 @@ function splitLazy(lazy: readonly Chunk[]): { rest: Chunk[]; parts: Map<string, 
   const parts = new Map<string, Chunk[]>();
   for (const chunk of lazy) {
     const hasGlobe = chunk.moduleIds?.some((id) => lazyPartOf(id) === 'geo-globe');
+    const hasDatasetFiles = chunk.moduleIds?.some((id) => lazyPartOf(id) === 'dataset-files');
     const hasStyle = chunk.moduleIds?.some((id) => lazyPartOf(id) === 'style');
     const hasMapLabels = chunk.moduleIds?.some((id) => lazyPartOf(id) === 'map-scatter-details');
     const hasCpuIndexPreparation = chunk.moduleIds?.some(
@@ -215,6 +216,8 @@ function splitLazy(lazy: readonly Chunk[]): { rest: Chunk[]; parts: Map<string, 
         !RENDER_GEOMETRY_SHARED_MODULE.test(id) &&
         !(hasCpuIndexPreparation && RENDER_POINT_INDEX_SHARED_MODULE.test(id)) &&
         !(hasMapLabels && MAP_LABEL_RENDER_MODULE.test(id)) &&
+        // The Parquet reader's gzip, unless the PDF export shares it.
+        !(hasDatasetFiles && /[\\/]node_modules[\\/]fflate[\\/]/.test(id)) &&
         // Core's serializer and style evaluator share the point-source helper. When core emits
         // that helper with the serializer or by itself, charge any of its surviving bytes to style.
         !(hasStyle && /[\\/]core[\\/]dist[\\/](?:serialize|points)-[\w-]+\.js$/.test(id)) &&

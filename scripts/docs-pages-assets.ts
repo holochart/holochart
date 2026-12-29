@@ -23,6 +23,7 @@ export const SHARING_VIEWER_SCRIPTS = [
   'holochart-controls.iife.min.js',
   'holochart-density.iife.min.js',
   'holochart-animation.iife.min.js',
+  'holochart-datasets.iife.min.js',
   'holochart-editing.iife.min.js',
   'holochart-svg-export.js',
   'holochart-pptx-export.js',

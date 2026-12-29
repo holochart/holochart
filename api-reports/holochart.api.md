@@ -258,7 +258,9 @@ import { CYCLICAL } from '@mk7s/holochart-core';
 import { DataArray } from '@mk7s/holochart-core';
 import { DataArrayOptions } from '@mk7s/holochart-core';
 import { DataColumn } from '@mk7s/holochart-core';
+import { DatasetFormat } from '@mk7s/holochart-core';
 import { DatasetRef } from '@mk7s/holochart-core';
+import { DatasetSource } from '@mk7s/holochart-core';
 import { dataTransform } from '@mk7s/holochart-runtime';
 import { DecisiontreeTrace } from '@mk7s/holochart-traces-graph';
 import { DecodedArray } from '@mk7s/holochart-core';
@@ -1571,7 +1573,11 @@ export { DataArrayOptions }
 
 export { DataColumn }
 
+export { DatasetFormat }
+
 export { DatasetRef }
+
+export { DatasetSource }
 
 export { dataTransform }
 

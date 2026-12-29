@@ -2213,6 +2213,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'SPLIT-2 moved the animation code out of the default script. It measures 7.59 kB gzipped and is fetched with the first transition or animation frame.',
   },
   {
+    id: 'iife-datasets',
+    from: 'new',
+    to: '35 kB',
+    date: '2026-12-29',
+    cause:
+      'AGENT-4 loads datasets from a URL. The companion holds the CSV, JSON, Arrow and Parquet readers with their decompression, measures 33.2 kB gzipped, and is fetched with the first chart whose dataset has a `url`.',
+  },
+  {
+    id: 'dataset-files-lazy',
+    from: 'new',
+    to: '35 kB',
+    date: '2026-12-29',
+    cause:
+      'AGENT-4 loads datasets from a URL. The Arrow and the Parquet reader are a chunk each, fetched only for a file of that format; with the loader they measure 33.1 kB gzipped.',
+  },
+  {
     id: 'iife-editing',
     from: 'new',
     to: '5.25 kB',

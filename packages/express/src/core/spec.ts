@@ -125,7 +125,7 @@ function merge(
  */
 export function fromSpec(spec: ExpressSpec): FigureInput {
   const name = spec.express;
-  const fn = Object.prototype.hasOwnProperty.call(FUNCTIONS, name) ? FUNCTIONS[name] : undefined;
+  const fn = Object.hasOwn(FUNCTIONS, name) ? FUNCTIONS[name] : undefined;
   if (typeof fn !== 'function') {
     throw new TypeError(`Unknown express function '${name}': one of ${SPEC_FUNCTIONS.join(', ')}`);
   }
@@ -135,10 +135,13 @@ export function fromSpec(spec: ExpressSpec): FigureInput {
   let table: unknown = spec.data;
   if (spec.dataset !== undefined) {
     const datasets = spec.datasets;
-    if (!isObject(datasets) || !Object.prototype.hasOwnProperty.call(datasets, spec.dataset)) {
+    if (!isObject(datasets) || !Object.hasOwn(datasets, spec.dataset)) {
       throw new TypeError(`Dataset '${spec.dataset}' is not in datasets`);
     }
     table = datasets[spec.dataset];
+    if (isObject(table) && typeof table['url'] === 'string') {
+      throw new TypeError(`Dataset '${spec.dataset}' is a URL, not columns`);
+    }
   }
   const options: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(spec)) {

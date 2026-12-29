@@ -209,4 +209,5 @@ anything is drawn. See [Figures from a model](../guides/csp#figures-from-a-model
 ### `blocked-content` {#blocked-content}
 
 With `config.untrusted`, a link, a URL outside `config.allowedOrigins`, or a custom modebar button
-was removed from the figure. A warning: the rest of the chart draws.
+was removed from the figure. A warning: the rest of the chart draws. Traces of a
+[dataset](/fundamentals/data-formats#datasets-from-a-url) whose URL was removed are empty.

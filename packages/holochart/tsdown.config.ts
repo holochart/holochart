@@ -42,6 +42,7 @@ import {
 } from '../../scripts/build/svg-script-export.ts';
 import { worker3DScriptPlugin } from '../../scripts/build/3d-script-worker.ts';
 import { iifeAllWorkersPlugin } from '../../scripts/build/iife-all-workers.ts';
+import { datasetReadersPlugin } from '../../scripts/build/dataset-readers.ts';
 import { iifeAllPdfPlugin } from '../../scripts/build/iife-all-pdf.ts';
 import { compactThreeShadersPlugin } from '../../scripts/build/shaders.ts';
 import pkg from './package.json' with { type: 'json' };
@@ -216,7 +217,12 @@ const ESM_ENTRIES: Record<string, string> = {
 };
 
 /** Features the main script fetches the first time a figure uses one (`classic-feature-loader.ts`). */
-const COMPANIONS = [
+const COMPANIONS: readonly {
+  name: string;
+  folder: string;
+  entry: string;
+  dependencies?: RegExp;
+}[] = [
   {
     name: 'controls',
     folder: 'components',
@@ -224,8 +230,16 @@ const COMPANIONS = [
   },
   { name: 'density', folder: 'traces-basic', entry: '../traces-basic/src/scatter/density.ts' },
   { name: 'animation', folder: 'runtime', entry: '../runtime/src/anim/animation.ts' },
+  {
+    name: 'datasets',
+    folder: 'core',
+    entry: '../core/src/data/load.ts',
+    // The Arrow and Parquet readers.
+    dependencies:
+      /[\\/]node_modules[\\/](?:@uwdata[\\/](?:flechette|wk-geojson)|fflate|fzstd|hyparquet)[\\/]/,
+  },
   { name: 'editing', folder: 'components', entry: '../components/src/shared/edit-controls.ts' },
-] as const;
+];
 
 /**
  * ESM and classic deliveries (ADR-015):
@@ -296,6 +310,7 @@ export default defineConfig([
     deps: { alwaysBundle: [/.*/], onlyBundle: false },
     plugins: [
       ...productionPlugins(),
+      datasetReadersPlugin(),
       compactThreeShadersPlugin(),
       scriptTraceRendererPlugin('inline'),
       classicInlineViewsPlugin(),
@@ -509,7 +524,7 @@ export default defineConfig([
     inputOptions: SOURCE_CONDITIONS,
     plugins: [...productionPlugins()],
   },
-  ...COMPANIONS.map(({ name, folder, entry }) => {
+  ...COMPANIONS.map(({ name, folder, entry, dependencies }) => {
     const file = `holochart-${name}.iife.min.js`;
     return {
       entry: { [`holochart-${name}`]: entry },
@@ -529,11 +544,17 @@ export default defineConfig([
       inputOptions: SOURCE_CONDITIONS,
       plugins: [
         ...productionPlugins(),
-        iifeCompanionPlugin(name, folder, {
-          threeModule: source('./src/iife/three.ts'),
-          entry: source(`./${entry}`),
-          globalModules: GLOBAL_MODULES,
-        }),
+        datasetReadersPlugin(),
+        iifeCompanionPlugin(
+          name,
+          folder,
+          {
+            threeModule: source('./src/iife/three.ts'),
+            entry: source(`./${entry}`),
+            globalModules: GLOBAL_MODULES,
+          },
+          dependencies,
+        ),
         classicCompressPlugin(file, { sourcemap: false }),
       ],
     };

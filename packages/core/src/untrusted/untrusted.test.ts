@@ -136,6 +136,25 @@ describe('guardUntrusted', () => {
     });
   });
 
+  it('loads datasets only from allowed origins, and leaves columns alone', () => {
+    const datasets = {
+      ok: { url: 'https://data.example/a.csv' },
+      bad: { url: 'https://evil.example/a.csv', format: 'csv' },
+      scheme: { url: 'javascript:alert(1)' },
+      columns: { url: ['https://evil.example'], x: [1] },
+    };
+    const figure = { data: [], datasets };
+    const { figure: out, issues } = guardUntrusted(figure, {
+      allowedOrigins: ['https://data.example'],
+    });
+    expect(out.datasets).toEqual({ ...datasets, bad: { url: '' }, scheme: { url: '' } });
+    expect(out.datasets.ok).toBe(datasets.ok);
+    expect(issues.map((i) => [i.path, i.code])).toEqual([
+      ['datasets.bad.url', 'blocked-content'],
+      ['datasets.scheme.url', 'blocked-content'],
+    ]);
+  });
+
   it('loads marker images only from allowed origins, in data, templates and frames', () => {
     const figure = {
       data: [{ marker: { image: ['https://tracker.io/1.png', 'data:image/png;base64,AA'] } }],

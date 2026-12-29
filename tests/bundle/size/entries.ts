@@ -147,6 +147,7 @@ export const LAZY_PARTS = [
   'map-layout-layers',
   'map-clusters',
   'map-overlay',
+  'dataset-files',
   'map-keyboard',
   'map-descriptions',
   'map-density-view',
@@ -353,6 +354,10 @@ const GEO_COUNTRY_NAMES_MODULE =
 const GEO_DATA_MODULE =
   /[\\/]traces-geo[\\/](?:dist|src[\\/]basemap[\\/]generated)[\\/](base|extras)-(110|50)m\.(?:js|ts)$/;
 
+/** core's loader of datasets from a URL, with the Arrow and Parquet readers (AGENT-4). */
+const DATASET_FILES_MODULE =
+  /[\\/](?:core[\\/]dist[\\/](?:load|load-(?:arrow|parquet)-[\w-]+|lz4-[\w-]+)\.js|node_modules[\\/](?:@uwdata[\\/](?:flechette|wk-geojson)|fzstd|hyparquet)[\\/].+)$/;
+
 /** The {@link LAZY_PARTS} entry a module belongs to, if any. */
 export function lazyPartOf(moduleId: string): string | undefined {
   if (
@@ -418,6 +423,7 @@ export function lazyPartOf(moduleId: string): string | undefined {
   )
     return 'map-maki-icons';
   if (TEXT_ENGINE_MODULE.test(moduleId)) return 'text-engine';
+  if (DATASET_FILES_MODULE.test(moduleId)) return 'dataset-files';
   if (PDF_EXPORT_MODULE.test(moduleId)) return 'pdf-export';
   if (SVG_EXPORT_MODULE.test(moduleId)) return 'svg-export';
   if (
@@ -963,6 +969,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     limit: '9.5 kB',
     lazyOf: 'partial-core-scatter',
     lazyPart: 'svg-export',
+  },
+  {
+    id: 'dataset-files-lazy',
+    name: 'Datasets from a URL, with the Arrow and Parquet readers (lazy chunks of core + scatter)',
+    limit: '35 kB',
+    lazyOf: 'partial-core-scatter',
+    lazyPart: 'dataset-files',
   },
   {
     id: 'csv-export-lazy',
@@ -1726,6 +1739,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     name: '@mk7s/holochart animation companion IIFE (on demand)',
     limit: '8 kB',
     file: 'packages/holochart/dist/holochart-animation.iife.min.js',
+  },
+  {
+    id: 'iife-datasets',
+    name: '@mk7s/holochart companion IIFE that loads datasets from a URL (on demand)',
+    limit: '35 kB',
+    file: 'packages/holochart/dist/holochart-datasets.iife.min.js',
   },
   {
     id: 'iife-editing',

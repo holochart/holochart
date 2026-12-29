@@ -8,7 +8,9 @@
 ```ts
 
 import { Chart } from '@mk7s/holochart-runtime';
+import { CSVOptions } from '@mk7s/holochart-core/csv';
 import { FigureInput } from '@mk7s/holochart-core';
+import { parseCSVRecords } from '@mk7s/holochart-core/csv';
 import { Template } from '@mk7s/holochart-core';
 
 // @experimental
@@ -169,12 +171,7 @@ export interface ContinuousColorOptions {
 // @public
 export type ContinuousScale = readonly (readonly [number, string])[] | readonly string[] | string;
 
-// @public
-export interface CSVOptions {
-    readonly delimiter?: string;
-    readonly header?: boolean;
-    readonly typed?: boolean;
-}
+export { CSVOptions }
 
 // @public
 export const data: {
@@ -767,8 +764,7 @@ export interface ParallelCoordinatesOptions extends CommonOptions, ContinuousCol
     readonly dimensions?: readonly ColumnRef[];
 }
 
-// @public
-export function parseCSVRecords(text: string, delimiter?: string): string[][];
+export { parseCSVRecords }
 
 // @public
 export interface PatternOptions {

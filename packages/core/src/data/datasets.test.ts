@@ -178,6 +178,20 @@ describe('resolveDataRefs', () => {
     expect(none.issues[0]?.expected).toContain('none are defined');
   });
 
+  it('drops the references to a file that is not loaded, without a report', () => {
+    const file = { sales: { url: '/sales.csv' } };
+    const input = { dataset: 'sales', x: '@date', y: [1] };
+    const r = resolveDataRefs(input, scatter, file, 'data[0]');
+    expect(r.trace).toEqual({ dataset: 'sales', y: [1] });
+    expect(r.issues).toEqual([]);
+    // A column that happens to be called `url` is a column.
+    const table = { sales: { url: ['a', 'b'] } };
+    expect(resolveDataRefs({ ...input, x: '@url' }, scatter, table, 'data[0]').trace['x']).toEqual([
+      'a',
+      'b',
+    ]);
+  });
+
   it('reports a dataset that is not a table of columns', () => {
     const r = resolveDataRefs(
       { dataset: 'bad', x: '@a' },

@@ -398,8 +398,6 @@
   "packages/express/src/core/trendline.ts#TrendlineKind",
   "packages/express/src/core/trendline.ts#TrendlineOptions",
   "packages/express/src/core/trendline.ts#TrendlineResult",
-  "packages/express/src/data/csv.ts#CSVOptions",
-  "packages/express/src/data/csv.ts#parseCSVRecords",
   "packages/express/src/data/table.ts#ArrowLikeTable",
   "packages/express/src/data/table.ts#ArrowLikeVector",
   "packages/express/src/data/table.ts#ColumnType",

@@ -61,6 +61,7 @@ export function defaults(
 ): SupplyDefaultsResult {
   const core = runtime.registry.core;
   const style = runtime.style;
+  figure = withDatasets(runtime, figure);
   const options = { validate, resolvedTemplate };
   figure = templates?.applyBrowserDefaults(runtime, figure, options, guard) ?? figure;
   const full = supplyDefaults(
@@ -116,6 +117,14 @@ async function loadGuard(): Promise<Guard> {
   return (guard ??= (await import('@mk7s/holochart-core/untrusted')).guardUntrusted);
 }
 
+/** The code that loads datasets from a URL, once a figure had one. */
+let sources: typeof import('@mk7s/holochart-core/load') | undefined;
+
+/** `figure` with the datasets loaded so far in place of their URLs. */
+export function withDatasets<F extends AnyFigure>(runtime: ChartState, figure: F): F {
+  return sources?.withLoadedDatasets(figure, runtime.chart) ?? figure;
+}
+
 /** The code of value-based category orders, once one was used. */
 let sorting: typeof import('./axis-sort.ts') | undefined;
 
@@ -138,6 +147,10 @@ function* passes(
     const guarded = check(figure);
     for (const issue of guarded.issues) registry.core.warnOnce(issue);
     figure = guarded.figure;
+  }
+  if (Object.values(figure.datasets ?? {}).some((d) => (d as { url?: unknown } | null)?.url)) {
+    sources ??= (yield import('@mk7s/holochart-core/load')) as NonNullable<typeof sources>;
+    figure = (yield sources.loadDatasets(figure, runtime.chart, signal, check)) as typeof figure;
   }
   // The classic build and entries with on-demand modules can suspend until the figure's arrive.
   // This follows the same cancellation path as async calc, including updates and destruction.
@@ -173,7 +186,7 @@ function* passes(
     yield lateModules;
     full = supply();
   }
-  timings?.mark('defaults');
+  timings?.mark(); // defaults
   const { fullData, fullLayout, fullConfig } = full;
   const previousLayout = runtime.full?.fullLayout;
   if (previousLayout && !plan.full) {
@@ -263,7 +276,7 @@ function* passes(
   // Margins, axis spans and subplot viewports first: `crossTraceCalc` gets its subplot.
   if (layoutRan) layoutSubplots(runtime, fullLayout, fullData, size);
 
-  timings?.mark('mount and axes');
+  timings?.mark(); // mount and axes
 
   // Calc (streaming edits convert only their new points when the module can, E7.2).
   const previousCalcs: unknown[] = [];
@@ -335,7 +348,7 @@ function* passes(
     }
   }
 
-  timings?.mark('calc');
+  timings?.mark(); // calc
 
   // Cross-trace calc (stacking, grouping) per subplot and trace type, then extremes.
   crossTraceCalc(runtime, fullLayout, fullData, plan, plans);
@@ -378,11 +391,11 @@ function* passes(
     }
     crossTraceCalc(runtime, fullLayout, fullData, plan, plans, again);
   }
-  timings?.mark('cross-trace and category calc');
+  timings?.mark(); // cross-trace and category calc
   yield* prepareInteractions(runtime, fullData, plans, (trace, index) =>
     calcContext(runtime, trace, index, signal),
   );
-  timings?.mark('interaction preparation');
+  timings?.mark(); // interaction preparation
   fullData.forEach((trace, i) => {
     const slot = runtime.traces[i] as TraceSlot;
     const tp = plans[i] as TraceUpdatePlan;
@@ -409,7 +422,7 @@ function* passes(
   // Domain traces (pie) resolve what spans traces and needs the final layout (E4.5).
   crossTraceLayout(runtime, fullLayout, fullData, plans, layoutRan, size);
 
-  timings?.mark('extremes and layout');
+  timings?.mark(); // extremes and layout
   yield* prepareInteractions(
     runtime,
     fullData,
@@ -417,7 +430,7 @@ function* passes(
     (trace, index) => calcContext(runtime, trace, index, signal),
     'layout',
   );
-  timings?.mark('layout interaction preparation');
+  timings?.mark(); // layout interaction preparation
 
   // Backgrounds are cheap to set: do it on every run (`paper_bgcolor` is a style edit).
   root.setBackground(toRGBA(fullLayout.paper_bgcolor) ?? null);
@@ -438,7 +451,7 @@ function* passes(
   fullData.forEach((trace, i) => plotTrace(runtime, i, trace, plans[i] as TraceUpdatePlan));
   if (runtime.mirrors.size > 0) runtime.mirrors.sync(plans, plan.structural);
 
-  timings?.mark('trace views');
+  timings?.mark(); // trace views
   const stages = new Set(plan.layout);
   for (const s of plan.traces.values()) for (const stage of s) stages.add(stage);
   drawComponents(runtime, fullLayout, fullData, { stages, layout: layoutRan });
@@ -451,7 +464,7 @@ function* passes(
   }
   root.invalidate();
 
-  timings?.mark('components');
+  timings?.mark(); // components
   if (layoutRan) captureInitialAxes(runtime);
   runtime.hoverEntries = null;
   runtime.domainHover = null;

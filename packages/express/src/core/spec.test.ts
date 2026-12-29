@@ -51,6 +51,9 @@ describe('fromSpec', () => {
     expect(() => fromSpec({ express: 'scatterz' })).toThrow(/Unknown express function 'scatterz'/);
     expect(() => fromSpec({ express: 'toString' })).toThrow(/Unknown express function/);
     expect(() => fromSpec({ express: 'bar', dataset: 'x', datasets: {} })).toThrow(/Dataset 'x'/);
+    expect(() =>
+      fromSpec({ express: 'bar', dataset: 'x', datasets: { x: { url: '/x.csv' } } }),
+    ).toThrow(/Dataset 'x' is a URL/);
     expect(() => fromSpec({ express: 'bar', dataset: 'x', data: [] })).toThrow(/not both/);
     expect(isExpressSpec({ data: [] })).toBe(false);
     expect(SPEC_FUNCTIONS).toContain('histogram');

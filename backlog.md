@@ -565,9 +565,12 @@ registries.
 run. A run has four conditions (`docs/agent-eval/README.md`), one of them with gallery examples in
 the prompt. Add the missing SDK dependency, publish the result, and write "Common mistakes" from it.
 
-### AGENT-4 — Datasets from a URL
+### AGENT-4 — Datasets from a URL, without a browser page
 
-**P2 · M · agent** · Was: V3-AG6. CSV, JSON, Arrow and Parquet, limited by `config.allowedOrigins`.
+**P3 · S · agent** · Was: V3-AG6. Charts load a dataset's `url` in the browser. The CLI and the MCP
+server draw without network access, so there it fails. Give the CLI an option that names the allowed
+origins, and load the files in Node before drawing (`@mk7s/holochart-core/load` runs there). The
+Node entry of `@mk7s/holochart-export` has about 50 bytes free under its budget.
 
 ---
 
