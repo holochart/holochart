@@ -10,6 +10,10 @@
 import { Issue } from '@mk7s/holochart-core';
 import { IssueCode } from '@mk7s/holochart-core';
 import { plotSchema } from '@mk7s/holochart-core';
+import { RepairableFigure } from '@mk7s/holochart-core/diagnostics';
+import { repairFigure } from '@mk7s/holochart-core/diagnostics';
+import { RepairOptions } from '@mk7s/holochart-core/diagnostics';
+import { RepairResult } from '@mk7s/holochart-core/diagnostics';
 import { validate } from '@mk7s/holochart-core';
 import { ValidateOptions } from '@mk7s/holochart-core';
 
@@ -18,6 +22,14 @@ export { Issue }
 export { IssueCode }
 
 export { plotSchema }
+
+export { RepairableFigure }
+
+export { repairFigure }
+
+export { RepairOptions }
+
+export { RepairResult }
 
 export { validate }
 

@@ -410,6 +410,22 @@
    "ambientocclusion": false,
    "aointensity": 1
   },
+  "hoverdistance": 20,
+  "spikedistance": -1,
+  "clickmode": "event",
+  "selectdirection": "any",
+  "hoverlabel": {
+   "bgcolor": "rgb(21, 21, 29)",
+   "bordercolor": "rgb(62, 62, 76)",
+   "font": {
+    "size": 9,
+    "color": "rgb(236, 238, 244)"
+   },
+   "grouptitlefont": {},
+   "align": "auto",
+   "namelength": 15,
+   "showarrow": true
+  },
   "xaxis": {
    "visible": true,
    "color": "rgb(164, 167, 181)",

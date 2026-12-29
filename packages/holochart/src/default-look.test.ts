@@ -75,8 +75,8 @@ describe('default look (ADR-021)', () => {
   });
 
   it('the holochart template is valid against the full schema', () => {
-    // Charts add the `fx` component (hover/drag settings) when created; a fresh registry with it
-    // keeps the shared one untouched for the snapshots above.
+    // `builtins` leaves out the `fx` component (hover and drag settings), which charts add. A fresh
+    // registry keeps the shared one untouched for the snapshots above.
     const full = Holochart.createChartRegistry().register(
       ...Holochart.builtins,
       Holochart.fxComponent,

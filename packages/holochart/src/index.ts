@@ -23,7 +23,8 @@ export const builtins: readonly runtime.Registrable[] = withView3D([
   ...builtinComponents,
 ]);
 
-runtime.register(...builtins, ...builtinThemes);
+// `fx` declares the hover and drag attributes: a chart registers it, but `validate` may run first.
+runtime.register(...builtins, runtime.fxComponent, ...builtinThemes);
 // Every named palette and colorscale of plan E8.2 (partial bundles opt in; see core `colors`).
 registerBuiltinColors();
 registerTimeZones();

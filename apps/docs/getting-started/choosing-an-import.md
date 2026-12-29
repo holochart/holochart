@@ -97,7 +97,10 @@ import { validate } from '@mk7s/holochart/validate';
 const issues = validate([{ type: 'scatter', y: [1, 3, 2] }], {}, registry.core);
 ```
 
-It checks against the chart types your app imports. Leave it out of the page your users load: its
+`repairFigure(figure, registry.core)`, from the same entry, applies the fixes the issues carry and
+returns a repaired copy (see [Errors](/reference/errors)).
+
+The check knows the chart types your app imports. Leave it out of the page your users load: its
 import brings every component and theme.
 
 ### The types

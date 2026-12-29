@@ -350,6 +350,17 @@
    "ambientocclusion": false,
    "aointensity": 1
   },
+  "hoverdistance": 20,
+  "spikedistance": -1,
+  "clickmode": "event",
+  "selectdirection": "any",
+  "hoverlabel": {
+   "font": {},
+   "grouptitlefont": {},
+   "align": "auto",
+   "namelength": 15,
+   "showarrow": true
+  },
   "xaxis": {
    "visible": true,
    "color": "rgb(68, 68, 68)",
