@@ -8849,6 +8849,330 @@
       "renderingDimension": "native-3d"
     },
     {
+      "id": "demos/hurricanes/local-time",
+      "title": "Hurricanes: Milton in local time",
+      "description": "Wind of Hurricane Milton in October 2024, recorded in UTC and shown in Florida time, with a toggle between the two.",
+      "tags": ["demo", "line", "date", "timezone", "time-series", "weather", "hurricanes", "react"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 460 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/hurricanes/local-time.webp",
+      "thumbnailSize": { "width": 640, "height": 307 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": [],
+      "chartTypes": ["line"],
+      "contentKind": "demo",
+      "features": [
+        "date",
+        "demo",
+        "hurricanes",
+        "line",
+        "react",
+        "time-series",
+        "timezone",
+        "weather"
+      ],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/line"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/hurricanes/local-time.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/hurricanes/local-time.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/hurricanes/major-tree",
+      "title": "Hurricanes: which storms become major",
+      "description": "A decision tree fitted to 637 storms: the share that became major hurricanes by where and when they were named.",
+      "tags": ["demo", "decisiontree", "tree", "classification", "weather", "hurricanes"],
+      "category": "demos",
+      "traceTypes": ["decisiontree"],
+      "size": { "width": 960, "height": 760 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/hurricanes/major-tree.webp",
+      "thumbnailSize": { "width": 640, "height": 507 },
+      "primaryFamily": "hierarchical",
+      "secondaryFamilies": [],
+      "chartTypes": ["decisiontree"],
+      "contentKind": "demo",
+      "features": ["classification", "demo", "hurricanes", "tree", "weather"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/hierarchical/decision-tree"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/hurricanes/major-tree.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/hurricanes/major-tree.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/hurricanes/pressure-carpet",
+      "title": "Hurricanes: wind, latitude and pressure",
+      "description": "Expected pressure by wind and latitude as a carpet plot, with five hurricanes at their lowest pressure against what the fit expects.",
+      "tags": ["demo", "carpet", "scattercarpet", "regression", "weather", "hurricanes"],
+      "category": "demos",
+      "traceTypes": ["carpet", "scatter", "scattercarpet"],
+      "size": { "width": 960, "height": 600 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/hurricanes/pressure-carpet.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": ["relationships", "scientific"],
+      "chartTypes": ["carpet", "line", "scatter"],
+      "contentKind": "demo",
+      "features": ["demo", "hurricanes", "regression", "weather"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/carpet", "/charts/basic/line", "/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/hurricanes/pressure-carpet.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/hurricanes/pressure-carpet.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/hurricanes/season-horizon",
+      "title": "Hurricanes: fifty seasons against the average",
+      "description": "Running cyclone energy of each Atlantic season from 1975 to 2024 against the average, as a horizon chart with a row per year.",
+      "tags": ["demo", "horizon", "time-series", "weather", "hurricanes"],
+      "category": "demos",
+      "traceTypes": ["horizon"],
+      "size": { "width": 960, "height": 760 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/hurricanes/season-horizon.webp",
+      "thumbnailSize": { "width": 640, "height": 507 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["horizon"],
+      "contentKind": "demo",
+      "features": ["demo", "hurricanes", "time-series", "weather"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/horizon"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/hurricanes/season-horizon.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/hurricanes/season-horizon.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/hurricanes/season-mix",
+      "title": "Hurricanes: what each season was made of",
+      "description": "Fifty Atlantic seasons on a triangle by the shares of storms, hurricanes and major hurricanes, colored by cyclone energy.",
+      "tags": ["demo", "ternary", "scatterternary", "composition", "weather", "hurricanes"],
+      "category": "demos",
+      "traceTypes": ["scatterternary"],
+      "size": { "width": 960, "height": 640 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/hurricanes/season-mix.webp",
+      "thumbnailSize": { "width": 640, "height": 427 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatterternary"],
+      "contentKind": "demo",
+      "features": ["composition", "demo", "hurricanes", "ternary", "weather"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/ternary"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/hurricanes/season-mix.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/hurricanes/season-mix.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/hurricanes/season-ridges",
+      "title": "Hurricanes: the season by strength",
+      "description": "Days of the year with winds of each category as overlapping density curves, all centered on early September.",
+      "tags": ["demo", "ridgeline", "distribution", "weather", "hurricanes"],
+      "category": "demos",
+      "traceTypes": ["ridgeline"],
+      "size": { "width": 960, "height": 480 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/hurricanes/season-ridges.webp",
+      "thumbnailSize": { "width": 640, "height": 320 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["ridgeline"],
+      "contentKind": "demo",
+      "features": ["demo", "distribution", "hurricanes", "weather"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/ridgeline"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/hurricanes/season-ridges.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/hurricanes/season-ridges.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/hurricanes/steering",
+      "title": "Hurricanes: how storms move",
+      "description": "Average direction and speed of Atlantic storms in each five-degree cell as arrows on a map, for three parts of the season.",
+      "tags": ["demo", "quiver", "vector field", "map", "weather", "hurricanes", "react"],
+      "category": "demos",
+      "traceTypes": ["quiver", "scatter"],
+      "size": { "width": 960, "height": 600 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/hurricanes/steering.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": ["scientific"],
+      "chartTypes": ["line", "quiver"],
+      "contentKind": "demo",
+      "features": ["demo", "hurricanes", "map", "react", "vector field", "weather"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/line", "/charts/scientific/quiver"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/hurricanes/steering.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/hurricanes/steering.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/hurricanes/storm-swarm",
+      "title": "Hurricanes: every storm by its peak wind",
+      "description": "All 637 Atlantic storms of 1975 to 2024 as a beeswarm of peak winds, a row per decade, colored by category.",
+      "tags": ["demo", "beeswarm", "distribution", "weather", "hurricanes"],
+      "category": "demos",
+      "traceTypes": ["beeswarm"],
+      "size": { "width": 960, "height": 620 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/hurricanes/storm-swarm.webp",
+      "thumbnailSize": { "width": 640, "height": 413 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["beeswarm"],
+      "contentKind": "demo",
+      "features": ["demo", "distribution", "hurricanes", "weather"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/beeswarm"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/hurricanes/storm-swarm.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/hurricanes/storm-swarm.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/hurricanes/wanderers",
+      "title": "Hurricanes: storms that lost their way",
+      "description": "Tracks of Nadine, Leslie, Paulette and Ivan with an arrow for each day, colored by the strength of the wind.",
+      "tags": ["demo", "line", "arrows", "map", "weather", "hurricanes", "react"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 560 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/hurricanes/wanderers.webp",
+      "thumbnailSize": { "width": 640, "height": 373 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": ["relationships"],
+      "chartTypes": ["line", "scatter"],
+      "contentKind": "demo",
+      "features": ["arrows", "demo", "hurricanes", "line", "map", "react", "weather"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/line", "/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/hurricanes/wanderers.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/hurricanes/wanderers.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "demos/index-funds/asset-growth",
       "title": "Index funds: stocks, bonds, gold and cash",
       "description": "Growth of $10,000 in SPY, VXUS, BND, TLT, GLD and BIL from October 2022 to September 2026, with the two halves marked.",
