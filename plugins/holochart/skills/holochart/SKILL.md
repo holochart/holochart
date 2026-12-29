@@ -154,5 +154,7 @@ carry over (`scattergl` becomes `scatter`, unsupported attributes are listed).
 ## More
 
 - Docs index for agents: https://mk7s.dev/holochart/llms.txt (every page is also Markdown: add `.md` to its URL).
+- Gallery examples with their figures, as JSON: https://mk7s.dev/holochart/examples.json (2 MB: filter it by
+  `traceTypes` or `tags`).
 - Guide for agents: https://mk7s.dev/holochart/guides/ai-agents
 - Errors and fixes: https://mk7s.dev/holochart/reference/errors

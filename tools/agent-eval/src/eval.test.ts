@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { FigureDescription } from '../../../packages/export/src/browser.ts';
+import type { ExampleEntry } from '../../../packages/mcp/src/examples.ts';
 import { checkAnswer, extractAnswer, extractScript, type Describer } from './checks.ts';
 import { claudeModel, DEFAULT_CLAUDE_MODEL } from './claude.ts';
 import { D3_TASK_IDS } from './d3-compare.ts';
@@ -10,7 +11,7 @@ import { referenceModel } from './fake-model.ts';
 import type { Model } from './model.ts';
 import { PLOTLY_TASK_IDS } from './plotly-compare.ts';
 import { markdown, summarize, writeReport } from './report.ts';
-import { runEval, systemPrompt, taskPrompt } from './runner.ts';
+import { examplesPrompt, runEval, systemPrompt, taskPrompt } from './runner.ts';
 import { FAMILIES, TASKS, type EvalTask } from './tasks.ts';
 
 type Insights = NonNullable<FigureDescription['insights']>;
@@ -35,6 +36,23 @@ function description(traces: Insights['traces'] = [], text = 'Chart.'): FigureDe
 const drawn: Describer = async () => description();
 
 const task = (id: string): EvalTask => TASKS.find((t) => t.id === id)!;
+
+/** A gallery index of one example per id, each named after its trace type. */
+const examples: ExampleEntry[] = ['pie/basic', 'pie/large', 'bar/basic'].map((id) => {
+  const type = id.split('/')[0]!;
+  return {
+    id,
+    title: id,
+    description: `A ${type}.`,
+    tags: [],
+    category: type,
+    traceTypes: [type],
+    url: '',
+    source: '',
+    // Large figures are left out of the index.
+    ...(id === 'pie/large' ? {} : { figure: { data: [{ type }] } }),
+  };
+});
 
 describe('agent eval tasks', () => {
   it('keeps at least 200 tasks across the reported chart families, with unique ids', () => {
@@ -147,14 +165,15 @@ it.each([
 });
 
 describe('agent eval with a fake model', () => {
-  it('passes every Node-side check on every reference answer, in all three conditions', async () => {
+  it('passes every Node-side check on every reference answer, in every condition', async () => {
     const run = await runEval({
       model: referenceModel(),
       describe: drawn,
       llmsText: '# Holochart\n\n> Charts.',
+      examples,
       date: new Date('2026-12-07T12:00:00Z'),
     });
-    expect(run.runs).toHaveLength(TASKS.length * 3);
+    expect(run.runs).toHaveLength(TASKS.length * 4);
     expect(run.date).toBe('2026-12-07');
     for (const r of run.runs) {
       // Insights need a real chart; `--self-check` covers them in headless Chromium.
@@ -166,9 +185,10 @@ describe('agent eval with a fake model', () => {
     const mcp = run.runs.filter((r) => r.condition === 'mcp');
     expect(mcp.every((r) => r.turns === 2 && r.toolCalls.join() === 'validate_figure')).toBe(true);
     expect(run.runs.filter((r) => r.condition === 'none').every((r) => r.turns === 1)).toBe(true);
-    // The llms condition sends llms.txt, so it costs more input.
-    const [none, llms] = summarize(run);
+    // The llms and examples conditions send more than the request.
+    const [none, llms, shown] = summarize(run);
     expect(llms!.meanInputTokens).toBeGreaterThan(none!.meanInputTokens);
+    expect(shown!.meanInputTokens).toBeGreaterThan(none!.meanInputTokens);
   }, 180_000);
 
   it('grades wrong answers as failures, by the first check they fail', async () => {
@@ -370,6 +390,18 @@ describe('answers and prompts', () => {
     expect(systemPrompt('llms', 'THE INDEX')).toContain('THE INDEX');
     expect(systemPrompt('mcp')).toContain('MCP');
     expect(systemPrompt('plotly')).toContain('one Plotly.js figure as JSON');
+  });
+
+  it('shows the examples that match the request, and only ones with a figure', async () => {
+    const prompt = examplesPrompt(task('pie-browsers'), examples);
+    expect(prompt).toContain('<example id="pie/basic">');
+    expect(prompt).toContain('"type":"pie"');
+    expect(prompt).not.toContain('pie/large');
+    expect(systemPrompt('examples')).toContain('Gallery examples');
+    const options = { model: referenceModel(), describe: drawn, tasks: [task('pie-browsers')] };
+    await expect(runEval({ ...options, conditions: ['examples'] })).rejects.toThrow(
+      'The examples condition needs examples',
+    );
   });
 
   it('sends a Plotly answer to the comparison grader', async () => {

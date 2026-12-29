@@ -105,5 +105,7 @@ carry over (`scattergl` becomes `scatter`, unsupported attributes are listed).
 ## More
 
 - Docs index for agents: {{docs}}llms.txt (every page is also Markdown: add `.md` to its URL).
+- Gallery examples with their figures, as JSON: {{docs}}examples.json (2 MB: filter it by
+  `traceTypes` or `tags`).
 - Guide for agents: {{docs}}guides/ai-agents
 - Errors and fixes: {{docs}}reference/errors

@@ -37,6 +37,7 @@ export interface ExampleEntry {
     readonly source: string;
     // (undocumented)
     readonly tags: readonly string[];
+    readonly thumbnail?: string;
     // (undocumented)
     readonly title: string;
     // (undocumented)

@@ -581,6 +581,7 @@ function buildIndex(options: LlmsOptions, pages: readonly DocsPage[]): string {
     parts.push(...pagesUnder(pages, section.prefix, rank).map((p) => linkLine(options, p)));
   }
   parts.push(
+    `- [Gallery examples as JSON (large)](${siteUrl(options, 'examples.json')}): every example's title, description, tags, trace types, thumbnail and, for most, its figure`,
     `- [Everything above as one file](${siteUrl(options, 'llms-full.txt')}): the get-started pages, fundamentals and guides concatenated`,
     '',
   );

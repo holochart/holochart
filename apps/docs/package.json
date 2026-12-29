@@ -4,9 +4,10 @@
   "type": "module",
   "description": "Documentation site for mk7s.dev/holochart (plan E19).",
   "scripts": {
-    "gen": "pnpm run gen:notebooks && pnpm run gen:quickstarts && pnpm run gen:reference && pnpm run gen:compat && pnpm run gen:galleries && pnpm run gen:changelog && pnpm run gen:api && pnpm run gen:sources && pnpm run gen:schema",
+    "gen": "pnpm run gen:notebooks && pnpm run gen:quickstarts && pnpm run gen:reference && pnpm run gen:compat && pnpm run gen:galleries && pnpm run gen:changelog && pnpm run gen:api && pnpm run gen:sources && pnpm run gen:examples && pnpm run gen:schema",
     "gen:reference": "node --conditions=source ../../tools/schema-gen/src/docs/cli.ts",
     "gen:schema": "node --conditions=source ../../tools/schema-gen/src/json-schema-cli.ts",
+    "gen:examples": "node --conditions=source ../../tools/gallery-gen/src/example-index.ts public/examples.json",
     "gen:compat": "node scripts/gen-plotly-compat.ts",
     "gen:galleries": "node --conditions=source scripts/gen-galleries.ts",
     "gen:sources": "node ../../tools/gallery-gen/src/export-sources.ts",

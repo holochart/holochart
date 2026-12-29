@@ -559,15 +559,11 @@ random salt, then make the response say what happened.
 **P1 · S · owner, agent** · Was: V3-AG4, V3-AG11. Add `mcpName`, publish with REL-3, then list it in the
 registries.
 
-### AGENT-2 — Example index
-
-**P2 · S · agent** · Was: V3-AG7. Add thumbnails and descriptions, serve it with the docs, use it in
-the eval.
-
 ### AGENT-3 — Run the eval once
 
 **P1 · S · owner pays, agent runs** · Was: V3-AG9. 211 tasks and a harness exist; no model has been
-run. Add the missing SDK dependency, publish the result, and write "Common mistakes" from it.
+run. A run has four conditions (`docs/agent-eval/README.md`), one of them with gallery examples in
+the prompt. Add the missing SDK dependency, publish the result, and write "Common mistakes" from it.
 
 ### AGENT-4 — Datasets from a URL
 

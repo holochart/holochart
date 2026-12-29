@@ -1,6 +1,6 @@
 /** Search over the gallery index (backlogv3 V3-AG7, first step): plain keyword scoring. */
 
-/** One gallery example, as `scripts/gen-data.ts` writes it. */
+/** One gallery example, as `tools/gallery-gen/src/example-index.ts` writes it. */
 export interface ExampleEntry {
   readonly id: string;
   readonly title: string;
@@ -12,6 +12,8 @@ export interface ExampleEntry {
   readonly url: string;
   /** Its TypeScript source. */
   readonly source: string;
+  /** A WebP picture of the chart. */
+  readonly thumbnail?: string;
   /** Its figure JSON, when small enough to ship. */
   readonly figure?: unknown;
 }
