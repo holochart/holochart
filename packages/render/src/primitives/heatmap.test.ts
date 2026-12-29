@@ -354,6 +354,73 @@ describe('HeatmapPrimitive', () => {
     edges: h.uniforms.uEdges.value as DataTexture,
   });
 
+  /** A year of `nx` equal cells. */
+  const deepZoom = (nx: number, reversed = false) => {
+    const start = Date.UTC(2025, 0, 1);
+    const edges = Array.from({ length: nx + 1 }, (_, i) => start + (i * 31_536_000_000) / nx);
+    if (reversed) edges.reverse();
+    const h = createHeatmapPrimitive(
+      context(),
+      input({ nx, ny: 1, xEdges: edges, yEdges: [0, 1], z: edges.slice(1).map((_, i) => i) }),
+    );
+    return { h, edges };
+  };
+  /** The view that starts at `view`, by default one px per ms. */
+  const at = (view: number, scaleX = 1) => ({
+    scaleX,
+    offsetX: -view * scaleX,
+    scaleY: 1,
+    offsetY: 0,
+  });
+
+  it.each([false, true])(
+    'moves its edges to a view too far from the first edge, and back (reversed: %s)',
+    (reversed) => {
+      const { h, edges } = deepZoom(1000, reversed);
+      const u = h.uniforms;
+      const year = 31_536_000_000 * (reversed ? -1 : 1);
+      const version = textures(h).edges.version;
+      h.setTransform(at(edges[0]!, 1e-7));
+      expect(textures(h).edges.version).toBe(version);
+      expect(vec2(u.uUniform.value)).toEqual([1, 1]);
+
+      const edge = edges[700]!;
+      h.setTransform(at(edge - 400));
+      expect(vec2(u.uUniform.value)).toEqual([0, 1]);
+      expect(u.uOffset.value.x).toBeCloseTo(0, 2);
+      // Edge 700 is 400 px into the view, whichever way the edges run.
+      const directed = (textures(h).edges.image.data as Float32Array)[700]!;
+      expect(directed).toBeCloseTo(reversed ? -400 : 400, 1);
+      expect(u.uExtent.value.x - u.uStart.value.x).toBeCloseTo(year, 1);
+      expect(vec2(u.uStart.value)[1]).toBe(0);
+
+      const moved = textures(h).edges.version;
+      h.setTransform(at(edge + 50));
+      expect(textures(h).edges.version).toBe(moved);
+
+      h.setTransform(at(edges[0]!, 1e-7));
+      expect(vec2(u.uUniform.value)).toEqual([1, 1]);
+      expect(u.uStart.value.length()).toBe(0);
+      expect(vec2(u.uExtent.value)).toEqual([year, 1]);
+    },
+  );
+
+  it('moves the centers of its cells with the edges, and keeps the view when the data changes', () => {
+    const start = Date.UTC(2025, 0, 1);
+    const xEdges = [start, start + 2e10, start + 2e10 + 1000, start + 3e10];
+    const centers = [start + 1e10, start + 2e10 + 300, start + 2.5e10];
+    const h = createHeatmapPrimitive(
+      context(),
+      input({ xEdges, xCenters: centers, yCenters: [5.5, 6.5] }),
+    );
+    h.setTransform(at(start + 2e10));
+    const center = () =>
+      (textures(h).edges.image.data as Float32Array)[h.uniforms.uCenters.value + 1]!;
+    expect(center()).toBeCloseTo(300, 2);
+    h.update({ xCenters: centers.map((c, i) => (i === 1 ? c + 100 : c)) });
+    expect(center()).toBeCloseTo(400, 2);
+  });
+
   it('builds one mesh on the shared unit quad with textures and uniforms', () => {
     const ctx = context();
     const h = createHeatmapPrimitive(ctx, input());

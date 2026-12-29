@@ -37,7 +37,7 @@ export function compactThreeShadersPlugin() {
 const GLSL_MODULE = /\.glsl\.ts$/;
 
 /**
- * Drop the comment lines and the indentation of `*.glsl.ts` modules, which production bundles would
+ * Drop the comments and the indentation of `*.glsl.ts` modules, which production bundles would
  * otherwise ship inside the shader strings. Lines stay in place, for the source map.
  *
  * Other code finds places in these shaders by their text, so two things matter:
@@ -52,7 +52,7 @@ export function compactShaderModulesPlugin() {
     transform: {
       filter: { id: GLSL_MODULE },
       handler: (code: string) => ({
-        code: code.replace(/(^|`)[ \t]*\/\/(?! @).*$/gm, '$1').replace(/(^|`)[ \t]+/gm, '$1'),
+        code: code.replace(/[ \t]*\/\/(?! @).*$/gm, '').replace(/(^|`)[ \t]+/gm, '$1'),
         map: null,
       }),
     },

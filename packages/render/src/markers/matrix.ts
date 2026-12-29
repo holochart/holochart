@@ -17,6 +17,9 @@
  *   with its own transform and viewport uniforms. Its shader is the marker shader with `aPos`
  *   assembled from `aX` / `aY`, so it renders exactly like a `MarkerSet`.
  *
+ * A cell zoomed in too far from a column's origin for float32 draws a copy of that column of its own,
+ * encoded against an origin in its view, until it zooms out again.
+ *
  * GPU buffers are shared between geometries, so disposal is careful: a cell's geometry is released
  * without its shared attributes while another drawn cell still uses them; the last drawn cell
  * frees them (a later cell uploads them again).
@@ -35,7 +38,7 @@ import {
   type IUniform,
 } from 'three';
 import { syncViewportUniforms } from '../primitives/common.ts';
-import { HIDDEN_POSITION, rtcAxisOrigin, rtcOffset } from '../precision.ts';
+import { HIDDEN_POSITION, originNear, rtcAxisOrigin, rtcOffset, type Vec3 } from '../precision.ts';
 import {
   IDENTITY_TRANSFORM,
   type DataTransform,
@@ -56,10 +59,7 @@ const STYLE_ATTRIBUTES = ['aSize', 'aFill', 'aValue', 'aLine', 'aStyle'] as cons
 function matrixVertex(vertex: string): string {
   const decl = /^in vec3 aPos;.*$/m;
   if (!decl.test(vertex)) throw new Error('marker shader: aPos declaration not found');
-  return vertex.replace(
-    decl,
-    'in float aX;       // RTC-encoded column values (HIDDEN sentinel for gaps)\nin float aY;\n#define aPos vec3(aX, aY, 0.0)',
-  );
+  return vertex.replace(decl, 'in float aX;\nin float aY;\n#define aPos vec3(aX, aY, 0.0)');
 }
 
 /** The marker vertex shader reading `aX` / `aY` columns instead of an interleaved `aPos`. */
@@ -68,6 +68,28 @@ export const MARKER_MATRIX_VERTEX: string = matrixVertex(MARKER_VERTEX);
 interface Column {
   attribute: InstancedBufferAttribute;
   origin: number;
+  values: ArrayLike<number>;
+}
+
+/** `values` relative to `origin`, into `old` when it has the right length. */
+function encodeColumn(
+  values: ArrayLike<number>,
+  count: number,
+  origin: number,
+  old?: InstancedBufferAttribute,
+): Column {
+  let attribute = old;
+  if (!attribute || attribute.count !== Math.max(1, count)) {
+    attribute = new InstancedBufferAttribute(new Float32Array(Math.max(1, count)), 1);
+    attribute.setUsage(StaticDrawUsage);
+  }
+  const out = attribute.array as Float32Array;
+  for (let k = 0; k < count; k++) {
+    const v = values[k]!;
+    out[k] = Number.isFinite(v) ? v - origin : HIDDEN_POSITION;
+  }
+  attribute.needsUpdate = true;
+  return { attribute, origin, values };
 }
 
 /**
@@ -140,21 +162,9 @@ export class MarkerMatrix {
     const count = columns.length === 0 ? 0 : Math.min(...columns.map((c) => c.length));
     const next: Column[] = [];
     columns.forEach((values, i) => {
-      const old = this.#columns[i];
-      const origin = rtcAxisOrigin(values, count);
-      let attribute = old?.attribute;
-      if (!attribute || attribute.count !== Math.max(1, count)) {
-        attribute = new InstancedBufferAttribute(new Float32Array(Math.max(1, count)), 1);
-        attribute.setUsage(StaticDrawUsage);
-      }
-      const out = attribute.array as Float32Array;
-      for (let k = 0; k < count; k++) {
-        const v = values[k]!;
-        out[k] = Number.isFinite(v) ? v - origin : HIDDEN_POSITION;
-      }
-      attribute.needsUpdate = true;
+      const old = this.#columns[i]?.attribute;
+      next.push(encodeColumn(values, count, rtcAxisOrigin(values, count), old));
       this.#uploads++;
-      next.push({ attribute, origin });
     });
     this.#columns = next;
     this.#count = count;
@@ -285,6 +295,11 @@ interface CellUniforms {
   uPixelRatio: IUniform<number>;
 }
 
+/** A column as a cell draws it; `from` is the matrix' column that a copy was made of. */
+interface DrawnColumn extends Column {
+  from?: Column;
+}
+
 /** Column indices of a cell (the data of its {@link Primitive.update}). */
 export interface MarkerMatrixCellData {
   /** Column drawn along x. */
@@ -302,7 +317,10 @@ export class MarkerMatrixCell implements Primitive<MarkerMatrixCellData> {
   readonly #uniforms: CellUniforms;
   #x: number;
   #y: number;
-  #transform: DataTransform = { ...IDENTITY_TRANSFORM };
+  #transform = IDENTITY_TRANSFORM;
+  #origin: Vec3 = [0, 0, 0];
+  /** What the cell draws along x and y: the matrix' columns, or copies of its own (`from`). */
+  #drawnColumns: readonly (DrawnColumn | undefined)[] = [];
   #drawn = false;
   /** The style set's vertex shader this cell's is derived from. */
   #vertexSource = MARKER_VERTEX;
@@ -343,6 +361,7 @@ export class MarkerMatrixCell implements Primitive<MarkerMatrixCellData> {
       depthWrite: setOptions.depthWrite ?? false,
       defines: { ...(style.material.defines as Record<string, string>) },
     });
+    this.#placeColumns();
     this.object = new Mesh(this.#build(), this.material);
     this.object.name = 'holochart:markers:matrix';
     this.object.frustumCulled = false;
@@ -382,11 +401,11 @@ export class MarkerMatrixCell implements Primitive<MarkerMatrixCellData> {
     if (data.x !== undefined) this.#x = data.x;
     if (data.y !== undefined) this.#y = data.y;
     this.relink();
-    this.#applyTransform();
   }
 
   setTransform(transform: DataTransform): void {
     this.#transform = { ...transform };
+    if (this.#placeColumns()) this.#swapGeometry();
     this.#applyTransform();
     this.#m.context().invalidate();
   }
@@ -400,6 +419,12 @@ export class MarkerMatrixCell implements Primitive<MarkerMatrixCellData> {
   relink(): void {
     if (this.#disposed) return;
     this.#syncDefines();
+    this.#placeColumns();
+    this.#swapGeometry();
+    this.#applyTransform();
+  }
+
+  #swapGeometry(): void {
     const old = this.object.geometry;
     const next = this.#build();
     if (sameAttributes(old, next)) {
@@ -421,6 +446,24 @@ export class MarkerMatrixCell implements Primitive<MarkerMatrixCellData> {
     this.#m.removeCell(this);
   }
 
+  /** Choose the columns to draw under the current transform; whether they changed. */
+  #placeColumns(): boolean {
+    const all = this.#m.columns();
+    const columns = [all[this.#x], all[this.#y]];
+    const home: Vec3 = [columns[0]?.origin ?? 0, columns[1]?.origin ?? 0, 0];
+    this.#origin = originNear(home, this.#origin, this.#transform);
+    const before = this.#drawnColumns;
+    this.#drawnColumns = columns.map((column, i) => {
+      const origin = this.#origin[i]!;
+      if (!column || Object.is(origin, column.origin)) return column;
+      const old = before[i];
+      return old?.from === column && old.origin === origin
+        ? old
+        : { ...encodeColumn(column.values, this.#m.count(), origin), from: column };
+    });
+    return this.#drawnColumns.some((c, i) => c !== before[i]);
+  }
+
   #build(): InstancedBufferGeometry {
     const src = this.#m.style().geometry;
     const g = new InstancedBufferGeometry();
@@ -431,8 +474,7 @@ export class MarkerMatrixCell implements Primitive<MarkerMatrixCellData> {
       if (a) g.setAttribute(name, a);
     }
     const columns = this.#m.columns();
-    const x = columns[this.#x];
-    const y = columns[this.#y];
+    const [x, y] = this.#drawnColumns;
     if (x && y) {
       g.setAttribute('aX', x.attribute);
       g.setAttribute('aY', y.attribute);
@@ -478,9 +520,7 @@ export class MarkerMatrixCell implements Primitive<MarkerMatrixCellData> {
 
   #applyTransform(): void {
     const t = this.#transform;
-    const columns = this.#m.columns();
-    const ox = columns[this.#x]?.origin ?? 0;
-    const oy = columns[this.#y]?.origin ?? 0;
+    const [ox, oy] = this.#origin;
     this.#uniforms.uScale.value.set(t.scaleX, t.scaleY, 1);
     this.#uniforms.uOffset.value.set(
       rtcOffset(t.offsetX, ox, t.scaleX),

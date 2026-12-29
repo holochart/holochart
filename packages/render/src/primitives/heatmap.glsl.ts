@@ -8,7 +8,11 @@
  * pixel center and the transform (`hmLocal`; the vertex shader's varying is a fallback), then
  * multiplies it by the axis direction (sign of `lastEdge - firstEdge`), so
  * every lookup runs on ascending "directed" edges `a_k = dir * (edge_k - firstEdge)` in
- * `[0, extent]`, whatever the input edge order.
+ * `[0, extent]`, whatever the input edge order. Zoomed in far from the first edge, the origin is in
+ * the view instead, and the edges run from `dir * uStart`.
+ *
+ * The vertex shader keeps the quad within 500,000 px of the origin, which is at most half as many
+ * from the view: a corner billions of px away is clipped too inexactly to cover the view.
  *
  * `hmLocal` takes the fragment's RTC data coordinate from its pixel center (2D pixel camera,
  * ADR-008) rather than from the interpolated varying: the two triangles of the quad interpolate
@@ -20,8 +24,9 @@
  * hole; `uEdges` is R32F, the directed x edges `[0, nx]`, then the y edges from texel `uYBase`
  * and, when `uCenters` is not 0, the cell centers of x, then y, from that texel (else a center is
  * the middle of its cell's edges);
- * `uCount` = nx, ny; `uExtent` = signed `lastEdge - firstEdge` per axis; `uUniform` = 1 for
- * equal-width cells on that axis (no texture search); `uSmoothing` = 0 nearest, 1 `'fast'`
+ * `uCount` = nx, ny; `uStart` / `uExtent` = the first and last edge per axis, relative to the RTC
+ * origin and not directed; `uUniform` = 1 for equal-width cells on that axis that start at the origin
+ * (no texture search); `uSmoothing` = 0 nearest, 1 `'fast'`
  * (index space), 2 `'best'` (data space); `uGap` = xgap, ygap in CSS px (smoothing off only);
  * `uZRange` = zmin, zmax relative to zOrigin; `uResolution` = viewport size in CSS px (= 2D world
  * px); `uViewport` = the GL viewport in device px; `uScale` / `uOffset` are shared with the
@@ -45,11 +50,13 @@ export const HEATMAP_HOLE_MIN = 3.0e38;
 export const HEATMAP_VERTEX_SHADER = /* glsl */ `
 ${TRANSFORM_GLSL}
 
+uniform vec2 uStart;
 uniform vec2 uExtent;
 out vec2 vLocal;
 
 void main() {
-  vLocal = position.xy * uExtent;
+  vec2 far = 5e5 / abs(uScale.xy);
+  vLocal = clamp(mix(uStart, uExtent, position.xy), -far, far);
   gl_Position = hcDataToClip(vec3(vLocal, 0.0));
 }
 `;
@@ -62,6 +69,7 @@ uniform highp sampler2D uEdges;
 uniform sampler2D uLut;
 uniform float uLutSize;
 uniform ivec2 uCount;
+uniform vec2 uStart;
 uniform vec2 uExtent;
 uniform vec2 uUniform;
 uniform int uYBase;
@@ -93,7 +101,7 @@ float hmLength(int axis) {
   return abs(axis == 0 ? uExtent.x : uExtent.y);
 }
 
-// Directed edge k of an axis (0 at the first edge, extent at the last).
+// Directed edge k of an axis.
 float hmTexel(int idx) {
   int w = textureSize(uEdges, 0).x;
   return texelFetch(uEdges, ivec2(idx % w, idx / w), 0).r;
@@ -111,7 +119,7 @@ float hmCenter(int axis, int k) {
   return 0.5 * (hmEdge(axis, k) + hmEdge(axis, k + 1));
 }
 
-// Cell containing directed coordinate a in [0, extent]: half-open [a_i, a_i+1), last edge inclusive.
+// Cell containing directed coordinate a between the outer edges: half-open [a_i, a_i+1), last edge inclusive.
 int hmCell(int axis, float a) {
   int n = hmCount(axis);
   if ((axis == 0 ? uUniform.x : uUniform.y) > 0.5) {
@@ -169,9 +177,9 @@ vec2 hmZ(int i, int j) {
 }
 
 void main() {
-  vec2 a = hmLocal() * sign(uExtent);
-  vec2 ext = abs(uExtent);
-  if (a.x < 0.0 || a.y < 0.0 || a.x > ext.x || a.y > ext.y) discard;
+  vec2 dir = sign(uExtent - uStart);
+  vec2 a = hmLocal() * dir;
+  if (any(lessThan(a, uStart * dir)) || any(greaterThan(a, uExtent * dir))) discard;
   int i = hmCell(0, a.x);
   int j = hmCell(1, a.y);
   vec2 cell = hmZ(i, j);

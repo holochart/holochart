@@ -4,6 +4,7 @@ import {
   emulateShaderWorld,
   HIDDEN_POSITION as HIDDEN64,
   originInView,
+  originNear,
   rtcAxisOrigin,
   rtcOffset,
 } from './precision.ts';
@@ -108,6 +109,20 @@ describe('precision (E16.4)', () => {
         },
       ),
     );
+  });
+});
+
+describe('originNear', () => {
+  const home: [number, number, number] = [0, 0, 0];
+  const view = (x: number, y: number) => ({ scaleX: 1, offsetX: -x, scaleY: 1, offsetY: -y });
+
+  it('leaves home for a distant view, stays while near it, and comes back axis by axis', () => {
+    expect(originNear(home, home, view(1000, 0))).toBe(home);
+    const there = originNear(home, home, view(1e9, 2e9));
+    expect(there).toEqual([1e9, 2e9, 0]);
+    expect(originNear(home, there, view(1e9 + 500, 2e9))).toEqual(there);
+    expect(originNear(home, there, view(1e9, 10))).toEqual([1e9, 0, 0]);
+    expect(originNear(home, there, view(5, 10))).toBe(home);
   });
 });
 

@@ -1225,6 +1225,10 @@ export interface HeatmapUniforms extends TransformUniforms, ViewportUniforms {
         value: number;
     };
     // (undocumented)
+    uStart: {
+        value: Vector2;
+    };
+    // (undocumented)
     uUniform: {
         value: Vector2;
     };

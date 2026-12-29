@@ -6,7 +6,9 @@
  *
  * - **Geometry**: the shared unit quad (like `image.ts`), stretched in the vertex shader over the
  *   edge extent `[xEdges[0], xEdges[nx]] × [yEdges[0], yEdges[ny]]`. The RTC origin is the first
- *   edge of each axis, so the shader only sees small relative coordinates (ADR-008).
+ *   edge of each axis, so the shader only sees small relative coordinates (ADR-008). Zoomed in too
+ *   far from that edge for float32, the origin moves into the view (`originNear`): the edge texture
+ *   is written again, relative to it, and searched for uniform axes too.
  * - **Values**: one `R32F` texture (`RedFormat` + `FloatType`, nearest) packed *linearly*: cell
  *   `k = j * nx + i` is texel `(k % W, floor(k / W))` with `W = min(nx * ny, 4096, the device's
  *   max texture size)`, so any `nx` fits. A grid with more cells than `W × max texture size` is
@@ -34,7 +36,7 @@
  * - **Gaps** (`xgap` / `ygap`, smoothing off only): fragments within `gap / 2` CSS px of a cell's
  *   edges are discarded, where px = data distance × |transform scale| (2D world px).
  *
- * Zoom / pan only rewrite transform uniforms; style changes only uniforms; a colorscale change swaps
+ * Zoom / pan only rewrite transform uniforms (and rarely the edges, above); style changes only uniforms; a colorscale change swaps
  * a shared LUT; only z / edge changes upload textures (reusing them when their size is unchanged).
  *
  * The shaders live in `heatmap.glsl.ts`; everything in this module except {@link HeatmapPrimitive}
@@ -63,7 +65,7 @@ import {
   type ColorscaleTextureHandle,
 } from '../colorscale/lut.ts';
 import type { ColorscaleInterpolation } from '../colorscale/interpolate.ts';
-import type { Vec3 } from '../precision.ts';
+import { originNear, type Vec3 } from '../precision.ts';
 import type { DataTransform, Primitive, PrimitiveContext, RGBA, ViewportSize } from '../types.ts';
 import { IDENTITY_TRANSFORM } from '../types.ts';
 import { fitsTexture } from '../capabilities.ts';
@@ -216,8 +218,20 @@ export function createHeatmapAxis(
   const at = Float64Array.from({ length: n }, (_, k) => dir * (centers[k]! - origin));
   // Centers outside their cells would fold the interpolation over.
   if (at.some((c, k) => !(c >= rel[k]! && c <= rel[k + 1]!))) return axis;
-  const off = at.some((c, k) => Math.abs(2 * c - rel[k]! - rel[k + 1]!) > 1e-6 * axis.extent);
+  const off = at.some(
+    (c, k) => Math.abs(2 * c - rel[k]! - rel[k + 1]!) > 1e-6 * (rel[k + 1]! - rel[k]!),
+  );
   return off ? { ...axis, centers: at } : axis;
+}
+
+/** `axis` with its directed edges and centers relative to `origin`: near it, exact in float32. */
+function moveHeatmapAxis(axis: HeatmapAxis, origin: number): HeatmapAxis {
+  const by = axis.dir * (origin - axis.origin);
+  if (by === 0) return axis;
+  const { centers } = axis;
+  const rel = axis.rel.map((a) => a - by);
+  const moved = { ...axis, origin, uniform: false, rel };
+  return centers ? { ...moved, centers: centers.map((a) => a - by) } : moved;
 }
 
 /** Directed center of cell `k` (mirror of `hmCenter`). */
@@ -542,6 +556,7 @@ function uploadInto(
 
 /** Uniforms of the heatmap material (exposed for tests and debugging). */
 export interface HeatmapUniforms extends TransformUniforms, ViewportUniforms {
+  uStart: { value: Vector2 };
   uExtent: { value: Vector2 };
   uCount: { value: Vector2 };
   uUniform: { value: Vector2 };
@@ -571,7 +586,7 @@ export class HeatmapPrimitive implements Primitive<HeatmapData> {
   private autoZ: { min: boolean; max: boolean };
   private zOrigin = 0;
   private origin: Vec3 = [0, 0, 0];
-  private transform: DataTransform = { ...IDENTITY_TRANSFORM };
+  private transform = IDENTITY_TRANSFORM;
   private xAxis: HeatmapAxis | undefined;
   private yAxis: HeatmapAxis | undefined;
   private zTexture: DataTexture | undefined;
@@ -586,6 +601,7 @@ export class HeatmapPrimitive implements Primitive<HeatmapData> {
     this.uniforms = {
       ...createTransformUniforms(),
       ...createViewportUniforms(),
+      uStart: { value: new Vector2(0, 0) },
       uExtent: { value: new Vector2(1, 1) },
       uCount: { value: new Vector2(0, 0) },
       uUniform: { value: new Vector2(0, 0) },
@@ -647,10 +663,12 @@ export class HeatmapPrimitive implements Primitive<HeatmapData> {
     this.context.invalidate();
   }
 
-  /** Uniforms only: textures are never touched. */
+  /** Uniforms only, unless the zoom is too deep for the current origin: then also the edges. */
   setTransform(transform: DataTransform): void {
     this.transform = { ...transform };
-    applyTransformUniforms(this.uniforms, this.transform, this.origin);
+    const origin = this.originIn(transform);
+    if (origin.some((o, i) => o !== this.origin[i])) this.writeEdges();
+    else applyTransformUniforms(this.uniforms, this.transform, this.origin);
     this.context.invalidate();
   }
 
@@ -676,6 +694,11 @@ export class HeatmapPrimitive implements Primitive<HeatmapData> {
     this.context.resources.release(UNIT_QUAD_KEY);
   }
 
+  private originIn(transform: DataTransform): Vec3 {
+    const home: Vec3 = [this.xAxis?.origin ?? 0, this.yAxis?.origin ?? 0, 0];
+    return originNear(home, this.origin, transform);
+  }
+
   /** Axes, origin, extent and the edge texture. */
   private writeEdges(): void {
     const { nx, ny, xEdges, yEdges, xCenters, yCenters } = this.data;
@@ -683,7 +706,9 @@ export class HeatmapPrimitive implements Primitive<HeatmapData> {
     this.yAxis = createHeatmapAxis(yEdges, ny, yCenters);
     const u = this.uniforms;
     if (this.xAxis && this.yAxis) {
-      const { xAxis: x, yAxis: y } = this;
+      this.origin = this.originIn(this.transform);
+      const x = moveHeatmapAxis(this.xAxis, this.origin[0]);
+      const y = moveHeatmapAxis(this.yAxis, this.origin[1]);
       const image = packHeatmapEdges(
         x,
         y,
@@ -699,9 +724,9 @@ export class HeatmapPrimitive implements Primitive<HeatmapData> {
       u.uEdges.value = this.edgeTexture ?? null;
       u.uYBase.value = image.yBase;
       u.uCenters.value = image.centers;
-      u.uExtent.value.set(x.dir * x.extent, y.dir * y.extent);
+      u.uStart.value.set(x.dir * x.rel[0]!, y.dir * y.rel[0]!);
+      u.uExtent.value.set(x.dir * x.rel[x.n]!, y.dir * y.rel[y.n]!);
       u.uUniform.value.set(x.uniform ? 1 : 0, y.uniform ? 1 : 0);
-      this.origin = [x.origin, y.origin, 0];
     }
     u.uCount.value.set(Math.max(0, nx | 0), Math.max(0, ny | 0));
     applyTransformUniforms(u, this.transform, this.origin);

@@ -32,10 +32,10 @@ describe('compactThreeShadersPlugin', () => {
 });
 
 describe('compactShaderModulesPlugin', () => {
-  it('drops comment lines and indentation, and keeps every line where it was', () => {
+  it('drops comments and indentation, and keeps every line where it was', () => {
     const { handler } = compactShaderModulesPlugin().transform;
-    const code = 'export const A = `\n  // why\n  float a = 1.0; // kept\n  ${B}\n`;\n';
-    expect(handler(code).code).toBe('export const A = `\n\nfloat a = 1.0; // kept\n${B}\n`;\n');
+    const code = 'export const A = `\n  // why\n  float a = 1.0; // why\n  ${B}\n`;\n';
+    expect(handler(code).code).toBe('export const A = `\n\nfloat a = 1.0;\n${B}\n`;\n');
   });
 
   it('keeps hook comments, and compacts the line after a backtick', () => {
@@ -77,8 +77,8 @@ describe('compactShaderModulesPlugin', () => {
       typeof value === 'string'
         ? value
             .split('\n')
-            .map((line) => line.trim())
-            .filter((line) => line !== '' && !/^\/\/(?! @)/.test(line))
+            .map((line) => line.replace(/\/\/(?! @).*/, '').trim())
+            .filter((line) => line !== '')
         : value;
     const lines = (modules: Awaited<ReturnType<typeof load>>) =>
       modules.map(({ file, exports }) => [

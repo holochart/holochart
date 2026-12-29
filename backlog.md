@@ -420,8 +420,6 @@ repeat them. What is left is decision 8: draw the first labels with the browser'
 
 **P2 · agent**
 
-- Precision at extreme zoom (V2-C4): heatmaps and scatter matrices still draw a second out of a year of
-  data in the wrong place. The other cartesian marks move their origin into the view (`originInView`).
 - 3D mesh level of detail, only if PROOF-3 misses 30 fps (V2-C6).
 - Order-independent transparency above 500,000 triangles (V2-C7).
 - 100M points pan at 8 fps; linked brushing runs at 51 to 55 fps against 60 (V3-S1, V2-F2).
