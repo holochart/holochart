@@ -104,6 +104,18 @@ export function originInView(origin: Vec3, transform: DataTransform): Vec3 {
     : origin;
 }
 
+/**
+ * The origin for `transform` of data encoded against `current` that belongs to `home`: each axis is
+ * at `home` while that is near enough to the view, and otherwise stays where it is or moves into
+ * the view, as in {@link originInView}. Unlike there, zooming out leads back to `home`.
+ */
+export function originNear(home: Vec3, current: Vec3, transform: DataTransform): Vec3 {
+  const near = originInView(home, transform);
+  if (near === home) return home;
+  const moved = originInView(current, transform);
+  return home.map((o, i) => (near[i] === o ? o : moved[i]!)) as Vec3;
+}
+
 /** Effective shader offset for one axis, in float64: `offset + origin * scale`. */
 export function rtcOffset(offset: number, origin: number, scale: number): number {
   return offset + origin * scale;

@@ -53,6 +53,26 @@ const cases: Record<string, (x: number[]) => Record<string, unknown>> = {
   bar: (x) => ({ type: 'bar', width: x.map(() => 80), ...xy(x) }),
   candlestick: (x) => ({ type: 'candlestick', ...ohlc(x) }),
   ohlc: (x) => ({ type: 'ohlc', ...ohlc(x) }),
+  heatmap: (x) => ({
+    type: 'heatmap',
+    x,
+    y: [1, 2, 4],
+    z: [0, 1, 2].map((j) => x.map((_, i) => (i + j) % 3)),
+    showscale: false,
+  }),
+  'heatmap, smoothed': (x) => ({
+    type: 'heatmap',
+    x,
+    y: [1, 2, 4],
+    z: [0, 1, 2].map((j) => x.map((_, i) => (i + j) % 3)),
+    zsmooth: 'best',
+    showscale: false,
+  }),
+  splom: (x) => ({
+    type: 'splom',
+    dimensions: [{ values: x }, { values: x.map((_, i) => 1 + (i % 3)) }],
+    marker: { size: 12 },
+  }),
 };
 
 for (const [name, trace] of Object.entries(cases)) {
@@ -68,7 +88,7 @@ for (const [name, trace] of Object.entries(cases)) {
           const layout = (r?: number[]) => ({
             showlegend: false,
             xaxis: { type: 'linear', rangeslider: { visible: false }, ...(r ? { range: r } : {}) },
-            yaxis: { range: [0, 5] },
+            ...(data['type'] === 'splom' ? {} : { yaxis: { range: [0, 5] } }),
           });
           const { x, y } = data as Record<'x' | 'y', number[]>;
           const first = streamed ? { ...data, x: x.slice(0, 3), y: y.slice(0, 3) } : data;

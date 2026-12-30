@@ -67,6 +67,49 @@ describe('MarkerMatrix columns', () => {
   });
 });
 
+describe('MarkerMatrixCell at extreme zoom', () => {
+  const T0 = Date.UTC(2025, 0, 1);
+  const times = [T0, T0 + 3e10, T0 + 3e10 + 137, T0 + 3.1e10];
+  const near = { scaleX: 1, offsetX: -(T0 + 3e10 - 100), scaleY: 1, offsetY: 0 };
+  const far = { scaleX: 1e-7, offsetX: -T0 * 1e-7, scaleY: 1, offsetY: 0 };
+  const px = (cell: MarkerMatrixCell, i: number) =>
+    cell.geometry.getAttribute('aX').getX(i) + offset(cell)[0]!;
+
+  it('draws a copy of a distant column encoded in the view, and the shared one after', () => {
+    const m = createMarkerMatrix(context(), [times, [1, 2, 3, 4]]);
+    const cell = m.createCell(0, 1);
+    const other = m.createCell(0, 0);
+    cell.setTransform(far);
+    expect(cell.geometry.getAttribute('aX')).toBe(m.column(0).attribute);
+
+    cell.setTransform(near);
+    expect(px(cell, 1)).toBeCloseTo(100, 1);
+    expect(px(cell, 2)).toBeCloseTo(237, 1);
+    expect(cell.geometry.getAttribute('aY')).toBe(m.column(1).attribute);
+    expect(other.geometry.getAttribute('aX')).toBe(m.column(0).attribute);
+
+    // Panning and restyling keep the copy.
+    const { geometry } = cell;
+    cell.setTransform({ ...near, offsetX: near.offsetX + 50 });
+    m.update({ size: 9 });
+    expect(cell.geometry.getAttribute('aX')).toBe(geometry.getAttribute('aX'));
+    expect(px(cell, 1)).toBeCloseTo(150, 1);
+
+    cell.setTransform(far);
+    expect(cell.geometry.getAttribute('aX')).toBe(m.column(0).attribute);
+    expect(offset(cell)[0]).toBeCloseTo((m.column(0).origin - T0) * 1e-7, 5);
+  });
+
+  it('copies the new values when the columns change under the same view', () => {
+    const m = createMarkerMatrix(context(), [times, [1, 2, 3, 4]]);
+    const cell = m.createCell(0, 1);
+    cell.setTransform(near);
+    m.setColumns([times.map((t) => t + 20), [1, 2, 3, 4]]);
+    expect(px(cell, 1)).toBeCloseTo(120, 1);
+    m.dispose();
+  });
+});
+
 describe('MarkerMatrixCell', () => {
   it('re-points one axis at another column and re-bases its offset', () => {
     const m = createMarkerMatrix(context(), [
