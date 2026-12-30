@@ -30006,6 +30006,181 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "smith/basic",
+      "title": "Smith: an antenna’s impedance",
+      "description": "The impedance of a 2.45 GHz antenna over frequency, with the best match near the center.",
+      "tags": ["smith", "scattersmith", "lines", "text"],
+      "category": "smith",
+      "traceTypes": ["scattersmith"],
+      "size": { "width": 640, "height": 520 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/smith/basic.webp",
+      "thumbnailSize": { "width": 640, "height": 520 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["scattersmith"],
+      "contentKind": "chart",
+      "features": ["lines", "text"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/smith"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/smith/basic.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/smith/basic.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "smith/matching",
+      "title": "Smith: matching a load in two steps",
+      "description": "A series inductor and a shunt capacitor bring a load of 20 − 30i Ω to 50 Ω.",
+      "tags": ["smith", "scattersmith", "lines", "annotated"],
+      "category": "smith",
+      "traceTypes": ["scattersmith"],
+      "size": { "width": 640, "height": 540 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/smith/matching.webp",
+      "thumbnailSize": { "width": 640, "height": 540 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["scattersmith"],
+      "contentKind": "chart",
+      "features": ["annotated", "lines"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/smith"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/smith/matching.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/smith/matching.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "smith/mismatch-zones",
+      "title": "Smith: standing wave ratio zones",
+      "description": "Two antennas over zones of the standing wave ratio: inside 1.5, up to 2 and up to 3.",
+      "tags": ["smith", "scattersmith", "fills", "zones"],
+      "category": "smith",
+      "traceTypes": ["scattersmith"],
+      "size": { "width": 640, "height": 520 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/smith/mismatch-zones.webp",
+      "thumbnailSize": { "width": 640, "height": 520 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["scattersmith"],
+      "contentKind": "chart",
+      "features": ["fills", "zones"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/smith"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/smith/mismatch-zones.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/smith/mismatch-zones.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "smith/styled-axes",
+      "title": "Smith: a finer grid in two colors",
+      "description": "Resistance circles in one color and reactance arcs in another, with ticks and more grid values.",
+      "tags": ["smith", "scattersmith", "axes", "grid"],
+      "category": "smith",
+      "traceTypes": ["scattersmith"],
+      "size": { "width": 640, "height": 540 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/smith/styled-axes.webp",
+      "thumbnailSize": { "width": 640, "height": 540 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["scattersmith"],
+      "contentKind": "chart",
+      "features": ["axes", "grid"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/smith"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/smith/styled-axes.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/smith/styled-axes.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "smith/subplots",
+      "title": "Smith: input and output of an amplifier",
+      "description": "The impedances at both ends of an amplifier from 1 to 6 GHz, colored by frequency.",
+      "tags": ["smith", "scattersmith", "subplots", "colorscale"],
+      "category": "smith",
+      "traceTypes": ["scattersmith"],
+      "size": { "width": 820, "height": 420 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/smith/subplots.webp",
+      "thumbnailSize": { "width": 640, "height": 328 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["scattersmith"],
+      "contentKind": "chart",
+      "features": ["colorscale", "subplots"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/smith"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/smith/subplots.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/smith/subplots.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "splom/axis-types",
       "title": "Scatter plot matrix: axis types",
       "description": "Date, category and log dimensions; axis.matches links a dimension’s x and y axes.",

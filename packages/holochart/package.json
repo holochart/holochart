@@ -35,6 +35,7 @@
     "./src/iife/sci.ts",
     "./src/iife/carpet.ts",
     "./src/iife/contourcarpet.ts",
+    "./src/iife/smith.ts",
     "./src/iife/hier.ts",
     "./src/iife/finance.ts",
     "./src/iife/express.ts",
@@ -62,6 +63,7 @@
     "./dist/holochart-sci.iife.min.js",
     "./dist/holochart-carpet.iife.min.js",
     "./dist/holochart-contourcarpet.iife.min.js",
+    "./dist/holochart-smith.iife.min.js",
     "./dist/holochart-hier.iife.min.js",
     "./dist/holochart-finance.iife.min.js",
     "./dist/holochart-express.iife.min.js",
@@ -348,6 +350,12 @@
       "import": "./dist/traces/scatterpolar.js",
       "default": "./dist/traces/scatterpolar.js"
     },
+    "./scattersmith": {
+      "source": "./src/generated/entries/scattersmith.ts",
+      "types": "./dist/traces/scattersmith.d.ts",
+      "import": "./dist/traces/scattersmith.js",
+      "default": "./dist/traces/scattersmith.js"
+    },
     "./scatterternary": {
       "source": "./src/generated/entries/scatterternary.ts",
       "types": "./dist/traces/scatterternary.d.ts",
@@ -414,6 +422,7 @@
     "./holochart-sci.iife.min.js": "./dist/holochart-sci.iife.min.js",
     "./holochart-carpet.iife.min.js": "./dist/holochart-carpet.iife.min.js",
     "./holochart-contourcarpet.iife.min.js": "./dist/holochart-contourcarpet.iife.min.js",
+    "./holochart-smith.iife.min.js": "./dist/holochart-smith.iife.min.js",
     "./holochart-hier.iife.min.js": "./dist/holochart-hier.iife.min.js",
     "./holochart-finance.iife.min.js": "./dist/holochart-finance.iife.min.js",
     "./holochart-express.iife.min.js": "./dist/holochart-express.iife.min.js",
@@ -700,6 +709,11 @@
         "import": "./dist/traces/scatterpolar.js",
         "default": "./dist/traces/scatterpolar.js"
       },
+      "./scattersmith": {
+        "types": "./dist/traces/scattersmith.d.ts",
+        "import": "./dist/traces/scattersmith.js",
+        "default": "./dist/traces/scattersmith.js"
+      },
       "./scatterternary": {
         "types": "./dist/traces/scatterternary.d.ts",
         "import": "./dist/traces/scatterternary.js",
@@ -756,6 +770,7 @@
       "./holochart-sci.iife.min.js": "./dist/holochart-sci.iife.min.js",
       "./holochart-carpet.iife.min.js": "./dist/holochart-carpet.iife.min.js",
       "./holochart-contourcarpet.iife.min.js": "./dist/holochart-contourcarpet.iife.min.js",
+      "./holochart-smith.iife.min.js": "./dist/holochart-smith.iife.min.js",
       "./holochart-hier.iife.min.js": "./dist/holochart-hier.iife.min.js",
       "./holochart-finance.iife.min.js": "./dist/holochart-finance.iife.min.js",
       "./holochart-express.iife.min.js": "./dist/holochart-express.iife.min.js",

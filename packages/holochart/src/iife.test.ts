@@ -21,6 +21,7 @@ import * as stats from './exports-stats.ts';
 import * as sci from './exports-sci.ts';
 import * as carpet from './exports-carpet.ts';
 import * as contourcarpet from './exports-contourcarpet.ts';
+import * as smith from './exports-smith.ts';
 import * as hier from './exports-hier.ts';
 import * as finance from './exports-finance.ts';
 import * as express from './exports-express.ts';
@@ -74,6 +75,7 @@ describe('script-tag build split', () => {
       ...sci,
       ...carpet,
       ...contourcarpet,
+      ...smith,
       ...hier,
       ...finance,
       ...express,

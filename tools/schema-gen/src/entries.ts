@@ -45,6 +45,7 @@ const CORE_SUBPATH = '@mk7s/holochart/core';
 const SUBPLOT_COMPONENTS: Readonly<Record<string, string>> = {
   polar: 'polar',
   ternary: 'ternary',
+  smith: 'smith',
   gl3d: 'scene',
 };
 

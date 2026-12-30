@@ -34,7 +34,7 @@ const NAMES = [
   'ygridoff',
   'gridon',
 ] as const;
-const SKIP_LAYOUT = /^(geo|mapbox|map|scene|smith|autotypenumbers)(\.|$)/;
+const SKIP_LAYOUT = /^(geo|mapbox|map|scene|autotypenumbers)(\.|$)/;
 const PER_AXIS = /^[xy]axis\.autotypenumbers$/;
 const TYPES = new Set([
   'scatter',
@@ -57,6 +57,7 @@ const TYPES = new Set([
   'carpet',
   'scattercarpet',
   'contourcarpet',
+  'scattersmith',
 ]);
 
 type Tpl = { layout?: object; data?: Record<string, object[]> };

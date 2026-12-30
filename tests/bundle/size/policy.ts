@@ -2284,6 +2284,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'CHART-11: the drawing of carpets and of ternary axes (3.63 kB measured) loads with the first chart that has one, which makes room for Smith charts under the unchanged budget of the full bundle.',
   },
+  {
+    id: 'iife-smith',
+    from: 'new',
+    to: '13.4 kB',
+    date: '2026-12-29',
+    cause:
+      'CHART-11 adds Smith charts as a script of their own (12.76 kB measured minified plus level-9 gzip), because the scientific script has no room under its unchanged 37 kB budget.',
+  },
+  {
+    id: 'smith-view-lazy',
+    from: 'new',
+    to: '1.95 kB',
+    date: '2026-12-29',
+    cause:
+      'CHART-11: the drawing of Smith axes (1.79 kB measured) loads with the first Smith chart, as that of ternary axes does.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

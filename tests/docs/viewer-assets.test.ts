@@ -33,6 +33,7 @@ it('hashes all renderer dependencies, and stages exactly the version built into 
         'holochart-sci.iife.min.js',
         'holochart-carpet.iife.min.js',
         'holochart-contourcarpet.iife.min.js',
+        'holochart-smith.iife.min.js',
         'holochart-hier.iife.min.js',
         'holochart-finance.iife.min.js',
         'holochart-geo-base-50m.json',

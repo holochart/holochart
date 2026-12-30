@@ -41,9 +41,7 @@ in JSON or TypeScript, a `createChart` call, or a Plotly figure to move to Holoc
   `choroplethmap` and `densitymap`.
 - Images: `chart.toImage({ format })` and `chart.downloadImage({ format })` write
   PNG, JPEG, WebP, SVG, PDF and PowerPoint.
-- Not supported yet: Smith charts
-  (`scattersmith`),
-  LaTeX in text, non-Gregorian calendars. See the Plotly compatibility page for attribute-level detail.
+- Every Plotly trace type is supported. Not supported yet: LaTeX in text, non-Gregorian calendars. See the Plotly compatibility page for attribute-level detail.
 
 ## Make a chart: write, validate, look, describe
 

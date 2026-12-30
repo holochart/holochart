@@ -6,9 +6,10 @@ scatterpolar view), and carpet plots: the grid (`src/carpet/`), and points on it
 scatter's parts through `src/scatterpolar/defaults.ts`). Contours on a carpet (`src/contourcarpet/`)
 take the contours of traces-stats and are placed by `src/carpet/place.ts`. They are in `carpetTraces`, not `sciTraces`,
 because the script-tag build gives them a file of their own (`iifeFamilyAddonPlugin` in
-`scripts/build/iife-split.ts` lists the modules it may hold).
+`scripts/build/iife-split.ts` lists the modules it may hold). Smith charts (`src/smith/`, `src/scattersmith/`)
+draw with the scatterpolar view as ternary does, and are in `smithTraces` for the same reason.
 
-The drawing of carpets and of the ternary axes is in a `plot.ts` that loads on first use
+The drawing of carpets and of the ternary and Smith axes is in a `plot.ts` that loads on first use
 (`renderer.ts`, `src/shared/lazy-component.ts`). What layout needs must stay outside `plot.ts`.
 
 The general rules are in the [root AGENTS.md](../../AGENTS.md); the trace module contract is in
@@ -17,7 +18,7 @@ The general rules are in the [root AGENTS.md](../../AGENTS.md); the trace module
 ## Tests
 
 - Unit: `pnpm test packages/traces-sci` (colocated `*.test.ts`).
-- Visual: `pnpm test:visual -g 'heatmap|contour|image|polar|ternary|carpet'` over the examples of the families you changed.
+- Visual: `pnpm test:visual -g 'heatmap|contour|image|polar|ternary|smith|carpet'` over the examples of the families you changed.
 - Interaction (hover, selection, drag): `pnpm test:interaction`.
 
 ## Rules
@@ -39,5 +40,5 @@ The general rules are in the [root AGENTS.md](../../AGENTS.md); the trace module
 Everything `src/index.ts` exports is public and stable unless its TSDoc says `@experimental`
 or `@internal` ([root AGENTS.md § Public API](../../AGENTS.md#public-api)). A new stable or
 experimental export is also listed by name in `packages/holochart/src/exports-sci.ts`
-(`exports-carpet.ts` and `exports-contourcarpet.ts` for carpets). After any
+(`exports-carpet.ts` and `exports-contourcarpet.ts` for carpets, `exports-smith.ts` for Smith charts). After any
 export change run `pnpm api:report` and read the diff of `api-reports/holochart-traces-sci.api.md`.

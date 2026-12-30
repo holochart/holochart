@@ -212,6 +212,7 @@ export const holochartTemplate: Template = /* @__PURE__ */ (() => {
         radialaxis: ternaryAxis,
       },
       ternary: { bgcolor: BG, aaxis: ternaryAxis, baxis: ternaryAxis, caxis: ternaryAxis },
+      smith: { bgcolor: BG, realaxis: polarAxis, imaginaryaxis: polarAxis },
       scene: { xaxis: sceneAxis, yaxis: sceneAxis, zaxis: sceneAxis },
       // Maps (the geo package): land a step above the background with lakes cut out of it, as
       // Plotly's templates show them; coastlines brighter than borders, which are brighter than
@@ -258,6 +259,7 @@ export const holochartTemplate: Template = /* @__PURE__ */ (() => {
       // Polar traces look like their cartesian twins; stacked polar bars get a thin rim.
       scatterpolar: planar,
       scatterternary: planar,
+      scattersmith: planar,
       scattercarpet: planar,
       // 3D scatter: scatter's background-colored rims, markers a step larger than 2D (Plotly's
       // 8 px reads heavy when dense, 4 px gets lost in depth), slim colorbars.

@@ -72,6 +72,12 @@ interface AngularConvert {
 }
 
 // @public
+const AXES: {
+    readonly real: "realaxis";
+    readonly imag: "imaginaryaxis";
+};
+
+// @public
 interface BarGeometry {
     readonly p0: Float64Array;
     // (undocumented)
@@ -699,6 +705,9 @@ const COMPONENTS: readonly ["a", "b", "c"];
 
 // @public (undocumented)
 type Container$1 = Record<string, unknown>;
+
+// @public (undocumented)
+type Container$2 = Record<string, unknown>;
 
 // @public (undocumented)
 type Container = Record<string, unknown>;
@@ -1453,6 +1462,11 @@ interface OnCarpet {
     };
 }
 
+// Warning: (ae-forgotten-export) The symbol "AXES" needs to be exported by the entry point index.d.ts
+//
+// @public (undocumented)
+type Part = keyof typeof AXES;
+
 // @public
 interface PlanarCalc<K extends {
     readonly length: number;
@@ -1624,7 +1638,7 @@ export class PolarSubplot implements PlanarSubplot<PolarCoordinates> {
     // (undocumented)
     readonly angular: AngularConvert;
     // (undocumented)
-    readonly angularAxis: Container$1;
+    readonly angularAxis: Container$2;
     angularTicks(): readonly PolarTick[];
     c2g(c: number): number;
     // (undocumented)
@@ -1645,8 +1659,8 @@ export class PolarSubplot implements PlanarSubplot<PolarCoordinates> {
     // (undocumented)
     readonly innerRadius: number;
     inside(x: number, y: number): boolean;
-    // Warning: (ae-forgotten-export) The symbol "Container$1" needs to be exported by the entry point index.d.ts
-    readonly layout: Container$1;
+    // Warning: (ae-forgotten-export) The symbol "Container$2" needs to be exported by the entry point index.d.ts
+    readonly layout: Container$2;
     onChange(fn: () => void): () => void;
     place(input: PolarCoordinates, x: Float64Array, y: Float64Array): void;
     // Warning: (ae-forgotten-export) The symbol "PolarPlacement" needs to be exported by the entry point index.d.ts
@@ -1657,7 +1671,7 @@ export class PolarSubplot implements PlanarSubplot<PolarCoordinates> {
     px2r(px: number): number;
     r2px(l: number): number;
     // (undocumented)
-    readonly radialAxis: Container$1;
+    readonly radialAxis: Container$2;
     get radialAxisAngle(): number;
     // (undocumented)
     readonly radialScale: Scale;
@@ -2102,6 +2116,133 @@ export interface ScatterpolarTraceMarker {
     symbol?: PerPoint<'0' | '1' | '10' | '100' | '101' | '102' | '103' | '104' | '105' | '106' | '107' | '108' | '109' | '11' | '110' | '111' | '112' | '113' | '114' | '115' | '116' | '117' | '118' | '119' | '12' | '120' | '121' | '122' | '123' | '124' | '125' | '126' | '127' | '128' | '129' | '13' | '130' | '131' | '132' | '133' | '134' | '135' | '136' | '137' | '138' | '139' | '14' | '140' | '141' | '142' | '143' | '144' | '145' | '146' | '147' | '148' | '149' | '15' | '150' | '151' | '152' | '153' | '154' | '16' | '17' | '18' | '19' | '2' | '20' | '200' | '201' | '202' | '203' | '204' | '205' | '206' | '207' | '208' | '209' | '21' | '210' | '211' | '212' | '213' | '214' | '215' | '216' | '217' | '218' | '219' | '22' | '220' | '221' | '222' | '223' | '224' | '225' | '226' | '227' | '228' | '229' | '23' | '230' | '231' | '232' | '233' | '234' | '235' | '236' | '237' | '238' | '239' | '24' | '240' | '241' | '242' | '243' | '244' | '245' | '246' | '247' | '248' | '249' | '25' | '250' | '251' | '252' | '253' | '254' | '26' | '27' | '28' | '29' | '3' | '30' | '300' | '301' | '302' | '303' | '304' | '305' | '306' | '307' | '308' | '309' | '31' | '310' | '311' | '312' | '313' | '314' | '315' | '316' | '317' | '318' | '319' | '32' | '320' | '321' | '322' | '323' | '324' | '325' | '326' | '327' | '328' | '329' | '33' | '330' | '331' | '332' | '333' | '334' | '335' | '336' | '337' | '338' | '339' | '34' | '340' | '341' | '342' | '343' | '344' | '345' | '346' | '347' | '348' | '349' | '35' | '350' | '351' | '352' | '353' | '354' | '36' | '37' | '38' | '39' | '4' | '40' | '41' | '42' | '43' | '44' | '45' | '46' | '47' | '48' | '49' | '5' | '50' | '51' | '52' | '53' | '54' | '6' | '7' | '8' | '9' | 'arrow' | 'arrow-bar-down' | 'arrow-bar-down-dot' | 'arrow-bar-down-open' | 'arrow-bar-down-open-dot' | 'arrow-bar-left' | 'arrow-bar-left-dot' | 'arrow-bar-left-open' | 'arrow-bar-left-open-dot' | 'arrow-bar-right' | 'arrow-bar-right-dot' | 'arrow-bar-right-open' | 'arrow-bar-right-open-dot' | 'arrow-bar-up' | 'arrow-bar-up-dot' | 'arrow-bar-up-open' | 'arrow-bar-up-open-dot' | 'arrow-dot' | 'arrow-down' | 'arrow-down-dot' | 'arrow-down-open' | 'arrow-down-open-dot' | 'arrow-left' | 'arrow-left-dot' | 'arrow-left-open' | 'arrow-left-open-dot' | 'arrow-open' | 'arrow-open-dot' | 'arrow-right' | 'arrow-right-dot' | 'arrow-right-open' | 'arrow-right-open-dot' | 'arrow-up' | 'arrow-up-dot' | 'arrow-up-open' | 'arrow-up-open-dot' | 'arrow-wide' | 'arrow-wide-dot' | 'arrow-wide-open' | 'arrow-wide-open-dot' | 'asterisk' | 'asterisk-dot' | 'asterisk-open' | 'asterisk-open-dot' | 'bowtie' | 'bowtie-dot' | 'bowtie-open' | 'bowtie-open-dot' | 'circle' | 'circle-cross' | 'circle-cross-dot' | 'circle-cross-open' | 'circle-cross-open-dot' | 'circle-dot' | 'circle-open' | 'circle-open-dot' | 'circle-x' | 'circle-x-dot' | 'circle-x-open' | 'circle-x-open-dot' | 'cross' | 'cross-dot' | 'cross-open' | 'cross-open-dot' | 'cross-thin' | 'cross-thin-dot' | 'cross-thin-open' | 'cross-thin-open-dot' | 'diamond' | 'diamond-cross' | 'diamond-cross-dot' | 'diamond-cross-open' | 'diamond-cross-open-dot' | 'diamond-dot' | 'diamond-open' | 'diamond-open-dot' | 'diamond-tall' | 'diamond-tall-dot' | 'diamond-tall-open' | 'diamond-tall-open-dot' | 'diamond-wide' | 'diamond-wide-dot' | 'diamond-wide-open' | 'diamond-wide-open-dot' | 'diamond-x' | 'diamond-x-dot' | 'diamond-x-open' | 'diamond-x-open-dot' | 'hash' | 'hash-dot' | 'hash-open' | 'hash-open-dot' | 'hexagon' | 'hexagon-dot' | 'hexagon-open' | 'hexagon-open-dot' | 'hexagon2' | 'hexagon2-dot' | 'hexagon2-open' | 'hexagon2-open-dot' | 'hexagram' | 'hexagram-dot' | 'hexagram-open' | 'hexagram-open-dot' | 'hourglass' | 'hourglass-dot' | 'hourglass-open' | 'hourglass-open-dot' | 'line-ew' | 'line-ew-dot' | 'line-ew-open' | 'line-ew-open-dot' | 'line-ne' | 'line-ne-dot' | 'line-ne-open' | 'line-ne-open-dot' | 'line-ns' | 'line-ns-dot' | 'line-ns-open' | 'line-ns-open-dot' | 'line-nw' | 'line-nw-dot' | 'line-nw-open' | 'line-nw-open-dot' | 'octagon' | 'octagon-dot' | 'octagon-open' | 'octagon-open-dot' | 'pentagon' | 'pentagon-dot' | 'pentagon-open' | 'pentagon-open-dot' | 'square' | 'square-cross' | 'square-cross-dot' | 'square-cross-open' | 'square-cross-open-dot' | 'square-dot' | 'square-open' | 'square-open-dot' | 'square-x' | 'square-x-dot' | 'square-x-open' | 'square-x-open-dot' | 'star' | 'star-diamond' | 'star-diamond-dot' | 'star-diamond-open' | 'star-diamond-open-dot' | 'star-dot' | 'star-open' | 'star-open-dot' | 'star-square' | 'star-square-dot' | 'star-square-open' | 'star-square-open-dot' | 'star-triangle-down' | 'star-triangle-down-dot' | 'star-triangle-down-open' | 'star-triangle-down-open-dot' | 'star-triangle-up' | 'star-triangle-up-dot' | 'star-triangle-up-open' | 'star-triangle-up-open-dot' | 'triangle-down' | 'triangle-down-dot' | 'triangle-down-open' | 'triangle-down-open-dot' | 'triangle-left' | 'triangle-left-dot' | 'triangle-left-open' | 'triangle-left-open-dot' | 'triangle-ne' | 'triangle-ne-dot' | 'triangle-ne-open' | 'triangle-ne-open-dot' | 'triangle-nw' | 'triangle-nw-dot' | 'triangle-nw-open' | 'triangle-nw-open-dot' | 'triangle-right' | 'triangle-right-dot' | 'triangle-right-open' | 'triangle-right-open-dot' | 'triangle-se' | 'triangle-se-dot' | 'triangle-se-open' | 'triangle-se-open-dot' | 'triangle-sw' | 'triangle-sw-dot' | 'triangle-sw-open' | 'triangle-sw-open-dot' | 'triangle-up' | 'triangle-up-dot' | 'triangle-up-open' | 'triangle-up-open-dot' | 'x' | 'x-dot' | 'x-open' | 'x-open-dot' | 'x-thin' | 'x-thin-dot' | 'x-thin-open' | 'x-thin-open-dot' | 'y-down' | 'y-down-dot' | 'y-down-open' | 'y-down-open-dot' | 'y-left' | 'y-left-dot' | 'y-left-open' | 'y-left-open-dot' | 'y-right' | 'y-right-dot' | 'y-right-open' | 'y-right-open-dot' | 'y-up' | 'y-up-dot' | 'y-up-open' | 'y-up-open-dot' | (string & {}) | 0 | 1 | 10 | 100 | 101 | 102 | 103 | 104 | 105 | 106 | 107 | 108 | 109 | 11 | 110 | 111 | 112 | 113 | 114 | 115 | 116 | 117 | 118 | 119 | 12 | 120 | 121 | 122 | 123 | 124 | 125 | 126 | 127 | 128 | 129 | 13 | 130 | 131 | 132 | 133 | 134 | 135 | 136 | 137 | 138 | 139 | 14 | 140 | 141 | 142 | 143 | 144 | 145 | 146 | 147 | 148 | 149 | 15 | 150 | 151 | 152 | 153 | 154 | 16 | 17 | 18 | 19 | 2 | 20 | 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207 | 208 | 209 | 21 | 210 | 211 | 212 | 213 | 214 | 215 | 216 | 217 | 218 | 219 | 22 | 220 | 221 | 222 | 223 | 224 | 225 | 226 | 227 | 228 | 229 | 23 | 230 | 231 | 232 | 233 | 234 | 235 | 236 | 237 | 238 | 239 | 24 | 240 | 241 | 242 | 243 | 244 | 245 | 246 | 247 | 248 | 249 | 25 | 250 | 251 | 252 | 253 | 254 | 26 | 27 | 28 | 29 | 3 | 30 | 300 | 301 | 302 | 303 | 304 | 305 | 306 | 307 | 308 | 309 | 31 | 310 | 311 | 312 | 313 | 314 | 315 | 316 | 317 | 318 | 319 | 32 | 320 | 321 | 322 | 323 | 324 | 325 | 326 | 327 | 328 | 329 | 33 | 330 | 331 | 332 | 333 | 334 | 335 | 336 | 337 | 338 | 339 | 34 | 340 | 341 | 342 | 343 | 344 | 345 | 346 | 347 | 348 | 349 | 35 | 350 | 351 | 352 | 353 | 354 | 36 | 37 | 38 | 39 | 4 | 40 | 41 | 42 | 43 | 44 | 45 | 46 | 47 | 48 | 49 | 5 | 50 | 51 | 52 | 53 | 54 | 6 | 7 | 8 | 9>;
 }
 
+// @public
+export const scattersmith: SyncTraceModule<SmithCalc, typeof scattersmithAttributes.children>;
+
+// @experimental
+export const scattersmithAttributes: ObjectNode<    {
+readonly cliponaxis: AttrSpec<boolean, boolean>;
+readonly fill: EnumeratedAttrSpec<readonly ["none", "toself", "tonext"], false, true, false>;
+readonly hoverinfo: FlaglistAttrSpec<readonly ["real", "imag", "text", "name"], readonly ["all", "none", "skip"], true, false>;
+readonly mode: FlaglistAttrSpec<readonly ["lines", "markers", "text"], readonly ["none"], false, false>;
+readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly texttemplatefallback: AttrSpec<unknown, unknown>;
+readonly textposition: EnumeratedAttrSpec<readonly string[], true, true, false>;
+readonly textfont: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+}>;
+readonly line: ObjectNode<    {
+readonly color: AttrSpec<string, string | undefined>;
+readonly width: AttrSpec<number, number>;
+readonly dash: AttrSpec<string, string>;
+readonly backoff: AttrSpec<"auto" | StyleFunction<"auto" | number> | TypedArray | number | readonly number[], "auto" | TypedArray | number | readonly number[]>;
+readonly shape: EnumeratedAttrSpec<readonly ["linear", "spline"], false, true, false>;
+readonly smoothing: AttrSpec<number, number>;
+}>;
+readonly connectgaps: AttrSpec<boolean, boolean>;
+readonly marker: ObjectNode<    {
+readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+readonly sizemode: EnumeratedAttrSpec<readonly ["diameter", "area"], false, true, false>;
+readonly sizeref: AttrSpec<number, number>;
+readonly sizemin: AttrSpec<number, number>;
+readonly symbol: EnumeratedAttrSpec<readonly PrimitiveValue[], true, true, true>;
+readonly image: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
+readonly angle: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+readonly angleref: EnumeratedAttrSpec<readonly ["previous", "up"], false, true, false>;
+readonly standoff: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+readonly gradient: ObjectNode<    {
+readonly type: EnumeratedAttrSpec<readonly ["radial", "horizontal", "vertical", "none"], true, true, false>;
+readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+}>;
+readonly maxdisplayed: AttrSpec<number, number>;
+readonly aggregate: EnumeratedAttrSpec<readonly ["auto", "density", "hexbin", "kde", false], false, true, false>;
+readonly aggregatesize: AttrSpec<number, number>;
+readonly aggregatethreshold: AttrSpec<number, number>;
+readonly line: ObjectNode<    {
+readonly width: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
+readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
+readonly autocolorscale: AttrSpec<boolean, boolean | undefined>;
+readonly reversescale: AttrSpec<boolean, boolean>;
+readonly cauto: AttrSpec<boolean, boolean | undefined>;
+readonly cmin: AttrSpec<number, number | undefined>;
+readonly cmax: AttrSpec<number, number | undefined>;
+readonly cmid: AttrSpec<number, number | undefined>;
+readonly coloraxis: AttrSpec<string, string | undefined>;
+readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+}>;
+readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
+readonly autocolorscale: AttrSpec<boolean, boolean | undefined>;
+readonly reversescale: AttrSpec<boolean, boolean>;
+readonly cauto: AttrSpec<boolean, boolean | undefined>;
+readonly cmin: AttrSpec<number, number | undefined>;
+readonly cmax: AttrSpec<number, number | undefined>;
+readonly cmid: AttrSpec<number, number | undefined>;
+readonly showscale: AttrSpec<boolean, boolean>;
+readonly colorbar: colorbarAttributes;
+readonly coloraxis: AttrSpec<string, string | undefined>;
+readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+}>;
+readonly fillcolor: AttrSpec<string, string | undefined>;
+readonly hoveron: FlaglistAttrSpec<readonly ["points", "fills"], [], false, false>;
+readonly selected: ObjectNode<    {
+readonly marker: ObjectNode<    {
+readonly opacity: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+}>;
+readonly textfont: ObjectNode<    {
+readonly color: AttrSpec<string, string | undefined>;
+}>;
+}>;
+readonly unselected: ObjectNode<    {
+readonly marker: ObjectNode<    {
+readonly opacity: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+}>;
+readonly textfont: ObjectNode<    {
+readonly color: AttrSpec<string, string | undefined>;
+}>;
+}>;
+readonly real: AttrSpec<DataArray, DataArray | undefined>;
+readonly imag: AttrSpec<DataArray, DataArray | undefined>;
+readonly subplot: AttrSpec<"smith" | `smith${number}`, "smith" | `smith${number}`>;
+}>;
+
+// @public
+export type ScattersmithTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & {
+    type: 'scattersmith';
+    hoverinfo?: PerPoint<'all' | 'imag' | 'name' | 'none' | 'real' | 'skip' | 'text' | `${'imag' | 'name' | 'real' | 'text'}+${string}`>;
+    real?: DataColumn;
+    imag?: DataColumn;
+    subplot?: 'smith' | `smith${number}`;
+    mode?: 'lines' | 'lines+markers' | 'lines+markers+text' | 'lines+text' | 'lines+text+markers' | 'markers' | 'markers+lines' | 'markers+lines+text' | 'markers+text' | 'markers+text+lines' | 'none' | 'text' | 'text+lines' | 'text+lines+markers' | 'text+markers' | 'text+markers+lines';
+    text?: PerPoint<number | string>;
+    texttemplate?: PerPoint<number | string>;
+    texttemplatefallback?: unknown;
+    textposition?: PerPoint<'bottom center' | 'bottom left' | 'bottom right' | 'middle center' | 'middle left' | 'middle right' | 'top center' | 'top left' | 'top right'>;
+    textfont?: ScatterTraceTextfont;
+    line?: ScatterpolarTraceLine;
+    connectgaps?: boolean;
+    marker?: ScatterpolarTraceMarker;
+    fillcolor?: string;
+    hoveron?: 'fills' | 'fills+points' | 'points' | 'points+fills';
+    selected?: ScatterTraceSelected;
+    unselected?: ScatterTraceUnselected;
+    cliponaxis?: boolean;
+    fill?: 'none' | 'tonext' | 'toself';
+};
+
 // Warning: (ae-forgotten-export) The symbol "TernaryCalc" needs to be exported by the entry point index.d.ts
 //
 // @public
@@ -2239,6 +2380,85 @@ export type ScatterternaryTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & {
 export const sciTraces: readonly Registrable[];
 
 // @experimental
+export const smithAttributes: ObjectNode<    {
+readonly domain: ObjectNode<    {
+readonly x: AttrSpec<[number, number], [number, number]>;
+readonly y: AttrSpec<[number, number], [number, number]>;
+readonly row: AttrSpec<number, number>;
+readonly column: AttrSpec<number, number>;
+}>;
+readonly bgcolor: AttrSpec<string, string>;
+readonly realaxis: ObjectNode<Children>;
+readonly imaginaryaxis: ObjectNode<Children>;
+readonly uirevision: AttrSpec<unknown, unknown>;
+}>;
+
+// Warning: (ae-forgotten-export) The symbol "PlanarScatterCalc" needs to be exported by the entry point index.d.ts
+// Warning: (ae-forgotten-export) The symbol "SmithCoordinates" needs to be exported by the entry point index.d.ts
+//
+// @experimental
+export interface SmithCalc extends PlanarScatterCalc<SmithCoordinates> {
+    // Warning: (ae-forgotten-export) The symbol "SmithSubplot" needs to be exported by the entry point index.d.ts
+    //
+    // (undocumented)
+    subplot: SmithSubplot | undefined;
+}
+
+// @public
+export const smithComponent: ComponentModule;
+
+// @public
+interface SmithCoordinates {
+    // (undocumented)
+    readonly imag: Float64Array;
+    // (undocumented)
+    readonly length: number;
+    // (undocumented)
+    readonly real: Float64Array;
+}
+
+// @experimental
+class SmithSubplot implements PlanarSubplot<SmithCoordinates> {
+    constructor(fullLayout: FullLayout, id: string, plotArea: Readonly<ViewportRect>);
+    at(real: number, imag: number): [number, number];
+    // Warning: (ae-forgotten-export) The symbol "Part" needs to be exported by the entry point index.d.ts
+    // Warning: (ae-forgotten-export) The symbol "Container" needs to be exported by the entry point index.d.ts
+    axis(part: Part): Container;
+    readonly box: ViewportRect;
+    // (undocumented)
+    readonly cx: number;
+    // (undocumented)
+    readonly cy: number;
+    // (undocumented)
+    readonly id: string;
+    impedance(x: number, y: number): {
+        real: number;
+        imag: number;
+    };
+    // (undocumented)
+    inside(x: number, y: number): boolean;
+    label(part: Part, v: number): string;
+    // (undocumented)
+    onChange(): () => void;
+    // (undocumented)
+    place(input: SmithCoordinates, x: Float64Array, y: Float64Array): void;
+    // (undocumented)
+    readonly radius: number;
+    // (undocumented)
+    readonly region: PolarRegion;
+    // (undocumented)
+    readonly tester: RegionTester;
+    ticks(part: Part): {
+        readonly v: number;
+        readonly text: string;
+    }[];
+    readonly version = 0;
+}
+
+// @experimental
+export const smithTraces: readonly Registrable[];
+
+// @experimental
 export const ternaryAttributes: ObjectNode<    {
 readonly domain: ObjectNode<    {
 readonly x: AttrSpec<[number, number], [number, number]>;
@@ -2359,7 +2579,6 @@ readonly showgrid: AttrSpec<boolean, boolean>;
 readonly uirevision: AttrSpec<unknown, unknown>;
 }>;
 
-// Warning: (ae-forgotten-export) The symbol "PlanarScatterCalc" needs to be exported by the entry point index.d.ts
 // Warning: (ae-forgotten-export) The symbol "TernaryCoordinates" needs to be exported by the entry point index.d.ts
 //
 // @experimental
@@ -2389,7 +2608,7 @@ interface TernaryCoordinates {
 class TernarySubplot implements PlanarSubplot<TernaryCoordinates> {
     constructor(fullLayout: FullLayout, id: string, plotArea: Readonly<ViewportRect>, top?: number);
     at(fa: number, fc: number): [number, number];
-    axis(k: Component): Container;
+    axis(k: Component): Container$1;
     readonly box: ViewportRect;
     readonly cx: number;
     // (undocumented)
@@ -2402,8 +2621,8 @@ class TernarySubplot implements PlanarSubplot<TernaryCoordinates> {
     // (undocumented)
     inside(x: number, y: number): boolean;
     label(k: Component, v: number): string;
-    // Warning: (ae-forgotten-export) The symbol "Container" needs to be exported by the entry point index.d.ts
-    readonly layout: Container;
+    // Warning: (ae-forgotten-export) The symbol "Container$1" needs to be exported by the entry point index.d.ts
+    readonly layout: Container$1;
     // Warning: (ae-forgotten-export) The symbol "Abc" needs to be exported by the entry point index.d.ts
     get min(): Readonly<Abc>;
     // (undocumented)
@@ -2428,7 +2647,7 @@ class TernarySubplot implements PlanarSubplot<TernaryCoordinates> {
 }
 
 // @public
-export type TracesSci = BarpolarTrace | BaseHeatmapTrace | CarpetTrace | ContourTrace | ContourcarpetTrace | ImageTrace | ScattercarpetTrace | ScatterpolarTrace | ScatterternaryTrace;
+export type TracesSci = BarpolarTrace | BaseHeatmapTrace | CarpetTrace | ContourTrace | ContourcarpetTrace | ImageTrace | ScattercarpetTrace | ScatterpolarTrace | ScattersmithTrace | ScatterternaryTrace;
 
 // (No @packageDocumentation comment for this package)
 

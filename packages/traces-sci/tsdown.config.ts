@@ -11,6 +11,7 @@ export default defineConfig(
     types: {
       polar: 'src/polar/component.ts',
       ternary: 'src/ternary/component.ts',
+      smith: 'src/smith/component.ts',
       barpolar: 'src/barpolar/index.ts',
       carpet: 'src/carpet/index.ts',
       contour: 'src/contour/index.ts',
@@ -19,6 +20,7 @@ export default defineConfig(
       image: 'src/image/index.ts',
       scattercarpet: 'src/scattercarpet/index.ts',
       scatterpolar: 'src/scatterpolar/index.ts',
+      scattersmith: 'src/scattersmith/index.ts',
       scatterternary: 'src/scatterternary/index.ts',
     },
     development: true,

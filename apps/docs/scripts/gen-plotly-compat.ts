@@ -56,14 +56,6 @@ export interface HolochartSchema {
   config: { attributes: unknown };
 }
 
-/**
- * What to use instead of the Plotly trace types Holochart does not have. Hand-written: the schema
- * cannot say why a type is absent.
- */
-const MISSING_TRACE_NOTES: Readonly<Record<string, string>> = {
-  scattersmith: 'No Smith charts (`layout.smith`).',
-};
-
 // The core and tile-map registries resolve aliases to their canonical trace schemas.
 // The generated reference has one page per canonical trace.
 const TRACE_ALIASES = new Map([
@@ -364,7 +356,7 @@ export function renderCoverage(plotly: PlotlySchema, ours: HolochartSchema): str
       plotlyTypes.map((type) => {
         const t = traceTallies.get(type);
         if (!t) {
-          return [code(type), LABEL.missing, '', '', '', MISSING_TRACE_NOTES[type] ?? ''];
+          return [code(type), LABEL.missing, '', '', '', ''];
         }
         return [
           code(type),

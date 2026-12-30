@@ -29,8 +29,7 @@ Holochart is in alpha. `0.1.0-alpha.2` is on npm, as a set of packages that shar
 Maps and network graphs are in packages of their own that the full bundle leaves out, so an app
 that draws neither pays nothing for them.
 
-Holochart draws with WebGL 2 only. It has no
-<!-- claim:missing-charts-or -->Smith charts<!-- /claim --> yet.
+Holochart draws with WebGL 2 only.
 
 ## What comes next
 

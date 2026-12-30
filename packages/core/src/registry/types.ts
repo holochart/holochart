@@ -27,6 +27,7 @@ export type TraceCategory =
   | 'gl3d'
   | 'polar'
   | 'ternary'
+  | 'smith'
   | 'geo'
   | (string & {});
 

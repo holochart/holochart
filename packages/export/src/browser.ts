@@ -35,7 +35,7 @@ const FEATURES = ['objects', 'controls', 'density', 'animation', 'datasets', 'ed
   (name) => `holochart-${name}.iife.min.js`,
 );
 /** Chart families the main script loads on demand (SPLIT-2); statistics before those that use it. */
-const FAMILIES = ['stats', 'sci', 'carpet', 'contourcarpet', 'hier', 'finance'].map(
+const FAMILIES = ['stats', 'sci', 'carpet', 'contourcarpet', 'smith', 'hier', 'finance'].map(
   (name) => `holochart-${name}.iife.min.js`,
 );
 

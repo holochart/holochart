@@ -13,6 +13,7 @@ const loaders = {
   sci: companion<Pack>('sci', 'HolochartSci'),
   carpet: companion<Pack>('carpet', 'HolochartCarpet'),
   contourcarpet: companion<Pack>('contourcarpet', 'HolochartContourcarpet'),
+  smith: companion<Pack>('smith', 'HolochartSmith'),
   hier: companion<Pack>('hier', 'HolochartHier'),
   finance: companion<Pack>('finance', 'HolochartFinance'),
   express: companion<Pack>('express', 'HolochartExpress'),

@@ -4356,6 +4356,148 @@ export interface ScatterpolarTraceMarker {
 }
 
 /**
+ * Markers, lines, text and filled areas for normalized impedances `real + i·imag`, on a Smith chart (`layout.smith`).
+ *
+ * @example
+ * ```ts
+ * const value: ScattersmithTrace = {"type":"scattersmith","real":[0.5,1,2],"imag":[0.5,1,-1],"mode":"markers"};
+ * ```
+ */
+export type ScattersmithTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & {
+  /**
+   * Trace type.
+   */
+  type: 'scattersmith';
+  /**
+   * Which fields hover labels show (the two parts, the text and the trace name); `'skip'` also turns hover events off for this trace. Default `'all'`.
+   */
+  hoverinfo?: PerPoint<
+    | 'real'
+    | 'imag'
+    | 'text'
+    | 'name'
+    | `${'real' | 'imag' | 'text' | 'name'}+${string}`
+    | 'all'
+    | 'none'
+    | 'skip'
+  >;
+  /**
+   * Real part of each impedance, normalized: divided by the characteristic impedance of the line, often 50 Ω. `imag` is the imaginary part.
+   */
+  real?: DataColumn;
+  /**
+   * Imaginary part of each impedance, normalized like `real`: above 0 for inductive loads, below for capacitive ones.
+   */
+  imag?: DataColumn;
+  /**
+   * The Smith chart this trace is drawn on: `'smith'` (`layout.smith`), `'smith2'` (`layout.smith2`), ….
+   *
+   * @defaultValue `"smith"`
+   */
+  subplot?: 'smith' | `smith${number}`;
+  /**
+   * Drawing mode. Defaults to `'lines+markers'` below 20 points, else `'lines'` (Plotly rule).
+   */
+  mode?:
+    | 'lines'
+    | 'markers'
+    | 'text'
+    | 'lines+markers'
+    | 'lines+text'
+    | 'markers+lines'
+    | 'markers+text'
+    | 'text+lines'
+    | 'text+markers'
+    | 'lines+markers+text'
+    | 'lines+text+markers'
+    | 'markers+lines+text'
+    | 'markers+text+lines'
+    | 'text+lines+markers'
+    | 'text+markers+lines'
+    | 'none';
+  /**
+   * Text per point: the labels of `mode` `text`, and hover text.
+   *
+   * @defaultValue `""`
+   */
+  text?: PerPoint<string | number>;
+  /**
+   * Template for the text labels, e.g. `'%{y:.2f}'` or `'%{x|%b %d}'` (d3-format / d3-time-format after `:` / `|`). Keys: `x`, `y`, `text`, `customdata`, `marker.size`, `marker.color`, `meta`. Overrides `text`.
+   *
+   * @defaultValue `""`
+   */
+  texttemplate?: PerPoint<string | number>;
+  /**
+   * Shown in place of a `texttemplate` variable that has no value. `false` shows the variable as written (`%{…}`).
+   *
+   * @defaultValue `"-"`
+   */
+  texttemplatefallback?: unknown;
+  /**
+   * Where text labels sit relative to their point (and marker), or one per point.
+   *
+   * @defaultValue `"middle center"`
+   */
+  textposition?: PerPoint<
+    | 'top left'
+    | 'top center'
+    | 'top right'
+    | 'middle left'
+    | 'middle center'
+    | 'middle right'
+    | 'bottom left'
+    | 'bottom center'
+    | 'bottom right'
+  >;
+  /**
+   * Font of the text labels (`mode` `text`), each field one value or one per point. Defaults to `layout.font`.
+   */
+  textfont?: ScatterTraceTextfont;
+  /**
+   * Line style (`mode` `lines`). `shape` and `smoothing` also shape fills.
+   */
+  line?: ScatterpolarTraceLine;
+  /**
+   * Connect lines across missing (`null`, `NaN`) points instead of breaking them.
+   *
+   * @defaultValue `false`
+   */
+  connectgaps?: boolean;
+  /**
+   * Marker style (`mode` `markers`).
+   */
+  marker?: ScatterpolarTraceMarker;
+  /**
+   * Fill color. Default: the line color (else the marker color, else the colorway color) at half opacity.
+   */
+  fillcolor?: string;
+  /**
+   * What hover reacts to: points (markers, line vertices) and/or the filled area, which reports the trace. Default `'fills'` for `'toself'` / `'tonext'` fills without markers or text, else `'points'`. Fills hover (in every hovermode) only when no point is under the pointer.
+   */
+  hoveron?: 'points' | 'fills' | 'points+fills' | 'fills+points';
+  /**
+   * Style of selected points while a selection is active (box/lasso select, `selectedpoints`).
+   */
+  selected?: ScatterTraceSelected;
+  /**
+   * Style of unselected points while a selection is active (box/lasso select, `selectedpoints`).
+   */
+  unselected?: ScatterTraceUnselected;
+  /**
+   * Accepted for Plotly compatibility: markers and text at the edge are drawn whole, also with `true`. Points outside the circle (`real` below 0) are hidden; lines and fills are clipped to it.
+   *
+   * @defaultValue `false`
+   */
+  cliponaxis?: boolean;
+  /**
+   * `toself` closes the line (each run between gaps) into a filled shape; `tonext` fills between this trace and the previous scattersmith trace on the subplot (one should enclose the other), and acts like `toself` for the first trace.
+   *
+   * @defaultValue `"none"`
+   */
+  fill?: 'none' | 'toself' | 'tonext';
+};
+
+/**
  * Markers, lines, text and filled areas for three components `a`, `b`, `c` with a constant sum, on a ternary subplot (`layout.ternary`).
  *
  * @example
@@ -4522,4 +4664,5 @@ export type TracesSci =
   | ImageTrace
   | ScattercarpetTrace
   | ScatterpolarTrace
+  | ScattersmithTrace
   | ScatterternaryTrace;

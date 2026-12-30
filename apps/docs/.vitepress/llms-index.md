@@ -42,8 +42,6 @@ Key facts for writing Holochart code:
   `choroplethmap` and `densitymap`.
 - Images: `chart.toImage({ format })` and `chart.downloadImage({ format })` write
   <!-- claim:export-formats -->PNG, JPEG, WebP, SVG, PDF and PowerPoint<!-- /claim -->.
-- Not supported yet: <!-- claim:missing-charts -->Smith charts<!-- /claim -->
-  (<!-- claim:missing-types -->`scattersmith`<!-- /claim -->),
-  LaTeX in text, non-Gregorian calendars. See the Plotly compatibility page for attribute-level detail.
+- Every Plotly trace type is supported. Not supported yet: LaTeX in text, non-Gregorian calendars. See the Plotly compatibility page for attribute-level detail.
 
 Site: {{site}}

@@ -14,6 +14,7 @@ export type ClassicFamily =
   | 'sci'
   | 'carpet'
   | 'contourcarpet'
+  | 'smith'
   | 'hier'
   | 'finance'
   | 'express'

@@ -85,6 +85,7 @@ import type {
   ImageTrace,
   ScattercarpetTrace,
   ScatterpolarTrace,
+  ScattersmithTrace,
   ScatterternaryTrace,
 } from '@mk7s/holochart-traces-sci';
 
@@ -279,6 +280,7 @@ export interface TraceTypes {
   image: ImageTrace;
   scattercarpet: ScattercarpetTrace;
   scatterpolar: ScatterpolarTrace;
+  scattersmith: ScattersmithTrace;
   scatterternary: ScatterternaryTrace;
 }
 
@@ -851,6 +853,46 @@ export type Layout = {
    * Further `polar` containers (`polar10`, …): the same attributes as `polar`, not type-checked.
    */
   [key: `polar${number}`]: unknown;
+  /**
+   * A Smith chart: impedances, normalized so that 1 is a perfect match, drawn at their reflection coefficient. `smith2`, `smith3`, … declare more, referenced from scattersmith traces' `subplot` (`'smith2'`).
+   */
+  smith?: LayoutSmith;
+  /**
+   * Subplot `smith2`: the same attributes as `smith`.
+   */
+  smith2?: LayoutSmith;
+  /**
+   * Subplot `smith3`: the same attributes as `smith`.
+   */
+  smith3?: LayoutSmith;
+  /**
+   * Subplot `smith4`: the same attributes as `smith`.
+   */
+  smith4?: LayoutSmith;
+  /**
+   * Subplot `smith5`: the same attributes as `smith`.
+   */
+  smith5?: LayoutSmith;
+  /**
+   * Subplot `smith6`: the same attributes as `smith`.
+   */
+  smith6?: LayoutSmith;
+  /**
+   * Subplot `smith7`: the same attributes as `smith`.
+   */
+  smith7?: LayoutSmith;
+  /**
+   * Subplot `smith8`: the same attributes as `smith`.
+   */
+  smith8?: LayoutSmith;
+  /**
+   * Subplot `smith9`: the same attributes as `smith`.
+   */
+  smith9?: LayoutSmith;
+  /**
+   * Further `smith` containers (`smith10`, …): the same attributes as `smith`, not type-checked.
+   */
+  [key: `smith${number}`]: unknown;
   /**
    * A ternary subplot: a triangle for three components with a constant sum. `ternary2`, `ternary3`, … declare more, referenced from ternary traces' `subplot` (`'ternary2'`).
    */
@@ -3171,6 +3213,493 @@ export interface LayoutPolarAngularaxisTickformatstop {
    * Name of a template tickformatstop to inherit from. If no template item matches, this tickformatstop is hidden (`visible: false`).
    */
   templateitemname?: string;
+}
+
+/**
+ * A Smith chart: impedances, normalized so that 1 is a perfect match, drawn at their reflection coefficient. `smith2`, `smith3`, … declare more, referenced from scattersmith traces' `subplot` (`'smith2'`).
+ *
+ * @example
+ * ```ts
+ * const value: LayoutSmith = {"realaxis":{"tickvals":[0.2,0.5,1,2,5]},"bgcolor":"#fafafa"};
+ * ```
+ */
+export interface LayoutSmith {
+  /**
+   * Extent of the polar subplot as fractions of the plot area, or the `layout.grid` cell at `row` / `column`. The subplot is the largest circle (or sector) that fits in it, centered.
+   */
+  domain?: LayoutPolarDomain;
+  /**
+   * Background color of the circle.
+   *
+   * @defaultValue `"#fff"`
+   */
+  bgcolor?: string;
+  /**
+   * The axis of the real part (resistance), across the middle. Its grid lines are circles through the right end.
+   */
+  realaxis?: LayoutSmithRealaxis;
+  /**
+   * The axis of the imaginary part (reactance), around the circle. Its grid lines are arcs to the right end.
+   */
+  imaginaryaxis?: LayoutSmithImaginaryaxis;
+  /**
+   * Persistence of user-driven changes. Defaults to `layout.uirevision`.
+   */
+  uirevision?: unknown;
+}
+
+/**
+ * The axis of the real part (resistance), across the middle. Its grid lines are circles through the right end.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutSmithRealaxis = {"tickvals":[0.5,1,2],"gridcolor":"#ddd"};
+ * ```
+ */
+export interface LayoutSmithRealaxis {
+  /**
+   * Draw the axis (line, ticks, labels and grid).
+   *
+   * @defaultValue `true`
+   */
+  visible?: boolean;
+  /**
+   * Draw the axis line.
+   *
+   * @defaultValue `true`
+   */
+  showline?: boolean;
+  /**
+   * Draw the grid lines.
+   *
+   * @defaultValue `true`
+   */
+  showgrid?: boolean;
+  /**
+   * Base color of the axis: the default for `linecolor`, `tickcolor`, `zerolinecolor`, `dividercolor` and (when changed) the tick-label and title font colors.
+   *
+   * @defaultValue `"#444"`
+   */
+  color?: string;
+  /**
+   * Axis line color. Defaults to `color`.
+   */
+  linecolor?: string;
+  /**
+   * Axis line width in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  linewidth?: number;
+  /**
+   * Grid line color. Default: `color`, mostly blended to the plot background (`#eee` on white).
+   *
+   * @defaultValue `"#eee"`
+   */
+  gridcolor?: string;
+  /**
+   * Grid line width in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  gridwidth?: number;
+  /**
+   * Dash style: `solid`, `dot`, `dash`, `longdash`, `dashdot`, `longdashdot`, or a CSS-like list of dash lengths in px (`5px,10px,2px,2px`).
+   *
+   * @defaultValue `"solid"`
+   */
+  griddash?: string;
+  /**
+   * Tick length in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `5`
+   */
+  ticklen?: number;
+  /**
+   * Tick color. Defaults to `color`.
+   */
+  tickcolor?: string;
+  /**
+   * Show tick labels.
+   *
+   * @defaultValue `true`
+   */
+  showticklabels?: boolean;
+  /**
+   * Replacement text by label, for tick and hover labels: `{ US: "United States" }`. Keys match the whole label, with `tickprefix` and `ticksuffix`; negative numbers use the minus sign `−` (U+2212). `ticktext` is not replaced.
+   */
+  labelalias?: unknown;
+  /**
+   * Which tick labels get `tickprefix`.
+   *
+   * @defaultValue `"all"`
+   */
+  showtickprefix?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * Text before each tick label.
+   *
+   * @defaultValue `""`
+   */
+  tickprefix?: string;
+  /**
+   * Which tick labels get `ticksuffix`.
+   *
+   * @defaultValue `"all"`
+   */
+  showticksuffix?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * Text after each tick label.
+   *
+   * @defaultValue `""`
+   */
+  ticksuffix?: string;
+  /**
+   * Tick-label format: a [d3-format](https://github.com/d3/d3-format) specifier for numbers (`.2f`, `~s`, `$,`) or a [d3-time-format](https://github.com/d3/d3-time-format) specifier for dates (`%b %Y`), plus `%{n}f` for `n` digits of fractional seconds and `%h` for the half year. Empty picks a format automatically.
+   *
+   * @defaultValue `""`
+   */
+  tickformat?: string;
+  /**
+   * Draw the axis line, ticks and labels above or below the traces. Grid lines are always below.
+   *
+   * @defaultValue `"above traces"`
+   */
+  layer?: 'above traces' | 'below traces';
+  /**
+   * Tick-label font. Defaults to `layout.font`.
+   */
+  tickfont?: LayoutSmithRealaxisTickfont;
+  /**
+   * Tick width in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `2`
+   */
+  tickwidth?: number;
+  /**
+   * The labeled values, each with a grid circle. Defaults to `[0.2, 0.5, 1, 2, 5]`; values below 0 are left out.
+   */
+  tickvals?: DataArray;
+  /**
+   * On which side of the axis line the labels are.
+   *
+   * @defaultValue `"top"`
+   */
+  side?: 'top' | 'bottom';
+  /**
+   * On which side of the axis line ticks are drawn; `""` draws none.
+   *
+   * @defaultValue `""`
+   */
+  ticks?: 'top' | 'bottom' | '';
+  /**
+   * Angle of the labels in degrees, clockwise from horizontal.
+   *
+   * @defaultValue `90`
+   */
+  tickangle?: number;
+  /**
+   * Format of this axis’ values in hover labels (same syntax as `tickformat`). Empty uses the tick format with extra precision.
+   *
+   * @defaultValue `""`
+   */
+  hoverformat?: string;
+}
+
+/**
+ * Tick-label font. Defaults to `layout.font`.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutSmithRealaxisTickfont = {"size":11,"color":"#666"};
+ * ```
+ */
+export interface LayoutSmithRealaxisTickfont {
+  /**
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
+   */
+  family?: string;
+  /**
+   * Font size in CSS pixels.
+   *
+   * Minimum: 1
+   */
+  size?: number;
+  /**
+   * Text color.
+   */
+  color?: string;
+  /**
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
+   *
+   * Range: 1 – 1000
+   */
+  weight?: number | 'normal' | 'bold';
+  /**
+   * Font style.
+   */
+  style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
+}
+
+/**
+ * The axis of the imaginary part (reactance), around the circle. Its grid lines are arcs to the right end.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutSmithImaginaryaxis = {"tickvals":[0.5,1,2],"gridcolor":"#ddd"};
+ * ```
+ */
+export interface LayoutSmithImaginaryaxis {
+  /**
+   * Draw the axis (line, ticks, labels and grid).
+   *
+   * @defaultValue `true`
+   */
+  visible?: boolean;
+  /**
+   * Draw the axis line.
+   *
+   * @defaultValue `true`
+   */
+  showline?: boolean;
+  /**
+   * Draw the grid lines.
+   *
+   * @defaultValue `true`
+   */
+  showgrid?: boolean;
+  /**
+   * Base color of the axis: the default for `linecolor`, `tickcolor`, `zerolinecolor`, `dividercolor` and (when changed) the tick-label and title font colors.
+   *
+   * @defaultValue `"#444"`
+   */
+  color?: string;
+  /**
+   * Axis line color. Defaults to `color`.
+   */
+  linecolor?: string;
+  /**
+   * Axis line width in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  linewidth?: number;
+  /**
+   * Grid line color. Default: `color`, mostly blended to the plot background (`#eee` on white).
+   *
+   * @defaultValue `"#eee"`
+   */
+  gridcolor?: string;
+  /**
+   * Grid line width in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  gridwidth?: number;
+  /**
+   * Dash style: `solid`, `dot`, `dash`, `longdash`, `dashdot`, `longdashdot`, or a CSS-like list of dash lengths in px (`5px,10px,2px,2px`).
+   *
+   * @defaultValue `"solid"`
+   */
+  griddash?: string;
+  /**
+   * Tick length in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `5`
+   */
+  ticklen?: number;
+  /**
+   * Tick color. Defaults to `color`.
+   */
+  tickcolor?: string;
+  /**
+   * Show tick labels.
+   *
+   * @defaultValue `true`
+   */
+  showticklabels?: boolean;
+  /**
+   * Replacement text by label, for tick and hover labels: `{ US: "United States" }`. Keys match the whole label, with `tickprefix` and `ticksuffix`; negative numbers use the minus sign `−` (U+2212). `ticktext` is not replaced.
+   */
+  labelalias?: unknown;
+  /**
+   * Which tick labels get `tickprefix`.
+   *
+   * @defaultValue `"all"`
+   */
+  showtickprefix?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * Text before each tick label.
+   *
+   * @defaultValue `""`
+   */
+  tickprefix?: string;
+  /**
+   * Which tick labels get `ticksuffix`.
+   *
+   * @defaultValue `"all"`
+   */
+  showticksuffix?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * Text after each tick label.
+   *
+   * @defaultValue `""`
+   */
+  ticksuffix?: string;
+  /**
+   * Tick-label format: a [d3-format](https://github.com/d3/d3-format) specifier for numbers (`.2f`, `~s`, `$,`) or a [d3-time-format](https://github.com/d3/d3-time-format) specifier for dates (`%b %Y`), plus `%{n}f` for `n` digits of fractional seconds and `%h` for the half year. Empty picks a format automatically.
+   *
+   * @defaultValue `""`
+   */
+  tickformat?: string;
+  /**
+   * Draw the axis line, ticks and labels above or below the traces. Grid lines are always below.
+   *
+   * @defaultValue `"above traces"`
+   */
+  layer?: 'above traces' | 'below traces';
+  /**
+   * Tick-label font. Defaults to `layout.font`.
+   */
+  tickfont?: LayoutSmithImaginaryaxisTickfont;
+  /**
+   * Tick width in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `2`
+   */
+  tickwidth?: number;
+  /**
+   * The labeled values, each with a grid arc. Defaults to the values of the real axis, their negatives and 0.
+   */
+  tickvals?: DataArray;
+  /**
+   * Whether ticks are drawn outside or inside the circle; `""` draws none.
+   *
+   * @defaultValue `""`
+   */
+  ticks?: 'outside' | 'inside' | '';
+  /**
+   * Format of this axis’ values in hover labels (same syntax as `tickformat`). Empty uses the tick format with extra precision.
+   *
+   * @defaultValue `""`
+   */
+  hoverformat?: string;
+}
+
+/**
+ * Tick-label font. Defaults to `layout.font`.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutSmithImaginaryaxisTickfont = {"size":11,"color":"#666"};
+ * ```
+ */
+export interface LayoutSmithImaginaryaxisTickfont {
+  /**
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
+   */
+  family?: string;
+  /**
+   * Font size in CSS pixels.
+   *
+   * Minimum: 1
+   */
+  size?: number;
+  /**
+   * Text color.
+   */
+  color?: string;
+  /**
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
+   *
+   * Range: 1 – 1000
+   */
+  weight?: number | 'normal' | 'bold';
+  /**
+   * Font style.
+   */
+  style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
 }
 
 /**

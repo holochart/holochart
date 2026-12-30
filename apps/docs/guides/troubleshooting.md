@@ -119,9 +119,9 @@ data[0].type: unknown trace type 'scater'; did you mean 'scatter'? (the trace is
 The chart draws without that trace. The cause is one of these:
 
 - **A typo.** The warning suggests the nearest registered type.
-- **A Plotly trace type that Holochart doesn't have.** The old GL aliases work unchanged, but
-  <!-- claim:missing-charts -->Smith charts<!-- /claim --> are not
-  available; the [compatibility table](/reference/plotly-compat#trace-types) lists every type.
+- **A type from an add-on.** Maps and network graphs need
+  [an import on top of the full bundle](/getting-started/choosing-an-import). The
+  [compatibility table](/reference/plotly-compat#trace-types) lists every Plotly type.
 - **A type you did not import.** With `@mk7s/holochart/core`, each chart type needs
   [an import of its own](/getting-started/choosing-an-import).
 - **A map without the map package.** `scattergeo`, `choropleth` and `layout.geo` are in a

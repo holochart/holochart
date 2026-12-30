@@ -1,7 +1,7 @@
 {
   "name": "@mk7s/holochart-traces-sci",
   "version": "0.1.0-alpha.2",
-  "description": "Scientific trace types: heatmap, contour, image, scatterpolar, barpolar, scatterternary.",
+  "description": "Scientific trace types: heatmap, contour, image, scatterpolar, barpolar, scatterternary, scattersmith, carpet, scattercarpet, contourcarpet.",
   "keywords": [
     "charts",
     "plotly",
@@ -12,7 +12,8 @@
     "heatmap",
     "contour",
     "polar",
-    "ternary"
+    "ternary",
+    "smith"
   ],
   "license": "MIT",
   "author": "sanjee",
