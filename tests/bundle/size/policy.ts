@@ -2221,6 +2221,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'AGENT-4 loads datasets from a URL. The companion holds the CSV, JSON, Arrow and Parquet readers with their decompression, measures 33.2 kB gzipped, and is fetched with the first chart whose dataset has a `url`.',
   },
   {
+    id: 'dashboard-esm',
+    from: 'new',
+    to: '1.75 kB',
+    date: '2026-12-30',
+    cause:
+      'PERF-5 adds a grid of charts that start when they come near the viewport, as an entry of its own that no other entry loads.',
+  },
+  {
     id: 'dataset-files-lazy',
     from: 'new',
     to: '35 kB',

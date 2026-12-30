@@ -23763,6 +23763,41 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "layout/dashboard-cards",
+      "title": "Dashboard: a grid of cards that start on scroll",
+      "description": "createDashboard lays out twenty-five separate charts and starts each one as its card scrolls near.",
+      "tags": ["dashboard", "layout", "grid", "responsive", "performance"],
+      "category": "layout",
+      "traceTypes": ["bar", "scatter"],
+      "size": { "width": 800, "height": 560 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/layout/dashboard-cards.webp",
+      "thumbnailSize": { "width": 640, "height": 448 },
+      "primaryFamily": "basic",
+      "secondaryFamilies": ["time-series"],
+      "chartTypes": ["area", "bar"],
+      "contentKind": "layout",
+      "features": ["dashboard", "grid", "performance", "responsive"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/area", "/charts/basic/bar"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/layout/dashboard-cards.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/layout/dashboard-cards.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "layout/grid-coupled",
       "title": "Layout: coupled 2×2 grid",
       "description": "layout.grid with pattern coupled: one x axis per column and one y axis per row, placed without writing any axis domain.",

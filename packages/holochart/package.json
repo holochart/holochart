@@ -108,6 +108,12 @@
       "import": "./dist/link.js",
       "default": "./dist/link.js"
     },
+    "./dashboard": {
+      "source": "./src/dashboard.ts",
+      "types": "./dist/dashboard.d.ts",
+      "import": "./dist/dashboard.js",
+      "default": "./dist/dashboard.js"
+    },
     "./geo": {
       "source": "./src/geo.ts",
       "types": "./dist/geo.d.ts",
@@ -499,6 +505,11 @@
         "types": "./dist/link.d.ts",
         "import": "./dist/link.js",
         "default": "./dist/link.js"
+      },
+      "./dashboard": {
+        "types": "./dist/dashboard.d.ts",
+        "import": "./dist/dashboard.js",
+        "default": "./dist/dashboard.js"
       },
       "./geo": {
         "types": "./dist/geo.d.ts",
