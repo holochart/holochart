@@ -198,6 +198,7 @@ const ESM_ENTRIES: Record<string, string> = {
   index: 'src/index.ts',
   share: 'src/share.ts',
   link: 'src/link.ts',
+  dashboard: 'src/dashboard.ts',
   geo: 'src/geo.ts',
   map: 'src/map.ts',
   graph: 'src/graph.ts',

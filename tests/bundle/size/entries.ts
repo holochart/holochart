@@ -1699,6 +1699,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     file: 'packages/holochart/dist/link.js',
   },
   {
+    id: 'dashboard-esm',
+    name: '@mk7s/holochart/dashboard ESM entry',
+    limit: '1.75 kB',
+    file: 'packages/holochart/dist/dashboard.js',
+  },
+  {
     id: 'iife-element',
     name: '@mk7s/holochart custom element add-on IIFE',
     limit: '1.5 kB',

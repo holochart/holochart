@@ -76,6 +76,42 @@ The cards collapse to one column when the container gets narrow, and their chart
 new widths without a window resize handler. If a card is in a hidden tab, mount it when the tab
 can supply a size, or leave responsive mode enabled so it can resize when revealed.
 
+## Many cards: `createDashboard`
+
+<Since version="0.1.0-alpha.3" />
+
+`createDashboard` makes that grid for you, and starts each chart when its card comes near the
+visible part of the page. A page of 200 cards then builds only the first screens of charts when it
+opens, and the others as readers scroll to them.
+
+```ts
+import { createChart } from '@mk7s/holochart';
+import { createDashboard } from '@mk7s/holochart/dashboard';
+
+const dashboard = createDashboard(
+  document.getElementById('app')!,
+  [
+    { label: 'Revenue', wide: true, figure: { data: [{ type: 'bar', y: [12, 19, 16] }] } },
+    { label: 'Orders', figure: () => fetch('/figures/orders.json').then((r) => r.json()) },
+  ],
+  { createChart, minWidth: 320, height: 280, gap: 16 },
+);
+await dashboard.ready; // The charts near the top are drawn.
+```
+
+- **A figure can be a function**, also an async one. It runs when the card is about to be seen, so its
+  data isn't loaded before.
+- **`wide: true`** gives a card the whole row, and `height` a height of its own.
+- **`label`** names the card for screen readers, also before its chart is there.
+- **`createChart`** decides which chart types the cards can use: pass the one from the
+  [entry you import](/getting-started/choosing-an-import).
+- **`mount(index)` and `mountAll()`** start charts that are still out of view, for example before you
+  print, export or [link](#link-separate-charts) them. `lazy: false` starts all of them at once.
+- **`onError`** receives the error of a card whose figure failed to load; `mount(index)` tries again.
+- **`destroy()`** destroys every chart and removes the grid.
+
+<Example id="layout/dashboard-cards" :height="560" />
+
 ## WebGL contexts
 
 Every WebGL canvas needs a **context**, and browsers keep only so many alive per page: about 16
@@ -172,7 +208,8 @@ unmount hook. A chart that is removed from the DOM without it keeps its context 
 
 <Since version="0.1.0-alpha.1" />
 
-Use `linkCharts` from `@mk7s/holochart/link` after the charts are ready. It shares pointer hover
+Use `linkCharts` from `@mk7s/holochart/link` after the charts are ready (with `createDashboard`, on the
+charts that `mountAll()` returns). It shares pointer hover
 along x, settled x-axis ranges and selection by `ids` by default. Use `hover: 'y'` for a vertical
 comparison, `axes: ['xaxis', 'yaxis']` for linked ranges on both axes, or
 `selection: 'customdata'` for scalar row keys carried in `customdata`. Match equivalent data
@@ -196,7 +233,3 @@ the scatter plot to clear the filter.
 
 Real-time dashboards are covered by [`streamTrace`](./performance#stream-writer) and the example
 in the performance guide.
-
-## Still to come
-
-- The grid layout helper

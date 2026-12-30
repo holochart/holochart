@@ -426,7 +426,6 @@ repeat them. What is left is decision 8: draw the first labels with the browser'
 - Heatmap 4096² first draw, 158 ms against 100; solid lines at 2.56 times `Line2` against 2 (V2-C2).
 - SVG posters match the live chart for two chart types; use WebP for the others (PL-P1).
 - A two-week spike of 2D without three.js, after SPLIT (PL-B5).
-- A grid helper for dashboards, and delaying charts that start off-screen (V3-S4).
 - Measurements never taken: lasso over 1M points against 50 ms, large user GeoJSON, several maps on one
   page.
 

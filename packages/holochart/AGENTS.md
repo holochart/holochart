@@ -1,7 +1,7 @@
 # @mk7s/holochart
 
 The package users install: the full bundle (`src/index.ts`), the subpath entries (`./geo`,
-`./graph`, `./decisiontree`, `./distributions`, `./plotly`, `./auto`), the IIFE builds
+`./graph`, `./decisiontree`, `./distributions`, `./plotly`, `./auto`, `./link`, `./dashboard`), the IIFE builds
 (`holochart.iife.min.js`, `holochart-3d.iife.min.js`) and the `./global` typings. It re-exports
 the other packages; it owns little code of its own.
 

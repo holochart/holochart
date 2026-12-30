@@ -22,6 +22,8 @@ assert.equal(typeof element.defineHoloChart, 'function');
 element.defineHoloChart(); // Calling it while rendering in Node is a no-op.
 const { linkCharts } = await import('@mk7s/holochart/link');
 linkCharts([])();
+const { createDashboard } = await import('@mk7s/holochart/dashboard');
+assert.equal(typeof createDashboard, 'function');
 assert.ok(
   readFileSync(new URL(import.meta.resolve('@mk7s/holochart/holochart-element.iife.min.js')))
     .length,
