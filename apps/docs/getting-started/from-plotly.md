@@ -191,10 +191,8 @@ Tile maps (`scattermap`, `choroplethmap`, `densitymap` and `layout.map`) are a s
 
 ## What is missing
 
-Not available in Holochart:
+Holochart has every Plotly trace type. Not available:
 
-- **Chart types**: <!-- claim:missing-charts -->Smith charts<!-- /claim -->
-  (<!-- claim:missing-types -->`scattersmith`<!-- /claim -->).
 - **LaTeX** (`$…$`) in text, and non-Gregorian **calendars** (`xcalendar`, `layout.calendar`).
 - **Element ids** as the first argument, and data on the element (`gd.data`).
 

@@ -159,6 +159,11 @@
       "source": "./src/generated/entries/scatterpolar.ts"
     },
     {
+      "type": "scattersmith",
+      "family": "@mk7s/holochart-traces-sci",
+      "source": "./src/generated/entries/scattersmith.ts"
+    },
+    {
       "type": "scatterternary",
       "family": "@mk7s/holochart-traces-sci",
       "source": "./src/generated/entries/scatterternary.ts"

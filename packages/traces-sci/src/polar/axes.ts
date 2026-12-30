@@ -10,7 +10,7 @@
 import { richTextLabel, toRGBA, type RGBAColor } from '@mk7s/holochart-core';
 import type { TextFont, TextLabel } from '@mk7s/holochart-render';
 import { deg2rad, gridLinePoints, mod, polygonScale, regionRings } from './geometry.ts';
-import type { PolarSubplot } from './subplot.ts';
+import type { PolarSubplot, PolarTick } from './subplot.ts';
 
 type Container = Record<string, unknown>;
 
@@ -126,7 +126,7 @@ export function segment(s: Strokes, x0: number, y0: number, x1: number, y1: numb
   s.y.push(y0, y1);
 }
 
-function polyline(s: Strokes, line: { x: number[]; y: number[] }): void {
+export function polyline(s: Strokes, line: { x: number[]; y: number[] }): void {
   if (line.x.length < 2) return;
   if (s.x.length > 0) {
     s.x.push(NaN);
@@ -145,6 +145,26 @@ function labelStandoff(axis: Container): number {
     standoff += 0.2 * font;
   }
   return standoff + num(axis['linewidth'], 1) / 2;
+}
+
+/** The label of a tick at angle `at` (radians) of an axis around the circle of `radius`. */
+export function ringLabel(
+  tick: Pick<PolarTick, 'at' | 'text' | 'fontScale'>,
+  radius: number,
+  axis: Container,
+): PolarLabel {
+  const font = (axis['tickfont'] ?? {}) as Container;
+  const size = num(font['size'], 12) * (tick.fontScale ?? 1);
+  const standoff = labelStandoff(axis);
+  const c = Math.cos(tick.at);
+  const s = Math.sin(tick.at);
+  // plotly.js' angular `labelFns`: anchored by side, the baseline pushed off the circle.
+  const ff = s > 0 ? 0.2 : 1;
+  const x = (radius + standoff) * c;
+  const y = radius * s + s * (standoff + size * ff) - Math.abs(c) * size * MID_SHIFT;
+  const anchorX = Math.abs(c) < 0.1 ? 'center' : c > 0 ? 'left' : 'right';
+  const angle = num(axis['tickangle'], 0);
+  return label(tick.text, x, y, { ...font, size }, anchorX, 'baseline', angle);
 }
 
 /** The scene of one subplot (see the module comment). `bgcolor` etc. come from `polar`. */
@@ -284,21 +304,8 @@ export function buildPolarScene(sp: PolarSubplot, polar: Container): PolarScene 
       layer.strokes.push(t);
     }
     if (angular['showticklabels'] === true) {
-      const font = (angular['tickfont'] ?? {}) as Container;
-      const size = num(font['size'], 12);
-      const standoff = labelStandoff(angular);
-      const tickangle = angular['tickangle'];
-      const angle = typeof tickangle === 'number' ? tickangle : 0;
-      for (const tick of ticks) {
-        if (tick.text === '') continue;
-        const c = Math.cos(tick.at);
-        const s = Math.sin(tick.at);
-        // plotly.js' angular `labelFns`: anchored by side, the baseline pushed off the circle.
-        const ff = s > 0 ? 0.2 : 1;
-        const x = (radius + standoff) * c;
-        const y = radius * s + s * (standoff + size * ff) - Math.abs(c) * size * MID_SHIFT;
-        const anchorX = Math.abs(c) < 0.1 ? 'center' : c > 0 ? 'left' : 'right';
-        layer.labels.push(label(tick.text, x, y, font, anchorX, 'baseline', angle));
+      for (const t of ticks) {
+        if (t.text !== '') layer.labels.push(ringLabel(t, radius, angular));
       }
     }
   }

@@ -383,6 +383,7 @@ export const CLASSIC_FAMILIES = [
   'sci',
   'carpet',
   'contourcarpet',
+  'smith',
   'hier',
   'finance',
   'express',
@@ -420,7 +421,7 @@ const FAMILY_COPIES: Partial<Record<ClassicFamily, readonly string[]>> = {
 const GRAPH_COPIED_MODULE = /^packages\/(?:runtime\/src\/worker|render\/src\/picking)[/.]/;
 
 /**
- * Carpets, and the contours on them, are parts of the scientific package with scripts of their own.
+ * Carpets, the contours on them and Smith charts are parts of the scientific package with scripts of their own.
  * Each bundles its `entry` in place of the package, and may hold its `modules`.
  */
 const SCI_PARTS: Partial<Record<ClassicFamily, { entry: string; modules: RegExp }>> = {
@@ -428,6 +429,11 @@ const SCI_PARTS: Partial<Record<ClassicFamily, { entry: string; modules: RegExp 
     entry: path.join(WORKSPACE_ROOT, 'packages/traces-sci/src/contourcarpet/index.ts'),
     modules:
       /^packages\/traces-sci\/src\/(?:contourcarpet\/.+|contour\/(?:attributes|describe)|carpet\/(?:calc|grid|place)|polar\/geometry|shared\/grid\/defaults)\.ts$/,
+  },
+  smith: {
+    entry: path.join(WORKSPACE_ROOT, 'packages/traces-sci/src/smith.ts'),
+    modules:
+      /^packages\/traces-sci\/src\/(?:(?:scatter)?smith(?:\/.+)?|scatterpolar\/.+|polar\/.+|shared\/axis-attributes|a11y(?:-loader)?)\.ts$/,
   },
   carpet: {
     entry: path.join(WORKSPACE_ROOT, 'packages/traces-sci/src/carpets.script.ts'),
@@ -443,6 +449,7 @@ export function iifeFamilyAddonPlugin(family: ClassicFamily, options: AddonOptio
     graph3d: 'traces-graph',
     carpet: 'traces-sci',
     contourcarpet: 'traces-sci',
+    smith: 'traces-sci',
   };
   const folder = packages[family] ?? `traces-${family}`;
   const part = SCI_PARTS[family];

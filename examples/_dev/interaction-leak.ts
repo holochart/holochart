@@ -175,6 +175,10 @@ const FAMILIES: Record<string, Family> = {
       polar2: { domain: { x: [0.54, 1] } },
     },
   }),
+  smith: (v) => ({
+    data: [{ type: 'scattersmith', real: [0.5, 1, 2 + v], imag: [0.5, 1, -1], fill: 'toself' }],
+    layout: { margin: SMALL_MARGIN },
+  }),
   ternary: (v) => ({
     data: [
       { type: 'scatterternary', a: seq(4 + v, (i) => 1 + i), b: [2, 5, 1, 3, 4], fill: 'toself' },

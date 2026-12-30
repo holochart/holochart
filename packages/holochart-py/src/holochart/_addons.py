@@ -24,6 +24,7 @@ ADDON_TRACES: dict[str, tuple[str, ...]] = {
     ),
     "carpet": ("carpet", "scattercarpet"),
     "contourcarpet": ("contourcarpet",),
+    "smith": ("scattersmith",),
     "hier": ("sunburst", "treemap", "icicle", "sankey"),
     "finance": ("ohlc", "candlestick", "waterfall", "funnel", "funnelarea", "indicator"),
     "3d": (
@@ -42,6 +43,7 @@ ADDON_TRACES: dict[str, tuple[str, ...]] = {
 ADDON_LAYOUT: dict[str, tuple[str, ...]] = {
     "stats": ("boxgap", "boxgroupgap", "boxmode", "violingap", "violingroupgap", "violinmode"),
     "sci": ("polar", "ternary"),
+    "smith": ("smith",),
     "hier": (
         "extendiciclecolors", "extendsunburstcolors", "extendtreemapcolors", "iciclecolorway",
         "sunburstcolorway", "treemapcolorway",

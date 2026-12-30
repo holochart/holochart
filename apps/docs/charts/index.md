@@ -76,6 +76,7 @@ without a link are planned and not built yet.
 | [Radar](/charts/scientific/polar#radar-charts) | `scatterpolar` (`fill: 'toself'`)           | M4        |
 | [Wind Rose](/charts/scientific/barpolar)       | `barpolar` (stacked)                        | M4        |
 | [Ternary](/charts/scientific/ternary)          | `scatterternary`                            | M7        |
+| [Smith](/charts/scientific/smith)              | `scattersmith`                              | M8        |
 | [Quiver](/charts/scientific/quiver)            | `quiver`                                    | M7        |
 | Streamline                                     | `streamline`                                | M7        |
 | Dendrogram                                     | `scatter` (via a helper)                    | M7        |

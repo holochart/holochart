@@ -754,6 +754,9 @@ import { ScatterpolarCalc } from '@mk7s/holochart-traces-sci';
 import { ScatterpolarTrace } from '@mk7s/holochart-traces-sci';
 import { ScatterpolarTraceLine } from '@mk7s/holochart-traces-sci';
 import { ScatterpolarTraceMarker } from '@mk7s/holochart-traces-sci';
+import { scattersmith } from '@mk7s/holochart-traces-sci';
+import { scattersmithAttributes } from '@mk7s/holochart-traces-sci';
+import { ScattersmithTrace } from '@mk7s/holochart-traces-sci';
 import { ScatterStack } from '@mk7s/holochart-traces-basic';
 import { scatterternary } from '@mk7s/holochart-traces-sci';
 import { scatterternaryAttributes } from '@mk7s/holochart-traces-sci';
@@ -829,6 +832,10 @@ import { SliderChangeEvent } from '@mk7s/holochart-components';
 import { SliderEndEvent } from '@mk7s/holochart-components';
 import { slidersComponent } from '@mk7s/holochart-components';
 import { SliderStartEvent } from '@mk7s/holochart-components';
+import { smithAttributes } from '@mk7s/holochart-traces-sci';
+import { SmithCalc } from '@mk7s/holochart-traces-sci';
+import { smithComponent } from '@mk7s/holochart-traces-sci';
+import { smithTraces } from '@mk7s/holochart-traces-sci';
 import { splitExtra } from '@mk7s/holochart-runtime';
 import { splom } from '@mk7s/holochart-traces-stats';
 import { splomAttributes } from '@mk7s/holochart-traces-stats';
@@ -2211,6 +2218,16 @@ export type Layout = {
     polar8?: LayoutPolar;
     polar9?: LayoutPolar;
     [key: `polar${number}`]: unknown;
+    smith?: LayoutSmith;
+    smith2?: LayoutSmith;
+    smith3?: LayoutSmith;
+    smith4?: LayoutSmith;
+    smith5?: LayoutSmith;
+    smith6?: LayoutSmith;
+    smith7?: LayoutSmith;
+    smith8?: LayoutSmith;
+    smith9?: LayoutSmith;
+    [key: `smith${number}`]: unknown;
     ternary?: LayoutTernary;
     ternary2?: LayoutTernary;
     ternary3?: LayoutTernary;
@@ -3405,6 +3422,99 @@ export interface LayoutSliderTransition {
 }
 
 // @public
+export interface LayoutSmith {
+    bgcolor?: string;
+    domain?: LayoutPolarDomain;
+    imaginaryaxis?: LayoutSmithImaginaryaxis;
+    realaxis?: LayoutSmithRealaxis;
+    uirevision?: unknown;
+}
+
+// @public
+export interface LayoutSmithImaginaryaxis {
+    color?: string;
+    gridcolor?: string;
+    griddash?: string;
+    gridwidth?: number;
+    hoverformat?: string;
+    labelalias?: unknown;
+    layer?: 'above traces' | 'below traces';
+    linecolor?: string;
+    linewidth?: number;
+    showgrid?: boolean;
+    showline?: boolean;
+    showticklabels?: boolean;
+    showtickprefix?: 'all' | 'first' | 'last' | 'none';
+    showticksuffix?: 'all' | 'first' | 'last' | 'none';
+    tickcolor?: string;
+    tickfont?: LayoutSmithImaginaryaxisTickfont;
+    tickformat?: string;
+    ticklen?: number;
+    tickprefix?: string;
+    ticks?: '' | 'inside' | 'outside';
+    ticksuffix?: string;
+    tickvals?: DataArray;
+    tickwidth?: number;
+    visible?: boolean;
+}
+
+// @public
+export interface LayoutSmithImaginaryaxisTickfont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @public
+export interface LayoutSmithRealaxis {
+    color?: string;
+    gridcolor?: string;
+    griddash?: string;
+    gridwidth?: number;
+    hoverformat?: string;
+    labelalias?: unknown;
+    layer?: 'above traces' | 'below traces';
+    linecolor?: string;
+    linewidth?: number;
+    showgrid?: boolean;
+    showline?: boolean;
+    showticklabels?: boolean;
+    showtickprefix?: 'all' | 'first' | 'last' | 'none';
+    showticksuffix?: 'all' | 'first' | 'last' | 'none';
+    side?: 'bottom' | 'top';
+    tickangle?: number;
+    tickcolor?: string;
+    tickfont?: LayoutSmithRealaxisTickfont;
+    tickformat?: string;
+    ticklen?: number;
+    tickprefix?: string;
+    ticks?: '' | 'bottom' | 'top';
+    ticksuffix?: string;
+    tickvals?: DataArray;
+    tickwidth?: number;
+    visible?: boolean;
+}
+
+// @public
+export interface LayoutSmithRealaxisTickfont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @public
 export interface LayoutTernary {
     aaxis?: LayoutTernaryAaxis;
     baxis?: LayoutTernaryBaxis;
@@ -4274,6 +4384,12 @@ export { ScatterpolarTraceLine }
 
 export { ScatterpolarTraceMarker }
 
+export { scattersmith }
+
+export { scattersmithAttributes }
+
+export { ScattersmithTrace }
+
 export { ScatterStack }
 
 export { scatterternary }
@@ -4428,6 +4544,14 @@ export { SliderEndEvent }
 export { slidersComponent }
 
 export { SliderStartEvent }
+
+export { smithAttributes }
+
+export { SmithCalc }
+
+export { smithComponent }
+
+export { smithTraces }
 
 export { splitExtra }
 
@@ -4834,6 +4958,8 @@ export interface TraceTypes {
     scattermapbox: ScattermapboxTrace;
     // (undocumented)
     scatterpolar: ScatterpolarTrace;
+    // (undocumented)
+    scattersmith: ScattersmithTrace;
     // (undocumented)
     scatterternary: ScatterternaryTrace;
     // (undocumented)

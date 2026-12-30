@@ -68,6 +68,7 @@ const CROSS_TYPE: Readonly<Record<string, readonly string[]>> = {
   // `polar` holds the clipping of lines.
   contourcarpet: ['traces-sci/carpet', 'traces-sci/contour'],
   scattercarpet: ['traces-basic/scatter', 'traces-sci/carpet', 'traces-sci/scatterpolar'],
+  scattersmith: ['traces-basic/scatter', 'traces-sci/scatterpolar'],
   scatterternary: ['traces-basic/scatter', 'traces-sci/scatterpolar'],
   splom: ['traces-basic/scatter'],
   streamtube: ['traces-3d/isosurface', 'traces-3d/mesh3d'],

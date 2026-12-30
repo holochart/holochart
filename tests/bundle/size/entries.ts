@@ -137,6 +137,7 @@ export const LAZY_PARTS = [
   'hierarchy-view',
   'indicator-view',
   'sci-view',
+  'smith-view',
   'table-trace-view',
   'price-stream',
   'scatter3d-view',
@@ -494,6 +495,12 @@ export function lazyPartOf(moduleId: string): string | undefined {
     )
   )
     return 'sci-view';
+  if (
+    /[\\/]traces-sci[\\/](?:dist[\\/]smith-view-[\w-]+\.js|src[\\/]smith[\\/]plot\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'smith-view';
   if (FILL_MODULE.test(moduleId)) return 'fill';
   if (
     /[\\/]traces-finance[\\/](?:dist[\\/]price-stream-[\w-]+\.js|src[\\/]shared[\\/](?:calc-stream|directions)\.ts)$/.test(
@@ -906,6 +913,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     limit: '3.9 kB',
     lazyOf: 'full',
     lazyPart: 'sci-view',
+  },
+  {
+    id: 'smith-view-lazy',
+    name: 'Smith axes drawing (lazy chunk of full)',
+    limit: '1.95 kB',
+    lazyOf: 'full',
+    lazyPart: 'smith-view',
   },
   {
     id: 'indicator-view-lazy',
@@ -1577,6 +1591,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     name: '@mk7s/holochart carpet contour add-on IIFE (on demand)',
     limit: '5.1 kB',
     file: 'packages/holochart/dist/holochart-contourcarpet.iife.min.js',
+  },
+  {
+    id: 'iife-smith',
+    name: '@mk7s/holochart Smith chart add-on IIFE (on demand)',
+    limit: '13.4 kB',
+    file: 'packages/holochart/dist/holochart-smith.iife.min.js',
   },
   {
     id: 'iife-hier',

@@ -11,7 +11,6 @@ import {
   CLAIM_PAGES,
   fillClaims,
   stripClaimMarkers,
-  UNSUPPORTED_TRACES,
   unsupportedTraceProblems,
 } from '../../apps/docs/scripts/plotly-compat/support-claims.ts';
 import { plotSchema } from '../../packages/core/src/index.ts';
@@ -42,9 +41,8 @@ describe('claims about what is missing', () => {
     // On a failure: edit UNSUPPORTED_TRACES, then `pnpm --filter @mk7s/holochart-docs gen:compat`.
     expect(unsupportedTraceProblems(plotly, ours)).toEqual([]);
 
-    const shipped = Object.keys(UNSUPPORTED_TRACES)[0]!;
-    expect(unsupportedTraceProblems(plotly, [...ours, shipped])).toEqual([
-      `"${shipped}" is listed as unsupported, but Holochart has it`,
+    expect(unsupportedTraceProblems(plotly, ours, ['pie'])).toEqual([
+      '"pie" is listed as unsupported, but Holochart has it',
     ]);
     expect(unsupportedTraceProblems([...plotly, 'newtype'], ours)).toEqual([
       '"newtype" is in Plotly and not in Holochart, but isn\'t listed',

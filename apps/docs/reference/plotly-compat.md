@@ -2,17 +2,16 @@
 title: Plotly compatibility
 description: Which plotly.js trace types, attributes, layout keys and config options Holochart supports, generated from the two schemas, and the known differences in behavior.
 status: complete
-reviewed: 2026-12-28
+reviewed: 2026-12-29
 ---
 
 # Plotly compatibility
 
 Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own source:
 
-- **99.2%** draw with every trace type they use. The other 11 also draw, without the traces of a
-  type Holochart doesn't have.
-- **91.0%** draw with nothing in the figure reported as unknown or invalid.
-- **92.7%** of the 1,210 that can be compared look the same as in Plotly.js: at least 90% of what
+- **100%** draw, and Holochart has every trace type they use.
+- **91.8%** draw with nothing in the figure reported as unknown or invalid.
+- **92.8%** of the 1,217 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -49,10 +48,10 @@ Compared with **plotly.js 4.1.1**.
 
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
-| Trace types                             | 17         | 29      | 1       | 47    |
-| Attributes of the 46 shared trace types | 7043 (99%) | 16      | 76      | 7135  |
-| Top-level layout keys                   | 68         | 8       | 12      | 88    |
-| Layout attributes                       | 1585 (93%) | 4       | 111     | 1700  |
+| Trace types                             | 17         | 30      | 0       | 47    |
+| Attributes of the 47 shared trace types | 7220 (99%) | 17      | 77      | 7314  |
+| Top-level layout keys                   | 69         | 8       | 11      | 88    |
+| Layout attributes                       | 1656 (97%) | 4       | 40      | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
 
 A trace type or a layout key counts as supported only when every one of its Plotly attributes is, and as partial when Holochart has it but lacks or limits some of its attributes.
@@ -101,7 +100,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `scattermap`         | Supported | 159 (100%) | 0       | 0       | [Attributes](/reference/scattermap). Needs `import '@mk7s/holochart/map'`    |
 | `scatterpolar`       | Partial   | 183 (99%)  | 0       | 1       | [Attributes](/reference/scatterpolar)                                        |
 | `scatterpolargl`     | Partial   | 168 (99%)  | 2       | 0       | [Attributes](/reference/scatterpolar). Alias of `scatterpolar`               |
-| `scattersmith`       | Missing   |            |         |         | No Smith charts (`layout.smith`).                                            |
+| `scattersmith`       | Partial   | 177 (99%)  | 1       | 1       | [Attributes](/reference/scattersmith)                                        |
 | `scatterternary`     | Partial   | 179 (99%)  | 1       | 1       | [Attributes](/reference/scatterternary)                                      |
 | `splom`              | Supported | 158 (100%) | 0       | 0       | [Attributes](/reference/splom)                                               |
 | `streamtube`         | Partial   | 146 (99%)  | 1       | 0       | [Attributes](/reference/streamtube)                                          |
@@ -220,6 +219,17 @@ Partial:
 </details>
 
 <details>
+<summary><code>scattersmith</code>: 1 partial, 1 missing</summary>
+
+Partial:
+
+- `cliponaxis`: Accepted for Plotly compatibility: markers and text at the edge are drawn whole, also with `true`
+
+Missing: `marker.line.dash`
+
+</details>
+
+<details>
 <summary><code>scatterternary</code>: 1 partial, 1 missing</summary>
 
 Partial:
@@ -307,7 +317,7 @@ Missing: `selected.marker.size`, `unselected.marker.size`
 | `shapes`                 | Supported | 59        | 0       | 0       |                                            |
 | `showlegend`             | Supported | 1         | 0       | 0       |                                            |
 | `sliders`                | Supported | 55        | 0       | 0       |                                            |
-| `smith`                  | Missing   | 0         | 0       | 71      |                                            |
+| `smith`                  | Supported | 71        | 0       | 0       |                                            |
 | `spikedistance`          | Supported | 1         | 0       | 0       |                                            |
 | `template`               | Supported | 1         | 0       | 0       |                                            |
 | `ternary`                | Supported | 184       | 0       | 0       |                                            |
@@ -460,24 +470,23 @@ Missing: `yaxis.calendar`, `yaxis.modebardisable`, `yaxis.uirevision`, `yaxis.un
 The corpus contains all 1,308 image mocks from the pinned Plotly.js 4.1.1 source. The runner
 loads the full Holochart bundle with the optional geo and tile map packages, then calls `newPlot`
 for each mock in Chromium with SwiftShader. Remote browser requests are blocked. The count
-includes mocks that need remote resources and mocks with unsupported trace types. A resolved
-first frame can omit those traces or use defaults for unsupported values. The test covers the
+includes mocks that need remote resources. A resolved first frame can use defaults for unsupported
+values. The test covers the
 initial frame. Animation and interaction are tracked in separate suites.
 
-The December 28, 2026 run in headless Chromium on Linux produced these results.
+The December 29, 2026 run in headless Chromium on Linux produced these results.
 
 <!-- plotly-corpus-results:start -->
 
 - Reached the first frame without a render or uncaught browser error: **1308/1308 (100.0%)**.
-- Reached the first frame with every trace type registered: **1297/1308 (99.2%)**.
-- Reached the first frame without validation diagnostics: **1190/1308 (91.0%)**.
+- Reached the first frame with every trace type registered: **1308/1308 (100.0%)**.
+- Reached the first frame without validation diagnostics: **1201/1308 (91.8%)**.
 - Reached the first frame with diagnostics and all trace types registered: 107.
-- Reached the first frame with an unsupported trace type: 11.
+- Reached the first frame with an unsupported trace type: 0.
 - Render or uncaught browser error: 0.
 
 | Dropped attribute              | Mocks |
 | ------------------------------ | ----: |
-| `layout.smith`                 |    10 |
 | `layout.annotations[].tag`     |     9 |
 | `data[].zmin`                  |     5 |
 | `layout.shapes[].fill`         |     5 |
@@ -497,6 +506,7 @@ The December 28, 2026 run in headless Chromium on Linux produced these results.
 | `data[].showgrid`              |     2 |
 | `layout.margin.bottom`         |     2 |
 | `layout.margin.top`            |     2 |
+| `layout.xaxis.zerolinelayer`   |     2 |
 
 <!-- plotly-corpus-results:end -->
 
@@ -518,15 +528,14 @@ From 90% on, two charts count as the same picture. A lower score isn't always a 
 area a few pixels larger moves every mark, and in small 3D charts the upright axis labels alone
 cost 10 to 30%.
 
-The same run compared 1,210 mocks. It leaves out the 11 with unsupported trace types and 87
-that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 98.9%. By a strict pixel count, 927 of the 1,210 (76.6%) differ in at most 2% of all
+The same run compared 1,217 mocks. It leaves out the 91 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
+score is 98.9%. By a strict pixel count, 934 of the 1,217 (76.7%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1210 |         1122 |  92.7% |        98.9% |
+| All mocks            |  1308 |     1217 |         1129 |  92.8% |        98.9% |
 | `bar`                |   145 |      145 |          138 |  95.2% |        98.0% |
 | `barpolar`           |    11 |       11 |           10 |  90.9% |        98.6% |
 | `box`                |    41 |       41 |           38 |  92.7% |        99.1% |
@@ -563,7 +572,7 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `scattermap`         |    27 |        1 |            1 | 100.0% |        98.8% |
 | `scatterpolar`       |    27 |       22 |           21 |  95.5% |        98.5% |
 | `scatterpolargl`     |     5 |        5 |            5 | 100.0% |        97.7% |
-| `scattersmith`       |    11 |        0 |            0 |      – |            – |
+| `scattersmith`       |    11 |        7 |            7 | 100.0% |        99.7% |
 | `scatterternary`     |    19 |       12 |           11 |  91.7% |        99.6% |
 | `splom`              |    19 |       19 |           17 |  89.5% |        98.8% |
 | `streamtube`         |    13 |       13 |            8 |  61.5% |        91.5% |

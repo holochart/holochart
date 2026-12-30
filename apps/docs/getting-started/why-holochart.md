@@ -95,8 +95,8 @@ code.
   frame. The benchmark shows the gap.
 - **You depend on a part of Plotly's ecosystem that has no Holochart counterpart.** Dash apps can use
   the [Holochart component](/python/apps#dash) in place of `dcc.Graph`.
-- **You need a chart type Holochart lacks**: <!-- claim:missing-charts -->Smith charts<!-- /claim -->.
-  See [What is missing](/getting-started/from-plotly#what-is-missing).
+- **You need LaTeX in text or a non-Gregorian calendar.** Holochart has every Plotly trace type, but
+  not these: see [What is missing](/getting-started/from-plotly#what-is-missing).
 - **You need a bespoke, one-off graphic.** d3 can draw anything; Holochart draws its catalogue.
   See [Coming from d3](/getting-started/from-d3#what-you-lose).
 - **You need a long track record.** Holochart is in alpha and its API can change between 0.x

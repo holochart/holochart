@@ -39,6 +39,7 @@ const FIGURES = {
   },
   heatmap: { data: [{ type: 'heatmap', z: [[1, 2], [3, 4]] }], layout: { polar: {} } }, // prettier-ignore
   carpet: { data: [{ type: 'carpet', y: [[1, 2], [3, 4]] }] }, // prettier-ignore
+  smith: { data: [{ type: 'scattersmith', real: [1, 2], imag: [0, 1] }] },
   contourcarpet: {
     data: [
       { type: 'carpet', y: [[1, 2], [3, 4]] }, // prettier-ignore

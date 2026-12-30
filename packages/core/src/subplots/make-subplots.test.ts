@@ -262,7 +262,7 @@ describe('makeSubplots: validation', () => {
     expect(() => makeSubplots(options)).toThrow(message);
   });
 
-  it.each(['map', 'mapbox', 'smith', 'bogus'])('requires a registration for %s', (type) => {
+  it.each(['map', 'mapbox', 'bogus'])('requires a registration for %s', (type) => {
     expect(() => makeSubplots({ specs: [[{ type }]] })).toThrow(
       `unregistered subplot type '${type}'`,
     );

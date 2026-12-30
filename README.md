@@ -7,8 +7,8 @@ semantics, and Holochart draws it with one three.js/WebGL2 pipeline. There is no
 markers, lines, bars and cells are instanced GPU primitives, never one object per data point, and
 2D is a special case of 3D, so a 2D chart can be extruded, tilted and animated with the same
 axes, legends, hover and themes. It covers Plotly's basic, statistical, scientific, financial,
-hierarchical, map and 3D charts, plus an Express API for tabular data. These Plotly trace types are
-missing: <!-- claim:missing-types -->`scattersmith`<!-- /claim -->.
+hierarchical, map and 3D charts, plus an Express API for tabular data. It has every
+Plotly trace type.
 
 [Why Holochart][why] compares it with plotly.js, d3, Chart.js and ECharts, says when to use
 something else, and links to a [benchmark against plotly.js and d3](docs/perf/comparison.md).

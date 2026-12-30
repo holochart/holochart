@@ -18,23 +18,22 @@ export interface SubplotRegistry {
 const modules = new Map<string, Readonly<SubplotModule>>();
 function add(module: SubplotModule): Readonly<SubplotModule> {
   const name = /^[a-z][a-z0-9_-]*$/;
-  if (!name.test(module.type)) throw new TypeError(`Invalid subplot type: ${module.type}`);
-  if (modules.has(module.type)) throw new Error(`Subplot already registered: ${module.type}`);
-  if (!['cartesian', 'domain', 'container'].includes(module.kind)) {
-    throw new TypeError(`Invalid subplot kind: ${module.kind}`);
+  const { type, kind, layoutKey = '', traceKey = '' } = module;
+  if (!name.test(type)) throw new TypeError(`Invalid subplot type: ${type}`);
+  if (modules.has(type)) throw new Error(`Subplot already registered: ${type}`);
+  if (!['cartesian', 'domain', 'container'].includes(kind)) {
+    throw new TypeError(`Invalid subplot kind: ${kind}`);
   }
-  if (
-    module.kind === 'container' &&
-    (!name.test(module.layoutKey ?? '') || !name.test(module.traceKey ?? ''))
-  ) {
-    throw new TypeError(`Subplot ${module.type} needs layoutKey and traceKey`);
-  }
-  if (
-    module.kind === 'container' &&
-    (/^(?:[xy]axis\d*|annotations)$/.test(module.layoutKey!) ||
-      ['type', 'domain', 'xaxis', 'yaxis'].includes(module.traceKey!))
-  ) {
-    throw new TypeError(`Subplot ${module.type} uses a reserved layout or trace key`);
+  if (kind === 'container') {
+    if (!name.test(layoutKey) || !name.test(traceKey)) {
+      throw new TypeError(`Subplot ${type} needs layoutKey and traceKey`);
+    }
+    if (
+      /^(?:[xy]axis\d*|annotations)$/.test(layoutKey) ||
+      ['type', 'domain', 'xaxis', 'yaxis'].includes(traceKey)
+    ) {
+      throw new TypeError(`Subplot ${type} uses a reserved layout or trace key`);
+    }
   }
   const definition = Object.freeze({ ...module });
   modules.set(definition.type, definition);
@@ -42,10 +41,10 @@ function add(module: SubplotModule): Readonly<SubplotModule> {
 }
 add({ type: 'xy', kind: 'cartesian' });
 add({ type: 'domain', kind: 'domain' });
-add({ type: 'scene', kind: 'container', layoutKey: 'scene', traceKey: 'scene' });
-add({ type: 'polar', kind: 'container', layoutKey: 'polar', traceKey: 'subplot' });
-add({ type: 'ternary', kind: 'container', layoutKey: 'ternary', traceKey: 'subplot' });
-add({ type: 'geo', kind: 'container', layoutKey: 'geo', traceKey: 'geo' });
+for (const type of ['scene', 'polar', 'ternary', 'smith', 'geo']) {
+  const own = type === 'scene' || type === 'geo';
+  add({ type, kind: 'container', layoutKey: type, traceKey: own ? type : 'subplot' });
+}
 
 /** Shared placement registry; plugins register their family before building a grid. @experimental */
 export const subplots: SubplotRegistry = {

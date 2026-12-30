@@ -83,6 +83,7 @@ import { ScattergeoTrace } from '@mk7s/holochart-traces-geo';
 import { ScattermapboxTrace } from '@mk7s/holochart-traces-map';
 import { ScattermapTrace } from '@mk7s/holochart-traces-map';
 import { ScatterpolarTrace } from '@mk7s/holochart-traces-sci';
+import { ScattersmithTrace } from '@mk7s/holochart-traces-sci';
 import { ScatterternaryTrace } from '@mk7s/holochart-traces-sci';
 import { SplomTrace } from '@mk7s/holochart-traces-stats';
 import { StreamtubeTrace } from '@mk7s/holochart-traces-3d';
@@ -290,6 +291,16 @@ type Layout = {
     polar8?: LayoutPolar;
     polar9?: LayoutPolar;
     [key: `polar${number}`]: unknown;
+    smith?: LayoutSmith;
+    smith2?: LayoutSmith;
+    smith3?: LayoutSmith;
+    smith4?: LayoutSmith;
+    smith5?: LayoutSmith;
+    smith6?: LayoutSmith;
+    smith7?: LayoutSmith;
+    smith8?: LayoutSmith;
+    smith9?: LayoutSmith;
+    [key: `smith${number}`]: unknown;
     ternary?: LayoutTernary;
     ternary2?: LayoutTernary;
     ternary3?: LayoutTernary;
@@ -1527,6 +1538,103 @@ interface LayoutSliderTransition {
 }
 
 // @experimental
+interface LayoutSmith {
+    bgcolor?: string;
+    domain?: LayoutPolarDomain;
+    // Warning: (ae-forgotten-export) The symbol "LayoutSmithImaginaryaxis" needs to be exported by the entry point plotly.d.ts
+    imaginaryaxis?: LayoutSmithImaginaryaxis;
+    // Warning: (ae-forgotten-export) The symbol "LayoutSmithRealaxis" needs to be exported by the entry point plotly.d.ts
+    realaxis?: LayoutSmithRealaxis;
+    uirevision?: unknown;
+}
+
+// @experimental
+interface LayoutSmithImaginaryaxis {
+    color?: string;
+    gridcolor?: string;
+    griddash?: string;
+    gridwidth?: number;
+    hoverformat?: string;
+    labelalias?: unknown;
+    layer?: 'above traces' | 'below traces';
+    linecolor?: string;
+    linewidth?: number;
+    showgrid?: boolean;
+    showline?: boolean;
+    showticklabels?: boolean;
+    showtickprefix?: 'all' | 'first' | 'last' | 'none';
+    showticksuffix?: 'all' | 'first' | 'last' | 'none';
+    tickcolor?: string;
+    // Warning: (ae-forgotten-export) The symbol "LayoutSmithImaginaryaxisTickfont" needs to be exported by the entry point plotly.d.ts
+    tickfont?: LayoutSmithImaginaryaxisTickfont;
+    tickformat?: string;
+    ticklen?: number;
+    tickprefix?: string;
+    ticks?: '' | 'inside' | 'outside';
+    ticksuffix?: string;
+    tickvals?: DataArray;
+    tickwidth?: number;
+    visible?: boolean;
+}
+
+// @experimental
+interface LayoutSmithImaginaryaxisTickfont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @experimental
+interface LayoutSmithRealaxis {
+    color?: string;
+    gridcolor?: string;
+    griddash?: string;
+    gridwidth?: number;
+    hoverformat?: string;
+    labelalias?: unknown;
+    layer?: 'above traces' | 'below traces';
+    linecolor?: string;
+    linewidth?: number;
+    showgrid?: boolean;
+    showline?: boolean;
+    showticklabels?: boolean;
+    showtickprefix?: 'all' | 'first' | 'last' | 'none';
+    showticksuffix?: 'all' | 'first' | 'last' | 'none';
+    side?: 'bottom' | 'top';
+    tickangle?: number;
+    tickcolor?: string;
+    // Warning: (ae-forgotten-export) The symbol "LayoutSmithRealaxisTickfont" needs to be exported by the entry point plotly.d.ts
+    tickfont?: LayoutSmithRealaxisTickfont;
+    tickformat?: string;
+    ticklen?: number;
+    tickprefix?: string;
+    ticks?: '' | 'bottom' | 'top';
+    ticksuffix?: string;
+    tickvals?: DataArray;
+    tickwidth?: number;
+    visible?: boolean;
+}
+
+// @experimental
+interface LayoutSmithRealaxisTickfont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
+}
+
+// @experimental
 interface LayoutTernary {
     // Warning: (ae-forgotten-export) The symbol "LayoutTernaryAaxis" needs to be exported by the entry point plotly.d.ts
     aaxis?: LayoutTernaryAaxis;
@@ -2139,6 +2247,8 @@ interface TraceTypes {
     // (undocumented)
     scatterpolar: ScatterpolarTrace;
     // (undocumented)
+    scattersmith: ScattersmithTrace;
+    // (undocumented)
     scatterternary: ScatterternaryTrace;
     // (undocumented)
     splom: SplomTrace;
@@ -2187,6 +2297,7 @@ type WaterfallTrace = BaseWaterfallTrace & ExtrusionAttributes;
 // dist/figure-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutGeo" needs to be exported by the entry point plotly.d.ts
 // dist/figure-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutMap" needs to be exported by the entry point plotly.d.ts
 // dist/figure-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutPolar" needs to be exported by the entry point plotly.d.ts
+// dist/figure-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutSmith" needs to be exported by the entry point plotly.d.ts
 // dist/figure-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutTernary" needs to be exported by the entry point plotly.d.ts
 // dist/figure-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutHoverlabel" needs to be exported by the entry point plotly.d.ts
 // dist/figure-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutAnnotation" needs to be exported by the entry point plotly.d.ts
