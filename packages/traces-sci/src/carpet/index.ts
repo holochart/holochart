@@ -7,7 +7,7 @@ import { carpetAttributes } from './attributes.ts';
 import { calcCarpet, carpetExtremes, type CarpetCalc } from './calc.ts';
 import { supplyCarpetDefaults } from './defaults.ts';
 import { describeCarpet } from './describe.ts';
-import { carpetRenderer } from './plot.ts';
+import { carpetRenderer } from './renderer.ts';
 
 /**
  * Curved axes for two parameters.

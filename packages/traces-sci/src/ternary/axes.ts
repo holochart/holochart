@@ -6,8 +6,7 @@
  * Plotly draws `aaxis` and `caxis` as vertical axes turned by ±30°. The positions of ticks and
  * labels below are those of its turned groups.
  */
-import type { FullLayout, RGBAColor } from '@mk7s/holochart-core';
-import type { MarginPush } from '@mk7s/holochart-runtime';
+import type { RGBAColor } from '@mk7s/holochart-core';
 import { regionRings } from '../polar/geometry.ts';
 import {
   color,
@@ -20,6 +19,7 @@ import {
   type PolarScene,
   type Strokes,
 } from '../polar/axes.ts';
+import { titleOf, titlePads } from './titles.ts';
 import { COMPONENTS, type Component, type TernarySubplot } from './subplot.ts';
 
 type Container = Record<string, unknown>;
@@ -139,22 +139,6 @@ export function buildTernaryScene(sp: TernarySubplot, ternary: Container): Polar
   return { background: { ...regionRings(sp.region), color: bgcolor }, grid, below, above };
 }
 
-/** The room between the top corner and its title, and around the titles at the base. */
-function titlePads([a, b, c]: readonly Container[]): readonly [top: number, base: number] {
-  const tick = (axis: Container): number =>
-    axis['showticklabels'] === true
-      ? num((axis['tickfont'] as Container | undefined)?.['size'], 12)
-      : 0;
-  const length = (axis: Container): number =>
-    axis['ticks'] === 'outside' ? num(axis['ticklen'], 5) : 0;
-  return [Math.max(tick(a!) / 2, tick(c!) * 0.75 + length(c!) * 0.87), tick(b!) + length(b!) + 3];
-}
-
-function titleOf(axis: Container): { text: string; font: Container | undefined; size: number } {
-  const { text, font } = (axis['title'] ?? {}) as { text?: unknown; font?: Container };
-  return { text: typeof text === 'string' ? text : '', font, size: num(font?.['size'], 14) };
-}
-
 /** The corner titles, clear of the tick labels next to them. */
 function titles(sp: TernarySubplot, axes: readonly Container[], layer: AxisLayer): void {
   const [top, base] = titlePads(axes);
@@ -166,48 +150,4 @@ function titles(sp: TernarySubplot, axes: readonly Container[], layer: AxisLayer
     const dx = [0, -base, base][i]!;
     layer.labels.push(label(text, x + dx, y + dy, font, 'center', 'baseline', 0));
   });
-}
-
-/** Whether a legend is drawn right above the plot area, where a subplot's top title would be. */
-export function legendAbove(fullLayout: FullLayout): boolean {
-  const legend = (fullLayout['legend'] ?? {}) as Container;
-  return (
-    fullLayout['showlegend'] === true &&
-    legend['orientation'] === 'h' &&
-    legend['yanchor'] === 'bottom' &&
-    num(legend['y'], 0) >= 1
-  );
-}
-
-/**
- * The margins a subplot's titles need. Plotly leaves that to its large default margins; with
- * smaller ones they would be cut off at the figure's edge.
- */
-export function titleRoom(fullLayout: FullLayout, id: string): MarginPush {
-  const ternary = (fullLayout[id] ?? {}) as Container;
-  const axes = COMPONENTS.map((k) => (ternary[`${k}axis`] ?? {}) as Container);
-  const { x, y } = (ternary['domain'] ?? {}) as { x?: number[]; y?: number[] };
-  const [top, base] = titlePads(axes);
-  const [a, b, c] = axes.map(titleOf) as [
-    ReturnType<typeof titleOf>,
-    ReturnType<typeof titleOf>,
-    ReturnType<typeof titleOf>,
-  ];
-  // Titles are measured only when they are drawn: half a width here is by the longest line's length.
-  const lines = (text: string): string[] => text.split(/<br ?\/?>/i);
-  // Characters outside tags.
-  const length = (line: string): number =>
-    line.split(/<[^>]*>/).reduce((sum, part) => sum + part.length, 0);
-  const half = ({ text, size }: typeof b): number =>
-    text === '' ? 0 : base + Math.max(...lines(text).map(length)) * size * 0.28;
-  const height = ({ text, size }: typeof b): number =>
-    text === '' ? 0 : size * (1.3 * lines(text).length - 0.3);
-  const below = Math.max(height(b), height(c));
-  return {
-    ...(y?.[1] === 1 && a.text ? { t: top + a.size * 1.2 } : {}),
-    ...(y?.[0] === 0 ? { b: base + below } : {}),
-    ...(x?.[0] === 0 ? { l: half(b) } : {}),
-    ...(x?.[1] === 1 ? { r: half(c) } : {}),
-    reserved: true,
-  };
 }

@@ -12,9 +12,9 @@ import type {
 import type { ViewportRect } from '@mk7s/holochart-render';
 import { subplotOf } from '../polar/layout-defaults.ts';
 import type { PlanarScatterCalc } from '../polar/planar.ts';
-import { legendAbove, titleRoom } from './axes.ts';
 import { isTernaryTrace } from './layout-defaults.ts';
 import { TernarySubplot, type TernaryCoordinates } from './subplot.ts';
+import { legendAbove, titleRoom } from './titles.ts';
 
 /** What a ternary trace's calc carries. @experimental */
 export interface TernaryCalc extends PlanarScatterCalc<TernaryCoordinates> {

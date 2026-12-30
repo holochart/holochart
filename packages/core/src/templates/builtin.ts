@@ -88,7 +88,7 @@ export const holochartTemplate: Template = /* @__PURE__ */ (() => {
     tickfont: { size: 8, color: TICK },
   };
   const ramp = [{ colorscale: sequential, colorbar }];
-  const planar = { line: { width: 1.25 }, marker: { size: 4, line: { width: 0, color: BG } } };
+  const planar = [{ line: { width: 1.25 }, marker: { size: 4, line: { width: 0, color: BG } } }];
   const polarAxis = {
     color: TEXT,
     linecolor: AXIS,
@@ -125,8 +125,13 @@ export const holochartTemplate: Template = /* @__PURE__ */ (() => {
     automargin: true,
   };
   // Rising and falling prices (`ohlc`, `candlestick`): the colorway's emerald and red.
-  const up = { line: { color: HOLOCHART_COLORWAY[3] } };
-  const down = { line: { color: HOLOCHART_COLORWAY[0] } };
+  const prices = [
+    {
+      line: { width: 1 },
+      increasing: { line: { color: HOLOCHART_COLORWAY[3] } },
+      decreasing: { line: { color: HOLOCHART_COLORWAY[0] } },
+    },
+  ];
   return {
     layout: {
       paper_bgcolor: BG,
@@ -251,9 +256,9 @@ export const holochartTemplate: Template = /* @__PURE__ */ (() => {
       // A background-colored rim separates the slices.
       pie: [{ marker: { line: { color: BG, width: 1 } } }],
       // Polar traces look like their cartesian twins; stacked polar bars get a thin rim.
-      scatterpolar: [planar],
-      scatterternary: [planar],
-      scattercarpet: [planar],
+      scatterpolar: planar,
+      scatterternary: planar,
+      scattercarpet: planar,
       // 3D scatter: scatter's background-colored rims, markers a step larger than 2D (Plotly's
       // 8 px reads heavy when dense, 4 px gets lost in depth), slim colorbars.
       scatter3d: [{ marker: { size: 5, line: { width: 0, color: BG }, colorbar } }],
@@ -280,8 +285,8 @@ export const holochartTemplate: Template = /* @__PURE__ */ (() => {
       // Financial traces: the colorway's luminance-matched emerald and red for rising and falling
       // prices (Plotly's #3D9970 / #FF4136 are picked for white) and thin lines, like box. Candle
       // bodies keep Plotly's default fill: the line color at half opacity.
-      ohlc: [{ line: { width: 1 }, increasing: up, decreasing: down }],
-      candlestick: [{ line: { width: 1 }, increasing: up, decreasing: down }],
+      ohlc: prices,
+      candlestick: prices,
       // Waterfalls: the same emerald and red for changes and the colorway's blue for sums
       // (Plotly's #3D9970 / #FF4136 / #4499FF), and thin connectors in the tick-label gray (Plotly's
       // #444 on white; the grid colors vanish at 1 px). Funnels: borderless like bars, connector

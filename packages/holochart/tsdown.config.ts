@@ -107,7 +107,7 @@ function scriptTraceRendererPlugin(companions: 'own' | 'host' | 'inline' = 'own'
     name: 'holochart:script-trace-renderer',
     load: {
       filter: {
-        id: /[\\/]traces-(?:stats[\\/]src[\\/](?:shared[\\/]contour|parcoords|parcats)|hier[\\/]src[\\/](?:shared[\\/]hierarchy-rect|sunburst|sankey)|finance[\\/]src[\\/]indicator|basic[\\/]src[\\/](?:table|pie))[\\/]renderer\.ts$/,
+        id: /[\\/]traces-(?:stats[\\/]src[\\/](?:shared[\\/]contour|parcoords|parcats)|hier[\\/]src[\\/](?:shared[\\/]hierarchy-rect|sunburst|sankey)|finance[\\/]src[\\/]indicator|sci[\\/]src[\\/](?:carpet|ternary)|basic[\\/]src[\\/](?:table|pie))[\\/]renderer\.ts$/,
       },
       handler: (id: string) => {
         const family = path.basename(path.dirname(id));
@@ -275,7 +275,7 @@ const COMPANIONS: readonly {
  * - `dist/holochart-geo.iife.min.js`: the geo add-on (`src/iife-geo.ts`, ADR-026), loaded after the
  *   main script like the 3D one: the geo package with its lazy code and the 1:110m basemap. The
  *   1:50m data is two files next to it, `dist/holochart-geo-{base,extras}-50m.json`.
- * - `dist/holochart-{stats,sci,carpet,hier,finance,express,graph,graph3d,map}.iife.min.js`: the
+ * - `dist/holochart-{stats,sci,carpet,contourcarpet,hier,finance,express,graph,graph3d,map}.iife.min.js`: the
  *   chart families the main script loads when a figure needs one. The graph script's workers are in
  *   `dist/graph/`; MapLibre, its worker and stylesheet are in `dist/maplibre/`, and the map's Maki
  *   icons, marker clusters and `layout.map.layers` in `dist/holochart-map-{icons,clusters,layers}.js`,
