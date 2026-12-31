@@ -1,5 +1,84 @@
 # @mk7s/holochart-render
 
+## 0.1.0-alpha.3
+
+### Minor Changes
+
+- d656fb9: `scatter` draws arrows along a line: `marker.angleref: 'previous'` turns each marker away from the
+  point before it, `marker.standoff` moves it back from its point, and `line.backoff` ends the line
+  before it. By default a line now ends at the back of `arrow` symbols, as in Plotly.
+
+  The `arrow` and `arrow-wide` symbols have the shape and size of Plotly's (they were wider); the
+  arrowheads of directed `graph` links use the same symbol. The legend shows a marker at its
+  `marker.angle`.
+
+- e534a97: BREAKING: a horizontal legend that doesn't fit in one row lines its items up in columns of equal
+  width, as in Plotly. Legend groups keep their order with `traceorder: 'reversed'`, which only turns
+  the items around, and box and lasso selection picks a bar when the end of the bar is inside, not its
+  middle.
+
+  Contours and colorbars also look as in Plotly: a colorbar shows the contour levels as steps or
+  lines, a legend shows the colorscale of a heatmap or contour, and heatmap cells of unequal sizes are
+  smoothed from their own centers. Dates may be written short (`'2024-1-5'`), `textposition` takes one
+  word (`'top'`), an area filled `tonext` leaves out the holes of the trace inside it, and polar bars
+  are drawn on log and date radial axes. Axes with range breaks choose their tick step from the data
+  that is shown, and 2D histograms on them are drawn again.
+
+- 99a1b2b: Markers of `scatter`, `scatterpolar`, `scatterternary` and `scattergeo` can be filled with a gradient:
+  `marker.gradient.type` (`'radial'`, `'horizontal'` or `'vertical'`) and `marker.gradient.color`, for a
+  trace or per point. The legend and the SVG export draw it too, and the code loads only for figures
+  that use it.
+- feb59e6: The fonts of every chart type and of hover labels take all of Plotly's font attributes: `weight`,
+  `style`, `variant`, `textcase`, `lineposition` and `shadow`, with one value per label where Plotly
+  allows it. Unified hover labels list the points of a legend group together under the group's title,
+  in `hoverlabel.grouptitlefont`, and traces take `hoverlabel.showarrow`.
+
+### Patch Changes
+
+- e2d0114: Zooming far into long data, such as one second out of a year, draws heatmaps, 2D histograms, filled contours and scatter matrices where they belong, as other charts already did. Their cells and points were up to a second off, and part of a heatmap could be missing.
+
+  Shaders also ship without the comments at the ends of their lines, which makes every script a little smaller.
+
+- 4eef871: Text that starts with `<br>` or a line break (an axis title pushed down a line, as Plotly figures
+  do) is drawn without fetching a fallback font from a CDN, so it no longer disappears offline.
+- 0d2472d: - `parcoords` and `parcats` can share a color axis with `line.coloraxis`, and read numeric strings
+  in `line.color` as numbers.
+  - `parcoords` cuts its lines and brush bars off at the ends of the axes when `range` leaves out some
+    values, and spaces its ticks as Plotly does.
+  - The ▲ and ▼ of `indicator` deltas are in the built-in font. Before, they came from a font on a
+    CDN, and the whole delta was missing without a connection.
+  - `indicator` numbers and titles have the size and place they have in Plotly.
+  - Shapes and annotations without `xref` or `yref` are placed on the paper in a figure that has no
+    axes, such as one with only indicators or pies. Before, they were not drawn. One that
+    names an axis the figure doesn't have goes to the first axis.
+  - Fewer labels are left out on a crowded y axis.
+  - Shapes without a `line.color` have a black outline when the template sets none, as in Plotly. It
+    was dark gray.
+- 1f9810b: A line that turns straight back over itself is drawn solid and whole; it was half see-through, and
+  the part beyond a shorter way back was missing. A thin zero line on the edge of the plot no longer
+  disappears at some chart sizes.
+- bec93e1: Smaller first downloads: the code that places pie labels, draws and drags shapes, and shapes
+  annotation arrows now loads with the view that uses it. `@mk7s/holochart/core` with `/pie` downloads
+  2.9 kB less, and the full bundle 4.5 kB less (gzipped).
+- d0a2cf6: More charts look the way Plotly draws them:
+
+  - Automatic ticks sit under grouped bars and boxes instead of between them.
+  - Table rows grow only for text that wraps or has line breaks or markup, not for every space.
+  - A polar or ternary subplot is drawn even when its traces have no data.
+  - Bars without a height show their outline, and `marker.line.width` lists may hold numbers as text.
+  - An arrow annotation whose point is outside the range is shown when its tail is inside on the same
+    axis, the arrow of a turned label starts at the label's edge, and annotations and shapes at an
+    unknown category go to the middle of the axis.
+  - A box or violin takes a grouped category as one string (`x0: '2017,day 2'`), and is not drawn at a
+    category that doesn't exist.
+  - Contours with set levels and `coloring: 'heatmap'` extend the range of their color axis.
+  - In Plotly's look, selections have a faint band around their outline, bars are never thinner than a
+    pixel, and `parcoords` lines are thinner. Uncolored `parcoords` and `parcats` traces all take the
+    first color of the colorway.
+
+  Colors can be written with spaces, as in `rgb(255 165 0 / 50%)` and `hsl(180deg 60% 40%)`, and one
+  enormous value (1e100) no longer makes the rest of a line disappear.
+
 ## 0.1.0-alpha.2
 
 ### Minor Changes

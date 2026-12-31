@@ -1,5 +1,66 @@
 # @mk7s/holochart-traces-map
 
+## 0.1.0-alpha.3
+
+### Minor Changes
+
+- c07e205: Tile maps accept the remaining Plotly attributes except clusters. `scattermap` adds
+  `marker.angle`, `marker.sizemode`, `sizeref` and `sizemin`, and `texttemplate`. `choroplethmap` adds
+  `marker.line`, `text`, `hoverinfo`, `zmid`, `zauto` and `autocolorscale`. `densitymap` adds `zmin`,
+  `zmid`, `zauto` and `autocolorscale`. A map without a `center` or `zoom` now fits its points
+  (`layout.map.fitbounds`), choropleth regions have Plotly's thin outline, and a trace without a
+  `colorscale` uses the template's scale instead of Viridis. Hover labels show coordinates as
+  `(lat°, lon°)`. `uirevision` on `layout.map` and other subplots keeps their view on its own.
+  Pages that host the script-tag files themselves also need `holochart-map-layers.js` for
+  `layout.map.layers`.
+- e83d3a3: `scattermap` accepts Plotly's `cluster`: markers that are close to each other are drawn as one
+  circle with their count, and come apart as the map zooms in. `size`, `color` and `opacity` can
+  change with the number of points through `step`. Pages that host the script-tag files themselves
+  also need `holochart-map-clusters.js`.
+
+### Patch Changes
+
+- Updated dependencies [d656fb9]
+- Updated dependencies [10b2b8a]
+- Updated dependencies [b12c188]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [ddbbb7a]
+- Updated dependencies [20efa27]
+- Updated dependencies [e2d0114]
+- Updated dependencies [4eef871]
+- Updated dependencies [03b296a]
+- Updated dependencies [3b5627d]
+- Updated dependencies [2eff345]
+- Updated dependencies [2823ad6]
+- Updated dependencies [0d2472d]
+- Updated dependencies [392c1b1]
+- Updated dependencies [e534a97]
+- Updated dependencies [1f9810b]
+- Updated dependencies [bdfcc17]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [bec93e1]
+- Updated dependencies [b060586]
+- Updated dependencies [9197789]
+- Updated dependencies [f5ebb5d]
+- Updated dependencies [01b2a51]
+- Updated dependencies [d0a2cf6]
+- Updated dependencies [b060586]
+- Updated dependencies [1f9810b]
+- Updated dependencies [b220b03]
+- Updated dependencies [cafb836]
+- Updated dependencies [42b5b40]
+- Updated dependencies [bbdc3a7]
+- Updated dependencies [f363a52]
+- Updated dependencies [b61a77d]
+- Updated dependencies [c07e205]
+- Updated dependencies [2c93cfc]
+- Updated dependencies [ca68ed7]
+- Updated dependencies [feb59e6]
+  - @mk7s/holochart-render@0.1.0-alpha.3
+  - @mk7s/holochart-runtime@0.1.0-alpha.3
+  - @mk7s/holochart-traces-basic@0.1.0-alpha.3
+  - @mk7s/holochart-core@0.1.0-alpha.3
+
 ## 0.1.0-alpha.2
 
 ### Patch Changes

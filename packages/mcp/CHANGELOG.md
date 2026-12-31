@@ -1,5 +1,38 @@
 # @mk7s/holochart-mcp
 
+## 0.1.0-alpha.3
+
+### Patch Changes
+
+- a3882c4: `search_examples` and the `holochart://examples/{id}` resources return working figures for most
+  gallery examples, as they were meant to: published versions had left every figure out. Each result
+  also links a `thumbnail` picture. The same index is served with the docs as `examples.json`.
+- Updated dependencies [10b2b8a]
+- Updated dependencies [b12c188]
+- Updated dependencies [ddbbb7a]
+- Updated dependencies [20efa27]
+- Updated dependencies [2eff345]
+- Updated dependencies [2823ad6]
+- Updated dependencies [0d2472d]
+- Updated dependencies [392c1b1]
+- Updated dependencies [e534a97]
+- Updated dependencies [b060586]
+- Updated dependencies [9197789]
+- Updated dependencies [01b2a51]
+- Updated dependencies [d0a2cf6]
+- Updated dependencies [b060586]
+- Updated dependencies [b220b03]
+- Updated dependencies [cafb836]
+- Updated dependencies [bbdc3a7]
+- Updated dependencies [f363a52]
+- Updated dependencies [b61a77d]
+- Updated dependencies [c07e205]
+- Updated dependencies [2c93cfc]
+- Updated dependencies [ca68ed7]
+- Updated dependencies [feb59e6]
+  - @mk7s/holochart-core@0.1.0-alpha.3
+  - @mk7s/holochart-export@0.1.0-alpha.3
+
 ## 0.1.0-alpha.2
 
 ### Patch Changes

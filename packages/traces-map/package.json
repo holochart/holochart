@@ -1,6 +1,6 @@
 {
   "name": "@mk7s/holochart-traces-map",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "description": "Tile maps with MapLibre and Holochart trace rendering.",
   "license": "MIT",
   "type": "module",
