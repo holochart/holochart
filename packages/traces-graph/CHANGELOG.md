@@ -1,5 +1,78 @@
 # @mk7s/holochart-traces-graph
 
+## 0.1.0-alpha.3
+
+### Minor Changes
+
+- 8397c4d: A group of a `graph` or `graph3d` trace that is hidden through the legend no longer takes part in the layout: the nodes that are left are placed as if the figure had no others, and the axes fit them. Large layered graphs with many cycles are laid out in about half the time and draw narrower: their longest links run straight over the middle of the drawing.
+- f363a52: `hovertemplatefallback` and `texttemplatefallback` set the text shown for a template variable that
+  has no value, on every chart type and on shape labels; `false` keeps the variable as written. As in
+  Plotly, the default is `-`: text labels left a gap before, and the hover labels of Sankey, chord
+  and network links and nodes showed the variable's name. The runtime's `formatTemplate` has the same
+  default.
+
+  Colorbars take `tickformatstops` and `labelalias`.
+
+- feb59e6: The fonts of every chart type and of hover labels take all of Plotly's font attributes: `weight`,
+  `style`, `variant`, `textcase`, `lineposition` and `shadow`, with one value per label where Plotly
+  allows it. Unified hover labels list the points of a legend group together under the group's title,
+  in `hoverlabel.grouptitlefont`, and traces take `hoverlabel.showarrow`.
+
+### Patch Changes
+
+- d656fb9: `scatter` draws arrows along a line: `marker.angleref: 'previous'` turns each marker away from the
+  point before it, `marker.standoff` moves it back from its point, and `line.backoff` ends the line
+  before it. By default a line now ends at the back of `arrow` symbols, as in Plotly.
+
+  The `arrow` and `arrow-wide` symbols have the shape and size of Plotly's (they were wider); the
+  arrowheads of directed `graph` links use the same symbol. The legend shows a marker at its
+  `marker.angle`.
+
+- 03b296a: The trace packages ship a file per chart type, so an app downloads less. With
+  `@mk7s/holochart/auto`, a bar chart no longer brings scatter and pie, and a heatmap page went from
+  303 to 191 kB gzipped. `@mk7s/holochart/core` with `@mk7s/holochart/heatmap` went from 203 to 161 kB.
+- Updated dependencies [d656fb9]
+- Updated dependencies [10b2b8a]
+- Updated dependencies [b12c188]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [ddbbb7a]
+- Updated dependencies [20efa27]
+- Updated dependencies [e2d0114]
+- Updated dependencies [4eef871]
+- Updated dependencies [03b296a]
+- Updated dependencies [3b5627d]
+- Updated dependencies [2eff345]
+- Updated dependencies [2823ad6]
+- Updated dependencies [0d2472d]
+- Updated dependencies [392c1b1]
+- Updated dependencies [e534a97]
+- Updated dependencies [1f9810b]
+- Updated dependencies [bdfcc17]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [bec93e1]
+- Updated dependencies [b060586]
+- Updated dependencies [9197789]
+- Updated dependencies [f5ebb5d]
+- Updated dependencies [01b2a51]
+- Updated dependencies [d0a2cf6]
+- Updated dependencies [b060586]
+- Updated dependencies [1f9810b]
+- Updated dependencies [b220b03]
+- Updated dependencies [cafb836]
+- Updated dependencies [42b5b40]
+- Updated dependencies [bbdc3a7]
+- Updated dependencies [f363a52]
+- Updated dependencies [b61a77d]
+- Updated dependencies [c07e205]
+- Updated dependencies [2c93cfc]
+- Updated dependencies [ca68ed7]
+- Updated dependencies [feb59e6]
+  - @mk7s/holochart-render@0.1.0-alpha.3
+  - @mk7s/holochart-runtime@0.1.0-alpha.3
+  - @mk7s/holochart-traces-basic@0.1.0-alpha.3
+  - @mk7s/holochart-core@0.1.0-alpha.3
+  - @mk7s/holochart-traces-3d@0.1.0-alpha.3
+
 ## 0.1.0-alpha.2
 
 ### Patch Changes

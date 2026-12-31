@@ -1,6 +1,6 @@
 {
   "name": "@mk7s/holochart-mcp",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "description": "An MCP server for Holochart: validate, render and describe charts from any MCP client.",
   "license": "MIT",
   "type": "module",

@@ -1,5 +1,68 @@
 # @mk7s/holochart-export
 
+## 0.1.0-alpha.3
+
+### Patch Changes
+
+- b12c188: New `carpet` trace: a grid over two parameters `a` and `b`, drawn where it lies in x and y, with
+  Plotly's attributes. Without `x` it draws a cheater plot, slanted by `cheaterslope`. Dates and category
+  names work as parameters. The script-tag build loads it from `holochart-carpet.iife.min.js`.
+- ddbbb7a: New `contourcarpet` trace: contours of a value over the two parameters of a `carpet`, as filled bands,
+  colored lines or shaded limits, with Plotly's attributes. Its grid can be that of the carpet or one of its
+  own. The script-tag build loads it from `holochart-contourcarpet.iife.min.js`.
+- 20efa27: A dataset can name a file instead of holding columns: `datasets: { sales: { url: '/sales.csv' } }`.
+  The chart loads it before it draws, from CSV, TSV, JSON, Arrow or Parquet, and the readers are
+  downloaded only when a figure needs them. The figure keeps the URL when it is saved. For a figure
+  with `config.untrusted`, files load only from the origins in `config.allowedOrigins`.
+- bbdc3a7: `holochart.iife.min.js` is 5% smaller (527 kB gzipped, from 554 kB). It now fetches three features
+  the first time a figure uses one, from files next to itself: menus, sliders and range controls
+  (`holochart-controls.iife.min.js`), marker density (`holochart-density.iife.min.js`) and animation
+  (`holochart-animation.iife.min.js`). If you host the script yourself, serve these files beside it.
+  `holochart-all.iife.min.js` still has everything in one file.
+- Updated dependencies [d656fb9]
+- Updated dependencies [4814613]
+- Updated dependencies [10b2b8a]
+- Updated dependencies [b12c188]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [ddbbb7a]
+- Updated dependencies [20efa27]
+- Updated dependencies [4eef871]
+- Updated dependencies [1d9c195]
+- Updated dependencies [03b296a]
+- Updated dependencies [8397c4d]
+- Updated dependencies [2eff345]
+- Updated dependencies [2823ad6]
+- Updated dependencies [0d2472d]
+- Updated dependencies [392c1b1]
+- Updated dependencies [e534a97]
+- Updated dependencies [1f9810b]
+- Updated dependencies [bdfcc17]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [bec93e1]
+- Updated dependencies [b060586]
+- Updated dependencies [9197789]
+- Updated dependencies [f5ebb5d]
+- Updated dependencies [01b2a51]
+- Updated dependencies [d0a2cf6]
+- Updated dependencies [b060586]
+- Updated dependencies [1f9810b]
+- Updated dependencies [b220b03]
+- Updated dependencies [efc37f9]
+- Updated dependencies [cafb836]
+- Updated dependencies [42b5b40]
+- Updated dependencies [bbdc3a7]
+- Updated dependencies [f363a52]
+- Updated dependencies [b61a77d]
+- Updated dependencies [c07e205]
+- Updated dependencies [e83d3a3]
+- Updated dependencies [2c93cfc]
+- Updated dependencies [ca68ed7]
+- Updated dependencies [feb59e6]
+- Updated dependencies [cfc2fe7]
+  - @mk7s/holochart-runtime@0.1.0-alpha.3
+  - @mk7s/holochart@0.1.0-alpha.3
+  - @mk7s/holochart-core@0.1.0-alpha.3
+
 ## 0.1.0-alpha.2
 
 ### Patch Changes

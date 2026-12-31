@@ -1,5 +1,47 @@
 # @mk7s/holochart-express
 
+## 0.1.0-alpha.3
+
+### Minor Changes
+
+- 1d9c195: `hx.scatterTernary` and `hx.lineTernary`: Plotly Express' `scatter_ternary` and `line_ternary`.
+
+### Patch Changes
+
+- 20efa27: A dataset can name a file instead of holding columns: `datasets: { sales: { url: '/sales.csv' } }`.
+  The chart loads it before it draws, from CSV, TSV, JSON, Arrow or Parquet, and the readers are
+  downloaded only when a figure needs them. The figure keeps the URL when it is saved. For a figure
+  with `config.untrusted`, files load only from the origins in `config.allowedOrigins`.
+- Updated dependencies [d656fb9]
+- Updated dependencies [10b2b8a]
+- Updated dependencies [b12c188]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [ddbbb7a]
+- Updated dependencies [20efa27]
+- Updated dependencies [2eff345]
+- Updated dependencies [2823ad6]
+- Updated dependencies [0d2472d]
+- Updated dependencies [392c1b1]
+- Updated dependencies [e534a97]
+- Updated dependencies [1f9810b]
+- Updated dependencies [99a1b2b]
+- Updated dependencies [b060586]
+- Updated dependencies [9197789]
+- Updated dependencies [f5ebb5d]
+- Updated dependencies [01b2a51]
+- Updated dependencies [d0a2cf6]
+- Updated dependencies [b060586]
+- Updated dependencies [b220b03]
+- Updated dependencies [cafb836]
+- Updated dependencies [f363a52]
+- Updated dependencies [b61a77d]
+- Updated dependencies [c07e205]
+- Updated dependencies [2c93cfc]
+- Updated dependencies [ca68ed7]
+- Updated dependencies [feb59e6]
+  - @mk7s/holochart-runtime@0.1.0-alpha.3
+  - @mk7s/holochart-core@0.1.0-alpha.3
+
 ## 0.1.0-alpha.2
 
 ### Patch Changes

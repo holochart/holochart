@@ -1,5 +1,73 @@
 # @mk7s/holochart-themes
 
+## 0.1.0-alpha.3
+
+### Minor Changes
+
+- b060586: BREAKING: Automatic margins follow Plotly's rules where `margin.gutter` is unset, as in
+  `template: 'plotly-classic'`, `'none'` and the other Plotly templates. Legends, colorbars and axes
+  get up to 12 px of room outside them (`margin.gutter: 0` turns that off), axes also make room for
+  tick labels that reach past their ends and for mirrored lines, and legend titles are 1.2 times as
+  large as the legend. The default look sets `margin.gutter: 4` and keeps its margins;
+  the high-contrast and neon themes now set it too.
+
+  In every look:
+
+  - The title of an axis with a range slider is below the slider.
+  - Hiding, showing, moving or resizing a trace's colorbar with `restyle` now updates the margins.
+  - A vertical legend or colorbar with `xref: 'container'`, or a horizontal one with
+    `yref: 'container'`, gets a margin of its own, and such a legend starts at the right or bottom
+    edge.
+  - `title.automargin` with `yref: 'paper'` puts the title right above the plot area, or below it with
+    `y: 0`, and makes room for it there.
+  - A single trace with `showlegend: true` shows the legend.
+  - A line break in a trace's name is a space in the legend.
+  - Components can return `pad` in a margin push: the room to keep outside it.
+
+- b61a77d: Ternary charts: `scatterternary` draws markers, lines, text and fills for three components with a
+  constant sum on `layout.ternary`, with Plotly's attributes, hover, zoom, pan and selection.
+  `makeSubplots` takes `type: 'ternary'` cells, and the themes style the new axes.
+- ca68ed7: BREAKING: `contourLevelText` is no longer exported from `@mk7s/holochart-traces-stats`, and a contour
+  value exactly on a level counts as below it, as in Plotly. In Plotly's look (`template:
+'plotly-classic'` or `'none'`) an axis with `overlaying` puts its ticks where the other axis has its
+  own: set `tickmode: 'auto'` for separate ones.
+
+  More of Plotly's look is drawn as Plotly draws it: titles and subtitles, titles of horizontal
+  colorbars, slanted tick labels, mirrored ticks, the room beside legends and colorbars, sliders and
+  update menus, the separators of multicategory axes, and the grid on colored backgrounds, whose
+  color is now mixed from the axis' color and `plot_bgcolor`. Labels on contour lines take the number
+  format of the colorbar, shapes and images `above` the traces cover pies too, and
+  `exponentformat: 'SI extended'` adds the prefixes from quecto to quetta.
+
+### Patch Changes
+
+- b12c188: New `carpet` trace: a grid over two parameters `a` and `b`, drawn where it lies in x and y, with
+  Plotly's attributes. Without `x` it draws a cheater plot, slanted by `cheaterslope`. Dates and category
+  names work as parameters. The script-tag build loads it from `holochart-carpet.iife.min.js`.
+- Updated dependencies [10b2b8a]
+- Updated dependencies [b12c188]
+- Updated dependencies [ddbbb7a]
+- Updated dependencies [20efa27]
+- Updated dependencies [2eff345]
+- Updated dependencies [2823ad6]
+- Updated dependencies [0d2472d]
+- Updated dependencies [392c1b1]
+- Updated dependencies [e534a97]
+- Updated dependencies [b060586]
+- Updated dependencies [9197789]
+- Updated dependencies [01b2a51]
+- Updated dependencies [d0a2cf6]
+- Updated dependencies [b060586]
+- Updated dependencies [b220b03]
+- Updated dependencies [cafb836]
+- Updated dependencies [f363a52]
+- Updated dependencies [b61a77d]
+- Updated dependencies [c07e205]
+- Updated dependencies [2c93cfc]
+- Updated dependencies [ca68ed7]
+- Updated dependencies [feb59e6]
+  - @mk7s/holochart-core@0.1.0-alpha.3
+
 ## 0.1.0-alpha.2
 
 ### Patch Changes
